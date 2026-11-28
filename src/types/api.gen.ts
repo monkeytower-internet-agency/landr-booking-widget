@@ -15648,6 +15648,26 @@ export interface paths {
         patch: operations["staff_shuttle_patch_departure"];
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/add-car": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Car With Driver
+         * @description Add a car (``vehicle_id`` or ``adhoc_seats``) with its required driver, who is notified.
+         */
+        post: operations["staff_shuttle_add_car_with_driver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/cancel": {
         parameters: {
             query?: never;
@@ -15751,6 +15771,26 @@ export interface paths {
         put?: never;
         /** Add Signup */
         post: operations["staff_shuttle_add_signup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/vehicles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Departure Vehicles
+         * @description The Add-a-car sheet: vehicles with seats, busy ones flagged, and the ad-hoc rule.
+         */
+        get: operations["staff_shuttle_departure_vehicles"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -15968,6 +16008,67 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/vehicles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Vehicles
+         * @description The operator's vehicles (name + seats, active or retired) and the ad-hoc setting.
+         */
+        get: operations["staff_shuttle_list_vehicles"];
+        put?: never;
+        /**
+         * Create Vehicle
+         * @description Add a vehicle; the same name updates its seats and re-activates it.
+         */
+        post: operations["staff_shuttle_create_vehicle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/vehicles/preset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Vehicle Preset
+         * @description '8+5' / 'only_8' / 'only_5': creates or re-activates the standard vans, retires the other.
+         */
+        post: operations["staff_shuttle_vehicle_preset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/vehicles/{vehicle_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Vehicle */
+        patch: operations["staff_shuttle_patch_vehicle"];
         trace?: never;
     };
     "/api/staff/operators/{operator_id}/staffing": {
@@ -17296,6 +17397,21 @@ export interface components {
         ActivityCodePatch: {
             /** Rotate Weekly */
             rotate_weekly: boolean;
+        };
+        /**
+         * AddCarIn
+         * @description A vehicle OR an ad-hoc car, and always its driver.
+         */
+        AddCarIn: {
+            /** Adhoc Seats */
+            adhoc_seats?: number | null;
+            /**
+             * Driver Id
+             * Format: uuid
+             */
+            driver_id: string;
+            /** Vehicle Id */
+            vehicle_id?: string | null;
         };
         /**
          * AddonDayStock
@@ -27615,6 +27731,14 @@ export interface components {
              */
             plan_locked: string[];
         };
+        /** PresetIn */
+        PresetIn: {
+            /**
+             * Preset
+             * @enum {string}
+             */
+            preset: "8+5" | "only_8" | "only_5";
+        };
         /**
          * PresetOut
          * @description One preset the onboarding wizard can offer.
@@ -31948,6 +32072,8 @@ export interface components {
         };
         /** SettingsPut */
         SettingsPut: {
+            /** Allow Adhoc Cars */
+            allow_adhoc_cars?: boolean | null;
             /** Board Enabled */
             board_enabled?: boolean | null;
             /** Board Items */
@@ -34175,6 +34301,22 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VehicleIn */
+        VehicleIn: {
+            /** Name */
+            name: string;
+            /** Seats */
+            seats: number;
+        };
+        /** VehiclePatch */
+        VehiclePatch: {
+            /** Active */
+            active?: boolean | null;
+            /** Name */
+            name?: string | null;
+            /** Seats */
+            seats?: number | null;
         };
         /**
          * VerificationApproveIn
@@ -62710,6 +62852,44 @@ export interface operations {
             };
         };
     };
+    staff_shuttle_add_car_with_driver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                departure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddCarIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     staff_shuttle_cancel_departure: {
         parameters: {
             query?: never;
@@ -62906,6 +63086,40 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_departure_vehicles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                departure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -63411,6 +63625,151 @@ export interface operations {
                 content: {
                     "application/json": {
                         [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_list_vehicles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_create_vehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehicleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_vehicle_preset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresetIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_patch_vehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                vehicle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehiclePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
                     };
                 };
             };
