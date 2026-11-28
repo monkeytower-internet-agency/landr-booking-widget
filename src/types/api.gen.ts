@@ -15426,6 +15426,49 @@ export interface paths {
         patch: operations["staff_shuttle_patch_car"];
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/shuttle/cars/{car_id}/driver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Car Driver
+         * @description Assign, change or unassign (null) the car's driver; the driver is told
+         *     (push + email). Same driver again changes nothing. ``whatsapp_text`` is the
+         *     ready text to copy while the setting ``driver_whatsapp_text`` is on.
+         */
+        put: operations["staff_shuttle_put_car_driver"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/cars/{car_id}/got-it": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Drive Got It
+         * @description The driver saw his new / changed drive: the card goes away (stored per car
+         *     and driver). 404 for a car that was never the caller's drive. Idempotent.
+         */
+        post: operations["staff_shuttle_drive_got_it"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/shuttle/days/{day_date}": {
         parameters: {
             query?: never;
@@ -15607,6 +15650,47 @@ export interface paths {
         put?: never;
         /** Add Car */
         post: operations["staff_shuttle_add_car"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/driver-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Departure Driver Events
+         * @description Who drove this departure when: assigned / unassigned / time changed / cancelled / restored.
+         */
+        get: operations["staff_shuttle_driver_events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/drivers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Departure Drivers
+         * @description The driver picker: every active staff resource with its availability on
+         *     the day (unavailability, another drive within the hour), the suggestion first.
+         */
+        get: operations["staff_shuttle_departure_drivers"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -21726,6 +21810,11 @@ export interface components {
              * @description Registered in our InterNetX registrar portfolio, independent of nameservers (True/False; None if unknown or creds unset).
              */
             registered_with_us?: boolean | null;
+        };
+        /** DriverIn */
+        DriverIn: {
+            /** Driver Provider Id */
+            driver_provider_id?: string | null;
         };
         /**
          * EligibilityReasonParams
@@ -31824,6 +31913,8 @@ export interface components {
             currency?: string | null;
             /** Days Ahead */
             days_ahead?: number | null;
+            /** Driver Whatsapp Text */
+            driver_whatsapp_text?: boolean | null;
             /** Footer Text */
             footer_text?: string | null;
             /** Late Cancel Minutes */
@@ -62137,6 +62228,78 @@ export interface operations {
             };
         };
     };
+    staff_shuttle_put_car_driver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                car_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DriverIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_drive_got_it: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                car_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     staff_shuttle_get_day: {
         parameters: {
             query?: never;
@@ -62520,6 +62683,74 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_driver_events: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                departure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_departure_drivers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                departure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
