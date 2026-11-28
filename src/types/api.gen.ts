@@ -32096,6 +32096,8 @@ export interface components {
             late_cancel_minutes?: number | null;
             /** Late Signup Minutes */
             late_signup_minutes?: number | null;
+            /** Live Day Layout */
+            live_day_layout?: ("sections" | "tabs" | "folded") | null;
             /** Meeting Points */
             meeting_points?: components["schemas"]["MeetingPoint"][] | null;
             /** Min Riders */

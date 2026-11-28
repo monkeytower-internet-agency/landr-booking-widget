@@ -43083,6 +43083,22 @@
             ],
             "title": "Late Signup Minutes"
           },
+          "live_day_layout": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sections",
+                  "tabs",
+                  "folded"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Live Day Layout"
+          },
           "meeting_points": {
             "anyOf": [
               {
