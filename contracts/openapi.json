@@ -12815,6 +12815,24 @@
         "title": "DomainEligibility",
         "type": "object"
       },
+      "DriverIn": {
+        "properties": {
+          "driver_provider_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Driver Provider Id"
+          }
+        },
+        "title": "DriverIn",
+        "type": "object"
+      },
       "EligibilityReasonParams": {
         "description": "The failing rule item behind a ``guest_attr.<key>`` /\n``guest_attr_all.<key>`` reason, so the widget can say \"No guests under 10\"\nwithout the rules (they are not on the public product wire).",
         "properties": {
@@ -42916,6 +42934,17 @@
               }
             ],
             "title": "Days Ahead"
+          },
+          "driver_whatsapp_text": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Driver Whatsapp Text"
           },
           "footer_text": {
             "anyOf": [
@@ -98748,6 +98777,134 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/shuttle/cars/{car_id}/driver": {
+      "put": {
+        "description": "Assign, change or unassign (null) the car's driver; the driver is told\n(push + email). Same driver again changes nothing. ``whatsapp_text`` is the\nready text to copy while the setting ``driver_whatsapp_text`` is on.",
+        "operationId": "staff_shuttle_put_car_driver",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "car_id",
+            "required": true,
+            "schema": {
+              "title": "Car Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DriverIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Staff Shuttle Put Car Driver",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Car Driver",
+        "tags": [
+          "staff-shuttle"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/shuttle/cars/{car_id}/got-it": {
+      "post": {
+        "description": "The driver saw his new / changed drive: the card goes away (stored per car\nand driver). 404 for a car that was never the caller's drive. Idempotent.",
+        "operationId": "staff_shuttle_drive_got_it",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "car_id",
+            "required": true,
+            "schema": {
+              "title": "Car Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Staff Shuttle Drive Got It",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Drive Got It",
+        "tags": [
+          "staff-shuttle-boarding"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/shuttle/days/{day_date}": {
       "get": {
         "operationId": "staff_shuttle_get_day",
@@ -99479,6 +99636,127 @@
           }
         ],
         "summary": "Add Car",
+        "tags": [
+          "staff-shuttle"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/driver-events": {
+      "get": {
+        "description": "Who drove this departure when: assigned / unassigned / time changed / cancelled / restored.",
+        "operationId": "staff_shuttle_driver_events",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "departure_id",
+            "required": true,
+            "schema": {
+              "title": "Departure Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Staff Shuttle Driver Events",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Departure Driver Events",
+        "tags": [
+          "staff-shuttle"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/drivers": {
+      "get": {
+        "description": "The driver picker: every active staff resource with its availability on\nthe day (unavailability, another drive within the hour), the suggestion first.",
+        "operationId": "staff_shuttle_departure_drivers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "departure_id",
+            "required": true,
+            "schema": {
+              "title": "Departure Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Staff Shuttle Departure Drivers",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Departure Drivers",
         "tags": [
           "staff-shuttle"
         ]
