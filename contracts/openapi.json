@@ -2164,6 +2164,18 @@
       },
       "ApproveIn": {
         "properties": {
+          "backup": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "landr-ubxgn \u2014 the approver's final say on backing up PROD before this run's migrations; omitted keeps what the proposal asked for.",
+            "title": "Backup"
+          },
           "notes": {
             "anyOf": [
               {
@@ -12688,6 +12700,18 @@
       },
       "DevToStagingIn": {
         "properties": {
+          "backup": {
+            "default": false,
+            "description": "landr-ubxgn \u2014 back up a database before a hop. Plain dev\u2192staging: the STAGING database before this run's migrations. express=true: the PROD database right before the relayed staging\u2192main hop (the staging hop backs up staging only with backup_staging). A failed backup fails that hop with failure_reason='backup_failed'; nothing is migrated or merged for it.",
+            "title": "Backup",
+            "type": "boolean"
+          },
+          "backup_staging": {
+            "default": false,
+            "description": "landr-ubxgn \u2014 express=true only: also back up STAGING before the chain's dev\u2192staging hop. Ignored without express (use backup).",
+            "title": "Backup Staging",
+            "type": "boolean"
+          },
           "express": {
             "default": false,
             "description": "landr-cn46a.6 \u2014 express 'Ship to prod': after the merges, wait for the staging deploys + staging health + schema gate, then have staging create AND approve staging\u2192main on the caller's behalf. Release approvers only.",
@@ -35932,6 +35956,12 @@
       },
       "ProposeIn": {
         "properties": {
+          "backup": {
+            "default": false,
+            "description": "landr-ubxgn \u2014 back up the TARGET tier's database before this hop's migrations (the dashboard ticks it by default for staging\u2192prod and the express chain, not for dev\u2192staging). A failed backup fails the run with failure_reason='backup_failed' and nothing is migrated or merged.",
+            "title": "Backup",
+            "type": "boolean"
+          },
           "force_without_api": {
             "default": false,
             "title": "Force Without Api",
@@ -56048,6 +56078,59 @@
           }
         ],
         "summary": "Preview Prod Hotfix",
+        "tags": [
+          "landr-staff-promotions"
+        ]
+      }
+    },
+    "/api/landr-staff/promotions/readiness": {
+      "get": {
+        "description": "landr-ubxgn \u2014 \"Ready to promote?\" for the release console's dev column.\n\nSame gate as ``/status`` (landr-staff; 503 promotion_not_configured\nwithout the GitHub token). ``{state: green|amber|red, checked_at,\nreasons: [{code, level, repo, text, url}]}`` \u2014 see\napp/services/promotion_readiness.py for the rules. It WARNS and never\nblocks: no promote endpoint reads it. Cached 60 s per process.",
+        "operationId": "get_readiness",
+        "parameters": [
+          {
+            "description": "Skip the 60 s cache (the console's Refresh button).",
+            "in": "query",
+            "name": "fresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Skip the 60 s cache (the console's Refresh button).",
+              "title": "Fresh",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Readiness",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Readiness",
         "tags": [
           "landr-staff-promotions"
         ]

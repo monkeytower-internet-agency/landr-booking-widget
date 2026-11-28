@@ -2014,6 +2014,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/promotions/readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Readiness
+         * @description landr-ubxgn — "Ready to promote?" for the release console's dev column.
+         *
+         *     Same gate as ``/status`` (landr-staff; 503 promotion_not_configured
+         *     without the GitHub token). ``{state: green|amber|red, checked_at,
+         *     reasons: [{code, level, repo, text, url}]}`` — see
+         *     app/services/promotion_readiness.py for the rules. It WARNS and never
+         *     blocks: no promote endpoint reads it. Cached 60 s per process.
+         */
+        get: operations["get_readiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/promotions/staging-hotfix": {
         parameters: {
             query?: never;
@@ -18002,6 +18028,11 @@ export interface components {
         };
         /** ApproveIn */
         ApproveIn: {
+            /**
+             * Backup
+             * @description landr-ubxgn — the approver's final say on backing up PROD before this run's migrations; omitted keeps what the proposal asked for.
+             */
+            backup?: boolean | null;
             /** Notes */
             notes?: string | null;
         };
@@ -21733,6 +21764,18 @@ export interface components {
         };
         /** DevToStagingIn */
         DevToStagingIn: {
+            /**
+             * Backup
+             * @description landr-ubxgn — back up a database before a hop. Plain dev→staging: the STAGING database before this run's migrations. express=true: the PROD database right before the relayed staging→main hop (the staging hop backs up staging only with backup_staging). A failed backup fails that hop with failure_reason='backup_failed'; nothing is migrated or merged for it.
+             * @default false
+             */
+            backup: boolean;
+            /**
+             * Backup Staging
+             * @description landr-ubxgn — express=true only: also back up STAGING before the chain's dev→staging hop. Ignored without express (use backup).
+             * @default false
+             */
+            backup_staging: boolean;
             /**
              * Express
              * @description landr-cn46a.6 — express 'Ship to prod': after the merges, wait for the staging deploys + staging health + schema gate, then have staging create AND approve staging→main on the caller's behalf. Release approvers only.
@@ -29477,6 +29520,12 @@ export interface components {
         };
         /** ProposeIn */
         ProposeIn: {
+            /**
+             * Backup
+             * @description landr-ubxgn — back up the TARGET tier's database before this hop's migrations (the dashboard ticks it by default for staging→prod and the express chain, not for dev→staging). A failed backup fails the run with failure_reason='backup_failed' and nothing is migrated or merged.
+             * @default false
+             */
+            backup: boolean;
             /**
              * Force Without Api
              * @default false
@@ -38108,6 +38157,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HotfixPreviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_readiness: {
+        parameters: {
+            query?: {
+                /** @description Skip the 60 s cache (the console's Refresh button). */
+                fresh?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
