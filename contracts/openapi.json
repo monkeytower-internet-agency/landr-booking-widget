@@ -42904,6 +42904,19 @@
             ],
             "title": "Currency"
           },
+          "days_ahead": {
+            "anyOf": [
+              {
+                "maximum": 14.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Ahead"
+          },
           "footer_text": {
             "anyOf": [
               {

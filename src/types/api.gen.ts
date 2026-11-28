@@ -31822,6 +31822,8 @@ export interface components {
             contact_text?: string | null;
             /** Currency */
             currency?: string | null;
+            /** Days Ahead */
+            days_ahead?: number | null;
             /** Footer Text */
             footer_text?: string | null;
             /** Late Cancel Minutes */
