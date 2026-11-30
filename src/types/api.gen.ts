@@ -4311,6 +4311,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/agent-join/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Join Info */
+        get: operations["join_info"];
+        put?: never;
+        /** Join */
+        post: operations["join"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/approval-requests/{token}": {
         parameters: {
             query?: never;
@@ -7755,6 +7773,41 @@ export interface paths {
          *     token in one transaction; the response carries the link to print.
          */
         post: operations["create_agent_invite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/agent-join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Agent Join */
+        get: operations["get_agent_join"];
+        /** Put Agent Join */
+        put: operations["put_agent_join"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/agent-join/rotate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rotate Agent Join */
+        post: operations["rotate_agent_join"];
         delete?: never;
         options?: never;
         head?: never;
@@ -17967,6 +18020,18 @@ export interface components {
             /** Phone */
             phone?: string | null;
         };
+        /** AgentJoinIn */
+        AgentJoinIn: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** AgentJoinOut */
+        AgentJoinOut: {
+            /** Enabled */
+            enabled: boolean;
+            /** Join Url */
+            join_url: string | null;
+        };
         /** AgentRateDefaultsIn */
         AgentRateDefaultsIn: {
             /** Books For Clients */
@@ -24636,6 +24701,44 @@ export interface components {
             rows: components["schemas"]["InvoiceRow"][];
             summary: components["schemas"]["InvoiceSummary"];
         };
+        /** JoinIn */
+        JoinIn: {
+            /**
+             * Consent
+             * @default false
+             */
+            consent: boolean;
+            /** Email */
+            email?: string | null;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone?: string | null;
+            /** Turnstile Token */
+            turnstile_token?: string | null;
+        };
+        /** JoinInfoOut */
+        JoinInfoOut: {
+            /** Locale */
+            locale: string | null;
+            /** Logo Url */
+            logo_url: string | null;
+            /** Operator Name */
+            operator_name: string;
+            /** Theme */
+            theme: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** JoinOut */
+        JoinOut: {
+            /** Name */
+            name: string;
+            /** Operator Name */
+            operator_name: string;
+            /** Referral Url */
+            referral_url: string;
+        };
         /** KeptVoucherOut */
         KeptVoucherOut: {
             /**
@@ -24920,6 +25023,11 @@ export interface components {
             group_name: string | null;
             /** Id */
             id: string;
+            /**
+             * Joined Via Qr
+             * @default false
+             */
+            joined_via_qr: boolean;
             /** Name */
             name: string;
             /** Paused */
@@ -42459,6 +42567,72 @@ export interface operations {
             };
         };
     };
+    join_info: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinInfoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    join: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     public_get_approval_request: {
         parameters: {
             query?: never;
@@ -47843,6 +48017,103 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_agent_join: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentJoinOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_agent_join: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentJoinIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentJoinOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rotate_agent_join: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentJoinOut"];
                 };
             };
             /** @description Validation Error */
