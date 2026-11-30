@@ -1426,6 +1426,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/needs-you": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Needs You */
+        get: operations["get_needs_you"];
+        /** Put Needs You */
+        put: operations["put_needs_you"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/operators": {
         parameters: {
             query?: never;
@@ -1990,6 +2008,32 @@ export interface paths {
          *     Read-only. 422 on a bad pick set.
          */
         post: operations["preview_prod_hotfix"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/promotions/readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Readiness
+         * @description landr-ubxgn — "Ready to promote?" for the release console's dev column.
+         *
+         *     Same gate as ``/status`` (landr-staff; 503 promotion_not_configured
+         *     without the GitHub token). ``{state: green|amber|red, checked_at,
+         *     reasons: [{code, level, repo, text, url}]}`` — see
+         *     app/services/promotion_readiness.py for the rules. It WARNS and never
+         *     blocks: no promote endpoint reads it. Cached 60 s per process.
+         */
+        get: operations["get_readiness"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5085,15 +5129,15 @@ export interface paths {
         };
         /**
          * Get Product Flow
-         * @description landr-71kz.2 / EPIC A: the product's ordered booking-flow modules.
+         * @description landr-71kz.2 / EPIC A: the product's ordered booking-flow Booking steps.
          *
          *     Thin FastAPI wrapper over the SECURITY DEFINER RPC
          *     ``public_get_product_flow``. The widget calls this after the customer picks a
-         *     product to learn which modules (selection, participants, accommodation,
+         *     product to learn which steps (selection, participants, accommodation,
          *     custom_form, …) to render in which order, with the attached form definition
-         *     (key/version/name + ordered fields) inlined for custom_form modules.
+         *     (key/version/name + ordered fields) inlined for custom_form steps.
          *
-         *     Returns ``{"modules": null}`` when the product has no configured flow — the
+         *     Returns ``{"steps": null, "modules": null}`` when the product has no configured flow — the
          *     LEGACY path the widget reproduces bit-for-bit (zero config = today's
          *     hardcoded flow). Keyed on the opaque widget_token (resolved to the slug
          *     here); an unknown token 404s via ``_resolve_operator_by_token``.
@@ -5402,6 +5446,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/punch-cards/{operator_slug}/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Public Balance
+         * @description Rides left on a card, by its code. Reveals nothing else: no id, no
+         *     last name, no ledger. Unknown code, unknown operator and a switched-off
+         *     feature all answer the same 404.
+         */
+        post: operations["public_punch_card_balance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/resource-calendars/{token}.ics": {
         parameters: {
             query?: never;
@@ -5428,6 +5494,516 @@ export interface paths {
         };
         /** Resolve Short Link */
         get: operations["public_resolve_short_link"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Board */
+        get: operations["public_shuttle_board_by_host"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Login
+         * @description Mail a 6-digit sign-in code. Always ``202 {}`` (whether or not the
+         *     address has an account); the client verifies the code with
+         *     ``supabase.auth.verifyOtp({email, token, type: "email"})``.
+         */
+        post: operations["public_shuttle_login_by_host"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Me
+         * @description The signed-in pilot's board name, cards and rides at this operator.
+         *     Fails closed: it upserts ``shuttle_pilots`` (a write).
+         */
+        get: operations["public_shuttle_me_by_host"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Me
+         * @description Set the board name sign-ups default to (same rules as a sign-up name).
+         */
+        patch: operations["public_shuttle_me_update_by_host"];
+        trace?: never;
+    };
+    "/api/public/shuttle/me/adopt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adopt Signups
+         * @description Link this phone's anonymous sign-ups (their device tokens in
+         *     ``X-Shuttle-Tokens``) to the caller. Only this operator's sign-ups that
+         *     belong to no account yet are touched.
+         */
+        post: operations["public_shuttle_adopt_signups_by_host"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/me/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Order Card
+         * @description Order a ride card of one of the operator's card types. ``cash``: the
+         *     card stays ordered (no rides) until the driver ticks "cash collected".
+         *     ``online``: answers ``checkout_url`` (Stripe Checkout) when the return
+         *     URLs are given; the webhook or
+         *     ``POST /me/cards/{id}/confirm`` marks it paid. Buying a type the pilot
+         *     already has an open order of returns that order. Errors: 404
+         *     ``punch_card_type_not_found``, 409 ``punch_card_type_inactive`` /
+         *     ``online_unavailable``.
+         */
+        post: operations["public_shuttle_me_order_card_by_host"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/me/cards/{card_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Cancel Card Order
+         * @description Withdraw an open (unpaid) order; a paid card answers 409
+         *     ``card_already_paid``.
+         */
+        delete: operations["public_shuttle_me_cancel_card_by_host"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/me/cards/{card_id}/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Card Checkout
+         * @description Pay an ordered card online (again): ``{checkout_url}``.
+         */
+        post: operations["public_shuttle_me_card_checkout_by_host"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/me/cards/{card_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Card Confirm
+         * @description Back from Checkout: settle the card if Stripe says it is paid (the
+         *     webhook does the same, idempotently). ``{paid, ...the /me body}``.
+         */
+        post: operations["public_shuttle_me_card_confirm_by_host"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save My Profile
+         * @description Give or edit the short profile this operator asks of its pilots: board
+         *     name, glider, days on the island, WhatsApp number. The first one decides
+         *     ``approval`` (pending while "Approve new pilots" is on, else approved);
+         *     a later edit keeps the decision. Errors ``422 {"error": name_* |
+         *     glider_invalid | stay_invalid | whatsapp_invalid}``.
+         */
+        put: operations["public_shuttle_me_profile_by_host"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/me/signups/{signup_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Cancel My Signup
+         * @description Cancel one of the caller's sign-ups (same rules as the token cancel:
+         *     late window, fee, not after boarding).
+         */
+        delete: operations["public_shuttle_me_cancel_by_host"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/signups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Signup */
+        post: operations["public_shuttle_signup_by_host"];
+        /** Cancel Signup */
+        delete: operations["public_shuttle_cancel_by_host"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/welcome": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Welcome */
+        get: operations["public_shuttle_welcome_by_host"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/{slug}/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Board */
+        get: operations["public_shuttle_board"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/{slug}/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Login
+         * @description Mail a 6-digit sign-in code. Always ``202 {}`` (whether or not the
+         *     address has an account); the client verifies the code with
+         *     ``supabase.auth.verifyOtp({email, token, type: "email"})``.
+         */
+        post: operations["public_shuttle_login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/{slug}/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Me
+         * @description The signed-in pilot's board name, cards and rides at this operator.
+         *     Fails closed: it upserts ``shuttle_pilots`` (a write).
+         */
+        get: operations["public_shuttle_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Me
+         * @description Set the board name sign-ups default to (same rules as a sign-up name).
+         */
+        patch: operations["public_shuttle_me_update"];
+        trace?: never;
+    };
+    "/api/public/shuttle/{slug}/me/adopt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adopt Signups
+         * @description Link this phone's anonymous sign-ups (their device tokens in
+         *     ``X-Shuttle-Tokens``) to the caller. Only this operator's sign-ups that
+         *     belong to no account yet are touched.
+         */
+        post: operations["public_shuttle_adopt_signups"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/{slug}/me/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Order Card
+         * @description Order a ride card of one of the operator's card types. ``cash``: the
+         *     card stays ordered (no rides) until the driver ticks "cash collected".
+         *     ``online``: answers ``checkout_url`` (Stripe Checkout) when the return
+         *     URLs are given; the webhook or
+         *     ``POST /me/cards/{id}/confirm`` marks it paid. Buying a type the pilot
+         *     already has an open order of returns that order. Errors: 404
+         *     ``punch_card_type_not_found``, 409 ``punch_card_type_inactive`` /
+         *     ``online_unavailable``.
+         */
+        post: operations["public_shuttle_me_order_card"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/{slug}/me/cards/{card_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Cancel Card Order
+         * @description Withdraw an open (unpaid) order; a paid card answers 409
+         *     ``card_already_paid``.
+         */
+        delete: operations["public_shuttle_me_cancel_card"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/{slug}/me/cards/{card_id}/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Card Checkout
+         * @description Pay an ordered card online (again): ``{checkout_url}``.
+         */
+        post: operations["public_shuttle_me_card_checkout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/{slug}/me/cards/{card_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Card Confirm
+         * @description Back from Checkout: settle the card if Stripe says it is paid (the
+         *     webhook does the same, idempotently). ``{paid, ...the /me body}``.
+         */
+        post: operations["public_shuttle_me_card_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/{slug}/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save My Profile
+         * @description Give or edit the short profile this operator asks of its pilots: board
+         *     name, glider, days on the island, WhatsApp number. The first one decides
+         *     ``approval`` (pending while "Approve new pilots" is on, else approved);
+         *     a later edit keeps the decision. Errors ``422 {"error": name_* |
+         *     glider_invalid | stay_invalid | whatsapp_invalid}``.
+         */
+        put: operations["public_shuttle_me_profile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/{slug}/me/signups/{signup_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Cancel My Signup
+         * @description Cancel one of the caller's sign-ups (same rules as the token cancel:
+         *     late window, fee, not after boarding).
+         */
+        delete: operations["public_shuttle_me_cancel"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/{slug}/signups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Signup */
+        post: operations["public_shuttle_signup"];
+        /** Cancel Signup */
+        delete: operations["public_shuttle_cancel"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/{slug}/welcome": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Welcome */
+        get: operations["public_shuttle_welcome"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6929,6 +7505,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/ai-onboarding/intake/extract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Intake Extract */
+        post: operations["post_intake_extract"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/ai-onboarding/intake/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Intake Session */
+        get: operations["get_intake_session"];
+        put?: never;
+        /** Create Or Resume Intake Session */
+        post: operations["create_or_resume_intake_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/ai-onboarding/intake/sources/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Intake File Source */
+        post: operations["post_intake_file_source"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/ai-onboarding/intake/sources/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Intake Text Source */
+        put: operations["put_intake_text_source"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/ai-onboarding/intake/sources/{source_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Intake Source */
+        delete: operations["delete_intake_source"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/ai-onboarding/intake/spec": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Intake Spec */
+        put: operations["put_intake_spec"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/ai-onboarding/sessions": {
         parameters: {
             query?: never;
@@ -7124,10 +7803,11 @@ export interface paths {
          * Upsert Bank Details
          * @description Create/rotate/clear this operator's bank details.
          *
-         *     Auth is deliberately the SAME any-role dependency the Stripe/Holded
-         *     credentials above use (landr-yx73's REVISION overrides the ticket's
-         *     original owner-only decision) — an operator who can write a live Stripe
-         *     secret key can certainly write their own IBAN.
+         *     Auth is deliberately the SAME dependency the Stripe/Holded credentials
+         *     above use (landr-yx73's REVISION overrides the ticket's original
+         *     owner-only decision), now owner/admin (landr-ti6b0.15): an operator who
+         *     can write a live Stripe secret key can certainly write their own IBAN, and
+         *     staff can do neither.
          *
          *     Body fields ``iban`` / ``bic`` / ``account_holder`` are each sparse-merge:
          *     omitted = untouched, null = clear, blank = 422 ``blank_not_allowed``.
@@ -7997,6 +8677,73 @@ export interface paths {
          *     ``actor_subkind='offer_unsent_dismissed'``).
          */
         post: operations["staff_dismiss_offer_unsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/on-site": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get On Site Summary */
+        get: operations["staff_on_site_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/on-site/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add On Site Line
+         * @description Sell an add-on on the spot. Guards in order: 409
+         *     ``booking_locked_for_edit`` (cancelled / closed / invoiced); 422
+         *     ``product_not_addon_of_booking`` (not a sellable add-on of a product on
+         *     this booking); 422 ``addon_max_qty`` (with ``max_qty`` and ``on_booking``);
+         *     422 ``day_not_on_line`` (a picked day the parent line does not have); 409
+         *     ``custom_offer_applied`` (an operator-paid add-on on a booking whose price
+         *     is a custom offer — the office re-offers instead); 422 ``un_priceable``.
+         *     No payment request is sent: the money is collected right after.
+         */
+        post: operations["staff_on_site_add_line"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/on-site/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record On Site Payment
+         * @description Record a cash / bank / other payment for a live booking with an open
+         *     balance; part payments allowed. 409s as the office route
+         *     (``booking_not_live``, ``no_balance_due``, ``amount_exceeds_balance_due``,
+         *     ``booking_cancelled``). The guest gets the usual receipt.
+         */
+        post: operations["staff_on_site_record_payment"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9049,7 +9796,10 @@ export interface paths {
         put?: never;
         /**
          * Mark Payout Paid
-         * @description Mark one Sales agent's earned commission for a month as paid.
+         * @description Mark one Sales agent's (or performer's, ``recipient_kind='provider'``,
+         *     landr-5ndxl.6) earned commission for a month as paid. A report: no money
+         *     moves. For a performer the month is the one of each line's last job day
+         *     and 404 is ``provider_not_found``.
          *
          *     Creates a NEW paid batch (never reuses one) and claims the agent's EARNED,
          *     unbatched commissions of ``period`` plus their open adjustments, all in one
@@ -10343,6 +11093,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/link-partners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Link Partners */
+        get: operations["list_link_partners"];
+        put?: never;
+        /** Create Link Partner */
+        post: operations["create_link_partner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/link-partners/{partner_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Link Partner */
+        delete: operations["delete_link_partner"];
+        options?: never;
+        head?: never;
+        /** Patch Link Partner */
+        patch: operations["patch_link_partner"];
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/links": {
         parameters: {
             query?: never;
@@ -10869,6 +11655,140 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/modules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Modules
+         * @description Every active module with its state for the operator.
+         */
+        get: operations["list_modules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/modules/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Switch Module
+         * @description Switch one module on or off (owner / admin).
+         */
+        put: operations["switch_module"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/my-assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List My Assignments
+         * @description The caller's own live booking-day assignments, sorted by date — the
+         *     performer's "my jobs" list (landr-5ndxl.1).
+         *
+         *     Window defaults to today .. today + 14 in the operator's timezone; at most
+         *     62 days (422 ``range_exceeds_max_days``). The caller's staff resource is
+         *     ``resources.user_id``; without one 403 ``no_provider_for_user``. Behind the
+         *     staff-only feature key ``performer_mode`` (403 ``feature_disabled``). Only live
+         *     bookings (not deleted, live semantic state) are listed.
+         */
+        get: operations["staff_my_assignments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/my-earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Earnings
+         * @description The caller's OWN performer earnings: one row per job (booking
+         *     reference, job days, own role, own amount, currency, status, payout month,
+         *     paid date, the minus lines that correct it) and totals PER CURRENCY.
+         *     ``from`` / ``to`` narrow by the job's last day. Always the caller's own
+         *     user id. 403 ``no_provider_for_user`` without a staff resource,
+         *     ``feature_disabled`` while ``performer_mode`` is off.
+         */
+        get: operations["staff_my_earnings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/my-unavailability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List My Unavailability */
+        get: operations["list_my_unavailability"];
+        put?: never;
+        /**
+         * Add My Unavailability
+         * @description Add days off. Overlapping or touching days of the person's own merge into
+         *     one row; days the office already marked off are skipped (nothing is stored
+         *     for them and the office rows are never touched). Returns the person's own
+         *     resulting rows that cover the requested range (empty when the office already
+         *     had every day).
+         */
+        post: operations["add_my_unavailability"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/my-unavailability/{period_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete My Unavailability */
+        delete: operations["delete_my_unavailability"];
         options?: never;
         head?: never;
         patch?: never;
@@ -11684,6 +12604,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/products/auto-illustrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Illustrations To Products Without Images
+         * @description landr-r8ed0 — add a generated illustration to every live product of the
+         *     operator that has no image. Writer roles only; the rows are filtered by the
+         *     path operator (the membership dependency checks the caller belongs to it).
+         *     Idempotent: products that already have an image are left alone.
+         */
+        post: operations["add_illustrations_to_products_without_images"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/products/remove-samples": {
         parameters: {
             query?: never;
@@ -11982,6 +12925,24 @@ export interface paths {
         patch: operations["patch_window"];
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/products/{product_id}/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Product Locations */
+        get: operations["staff_get_product_locations"];
+        /** Put Product Locations */
+        put: operations["staff_put_product_locations"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/products/{product_id}/pass-tiers": {
         parameters: {
             query?: never;
@@ -12166,6 +13127,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/provider-earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Provider Earnings
+         * @description The operator's performer earnings lines, newest first (a report),
+         *     one page: ``limit`` rows from ``offset`` (page on until a short page).
+         *
+         *     One line per (booking, performer) from ``commissions WHERE
+         *     recipient_kind='provider'``: the job days, the contract's rate kind, the
+         *     share of the booking's operator-paid net, amount, status and
+         *     ``status_label`` (earned | paid | reversed | no_contract | no_commission)
+         *     plus the open minus lines (``open_adjustments``) a reversal after payout
+         *     left for the next payout. Filters (in SQL): ``recipient_user_id`` /
+         *     ``provider_id``, ``status_filter``, ``period`` (YYYY-MM of the last job day,
+         *     the payout month mark-paid claims by), ``from`` / ``to`` on the last job
+         *     day. owner / admin / finance; behind ``performer_mode``.
+         */
+        get: operations["commission_list_provider_earnings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/provider-earnings/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Provider Earnings Summary
+         * @description Per performer and currency: earned / paid / reversed totals,
+         *     ``no_contract_count``, the signed ``open_adjustments_total`` (minus lines
+         *     from reversals after a payout, whatever their month) and ``payable_total``
+         *     = earned (of ``period`` when given) + open adjustments: what Mark paid for
+         *     that month pays. Every matching line counts (paged to the end, the month
+         *     filtered in SQL). owner / admin / finance; behind ``performer_mode``.
+         */
+        get: operations["commission_provider_earnings_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/provider-role-types": {
         parameters: {
             query?: never;
@@ -12270,6 +13287,140 @@ export interface paths {
          * @deprecated
          */
         patch: operations["patch_provider"];
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/punch-card-credits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open Credits
+         * @description Open recommendation credits of the pilot named ``holder_name``: what the
+         *     sell dialog deducts from their next card of ``card_type_id``.
+         */
+        get: operations["staff_punch_card_credits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/punch-card-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Card Types */
+        get: operations["staff_list_punch_card_types"];
+        put?: never;
+        /** Create Card Type */
+        post: operations["staff_create_punch_card_type"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/punch-card-types/{type_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Card Type
+         * @description Delete a type; archive it instead once a card was sold from it (the
+         *     sold cards keep their type, the type just leaves the sell dialog).
+         */
+        delete: operations["staff_delete_punch_card_type"];
+        options?: never;
+        head?: never;
+        /** Update Card Type */
+        patch: operations["staff_update_punch_card_type"];
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/punch-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Cards */
+        get: operations["staff_list_punch_cards"];
+        put?: never;
+        /** Sell Card */
+        post: operations["staff_sell_punch_card"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/punch-cards/{card_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Card */
+        get: operations["staff_get_punch_card"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/punch-cards/{card_id}/adjust": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adjust Card */
+        post: operations["staff_adjust_punch_card"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/punch-cards/{card_id}/owner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Card Owner
+         * @description Link the card to a pilot account of this operator's board, or unlink
+         *     it (``user_id: null``): staff fix-ups (landr-hep11.1).
+         */
+        post: operations["staff_set_punch_card_owner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/staff/operators/{operator_id}/reschedule-requests": {
@@ -14133,6 +15284,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/setup-spec/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply Setup Spec */
+        post: operations["staff_setup_spec_apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/setup-spec/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Plan Setup Spec */
+        post: operations["staff_setup_spec_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/short-links": {
         parameters: {
             query?: never;
@@ -14148,6 +15333,742 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle-pilots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Shuttle Pilots
+         * @description Pilots who signed in on THIS operator's board, last sign-in first,
+         *     for the "sell to a pilot" dialog. ``q`` matches the board name or the
+         *     email (case-insensitive). Never lists platform users who did not use
+         *     this operator's board.
+         */
+        get: operations["staff_list_shuttle_pilots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle-pilots/new": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List New Pilots
+         * @description Pilots of THIS operator in ``approval`` state (pending: oldest first),
+         *     plus the pending count for the badge.
+         */
+        get: operations["staff_list_new_shuttle_pilots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle-pilots/new/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Count New Pilots */
+        get: operations["staff_count_new_shuttle_pilots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle-pilots/{user_id}/approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide Pilot
+         * @description Approve or decline one pilot of this operator (idempotent; a decision
+         *     can be changed later).
+         */
+        post: operations["staff_decide_shuttle_pilot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/boarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Boarding */
+        get: operations["staff_shuttle_boarding_day"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/cars/{car_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Car */
+        delete: operations["staff_shuttle_delete_car"];
+        options?: never;
+        head?: never;
+        /** Patch Car */
+        patch: operations["staff_shuttle_patch_car"];
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/cars/{car_id}/driver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Car Driver
+         * @description Assign, change or unassign (null) the car's driver; the driver is told
+         *     (push + email). Same driver again changes nothing. ``whatsapp_text`` is the
+         *     ready text to copy while the setting ``driver_whatsapp_text`` is on.
+         */
+        put: operations["staff_shuttle_put_car_driver"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/cars/{car_id}/got-it": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Drive Got It
+         * @description The driver saw his new / changed drive: the card goes away (stored per car
+         *     and driver). 404 for a car that was never the caller's drive. Idempotent.
+         */
+        post: operations["staff_shuttle_drive_got_it"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/days/{day_date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Day */
+        get: operations["staff_shuttle_get_day"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/days/{day_date}/apply-template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply Template */
+        post: operations["staff_shuttle_apply_template"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/days/{day_date}/departures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Departure */
+        post: operations["staff_shuttle_add_departure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/days/{day_date}/note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Note */
+        put: operations["staff_shuttle_put_day_note"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/days/{day_date}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish */
+        post: operations["staff_shuttle_publish_day"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/days/{day_date}/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Day Text */
+        get: operations["staff_shuttle_day_text"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/days/{day_date}/tours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Day Tours */
+        get: operations["staff_shuttle_day_tours"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/days/{day_date}/tours/{product_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Day Tour */
+        put: operations["staff_shuttle_put_day_tour"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Departure */
+        patch: operations["staff_shuttle_patch_departure"];
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/add-car": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Car With Driver
+         * @description Add a car (``vehicle_id`` or ``adhoc_seats``) with its required driver, who is notified.
+         */
+        post: operations["staff_shuttle_add_car_with_driver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Departure */
+        post: operations["staff_shuttle_cancel_departure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/cars": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Car */
+        post: operations["staff_shuttle_add_car"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/driver-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Departure Driver Events
+         * @description Who drove this departure when: assigned / unassigned / time changed / cancelled / restored.
+         */
+        get: operations["staff_shuttle_driver_events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/drivers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Departure Drivers
+         * @description The driver picker: every active staff resource with its availability on
+         *     the day (unavailability, another drive within the hour), the suggestion first.
+         */
+        get: operations["staff_shuttle_departure_drivers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore Departure */
+        post: operations["staff_shuttle_restore_departure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/signups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Signup */
+        post: operations["staff_shuttle_add_signup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/vehicles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Departure Vehicles
+         * @description The Add-a-car sheet: vehicles with seats, busy ones flagged, and the ad-hoc rule.
+         */
+        get: operations["staff_shuttle_departure_vehicles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Destinations */
+        get: operations["staff_shuttle_list_destinations"];
+        put?: never;
+        /** Create Destination */
+        post: operations["staff_shuttle_create_destination"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/destinations/{destination_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Destination */
+        patch: operations["staff_shuttle_patch_destination"];
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Settings */
+        get: operations["staff_shuttle_get_settings"];
+        /** Put Settings */
+        put: operations["staff_shuttle_put_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/signups/{signup_id}/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Board */
+        post: operations["staff_shuttle_board_signup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/signups/{signup_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Signup */
+        post: operations["staff_shuttle_cancel_signup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/signups/{signup_id}/card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Signup Card */
+        put: operations["staff_shuttle_signup_card"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/signups/{signup_id}/collect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Collect
+         * @description landr-gksfo: the driver took this boarded rider's cash (usually at the takeoff).
+         */
+        post: operations["staff_shuttle_collect_signup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/signups/{signup_id}/collect-card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Collect Card
+         * @description landr-0l93b.3: the driver ticks "cash collected" for a ride card the
+         *     rider ordered on their account; the card is paid and holds its rides.
+         */
+        post: operations["staff_shuttle_collect_card"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/signups/{signup_id}/no-show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** No Show */
+        post: operations["staff_shuttle_no_show_signup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/signups/{signup_id}/uncollect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Uncollect */
+        post: operations["staff_shuttle_uncollect_signup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/signups/{signup_id}/unmark": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unmark */
+        post: operations["staff_shuttle_unmark_signup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Today */
+        get: operations["staff_shuttle_today"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/vehicles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Vehicles
+         * @description The operator's vehicles (name + seats, active or retired) and the ad-hoc setting.
+         */
+        get: operations["staff_shuttle_list_vehicles"];
+        put?: never;
+        /**
+         * Create Vehicle
+         * @description Add a vehicle; the same name updates its seats and re-activates it.
+         */
+        post: operations["staff_shuttle_create_vehicle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/vehicles/preset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Vehicle Preset
+         * @description '8+5' / 'only_8' / 'only_5': creates or re-activates the standard vans, retires the other.
+         */
+        post: operations["staff_shuttle_vehicle_preset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/vehicles/{vehicle_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Vehicle */
+        patch: operations["staff_shuttle_patch_vehicle"];
         trace?: never;
     };
     "/api/staff/operators/{operator_id}/staffing": {
@@ -14969,6 +16890,43 @@ export interface paths {
         delete: operations["delete_assignment"];
         options?: never;
         head?: never;
+        /**
+         * Move Assignment
+         * @description Move an assignment to another day of the same booking (landr-5ndxl.2).
+         *
+         *     The new day needs a new answer: status goes back to accepted/proposed by
+         *     the person's automatic-acceptance switch and the old answer is cleared. The
+         *     performer is notified that the job moved. 409 ``assignment_exists`` when the
+         *     person already has that booking-day.
+         */
+        patch: operations["move_assignment"];
+        trace?: never;
+    };
+    "/api/staff/provider-assignments/{assignment_id}/respond": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Respond To Assignment
+         * @description Accept or decline a booking-day assignment (landr-5ndxl.2).
+         *
+         *     The caller is the person the job is for (``resources.user_id`` of the
+         *     assignment's provider) or an owner/admin answering for them. Re-answering is
+         *     allowed until the day: 409 ``assignment_in_past`` once ``assignment_date``
+         *     is before today in the operator's timezone. 404 on an unknown or removed
+         *     assignment. A decline (not a repeated one) alerts the operator's
+         *     owner/admin/staff by bell, push and email. Behind the staff-only feature key
+         *     ``performer_mode`` (403 ``feature_disabled``).
+         */
+        post: operations["respond_to_assignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -15441,6 +17399,21 @@ export interface components {
             rotate_weekly: boolean;
         };
         /**
+         * AddCarIn
+         * @description A vehicle OR an ad-hoc car, and always its driver.
+         */
+        AddCarIn: {
+            /** Adhoc Seats */
+            adhoc_seats?: number | null;
+            /**
+             * Driver Id
+             * Format: uuid
+             */
+            driver_id: string;
+            /** Vehicle Id */
+            vehicle_id?: string | null;
+        };
+        /**
          * AddonDayStock
          * @description One (day, companion add-on) stock verdict of
          *     GET /products/{id}/addons/stock (landr-a27k9.6).
@@ -15462,6 +17435,18 @@ export interface components {
             stock_remaining?: number | null;
             /** Unavailable Reason */
             unavailable_reason?: ("sold_out" | "unit_taken") | null;
+        };
+        /** AdjustIn */
+        AdjustIn: {
+            /** Delta */
+            delta: number;
+            /**
+             * Kind
+             * @default adjust
+             */
+            kind: string;
+            /** Reason */
+            reason: string;
         };
         /** AgentChannelTermsOut */
         AgentChannelTermsOut: {
@@ -16159,6 +18144,11 @@ export interface components {
         };
         /** ApproveIn */
         ApproveIn: {
+            /**
+             * Backup
+             * @description landr-ubxgn — the approver's final say on backing up PROD before this run's migrations; omitted keeps what the proposal asked for.
+             */
+            backup?: boolean | null;
             /** Notes */
             notes?: string | null;
         };
@@ -16199,12 +18189,41 @@ export interface components {
              * Format: date
              */
             assignment_date: string;
+            /**
+             * Force
+             * @description landr-5ndxl.3: owner/admin only. Assign a person who is out of service that day anyway (otherwise 409 provider_unavailable)
+             * @default false
+             */
+            force: boolean;
             /** Notes */
             notes?: string | null;
             /** Provider Id */
             provider_id: string;
             /** Provider Role Id */
             provider_role_id?: string | null;
+            /**
+             * Status
+             * @description landr-5ndxl.2: owner/admin only (pre-accept after a verbal yes). Omitted: accepted when the staff resource accepts jobs automatically, else proposed
+             */
+            status?: ("proposed" | "accepted") | null;
+        };
+        /** AssignmentMove */
+        AssignmentMove: {
+            /**
+             * Assignment Date
+             * Format: date
+             */
+            assignment_date: string;
+        };
+        /** AssignmentRespondIn */
+        AssignmentRespondIn: {
+            /** Note */
+            note?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "accepted" | "declined";
         };
         /** AuthMethodsOut */
         AuthMethodsOut: {
@@ -16343,6 +18362,11 @@ export interface components {
             status: string;
         } & {
             [key: string]: unknown;
+        };
+        /** BalanceIn */
+        BalanceIn: {
+            /** Code */
+            code: string;
         };
         /**
          * BankDetailsIn
@@ -16575,6 +18599,42 @@ export interface components {
              * @enum {string}
              */
             status: "ok" | "board_not_found" | "no_access" | "board_closed" | "member_not_found" | "not_configured" | "error";
+        };
+        /** BoardIn */
+        BoardIn: {
+            /** Card Code */
+            card_code?: string | null;
+            /** Card Id */
+            card_id?: string | null;
+            /**
+             * Settle Fees
+             * @default false
+             */
+            settle_fees: boolean;
+            /**
+             * Via
+             * @default cash
+             * @enum {string}
+             */
+            via: "cash" | "punch";
+        };
+        /**
+         * BoardItem
+         * @description One public-board item: a guided tour (its open dates are listed) or an
+         *     offer (teaser + booking link). List order is display order.
+         */
+        BoardItem: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "tour" | "offer";
+            /** Product Id */
+            product_id: string;
+            /** Teaser */
+            teaser?: {
+                [key: string]: string;
+            };
         };
         /**
          * BookingCalendarEvent
@@ -17636,6 +19696,11 @@ export interface components {
          * @enum {string}
          */
         CampaignScope: "booking" | "subscription" | "any";
+        /** CancelIn */
+        CancelIn: {
+            /** Reason */
+            reason?: string | null;
+        };
         /** CancelOperatorContact */
         CancelOperatorContact: {
             /** Email */
@@ -17720,6 +19785,111 @@ export interface components {
         CapabilityKey: {
             /** Key */
             key: string;
+        };
+        /** CarPatch */
+        CarPatch: {
+            /** Driver Provider Id */
+            driver_provider_id?: string | null;
+            /** Resource Id */
+            resource_id?: string | null;
+            /** Seat Cap */
+            seat_cap?: number | null;
+        };
+        /** CarSpec */
+        CarSpec: {
+            /** Driver Provider Id */
+            driver_provider_id?: string | null;
+            /** Resource Id */
+            resource_id?: string | null;
+            /** Seat Cap */
+            seat_cap: number;
+        };
+        /** CardCheckoutIn */
+        CardCheckoutIn: {
+            /** Cancel Url */
+            cancel_url: string;
+            /** Return Url */
+            return_url: string;
+        };
+        /** CardIn */
+        CardIn: {
+            /** Card Code */
+            card_code?: string | null;
+        };
+        /**
+         * CardName
+         * @description The operator's own word for the ride card in one language (singular, plural).
+         */
+        CardName: {
+            /** One */
+            one: string;
+            /** Other */
+            other: string;
+        };
+        /**
+         * CardNameForms
+         * @description One language's wording of the ride card, singular and plural.
+         */
+        CardNameForms: {
+            /** One */
+            one: string;
+            /** Other */
+            other: string;
+        };
+        /** CardOrderIn */
+        CardOrderIn: {
+            /** Cancel Url */
+            cancel_url?: string | null;
+            /**
+             * Pay
+             * @enum {string}
+             */
+            pay: "online" | "cash";
+            /** Return Url */
+            return_url?: string | null;
+            /**
+             * Type Id
+             * Format: uuid
+             */
+            type_id: string;
+        };
+        /** CardTypeIn */
+        CardTypeIn: {
+            /** Label */
+            label: string;
+            /** Price Cents */
+            price_cents: number;
+            /**
+             * Reward Cents
+             * @default 500
+             */
+            reward_cents: number;
+            /** Reward Enabled */
+            reward_enabled?: boolean | null;
+            /** Rides */
+            rides: number;
+            /**
+             * Sort
+             * @default 0
+             */
+            sort: number;
+        };
+        /** CardTypePatch */
+        CardTypePatch: {
+            /** Active */
+            active?: boolean | null;
+            /** Label */
+            label?: string | null;
+            /** Price Cents */
+            price_cents?: number | null;
+            /** Reward Cents */
+            reward_cents?: number | null;
+            /** Reward Enabled */
+            reward_enabled?: boolean | null;
+            /** Rides */
+            rides?: number | null;
+            /** Sort */
+            sort?: number | null;
         };
         /**
          * CatalogueAddon
@@ -18228,6 +20398,20 @@ export interface components {
             /** Items */
             items: components["schemas"]["ChecklistTemplateItem"][];
         };
+        /** CollectCardIn */
+        CollectCardIn: {
+            /**
+             * Card Id
+             * Format: uuid
+             */
+            card_id: string;
+            /**
+             * Via
+             * @default cash
+             * @enum {string}
+             */
+            via: "cash" | "card_terminal";
+        };
         /** ColorIn */
         ColorIn: {
             /**
@@ -18393,6 +20577,19 @@ export interface components {
             payment_link_pending: boolean;
             /** Stage Since */
             stage_since?: string | null;
+        };
+        /**
+         * ContractOffer
+         * @description Offer terms (PUT contract-terms). No ``contract_start`` and no rates: the
+         *     signed start is set by Landr staff in the contract panel (ADR 0008).
+         */
+        ContractOffer: {
+            /** Base Fee Monthly */
+            base_fee_monthly?: number | string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Pause Fee Monthly */
+            pause_fee_monthly?: number | string | null;
         };
         /** ContractOut */
         ContractOut: {
@@ -18928,6 +21125,17 @@ export interface components {
             /** Target Total */
             target_total: string | null;
         };
+        /**
+         * Customer
+         * @description The commercial side of a new customer; Landr staff only.
+         */
+        Customer: {
+            contract?: components["schemas"]["ContractOffer"] | null;
+            /** Plan */
+            plan?: string | null;
+            /** Source */
+            source?: string | null;
+        };
         /** CustomerDetailsFormIn */
         CustomerDetailsFormIn: {
             /** Answers */
@@ -19219,6 +21427,12 @@ export interface components {
             retrieve_note?: string | null;
             /** Retrieve State */
             retrieve_state?: string | null;
+            /**
+             * Scope
+             * @default own
+             * @enum {string}
+             */
+            scope: "own" | "team";
             /** Semantic State */
             semantic_state?: string | null;
             /** Service Role */
@@ -19490,6 +21704,57 @@ export interface components {
              */
             proposal_id: string;
         };
+        /** Departure */
+        Departure: {
+            /** Alt Destination */
+            alt_destination?: string | null;
+            /** Destination */
+            destination: string;
+            /** Min Riders */
+            min_riders?: number | null;
+            /** Time */
+            time: string;
+            /**
+             * Time Tbc
+             * @default false
+             */
+            time_tbc: boolean;
+        };
+        /** DeparturePatch */
+        DeparturePatch: {
+            /** Alt Destination Id */
+            alt_destination_id?: string | null;
+            /** Delay Minutes */
+            delay_minutes?: number | null;
+            /** Departs At */
+            departs_at?: string | null;
+            /** Destination Id */
+            destination_id?: string | null;
+            /** Final Destination Id */
+            final_destination_id?: string | null;
+            /** Min Riders */
+            min_riders?: number | null;
+            /** Time Tbc */
+            time_tbc?: boolean | null;
+        };
+        /** DepartureSpec */
+        DepartureSpec: {
+            /** Alt Destination Id */
+            alt_destination_id?: string | null;
+            /** Cars */
+            cars?: components["schemas"]["CarSpec"][] | null;
+            /** Departs At */
+            departs_at: string;
+            /** Destination Id */
+            destination_id: string;
+            /** Min Riders */
+            min_riders?: number | null;
+            /**
+             * Time Tbc
+             * @default false
+             */
+            time_tbc: boolean;
+        };
         /**
          * DerivedCut
          * @description A cut point a rule or a price adds on top of the operator's ``range_cuts``
@@ -19537,6 +21802,50 @@ export interface components {
             };
         };
         /**
+         * Destination
+         * @description A shuttle take-off with its fare; exactly one is the ``base`` (ride-card fare).
+         */
+        Destination: {
+            /** Altitude M */
+            altitude_m?: number | null;
+            /**
+             * Base
+             * @default false
+             */
+            base: boolean;
+            /** Fare */
+            fare: number | string;
+            /** Name */
+            name: string;
+            /** Source */
+            source?: string | null;
+        };
+        /** DestinationIn */
+        DestinationIn: {
+            /** Fare Cents */
+            fare_cents: number;
+            /** Name */
+            name: string;
+            /**
+             * Sort Order
+             * @default 0
+             */
+            sort_order: number;
+        };
+        /** DestinationPatch */
+        DestinationPatch: {
+            /** Active */
+            active?: boolean | null;
+            /** Fare Cents */
+            fare_cents?: number | null;
+            /** Is Base */
+            is_base?: true | null;
+            /** Name */
+            name?: string | null;
+            /** Sort Order */
+            sort_order?: number | null;
+        };
+        /**
          * DetailsFormAnswers
          * @description Answers of one form, in the shape PUT takes: booking-scope ``answers``
          *     plus ``people`` keyed by booking_participant_id.
@@ -19575,21 +21884,38 @@ export interface components {
         };
         /**
          * DetailsProductForms
-         * @description The custom forms of one product line. ``modules`` are the product
-         *     flow's ``custom_form`` modules in the exact shape of
+         * @description The custom forms of one product line. ``steps`` are the product
+         *     flow's ``custom_form`` steps in the exact shape of
          *     ``GET /api/public/operators/{token}/products/{id}/flow`` (form key /
          *     version / name / ordered fields with visibility_rule, scope ...).
          */
         DetailsProductForms: {
-            /** Modules */
-            modules?: components["schemas"]["FlowModuleDef"][];
+            /**
+             * Modules
+             * @deprecated
+             */
+            modules?: components["schemas"]["FlowStepDef"][];
             /** Product Id */
             product_id: string;
             /** Product Name */
             product_name: string;
+            /** Steps */
+            steps?: components["schemas"]["FlowStepDef"][];
         };
         /** DevToStagingIn */
         DevToStagingIn: {
+            /**
+             * Backup
+             * @description landr-ubxgn — back up a database before a hop. Plain dev→staging: the STAGING database before this run's migrations. express=true: the PROD database right before the relayed staging→main hop (the staging hop backs up staging only with backup_staging). A failed backup fails that hop with failure_reason='backup_failed'; nothing is migrated or merged for it.
+             * @default false
+             */
+            backup: boolean;
+            /**
+             * Backup Staging
+             * @description landr-ubxgn — express=true only: also back up STAGING before the chain's dev→staging hop. Ignored without express (use backup).
+             * @default false
+             */
+            backup_staging: boolean;
             /**
              * Express
              * @description landr-cn46a.6 — express 'Ship to prod': after the merges, wait for the staging deploys + staging health + schema gate, then have staging create AND approve staging→main on the caller's behalf. Release approvers only.
@@ -19667,6 +21993,11 @@ export interface components {
              * @description Registered in our InterNetX registrar portfolio, independent of nameservers (True/False; None if unknown or creds unset).
              */
             registered_with_us?: boolean | null;
+        };
+        /** DriverIn */
+        DriverIn: {
+            /** Driver Provider Id */
+            driver_provider_id?: string | null;
         };
         /**
          * EligibilityReasonParams
@@ -20649,20 +22980,6 @@ export interface components {
             value_type: "number" | "integer" | "text" | "choice";
         };
         /**
-         * FlowModuleDef
-         * @description One module from the public_get_product_flow RPC. Mirrors the
-         *     widget's ``FlowModuleDef`` TypeScript interface.
-         */
-        FlowModuleDef: {
-            form?: components["schemas"]["FlowFormDef"] | null;
-            /** Kind */
-            kind: string;
-            /** Position */
-            position: number;
-        } & {
-            [key: string]: unknown;
-        };
-        /**
          * FlowRange
          * @description One range of an attribute collected as ``ranges`` (landr-zcb24.6): ``min`` is
          *     stored when the guest picks it, ``max`` is the EXCLUSIVE upper edge (the next
@@ -20675,6 +22992,20 @@ export interface components {
             max?: number | null;
             /** Min */
             min: number;
+        };
+        /**
+         * FlowStepDef
+         * @description One Booking step from the public_get_product_flow RPC. Mirrors the
+         *     widget's ``FlowStepDef`` TypeScript interface.
+         */
+        FlowStepDef: {
+            form?: components["schemas"]["FlowFormDef"] | null;
+            /** Kind */
+            kind: string;
+            /** Position */
+            position: number;
+        } & {
+            [key: string]: unknown;
         };
         /** ForecastItem */
         ForecastItem: {
@@ -21678,6 +24009,11 @@ export interface components {
             /** Provider */
             provider?: string | null;
         };
+        /** IntakeSessionIn */
+        IntakeSessionIn: {
+            /** Locale */
+            locale?: ("de" | "en") | null;
+        };
         /** IntegrationCredentialsListOut */
         IntegrationCredentialsListOut: {
             /** Items */
@@ -22130,6 +24466,48 @@ export interface components {
             /** Updated At */
             updated_at: string;
         };
+        /** LinkPartnerIn */
+        LinkPartnerIn: {
+            /** Contact */
+            contact?: string | null;
+            /** Group Id */
+            group_id?: string | null;
+            /** Name */
+            name: string;
+        };
+        /** LinkPartnerOut */
+        LinkPartnerOut: {
+            /** Contact */
+            contact: string | null;
+            /** Contract Id */
+            contract_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Group Id */
+            group_id: string | null;
+            /** Group Name */
+            group_name: string | null;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Paused */
+            paused: boolean;
+            /** Referral Url */
+            referral_url: string | null;
+        };
+        /** LinkPartnerPatch */
+        LinkPartnerPatch: {
+            /** Contact */
+            contact?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Paused */
+            paused?: boolean | null;
+        };
         /** LinkSetIn */
         LinkSetIn: {
             /** Linked Resource Ids */
@@ -22212,6 +24590,16 @@ export interface components {
             /** Sort Order */
             sort_order?: number | null;
         };
+        /** LoginIn */
+        LoginIn: {
+            /** Email */
+            email: string;
+            /**
+             * Locale
+             * @default en
+             */
+            locale: string;
+        };
         /**
          * MachineDecideResult
          * @description `GET|POST .../{machine_token}/decide/{yes|no}` 200 body.
@@ -22273,6 +24661,8 @@ export interface components {
             provider_id: string;
             /** Role Code */
             role_code?: string | null;
+            /** Status */
+            status?: string | null;
         };
         /**
          * ManifestUnit
@@ -22380,6 +24770,20 @@ export interface components {
             skipped_done: string[];
             /** Skipped Not Found */
             skipped_not_found: string[];
+        };
+        /** MePatch */
+        MePatch: {
+            /** Display Name */
+            display_name: string;
+        };
+        /** MeetingPoint */
+        MeetingPoint: {
+            /** Emoji */
+            emoji?: string | null;
+            /** Location Id */
+            location_id: string;
+            /** Offset Minutes */
+            offset_minutes: number;
         };
         /**
          * MeetingPointBlock
@@ -22517,6 +24921,55 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** ModuleListOut */
+        ModuleListOut: {
+            /** Can Switch */
+            can_switch: boolean;
+            /** Modules */
+            modules: components["schemas"]["ModuleOut"][];
+            /** Operator Id */
+            operator_id: string;
+        };
+        /** ModuleOut */
+        ModuleOut: {
+            /** Description */
+            description?: string | null;
+            /** Key */
+            key: string;
+            /** Kinds */
+            kinds: string[];
+            /** Live Items */
+            live_items: number;
+            /** Name */
+            name: string;
+            /** Power Ups */
+            power_ups: string[];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "on" | "off" | "available" | "locked";
+            /** Switched On */
+            switched_on: boolean;
+            /** Unlocked By */
+            unlocked_by?: string | null;
+        };
+        /** ModuleSwitchIn */
+        ModuleSwitchIn: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** ModuleSwitchOut */
+        ModuleSwitchOut: {
+            /** Enabled */
+            enabled: boolean;
+            /** Key */
+            key: string;
+            /** Live Items */
+            live_items: number;
+            /** Switched */
+            switched: string[];
+        };
         /**
          * MultiDaySavingsOut
          * @description Congrats-card payload (landr-nva1a.1): ``days`` = longest
@@ -22541,6 +24994,101 @@ export interface components {
             /** Contract Id */
             contract_id: string;
             effective: components["schemas"]["AgentEffectiveTermsOut"];
+        };
+        /** MyAssignmentOut */
+        MyAssignmentOut: {
+            /** Assignment Date */
+            assignment_date: string;
+            /** Assignment Id */
+            assignment_id: string;
+            /**
+             * Auto Accept
+             * @default true
+             */
+            auto_accept: boolean;
+            /** Booking Id */
+            booking_id: string;
+            /** Booking Ref */
+            booking_ref: string;
+            /** First Pickup Time */
+            first_pickup_time?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Participant Count
+             * @default 0
+             */
+            participant_count: number;
+            /** Product Name */
+            product_name?: string | null;
+            /** Responded At */
+            responded_at?: string | null;
+            /** Role Code */
+            role_code?: string | null;
+            /** Role Label */
+            role_label?: string | null;
+            /**
+             * Status
+             * @default accepted
+             * @enum {string}
+             */
+            status: "proposed" | "accepted" | "declined";
+        };
+        /** MyEarningLine */
+        MyEarningLine: {
+            /** Amount */
+            amount: string;
+            /** Currency */
+            currency: string;
+            /** Days */
+            days: string[];
+            /** Id */
+            id: string;
+            /** Minus Lines */
+            minus_lines: components["schemas"]["MyEarningMinusLine"][];
+            /** Paid At */
+            paid_at: string | null;
+            /** Payout Month */
+            payout_month: string | null;
+            /** Reference */
+            reference: string;
+            /** Role */
+            role: string | null;
+            /** Status */
+            status: string;
+        };
+        /** MyEarningMinusLine */
+        MyEarningMinusLine: {
+            /** Amount */
+            amount: string;
+            /** Currency */
+            currency: string;
+            /** Id */
+            id: string;
+            /** Paid At */
+            paid_at: string | null;
+            /** Settled */
+            settled: boolean;
+        };
+        /** MyEarningTotal */
+        MyEarningTotal: {
+            /** Currency */
+            currency: string;
+            /** Earned */
+            earned: string;
+            /** Minus Open */
+            minus_open: string;
+            /** Paid */
+            paid: string;
+            /** Payable */
+            payable: string;
+        };
+        /** MyEarningsOut */
+        MyEarningsOut: {
+            /** Rows */
+            rows: components["schemas"]["MyEarningLine"][];
+            /** Totals */
+            totals: components["schemas"]["MyEarningTotal"][];
         };
         /** MyLanguageIn */
         MyLanguageIn: {
@@ -22577,6 +25125,22 @@ export interface components {
             /** Urgency */
             urgency?: ("standard" | "emergency" | "medical_police") | null;
         };
+        /** MyUnavailabilityIn */
+        MyUnavailabilityIn: {
+            /**
+             * End Date
+             * Format: date
+             * @description inclusive
+             */
+            end_date: string;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+        };
         /** MyUnitRequestIn */
         MyUnitRequestIn: {
             /** Note */
@@ -22589,6 +25153,13 @@ export interface components {
          * @enum {string}
          */
         Need: "pickup_locations" | "staff_scheduling" | "resources_equipment" | "partners_hotels" | "multiple_languages" | "payments_online" | "invoicing" | "other";
+        /** NeedsYouIn */
+        NeedsYouIn: {
+            /** At */
+            at?: string | null;
+            /** Count */
+            count: number;
+        };
         /** NewContact */
         NewContact: {
             /** First Name */
@@ -22624,14 +25195,6 @@ export interface components {
             /** Waiting For */
             waiting_for?: ("customer" | "hotel") | null;
         };
-        /** NoShowIn */
-        NoShowIn: {
-            /**
-             * Charge Cancellation Fee
-             * @default false
-             */
-            charge_cancellation_fee: boolean;
-        };
         /** NoShowOut */
         NoShowOut: {
             /** Booking Id */
@@ -22642,6 +25205,11 @@ export interface components {
             new_stage_code: string;
             /** Previous Stage Code */
             previous_stage_code: string | null;
+        };
+        /** NoteIn */
+        NoteIn: {
+            /** Note */
+            note?: string | null;
         };
         /**
          * NotifyMentionsIn
@@ -23423,6 +25991,119 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** OnSiteAddonOut */
+        OnSiteAddonOut: {
+            /** Max Qty */
+            max_qty?: number | null;
+            /** Name */
+            name: string;
+            /**
+             * On Booking
+             * @default 0
+             */
+            on_booking: number;
+            /** Paid To Performer */
+            paid_to_performer: boolean;
+            /** Product Id */
+            product_id: string;
+            /** Unit Price */
+            unit_price: string;
+        };
+        /** OnSiteLineIn */
+        OnSiteLineIn: {
+            /** Client Request Key */
+            client_request_key: string;
+            /** Note */
+            note?: string | null;
+            /** Product Id */
+            product_id: string;
+            /**
+             * Quantity
+             * @default 1
+             */
+            quantity: number;
+            /** Selected Days */
+            selected_days?: string[] | null;
+        };
+        /** OnSiteLineOut */
+        OnSiteLineOut: {
+            /** Amount To Collect */
+            amount_to_collect: string;
+            /** Booking Id */
+            booking_id: string;
+            /** Booking Product Id */
+            booking_product_id: string;
+            /** Currency */
+            currency: string;
+            /** Line Gross */
+            line_gross: string;
+            /** Paid To Performer */
+            paid_to_performer: boolean;
+            /** Product Id */
+            product_id: string;
+            /** Quantity */
+            quantity: number;
+            /**
+             * Replayed
+             * @default false
+             */
+            replayed: boolean;
+        };
+        /** OnSitePaymentIn */
+        OnSitePaymentIn: {
+            /** Amount */
+            amount?: number | string | null;
+            /** Client Request Key */
+            client_request_key: string;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "cash" | "bank_transfer" | "other";
+            /** Note */
+            note?: string | null;
+        };
+        /** OnSitePaymentOut */
+        OnSitePaymentOut: {
+            /** Amount */
+            amount: string;
+            /** Amount To Collect */
+            amount_to_collect: string;
+            /** Booking Id */
+            booking_id: string;
+            /** Currency */
+            currency: string;
+            /** Method */
+            method: string;
+            /** Payment Id */
+            payment_id: string;
+            /** Receipt Sent */
+            receipt_sent: boolean;
+            /**
+             * Replayed
+             * @default false
+             */
+            replayed: boolean;
+        };
+        /** OnSiteSummaryOut */
+        OnSiteSummaryOut: {
+            /** Addons */
+            addons?: components["schemas"]["OnSiteAddonOut"][];
+            /** Addons Blocked Reason */
+            addons_blocked_reason?: string | null;
+            /** Amount To Collect */
+            amount_to_collect: string;
+            /** Booking Id */
+            booking_id: string;
+            /** Booking Ref */
+            booking_ref: string;
+            /** Can Collect */
+            can_collect: boolean;
+            /** Currency */
+            currency: string;
+            /** Participant Count */
+            participant_count: number;
+        };
         /** OnboardingCallConfig */
         OnboardingCallConfig: {
             /**
@@ -23446,6 +26127,36 @@ export interface components {
             product_slug?: string | null;
             /** Widget Token */
             widget_token?: string | null;
+        };
+        /**
+         * OperatorDetails
+         * @description Company profile fields (PATCH operator). Only set fields are applied.
+         */
+        OperatorDetails: {
+            /** Country */
+            country?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Logo */
+            logo?: string | null;
+            /** Logo Url */
+            logo_url?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Registration */
+            registration?: string | null;
+            /** Short Description */
+            short_description?: string | null;
+            /** Source */
+            source?: string | null;
+            /** Timezone */
+            timezone?: string | null;
+            /** Website */
+            website?: string | null;
         };
         /** OperatorLinkCalendarOut */
         OperatorLinkCalendarOut: {
@@ -24141,6 +26852,11 @@ export interface components {
              * @default []
              */
             missing_kinds: string[];
+            /**
+             * Modules
+             * @default []
+             */
+            modules: string[];
             /** Onboarding Preset Key */
             onboarding_preset_key: string | null;
             /** Pitch */
@@ -24161,6 +26877,8 @@ export interface components {
              * @default []
              */
             product_kinds: string[];
+            /** Recommended Plan */
+            recommended_plan?: string | null;
             /**
              * Sellable
              * @default true
@@ -24200,6 +26918,11 @@ export interface components {
             tokens: components["schemas"]["UsageTokens"];
             /** Turns */
             turns: number;
+        };
+        /** OwnerIn */
+        OwnerIn: {
+            /** User Id */
+            user_id: string | null;
         };
         /** PackagePriceIn */
         PackagePriceIn: {
@@ -24596,9 +27319,9 @@ export interface components {
             period: string;
             /**
              * Recipient Kind
-             * @constant
+             * @enum {string}
              */
-            recipient_kind: "agent";
+            recipient_kind: "agent" | "provider";
             /**
              * Recipient User Id
              * Format: uuid
@@ -24679,6 +27402,33 @@ export interface components {
             reason: string;
             /** Sync Log Id */
             sync_log_id: string;
+        };
+        /**
+         * Person
+         * @description A team member: invited by email; ``driver`` makes them a shuttle driver.
+         */
+        Person: {
+            /**
+             * Driver
+             * @default false
+             */
+            driver: boolean;
+            /** Email */
+            email?: string | null;
+            /** Name */
+            name: string;
+            /** Note */
+            note?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /**
+             * Role
+             * @default staff
+             * @enum {string}
+             */
+            role: "owner" | "admin" | "staff" | "field";
+            /** Source */
+            source?: string | null;
         };
         /**
          * PersonalCapHold
@@ -24816,6 +27566,26 @@ export interface components {
             /** Hero Url */
             hero_url?: string | null;
         };
+        /**
+         * Place
+         * @description A location resource: meeting point, take-off, landing, shop.
+         */
+        Place: {
+            /** Detail */
+            detail?: string | null;
+            /** Key */
+            key: string;
+            /** Lat */
+            lat?: number | null;
+            /** Lng */
+            lng?: number | null;
+            /** Map Url */
+            map_url?: string | null;
+            /** Name */
+            name: string;
+            /** Source */
+            source?: string | null;
+        };
         /** PlanChangeIn */
         PlanChangeIn: {
             /**
@@ -24934,6 +27704,11 @@ export interface components {
         PowerUpOut: {
             /** Description */
             description?: string | null;
+            /**
+             * Enhances
+             * @default []
+             */
+            enhances: string[];
             /** Key */
             key: string;
             live_items?: components["schemas"]["PowerUpLiveItems"] | null;
@@ -24981,6 +27756,14 @@ export interface components {
              * @default []
              */
             plan_locked: string[];
+        };
+        /** PresetIn */
+        PresetIn: {
+            /**
+             * Preset
+             * @enum {string}
+             */
+            preset: "8+5" | "only_8" | "only_5";
         };
         /**
          * PresetOut
@@ -25825,6 +28608,88 @@ export interface components {
             title: string;
         };
         /**
+         * Product
+         * @description A bookable product (kind ``service``) or an add-on (``addon_only``).
+         *
+         *     Field meanings follow ``ProductIn`` (app/routers/staff_products.py):
+         *
+         *     * ``time_shape`` ``single_date`` = one day, ``fixed_window`` = set dates
+         *       (``windows``), ``days_range`` = several days the guest picks;
+         *     * ``booking_mode`` ``on_request`` = the operator confirms each request,
+         *       ``scheduled`` = only dates/slots that exist are bookable;
+         *     * ``times`` = daily start times (``daily_start_times``);
+         *     * ``price`` per ``price_unit`` (``guest`` = per person, ``booking`` = flat).
+         */
+        Product: {
+            /**
+             * Addon Only
+             * @default false
+             */
+            addon_only: boolean;
+            /** Addons */
+            addons?: string[];
+            /**
+             * Booking Mode
+             * @default on_request
+             * @enum {string}
+             */
+            booking_mode: "scheduled" | "on_request";
+            /** Cancellation Hours */
+            cancellation_hours?: number | null;
+            /** Daily Capacity */
+            daily_capacity?: number | null;
+            /** Description */
+            description?: string | null;
+            /** Duration Minutes */
+            duration_minutes?: number | null;
+            /** Group */
+            group?: string | null;
+            /** Images */
+            images?: string[];
+            /** Key */
+            key: string;
+            /** Max Party Size */
+            max_party_size?: number | null;
+            /** Meeting Place */
+            meeting_place?: string | null;
+            /** Min People */
+            min_people?: number | null;
+            /** Name */
+            name: string;
+            /** Price */
+            price: number | string;
+            /**
+             * Price Unit
+             * @default guest
+             * @enum {string}
+             */
+            price_unit: "guest" | "booking";
+            /**
+             * Publicly Listed
+             * @default true
+             */
+            publicly_listed: boolean;
+            /** Short Description */
+            short_description?: string | null;
+            /** Slot Capacity */
+            slot_capacity?: number | null;
+            /** Source */
+            source?: string | null;
+            /**
+             * Time Shape
+             * @default single_date
+             * @enum {string}
+             */
+            time_shape: "single_date" | "days_range" | "fixed_window";
+            /** Times */
+            times?: string[];
+            /** Windows */
+            windows?: [
+                string,
+                string
+            ][];
+        };
+        /**
          * ProductAddon
          * @description One row returned by the offered_addons_for_parent RPC (landr-cip6 /
          *     epic landr-ie8g; offers only since landr-tm48v.25). Mirrors the widget's ``ProductAddon`` TypeScript
@@ -26072,8 +28937,10 @@ export interface components {
          * ProductFlowResponse
          * @description Response of GET …/products/{id}/flow. Mirrors the widget's
          *     ``ProductFlowResponse`` TypeScript interface (src/api/flowTypes.ts).
-         *     ``modules`` is null for products with no configured flow (legacy
-         *     shape) or list of modules otherwise.
+         *     ``steps`` is null for products with no configured flow (legacy
+         *     shape) or the list of Booking steps otherwise. ``modules`` is the same
+         *     list under its former name, kept for ONE promotion so a widget deployed
+         *     before the API keeps working (landr-rqzoa.2 removes it).
          */
         ProductFlowResponse: {
             /** Age Bands */
@@ -26091,10 +28958,27 @@ export interface components {
             eligible?: boolean | null;
             /** Guest Attributes */
             guest_attributes?: components["schemas"]["FlowGuestAttribute"][];
-            /** Modules */
-            modules?: components["schemas"]["FlowModuleDef"][] | null;
+            /**
+             * Modules
+             * @deprecated
+             * @description Deprecated alias of ``steps`` (removed in landr-rqzoa.2).
+             */
+            modules?: components["schemas"]["FlowStepDef"][] | null;
+            /** Steps */
+            steps?: components["schemas"]["FlowStepDef"][] | null;
         } & {
             [key: string]: unknown;
+        };
+        /** ProductGroup */
+        ProductGroup: {
+            /** Image */
+            image?: string | null;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Source */
+            source?: string | null;
         };
         /** ProductGroupIn */
         ProductGroupIn: {
@@ -26306,6 +29190,8 @@ export interface components {
             max_party_size?: number | null;
             /** Min Nights */
             min_nights?: number | null;
+            /** Module Key */
+            module_key?: string | null;
             /** Name */
             name: string;
             /** Name Localized */
@@ -26415,6 +29301,16 @@ export interface components {
             selected_days?: string[] | null;
             /** Slot Start Time */
             slot_start_time?: string | null;
+        };
+        /** ProductLocationsIn */
+        ProductLocationsIn: {
+            /** Location Ids */
+            location_ids?: string[];
+        };
+        /** ProductLocationsOut */
+        ProductLocationsOut: {
+            /** Location Ids */
+            location_ids: string[];
         };
         /**
          * ProductOffer
@@ -26560,6 +29456,8 @@ export interface components {
             max_party_size?: number | null;
             /** Min Nights */
             min_nights?: number | null;
+            /** Module Key */
+            module_key?: string | null;
             /** Name */
             name?: string | null;
             /** Name Localized */
@@ -26776,6 +29674,12 @@ export interface components {
         };
         /** ProposeIn */
         ProposeIn: {
+            /**
+             * Backup
+             * @description landr-ubxgn — back up the TARGET tier's database before this hop's migrations (the dashboard ticks it by default for staging→prod and the express chain, not for dev→staging). A failed backup fails the run with failure_reason='backup_failed' and nothing is migrated or merged.
+             * @default false
+             */
+            backup: boolean;
             /**
              * Force Without Api
              * @default false
@@ -27040,6 +29944,14 @@ export interface components {
             voucher_code?: string | null;
             /** Widget Token */
             widget_token: string;
+        };
+        /** PublishIn */
+        PublishIn: {
+            /**
+             * Published
+             * @default true
+             */
+            published: boolean;
         };
         /** PublishSiteWarningRequest */
         PublishSiteWarningRequest: {
@@ -27747,6 +30659,11 @@ export interface components {
             attributes?: {
                 [key: string]: unknown;
             };
+            /**
+             * Auto Accept Assignments
+             * @description landr-5ndxl.2: staff resource accepts new booking-day assignments automatically (omitted = true); false = proposed, the performer answers
+             */
+            auto_accept_assignments?: boolean | null;
             /** Capacity */
             capacity?: number | null;
             /** Capacity Min */
@@ -27837,6 +30754,11 @@ export interface components {
             attributes: {
                 [key: string]: unknown;
             };
+            /**
+             * Auto Accept Assignments
+             * @default true
+             */
+            auto_accept_assignments: boolean;
             /** Capacity */
             capacity?: number | null;
             /** Capacity Min */
@@ -27923,6 +30845,11 @@ export interface components {
             type_code?: string | null;
             /** Type Label */
             type_label?: string | null;
+            /**
+             * Unavailable On
+             * @description landr-5ndxl.3: only with ?on=YYYY-MM-DD — true when the resource is out of service that day (out_of_service row, or outside its in_service seasons)
+             */
+            unavailable_on?: boolean | null;
             /** Updated At */
             updated_at: string;
         };
@@ -27940,6 +30867,8 @@ export interface components {
             attributes?: {
                 [key: string]: unknown;
             } | null;
+            /** Auto Accept Assignments */
+            auto_accept_assignments?: boolean | null;
             /** Capacity */
             capacity?: number | null;
             /** Capacity Min */
@@ -28448,6 +31377,19 @@ export interface components {
              */
             proposal_id: string;
         };
+        /** RideCard */
+        RideCard: {
+            /** Label */
+            label: string;
+            /** Price */
+            price: number | string;
+            /** Rides */
+            rides: number;
+            /** Source */
+            source?: string | null;
+            /** Valid Until */
+            valid_until?: string | null;
+        };
         /** RoleCapabilityLevel */
         RoleCapabilityLevel: {
             /**
@@ -28818,6 +31760,29 @@ export interface components {
             scope: "activity_day" | "booking" | "operator";
         };
         /**
+         * Season
+         * @description The shuttle season. Board tours are closed by default and switched on per
+         *     day in evening planning (landr-vj5vc); ``open_tour_days`` opens every season
+         *     day (from today) of every board tour at once instead (landr-50qbz.6).
+         */
+        Season: {
+            /**
+             * From
+             * Format: date
+             */
+            from: string;
+            /**
+             * Open Tour Days
+             * @default false
+             */
+            open_tour_days: boolean;
+            /**
+             * To
+             * Format: date
+             */
+            to: string;
+        };
+        /**
          * SeasonIn
          * @description ``PUT /resource-types/{id}/season`` — the Schedule tab's "Set season"
          *     bulk action: one ``in_service`` range for every active resource of the
@@ -28964,6 +31929,17 @@ export interface components {
         SecondLanguageCopyIn: {
             /** Target Product Ids */
             target_product_ids: string[];
+        };
+        /** SellIn */
+        SellIn: {
+            /** Card Type Id */
+            card_type_id: string;
+            /** Holder Name */
+            holder_name: string;
+            /** Owner User Id */
+            owner_user_id?: string | null;
+            /** Recommender Code */
+            recommender_code?: string | null;
         };
         /**
          * SendConfirmationBody
@@ -29124,6 +32100,50 @@ export interface components {
             /** Warning */
             warning?: string | null;
         };
+        /** SettingsPut */
+        SettingsPut: {
+            /** Allow Adhoc Cars */
+            allow_adhoc_cars?: boolean | null;
+            /** Board Enabled */
+            board_enabled?: boolean | null;
+            /** Board Items */
+            board_items?: components["schemas"]["BoardItem"][] | null;
+            /** Card Name */
+            card_name?: {
+                [key: string]: components["schemas"]["CardNameForms"];
+            } | null;
+            /** Contact Text */
+            contact_text?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Days Ahead */
+            days_ahead?: number | null;
+            /** Driver Whatsapp Text */
+            driver_whatsapp_text?: boolean | null;
+            /** Footer Text */
+            footer_text?: string | null;
+            /** Late Cancel Minutes */
+            late_cancel_minutes?: number | null;
+            /** Late Signup Minutes */
+            late_signup_minutes?: number | null;
+            /** Live Day Layout */
+            live_day_layout?: ("sections" | "tabs" | "folded") | null;
+            /** Meeting Points */
+            meeting_points?: components["schemas"]["MeetingPoint"][] | null;
+            /** Min Riders */
+            min_riders?: number | null;
+            /** Name Display */
+            name_display?: ("first_initial" | "first_name" | "seats_only") | null;
+            /** Seats Per Car */
+            seats_per_car?: number | null;
+            share_texts?: components["schemas"]["ShareTexts"] | null;
+            /** Template */
+            template?: components["schemas"]["DepartureSpec"][] | null;
+            /** Welcome Text */
+            welcome_text?: {
+                [key: string]: string;
+            } | null;
+        };
         /** SetupBody */
         SetupBody: {
             /**
@@ -29142,6 +32162,47 @@ export interface components {
              */
             sending_domain: string;
         };
+        /** SetupSpec */
+        SetupSpec: {
+            customer?: components["schemas"]["Customer"] | null;
+            /** Open Questions */
+            open_questions?: string[];
+            operator?: components["schemas"]["OperatorDetails"] | null;
+            /** People */
+            people?: components["schemas"]["Person"][];
+            /** Places */
+            places?: components["schemas"]["Place"][];
+            /** Product Groups */
+            product_groups?: components["schemas"]["ProductGroup"][];
+            /** Products */
+            products?: components["schemas"]["Product"][];
+            shuttle?: components["schemas"]["Shuttle"] | null;
+            /**
+             * Version
+             * @default 1
+             * @constant
+             */
+            version: 1;
+        };
+        /** SetupSpecApplyIn */
+        SetupSpecApplyIn: {
+            /** Expected Plan Hash */
+            expected_plan_hash?: string | null;
+            /**
+             * Remove Template Samples
+             * @default false
+             */
+            remove_template_samples: boolean;
+            /** Sections */
+            sections?: ("operator" | "customer" | "places" | "people" | "product_groups" | "products" | "shuttle")[] | null;
+            spec: components["schemas"]["SetupSpec"];
+        };
+        /** SetupSpecPlanIn */
+        SetupSpecPlanIn: {
+            /** Sections */
+            sections?: ("operator" | "customer" | "places" | "people" | "product_groups" | "products" | "shuttle")[] | null;
+            spec: components["schemas"]["SetupSpec"];
+        };
         /** ShareMessage */
         ShareMessage: {
             /** Message */
@@ -29150,6 +32211,17 @@ export interface components {
             url?: string | null;
             /** Whatsapp Url */
             whatsapp_url: string | null;
+        };
+        /** ShareTexts */
+        ShareTexts: {
+            /** Greeting */
+            greeting?: {
+                [key: string]: string;
+            } | null;
+            /** Group */
+            group?: {
+                [key: string]: string;
+            } | null;
         };
         /** SharedCalendarIn */
         SharedCalendarIn: {
@@ -29179,6 +32251,86 @@ export interface components {
         ShortLinkResolveOut: {
             /** Query */
             query: string;
+        };
+        /**
+         * Shuttle
+         * @description Shuttle mode (``SettingsPut`` + destinations + ride-card types).
+         */
+        Shuttle: {
+            /** Board Items */
+            board_items?: string[];
+            /** Card Name */
+            card_name?: {
+                [key: string]: components["schemas"]["CardName"];
+            } | null;
+            /** Contact Text */
+            contact_text?: string | null;
+            /** Day Template */
+            day_template?: components["schemas"]["Departure"][];
+            /** Destinations */
+            destinations?: components["schemas"]["Destination"][];
+            /** Footer Text */
+            footer_text?: string | null;
+            /** Late Cancel Minutes */
+            late_cancel_minutes?: number | null;
+            /** Late Signup Minutes */
+            late_signup_minutes?: number | null;
+            /** Meeting Points */
+            meeting_points?: components["schemas"]["ShuttleMeetingPoint"][];
+            /** Min Riders */
+            min_riders?: number | null;
+            /** Name Display */
+            name_display?: ("first_initial" | "first_name" | "seats_only") | null;
+            /** Ride Cards */
+            ride_cards?: components["schemas"]["RideCard"][];
+            season?: components["schemas"]["Season"] | null;
+            /** Seats Per Car */
+            seats_per_car?: number | null;
+            /** Source */
+            source?: string | null;
+            /** Welcome Text */
+            welcome_text?: {
+                [key: string]: string;
+            } | null;
+        };
+        /** ShuttleMeetingPoint */
+        ShuttleMeetingPoint: {
+            /** Emoji */
+            emoji?: string | null;
+            /**
+             * Offset Minutes
+             * @default 0
+             */
+            offset_minutes: number;
+            /** Place */
+            place: string;
+        };
+        /** ShuttlePilotDecisionIn */
+        ShuttlePilotDecisionIn: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approved" | "declined";
+        };
+        /** ShuttlePilotProfileIn */
+        ShuttlePilotProfileIn: {
+            /** Display Name */
+            display_name: string;
+            /** Glider */
+            glider: string;
+            /**
+             * Stay From
+             * Format: date
+             */
+            stay_from: string;
+            /**
+             * Stay To
+             * Format: date
+             */
+            stay_to: string;
+            /** Whatsapp */
+            whatsapp: string;
         };
         /** SignedUrlResponse */
         SignedUrlResponse: {
@@ -29406,6 +32558,15 @@ export interface components {
             /** User Id */
             user_id: string;
         };
+        /** SpecIn */
+        SpecIn: {
+            /** Expected Version */
+            expected_version: number;
+            /** Spec */
+            spec: {
+                [key: string]: unknown;
+            };
+        };
         /** StaffApprovalIn */
         StaffApprovalIn: {
             /**
@@ -29571,6 +32732,11 @@ export interface components {
              * @enum {string}
              */
             listing_source: "local" | "staging";
+            /**
+             * Modules
+             * @default []
+             */
+            modules: string[];
             /** Name */
             name: string | null;
             /** Onboarding Preset Key */
@@ -30380,6 +33546,11 @@ export interface components {
              * @enum {string}
              */
             flow: "solo" | "company";
+            /**
+             * Modules
+             * @default []
+             */
+            modules: string[];
             /** Onboarding Preset Key */
             onboarding_preset_key: string | null;
             /** Pitch */
@@ -30563,6 +33734,16 @@ export interface components {
              */
             status: "sent" | "failed";
         };
+        /** TextSourceIn */
+        TextSourceIn: {
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "website" | "price_list" | "chat_export" | "map_links" | "notes" | "screenshot" | "file";
+            /** Text */
+            text: string;
+        };
         /**
          * TierListingOut
          * @description Marketing-site listing flag per tier (landr-36j1n); null = unknown.
@@ -30595,6 +33776,11 @@ export interface components {
              */
             kind: "text" | "activity_code";
             recipients: components["schemas"]["RecipientSetIn"];
+        };
+        /** TourOfferIn */
+        TourOfferIn: {
+            /** Offered */
+            offered: boolean;
         };
         /** TourPrefsPatch */
         TourPrefsPatch: {
@@ -30861,6 +34047,12 @@ export interface components {
             reason?: string | null;
             /** Resource Id */
             resource_id: string;
+            /**
+             * Self Declared
+             * @description landr-5ndxl.3: written by the person themselves, not the office
+             * @default false
+             */
+            self_declared: boolean;
             /**
              * Start Date
              * Format: date
@@ -31142,6 +34334,22 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VehicleIn */
+        VehicleIn: {
+            /** Name */
+            name: string;
+            /** Seats */
+            seats: number;
+        };
+        /** VehiclePatch */
+        VehiclePatch: {
+            /** Active */
+            active?: boolean | null;
+            /** Name */
+            name?: string | null;
+            /** Seats */
+            seats?: number | null;
         };
         /**
          * VerificationApproveIn
@@ -31686,6 +34894,30 @@ export interface components {
             /** Notes */
             notes: string;
         };
+        /**
+         * SignupIn
+         * @description Nothing about the operator is accepted here (``extra="forbid"``).
+         */
+        app__routers__public_shuttle__SignupIn: {
+            /** Card Code */
+            card_code?: string | null;
+            /** Card Id */
+            card_id?: string | null;
+            /** Departure Id */
+            departure_id: string;
+            /** Display Name */
+            display_name?: string | null;
+            /**
+             * Kind
+             * @default pilot
+             * @enum {string}
+             */
+            kind: "pilot" | "tandem";
+            /** Meeting Point Id */
+            meeting_point_id?: string | null;
+            /** Seats */
+            seats: number;
+        };
         /** SessionIn */
         app__routers__public_today__SessionIn: {
             /** Code */
@@ -31703,6 +34935,14 @@ export interface components {
              * @enum {string}
              */
             mode: "onboarding" | "helper";
+        };
+        /** NoShowIn */
+        app__routers__staff_bookings_no_show__NoShowIn: {
+            /**
+             * Charge Cancellation Fee
+             * @default false
+             */
+            charge_cancellation_fee: boolean;
         };
         /** RuleIn */
         app__routers__staff_commission__RuleIn: {
@@ -31938,6 +35178,29 @@ export interface components {
             threshold_max?: number | null;
             /** Threshold Min */
             threshold_min?: number | null;
+        };
+        /** SignupIn */
+        app__routers__staff_shuttle__SignupIn: {
+            /** Display Name */
+            display_name?: string | null;
+            /**
+             * Kind
+             * @default pilot
+             * @enum {string}
+             */
+            kind: "pilot" | "tandem" | "reserved";
+            /** Meeting Location Id */
+            meeting_location_id?: string | null;
+            /**
+             * Seats
+             * @default 1
+             */
+            seats: number;
+        };
+        /** NoShowIn */
+        app__routers__staff_shuttle_boarding__NoShowIn: {
+            /** Card Code */
+            card_code?: string | null;
         };
         /** RejectIn */
         app__routers__staff_verifications__RejectIn: {
@@ -34134,6 +37397,63 @@ export interface operations {
             };
         };
     };
+    get_needs_you: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    put_needs_you: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NeedsYouIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     landr_staff_list_operator: {
         parameters: {
             query?: {
@@ -35012,6 +38332,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HotfixPreviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_readiness: {
+        parameters: {
+            query?: {
+                /** @description Skip the 60 s cache (the console's Refresh button). */
+                fresh?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -40041,6 +43395,43 @@ export interface operations {
             };
         };
     };
+    public_punch_card_balance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BalanceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_resource_calendar: {
         parameters: {
             query?: never;
@@ -40090,6 +43481,1006 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ShortLinkResolveOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_board_by_host: {
+        parameters: {
+            query?: {
+                slug?: string | null;
+            };
+            header?: {
+                "x-shuttle-tokens"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_login_by_host: {
+        parameters: {
+            query?: {
+                slug?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_me_by_host: {
+        parameters: {
+            query?: {
+                slug?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_me_update_by_host: {
+        parameters: {
+            query?: {
+                slug?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_adopt_signups_by_host: {
+        parameters: {
+            query?: {
+                slug?: string | null;
+            };
+            header?: {
+                "x-shuttle-tokens"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_me_order_card_by_host: {
+        parameters: {
+            query?: {
+                slug?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardOrderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_me_cancel_card_by_host: {
+        parameters: {
+            query?: {
+                slug?: string | null;
+            };
+            header?: never;
+            path: {
+                card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_me_card_checkout_by_host: {
+        parameters: {
+            query?: {
+                slug?: string | null;
+            };
+            header?: never;
+            path: {
+                card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardCheckoutIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_me_card_confirm_by_host: {
+        parameters: {
+            query?: {
+                slug?: string | null;
+            };
+            header?: never;
+            path: {
+                card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_me_profile_by_host: {
+        parameters: {
+            query?: {
+                slug?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShuttlePilotProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_me_cancel_by_host: {
+        parameters: {
+            query?: {
+                slug?: string | null;
+            };
+            header?: never;
+            path: {
+                signup_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_signup_by_host: {
+        parameters: {
+            query?: {
+                slug?: string | null;
+            };
+            header?: {
+                "x-shuttle-device"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__routers__public_shuttle__SignupIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_cancel_by_host: {
+        parameters: {
+            query?: {
+                slug?: string | null;
+            };
+            header?: {
+                "x-shuttle-token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_welcome_by_host: {
+        parameters: {
+            query?: {
+                slug?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_board: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-shuttle-tokens"?: string | null;
+            };
+            path: {
+                slug: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_me_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_adopt_signups: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-shuttle-tokens"?: string | null;
+            };
+            path: {
+                slug: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_me_order_card: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardOrderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_me_cancel_card: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                card_id: string;
+                slug: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_me_card_checkout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                card_id: string;
+                slug: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardCheckoutIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_me_card_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                card_id: string;
+                slug: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_me_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShuttlePilotProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_me_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                signup_id: string;
+                slug: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_signup: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-shuttle-device"?: string | null;
+            };
+            path: {
+                slug: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__routers__public_shuttle__SignupIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_cancel: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-shuttle-token"?: string | null;
+            };
+            path: {
+                slug: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_welcome: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -42442,6 +46833,251 @@ export interface operations {
             };
         };
     };
+    post_intake_extract: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_intake_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_or_resume_intake_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntakeSessionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_intake_file_source: {
+        parameters: {
+            query?: {
+                label?: "website" | "price_list" | "chat_export" | "map_links" | "notes" | "screenshot" | "file";
+                filename?: string | null;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_intake_text_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TextSourceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_intake_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_intake_spec: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpecIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_or_resume_session: {
         parameters: {
             query?: never;
@@ -44311,7 +48947,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["NoShowIn"];
+                "application/json": components["schemas"]["app__routers__staff_bookings_no_show__NoShowIn"];
             };
         };
         responses: {
@@ -44456,6 +49092,110 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_on_site_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnSiteSummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_on_site_add_line: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnSiteLineIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnSiteLineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_on_site_record_payment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnSitePaymentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnSitePaymentOut"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -47115,6 +51855,7 @@ export interface operations {
                 date?: string | null;
                 from?: string | null;
                 to?: string | null;
+                mine?: boolean;
             };
             header?: never;
             path: {
@@ -48635,6 +53376,138 @@ export interface operations {
             };
         };
     };
+    list_link_partners: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkPartnerOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_link_partner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkPartnerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkPartnerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_link_partner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                partner_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_link_partner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                partner_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkPartnerPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkPartnerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_operator_links: {
         parameters: {
             query?: never;
@@ -49875,6 +54748,241 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_modules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModuleListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    switch_module: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModuleSwitchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModuleSwitchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_my_assignments: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+                /** @description Also list the caller's declined jobs (status 'declined'). */
+                include_declined?: boolean;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAssignmentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_my_earnings: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyEarningsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_my_unavailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnavailabilityOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_my_unavailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MyUnavailabilityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnavailabilityOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_my_unavailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                period_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatusOut"];
                 };
             };
             /** @description Validation Error */
@@ -51855,6 +56963,39 @@ export interface operations {
             };
         };
     };
+    add_illustrations_to_products_without_images: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     remove_sample_products: {
         parameters: {
             query?: never;
@@ -52471,6 +57612,74 @@ export interface operations {
             };
         };
     };
+    staff_get_product_locations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductLocationsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_put_product_locations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductLocationsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductLocationsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     staff_list_pass_tiers: {
         parameters: {
             query?: never;
@@ -52827,6 +58036,83 @@ export interface operations {
             };
         };
     };
+    commission_list_provider_earnings: {
+        parameters: {
+            query?: {
+                recipient_user_id?: string | null;
+                provider_id?: string | null;
+                status_filter?: ("earned" | "paid" | "reversed" | "no_commission") | null;
+                period?: string | null;
+                from?: string | null;
+                to?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    commission_provider_earnings_summary: {
+        parameters: {
+            query?: {
+                period?: string | null;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_provider_role_types: {
         parameters: {
             query?: never;
@@ -53090,6 +58376,367 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ProviderPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_punch_card_credits: {
+        parameters: {
+            query: {
+                holder_name: string;
+                card_type_id?: string | null;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_list_punch_card_types: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_create_punch_card_type: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardTypeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_delete_punch_card_type: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                type_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_update_punch_card_type: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                type_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardTypePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_list_punch_cards: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_sell_punch_card: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SellIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_get_punch_card: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_adjust_punch_card: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_set_punch_card_owner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnerIn"];
             };
         };
         responses: {
@@ -54646,6 +60293,8 @@ export interface operations {
                 active?: boolean | null;
                 /** @description landr-lmudr.40: how type_id/facet match — 'home' (the home type only: use it for capacity, approvals, schedule and rental stock), 'label' (extra labels only) or 'any' (either; default) */
                 membership?: "home" | "label" | "any";
+                /** @description landr-5ndxl.3: a day (YYYY-MM-DD); every row then carries unavailable_on (the person picker greys out who is off that day) */
+                on?: string | null;
             };
             header?: never;
             path: {
@@ -56483,6 +62132,80 @@ export interface operations {
             };
         };
     };
+    staff_setup_spec_apply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetupSpecApplyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_setup_spec_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetupSpecPlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     staff_create_widget_short_link: {
         parameters: {
             query?: never;
@@ -56505,6 +62228,1582 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ShortLinkCreateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_list_shuttle_pilots: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_list_new_shuttle_pilots: {
+        parameters: {
+            query?: {
+                approval?: "pending" | "approved" | "declined";
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_count_new_shuttle_pilots: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_decide_shuttle_pilot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShuttlePilotDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_boarding_day: {
+        parameters: {
+            query?: {
+                day?: string | null;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_delete_car: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                car_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_patch_car: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                car_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_put_car_driver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                car_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DriverIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_drive_got_it: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                car_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_get_day: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_apply_template: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_add_departure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartureSpec"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_put_day_note: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_publish_day: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PublishIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_day_text: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_day_tours: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_put_day_tour: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TourOfferIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_patch_departure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                departure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeparturePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_add_car_with_driver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                departure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddCarIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_cancel_departure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                departure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CancelIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_add_car: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                departure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarSpec"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_driver_events: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                departure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_departure_drivers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                departure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_restore_departure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                departure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_add_signup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                departure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__routers__staff_shuttle__SignupIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_departure_vehicles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                departure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_list_destinations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_create_destination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DestinationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_patch_destination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                destination_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DestinationPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_get_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_put_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingsPut"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_board_signup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                signup_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BoardIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_cancel_signup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                signup_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_signup_card: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                signup_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_collect_signup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                signup_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_collect_card: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                signup_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectCardIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_no_show_signup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                signup_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["app__routers__staff_shuttle_boarding__NoShowIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_uncollect_signup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                signup_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_unmark_signup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                signup_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_today: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_list_vehicles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_create_vehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehicleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_vehicle_preset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresetIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_patch_vehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                vehicle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehiclePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -58027,6 +65326,80 @@ export interface operations {
                 content: {
                     "application/json": {
                         [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_assignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentMove"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    respond_to_assignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentRespondIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
                     };
                 };
             };
