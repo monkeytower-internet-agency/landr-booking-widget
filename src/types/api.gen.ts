@@ -2690,6 +2690,164 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/setup-questionnaires": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Staff Sq List Questionnaires */
+        get: operations["staff_sq_list_questionnaires"];
+        put?: never;
+        /** Staff Sq Create Questionnaire */
+        post: operations["staff_sq_create_questionnaire"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/setup-questionnaires/{qid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Staff Sq Get Questionnaire */
+        get: operations["staff_sq_get_questionnaire"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Staff Sq Patch Questionnaire */
+        patch: operations["staff_sq_patch_questionnaire"];
+        trace?: never;
+    };
+    "/api/landr-staff/setup-questionnaires/{qid}/claim-build": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Staff Sq Claim Build */
+        post: operations["staff_sq_claim_build"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/setup-questionnaires/{qid}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Staff Sq Close Questionnaire */
+        post: operations["staff_sq_close_questionnaire"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/setup-questionnaires/{qid}/notified": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Staff Sq Mark Notified */
+        post: operations["staff_sq_mark_notified"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/setup-questionnaires/{qid}/processed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Staff Sq Mark Processed */
+        post: operations["staff_sq_mark_processed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/setup-questionnaires/{qid}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Staff Sq Reopen Questionnaire
+         * @description closed -> transmitted if it was ever transmitted, else open.
+         */
+        post: operations["staff_sq_reopen_questionnaire"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/setup-questionnaires/{qid}/request-build": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Staff Sq Request Build */
+        post: operations["staff_sq_request_build"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/setup-questionnaires/{qid}/rotate-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Staff Sq Rotate Token */
+        post: operations["staff_sq_rotate_token"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/site-warnings/operators/{operator_id}/members/{user_id}/publisher": {
         parameters: {
             query?: never;
@@ -5839,6 +5997,63 @@ export interface paths {
         get: operations["get_resource_calendar"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/setup-questionnaires/{qid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public Sq Get Questionnaire */
+        get: operations["public_sq_get_questionnaire"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/setup-questionnaires/{qid}/parts/{part_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Public Sq Save Part
+         * @description Replace one part inside ``answers`` in a single UPDATE (other parts untouched).
+         */
+        put: operations["public_sq_save_part"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/setup-questionnaires/{qid}/transmit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Public Sq Transmit
+         * @description open|processed -> transmitted (build_requested/building keep their status). Counts up and re-arms the staff notice.
+         */
+        post: operations["public_sq_transmit"];
         delete?: never;
         options?: never;
         head?: never;
@@ -21240,6 +21455,21 @@ export interface components {
             personal_note?: string | null;
             shared_calendar?: components["schemas"]["SharedCalendarIn"];
         };
+        /** CreateIn */
+        CreateIn: {
+            /** Build Hint */
+            build_hint?: string | null;
+            /** Operator Id */
+            operator_id?: string | null;
+            /** Prospect Id */
+            prospect_id?: string | null;
+            /** Spec */
+            spec: {
+                [key: string]: unknown;
+            };
+            /** Title */
+            title: string;
+        };
         /** CreateInviteBody */
         CreateInviteBody: {
             /** Contact Id */
@@ -21330,6 +21560,71 @@ export interface components {
             translations: {
                 [key: string]: components["schemas"]["TermsCopy"];
             };
+        };
+        /** CreatedOut */
+        CreatedOut: {
+            /** Answers */
+            answers?: {
+                [key: string]: unknown;
+            } | null;
+            /** Build Hint */
+            build_hint?: string | null;
+            /** Build Requested At */
+            build_requested_at?: string | null;
+            /** Build Started At */
+            build_started_at?: string | null;
+            /** Created At */
+            created_at: string;
+            /** Id */
+            id: string;
+            /** Last Saved At */
+            last_saved_at?: string | null;
+            /** Notified At */
+            notified_at?: string | null;
+            /** Operator Id */
+            operator_id?: string | null;
+            /** Processed At */
+            processed_at?: string | null;
+            /**
+             * @default {
+             *       "fields_changed": 0,
+             *       "parts_done": 0,
+             *       "parts_started": 0,
+             *       "parts_total": 0
+             *     }
+             */
+            progress: components["schemas"]["Progress"];
+            /** Prospect Id */
+            prospect_id?: string | null;
+            /**
+             * Save Count
+             * @default 0
+             */
+            save_count: number;
+            /** Spec */
+            spec?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "transmitted" | "build_requested" | "building" | "processed" | "closed";
+            /** Title */
+            title: string;
+            /** Token */
+            token: string;
+            /**
+             * Transmit Count
+             * @default 0
+             */
+            transmit_count: number;
+            /** Transmitted At */
+            transmitted_at?: string | null;
+            /** Updated At */
+            updated_at: string;
+        } & {
+            [key: string]: unknown;
         };
         /**
          * CredentialUpsertIn
@@ -27524,6 +27819,38 @@ export interface components {
             /** Slug */
             slug: string;
         };
+        /** PartIn */
+        PartIn: {
+            /**
+             * At
+             * @default 0
+             */
+            at: number;
+            /**
+             * Done
+             * @default false
+             */
+            done: boolean;
+            /**
+             * Rows
+             * @default {}
+             */
+            rows: {
+                [key: string]: number;
+            };
+            /**
+             * Summary
+             * @default
+             */
+            summary: string;
+            /**
+             * Values
+             * @default {}
+             */
+            values: {
+                [key: string]: string;
+            };
+        };
         /** PartialCreditNoteIn */
         PartialCreditNoteIn: {
             /** Lines */
@@ -27788,6 +28115,17 @@ export interface components {
             current_password?: string | null;
             /** New Password */
             new_password: string;
+        };
+        /** PatchIn */
+        PatchIn: {
+            /** Build Hint */
+            build_hint?: string | null;
+            /** Spec */
+            spec?: {
+                [key: string]: unknown;
+            } | null;
+            /** Title */
+            title?: string | null;
         };
         /**
          * PatchMoscowIn
@@ -30207,6 +30545,29 @@ export interface components {
          * @enum {string}
          */
         ProductsCount: "1-3" | "4-10" | "10+";
+        /** Progress */
+        Progress: {
+            /**
+             * Fields Changed
+             * @default 0
+             */
+            fields_changed: number;
+            /**
+             * Parts Done
+             * @default 0
+             */
+            parts_done: number;
+            /**
+             * Parts Started
+             * @default 0
+             */
+            parts_started: number;
+            /**
+             * Parts Total
+             * @default 0
+             */
+            parts_total: number;
+        };
         /** PromoteApplyIn */
         PromoteApplyIn: {
             /**
@@ -32343,6 +32704,11 @@ export interface components {
             operator_id?: string | null;
             /** Period */
             period: string;
+        };
+        /** SavedOut */
+        SavedOut: {
+            /** Saved At */
+            saved_at: string;
         };
         /**
          * SavedViewIn
@@ -34519,6 +34885,15 @@ export interface components {
             /** Seenat */
             seenAt?: string | null;
         };
+        /** TransmitOut */
+        TransmitOut: {
+            /** Status */
+            status: string;
+            /** Transmit Count */
+            transmit_count: number;
+            /** Transmitted At */
+            transmitted_at?: string | null;
+        };
         /** TrelloBoardLinkCreate */
         TrelloBoardLinkCreate: {
             /** Board Name */
@@ -35638,6 +36013,90 @@ export interface components {
         app__routers__landr_staff_prospects__RejectIn: {
             /** Reason */
             reason: string;
+        };
+        /** QuestionnaireOut */
+        app__routers__landr_staff_setup_questionnaires__QuestionnaireOut: {
+            /** Answers */
+            answers?: {
+                [key: string]: unknown;
+            } | null;
+            /** Build Hint */
+            build_hint?: string | null;
+            /** Build Requested At */
+            build_requested_at?: string | null;
+            /** Build Started At */
+            build_started_at?: string | null;
+            /** Created At */
+            created_at: string;
+            /** Id */
+            id: string;
+            /** Last Saved At */
+            last_saved_at?: string | null;
+            /** Notified At */
+            notified_at?: string | null;
+            /** Operator Id */
+            operator_id?: string | null;
+            /** Processed At */
+            processed_at?: string | null;
+            /**
+             * @default {
+             *       "fields_changed": 0,
+             *       "parts_done": 0,
+             *       "parts_started": 0,
+             *       "parts_total": 0
+             *     }
+             */
+            progress: components["schemas"]["Progress"];
+            /** Prospect Id */
+            prospect_id?: string | null;
+            /**
+             * Save Count
+             * @default 0
+             */
+            save_count: number;
+            /** Spec */
+            spec?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "transmitted" | "build_requested" | "building" | "processed" | "closed";
+            /** Title */
+            title: string;
+            /**
+             * Transmit Count
+             * @default 0
+             */
+            transmit_count: number;
+            /** Transmitted At */
+            transmitted_at?: string | null;
+            /** Updated At */
+            updated_at: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** QuestionnaireOut */
+        app__routers__public_setup_questionnaires__QuestionnaireOut: {
+            /** Answers */
+            answers: {
+                [key: string]: unknown;
+            };
+            /** Id */
+            id: string;
+            /** Spec */
+            spec: {
+                [key: string]: unknown;
+            };
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Transmit Count */
+            transmit_count: number;
+            /** Transmitted At */
+            transmitted_at?: string | null;
         };
         /**
          * SignupIn
@@ -40007,6 +40466,359 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RevenueOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_sq_list_questionnaires: {
+        parameters: {
+            query?: {
+                /** @description one status or a comma list */
+                status?: string | null;
+                /** @description true = not processed/closed */
+                active?: boolean | null;
+                /** @description false = only not-yet-notified */
+                notified?: boolean | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_sq_create_questionnaire: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_sq_get_questionnaire: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_sq_patch_questionnaire: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_sq_claim_build: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_sq_close_questionnaire: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_sq_mark_notified: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_sq_mark_processed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_sq_reopen_questionnaire: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_sq_request_build: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_sq_rotate_token: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedOut"];
                 };
             };
             /** @description Validation Error */
@@ -44839,6 +45651,110 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_sq_get_questionnaire: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                qid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__routers__public_setup_questionnaires__QuestionnaireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_sq_save_part: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                qid: string;
+                part_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_sq_transmit: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                qid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransmitOut"];
                 };
             };
             /** @description Validation Error */
