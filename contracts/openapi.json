@@ -36098,6 +36098,72 @@
         "title": "ProductsCount",
         "type": "string"
       },
+      "PromoteApplyIn": {
+        "properties": {
+          "confirm_production": {
+            "default": false,
+            "title": "Confirm Production",
+            "type": "boolean"
+          },
+          "operator_slug": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Operator Slug",
+            "type": "string"
+          },
+          "owner_email": {
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Email"
+          },
+          "target_fingerprint": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Fingerprint"
+          },
+          "typed_slug": {
+            "maxLength": 64,
+            "title": "Typed Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operator_slug",
+          "typed_slug",
+          "target_fingerprint"
+        ],
+        "title": "PromoteApplyIn",
+        "type": "object"
+      },
+      "PromotePreviewIn": {
+        "properties": {
+          "operator_slug": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Operator Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operator_slug"
+        ],
+        "title": "PromotePreviewIn",
+        "type": "object"
+      },
       "PromoteTicketIn": {
         "description": "Body for the promote endpoint.\n\npromotion_prompt: Olaf's engineering prompt \u2014 the human-compiled\n    description of the customer problem translated into engineering work.\n    This is what the bridge worker (.19) will pass to `bd create`.\n    Must be non-empty (min_length=1); strip-only content is also rejected\n    by the router before writing.",
         "properties": {
@@ -52839,6 +52905,26 @@
         ]
       }
     },
+    "/api/internal/operator-promote/export": {
+      "post": {
+        "description": "One staging operator's setup, plan, contract terms and owner emails (signed).",
+        "operationId": "export",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Export",
+        "tags": [
+          "operator-promote-internal"
+        ]
+      }
+    },
     "/api/internal/playground/history": {
       "post": {
         "description": "Live's proposal / take / decline timeline of one operator for a live member (signed).",
@@ -55088,6 +55174,102 @@
         "summary": "Landr Staff List Operator",
         "tags": [
           "landr-staff-operators"
+        ]
+      }
+    },
+    "/api/landr-staff/operators/promote-from-staging/apply": {
+      "post": {
+        "operationId": "apply_promote",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromoteApplyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Apply Promote",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apply Promote",
+        "tags": [
+          "landr-staff-operator-promote"
+        ]
+      }
+    },
+    "/api/landr-staff/operators/promote-from-staging/preview": {
+      "post": {
+        "operationId": "preview_promote",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromotePreviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Preview Promote",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Promote",
+        "tags": [
+          "landr-staff-operator-promote"
         ]
       }
     },
