@@ -36548,6 +36548,17 @@
             ],
             "title": "Mock Url"
           },
+          "notified_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notified At"
+          },
           "offer_number": {
             "anyOf": [
               {
@@ -57873,6 +57884,24 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "description": "false = only not-yet-notified",
+            "in": "query",
+            "name": "notified",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "false = only not-yet-notified",
+              "title": "Notified"
+            }
           }
         ],
         "responses": {
@@ -58226,6 +58255,54 @@
           }
         ],
         "summary": "Mark Lost",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      }
+    },
+    "/api/landr-staff/prospects/{prospect_id}/notified": {
+      "post": {
+        "description": "Watcher: ok has been told about this prospect (sets notified_at once; idempotent).",
+        "operationId": "mark_notified",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProspectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mark Notified",
         "tags": [
           "landr-staff-prospects"
         ]
