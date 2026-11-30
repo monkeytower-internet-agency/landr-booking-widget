@@ -8244,6 +8244,24 @@
         "title": "ChecklistTemplateUpdate",
         "type": "object"
       },
+      "ClaimIn": {
+        "additionalProperties": false,
+        "properties": {
+          "prospect_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prospect Id"
+          }
+        },
+        "title": "ClaimIn",
+        "type": "object"
+      },
       "CollectCardIn": {
         "properties": {
           "card_id": {
@@ -57943,8 +57961,25 @@
     },
     "/api/landr-staff/prospects/claim-build": {
       "post": {
-        "description": "Watcher: atomically take ONE approved prospect (approved -> building).",
+        "description": "Watcher: atomically take ONE approved prospect (approved -> building).\n\nWith ``prospect_id``: take exactly that row if it is approved and numbered\n(conditional update, race-safe), else 204; never another prospect.",
         "operationId": "claim_build",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ClaimIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {
@@ -57958,6 +57993,16 @@
           },
           "204": {
             "description": "Nothing approved is waiting"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "security": [
