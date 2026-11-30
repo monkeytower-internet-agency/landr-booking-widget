@@ -2589,6 +2589,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/prospects/{prospect_id}/notified": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Notified
+         * @description Watcher: ok has been told about this prospect (sets notified_at once; idempotent).
+         */
+        post: operations["mark_notified"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/prospects/{prospect_id}/reject": {
         parameters: {
             query?: never;
@@ -30160,6 +30180,8 @@ export interface components {
             locale: string;
             /** Mock Url */
             mock_url?: string | null;
+            /** Notified At */
+            notified_at?: string | null;
             /** Offer Number */
             offer_number?: string | null;
             /** Offer Url */
@@ -39424,6 +39446,8 @@ export interface operations {
             query?: {
                 status?: ("draft" | "submitted" | "checking" | "review" | "approved" | "building" | "offer_ready" | "won" | "lost" | "rejected" | "expired") | null;
                 limit?: number;
+                /** @description false = only not-yet-notified */
+                notified?: boolean | null;
             };
             header?: never;
             path?: never;
@@ -39631,6 +39655,37 @@ export interface operations {
         };
     };
     mark_lost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_notified: {
         parameters: {
             query?: never;
             header?: never;
