@@ -58210,6 +58210,54 @@
         ]
       }
     },
+    "/api/landr-staff/prospects/{prospect_id}/expire": {
+      "post": {
+        "description": "Watcher: offer_ready -> expired once expires_at has passed (409 while still valid or won/lost).",
+        "operationId": "expire_prospect",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProspectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Expire Prospect",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      }
+    },
     "/api/landr-staff/prospects/{prospect_id}/extend": {
       "post": {
         "description": "+30 days on expires_at (from now when it already passed), extended_count + 1.",
