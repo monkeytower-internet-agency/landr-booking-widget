@@ -2467,6 +2467,9 @@ export interface paths {
         /**
          * Claim Build
          * @description Watcher: atomically take ONE approved prospect (approved -> building).
+         *
+         *     With ``prospect_id``: take exactly that row if it is approved and numbered
+         *     (conditional update, race-safe), else 204; never another prospect.
          */
         post: operations["claim_build"];
         delete?: never;
@@ -20797,6 +20800,11 @@ export interface components {
         ChecklistTemplateUpdate: {
             /** Items */
             items: components["schemas"]["ChecklistTemplateItem"][];
+        };
+        /** ClaimIn */
+        ClaimIn: {
+            /** Prospect Id */
+            prospect_id?: string | null;
         };
         /** CollectCardIn */
         CollectCardIn: {
@@ -39482,7 +39490,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ClaimIn"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -39499,6 +39511,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
