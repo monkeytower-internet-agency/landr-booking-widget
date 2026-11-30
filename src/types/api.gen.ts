@@ -26803,6 +26803,8 @@ export interface components {
             field_staffing_window_days?: number | null;
             /** First Day Of Week */
             first_day_of_week?: number | null;
+            /** Google Review Url */
+            google_review_url?: string | null;
             /** Group Discount Threshold */
             group_discount_threshold?: number | null;
             /** Holded Approve Mode */
@@ -26833,6 +26835,10 @@ export interface components {
             pending_booking_expiry_hours?: number | null;
             /** Phone */
             phone?: string | null;
+            /** Post Trip Partner Invite Enabled */
+            post_trip_partner_invite_enabled?: boolean | null;
+            /** Post Trip Thanks Enabled */
+            post_trip_thanks_enabled?: boolean | null;
             /** Postal Code */
             postal_code?: string | null;
             /** Primary Color */

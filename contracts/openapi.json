@@ -25837,6 +25837,18 @@
             ],
             "title": "First Day Of Week"
           },
+          "google_review_url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Google Review Url"
+          },
           "group_discount_threshold": {
             "anyOf": [
               {
@@ -26036,6 +26048,28 @@
               }
             ],
             "title": "Phone"
+          },
+          "post_trip_partner_invite_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Trip Partner Invite Enabled"
+          },
+          "post_trip_thanks_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Trip Thanks Enabled"
           },
           "postal_code": {
             "anyOf": [
