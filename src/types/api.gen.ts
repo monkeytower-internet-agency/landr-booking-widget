@@ -11475,6 +11475,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Operator Logo */
+        post: operations["set_operator_logo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/memberships": {
         parameters: {
             query?: never;
@@ -12613,6 +12630,23 @@ export interface paths {
         patch: operations["patch_group"];
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/product-groups/{group_id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Product Group Image */
+        post: operations["set_product_group_image"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/product-groups/{group_id}/parent": {
         parameters: {
             query?: never;
@@ -12977,6 +13011,24 @@ export interface paths {
         head?: never;
         /** Patch Window */
         patch: operations["patch_window"];
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/products/{product_id}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Product Images */
+        get: operations["list_product_images"];
+        put?: never;
+        /** Add Product Image */
+        post: operations["add_product_image"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/staff/operators/{operator_id}/products/{product_id}/locations": {
@@ -15349,6 +15401,30 @@ export interface paths {
         put?: never;
         /** Apply Setup Spec */
         post: operations["staff_setup_spec_apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/setup-spec/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Setup Spec
+         * @description The studio's spec (paste / .json / .zip) onto the caller's intake session.
+         *
+         *     Order: budget, read (≤ 25 MB), parse with the zip guards, validate, store
+         *     the spec (version check), THEN the images, so a refused or stale import
+         *     stores nothing. ``filename`` is informational only; the bytes decide.
+         */
+        post: operations["staff_setup_spec_import"];
         delete?: never;
         options?: never;
         head?: never;
@@ -32269,13 +32345,13 @@ export interface components {
              */
             remove_template_samples: boolean;
             /** Sections */
-            sections?: ("operator" | "customer" | "places" | "people" | "product_groups" | "products" | "shuttle")[] | null;
+            sections?: ("operator" | "customer" | "places" | "people" | "product_groups" | "products" | "shuttle" | "images")[] | null;
             spec: components["schemas"]["SetupSpec"];
         };
         /** SetupSpecPlanIn */
         SetupSpecPlanIn: {
             /** Sections */
-            sections?: ("operator" | "customer" | "places" | "people" | "product_groups" | "products" | "shuttle")[] | null;
+            sections?: ("operator" | "customer" | "places" | "people" | "product_groups" | "products" | "shuttle" | "images")[] | null;
             spec: components["schemas"]["SetupSpec"];
         };
         /** ShareMessage */
@@ -54359,6 +54435,39 @@ export interface operations {
             };
         };
     };
+    set_operator_logo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_membership: {
         parameters: {
             query?: never;
@@ -57018,6 +57127,40 @@ export interface operations {
             };
         };
     };
+    set_product_group_image: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     reparent_group: {
         parameters: {
             query?: never;
@@ -57757,6 +57900,76 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_product_images: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_product_image: {
+        parameters: {
+            query?: {
+                alt?: string | null;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -62311,6 +62524,42 @@ export interface operations {
                 "application/json": components["schemas"]["SetupSpecApplyIn"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_setup_spec_import: {
+        parameters: {
+            query: {
+                expected_version: number;
+                filename?: string | null;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
