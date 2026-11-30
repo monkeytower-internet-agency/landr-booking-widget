@@ -2438,6 +2438,191 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/prospects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Prospects */
+        get: operations["list_prospects"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/claim-build": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Claim Build
+         * @description Watcher: atomically take ONE approved prospect (approved -> building).
+         */
+        post: operations["claim_build"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/due-expiry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Due Expiry
+         * @description Watcher: offer_ready rows whose expires_at is within 7 days or already past.
+         */
+        get: operations["due_expiry"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/{prospect_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Prospect */
+        get: operations["get_prospect"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/{prospect_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Prospect
+         * @description Approve: confirmed package + price note, assigns LDR-<year>-<NNN>, status approved.
+         */
+        post: operations["approve_prospect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/{prospect_id}/build-result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Build Result
+         * @description Watcher: building -> offer_ready (expires in 30 days), or back to approved with the log.
+         */
+        post: operations["build_result"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/{prospect_id}/extend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Extend Prospect
+         * @description +30 days on expires_at (from now when it already passed), extended_count + 1.
+         */
+        post: operations["extend_prospect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/{prospect_id}/lost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark Lost */
+        post: operations["mark_lost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/{prospect_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Prospect */
+        post: operations["reject_prospect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/{prospect_id}/won": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark Won */
+        post: operations["mark_won"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/revenue": {
         parameters: {
             query?: never;
@@ -5494,6 +5679,66 @@ export interface paths {
         get: operations["get_product_fixed_date_windows"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/prospects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Prospect
+         * @description Step 1: save website, name, email, phone at once. Returns the resume token (shown once).
+         */
+        post: operations["start_prospect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/prospects/{prospect_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Patch Prospect
+         * @description Save answers / story; merges into what is stored. Only while draft or submitted.
+         */
+        patch: operations["patch_prospect"];
+        trace?: never;
+    };
+    "/api/public/prospects/{prospect_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Prospect
+         * @description draft -> submitted; the automatic checks worker picks up ``submitted`` rows.
+         */
+        post: operations["submit_prospect"];
         delete?: never;
         options?: never;
         head?: never;
@@ -18272,16 +18517,6 @@ export interface components {
             /** Qty */
             qty: number;
         };
-        /** ApproveIn */
-        ApproveIn: {
-            /**
-             * Backup
-             * @description landr-ubxgn — the approver's final say on backing up PROD before this run's migrations; omitted keeps what the proposal asked for.
-             */
-            backup?: boolean | null;
-            /** Notes */
-            notes?: string | null;
-        };
         /**
          * AskBillingAddressResponse
          * @description Result of POST .../ask-billing-address.
@@ -19587,6 +19822,21 @@ export interface components {
             /** Expirationtime */
             expirationTime?: number | null;
             keys: components["schemas"]["BriefingPushKeys"];
+        };
+        /** BuildResultIn */
+        BuildResultIn: {
+            /** Booking Url */
+            booking_url?: string | null;
+            /** Build Log */
+            build_log?: string | null;
+            /** Mock Url */
+            mock_url?: string | null;
+            /** Offer Url */
+            offer_url?: string | null;
+            /** Ok */
+            ok: boolean;
+            /** Staging Operator Id */
+            staging_operator_id?: string | null;
         };
         /** BulkAdjustIn */
         BulkAdjustIn: {
@@ -29841,6 +30091,143 @@ export interface components {
             /** Repos */
             repos?: string[] | null;
         };
+        /**
+         * ProspectAnswersIn
+         * @description Chip keys per question plus an own text each; ``story`` is free text.
+         */
+        ProspectAnswersIn: {
+            /** Keep */
+            keep?: string[] | null;
+            /** Keep Own */
+            keep_own?: string | null;
+            /** Pain */
+            pain?: string[] | null;
+            /** Pain Own */
+            pain_own?: string | null;
+            /** Sell */
+            sell?: string[] | null;
+            /** Sell Own */
+            sell_own?: string | null;
+            /** Software */
+            software?: string[] | null;
+            /** Software Own */
+            software_own?: string | null;
+            /** Story */
+            story?: string | null;
+        };
+        /** ProspectOut */
+        ProspectOut: {
+            /**
+             * Answers
+             * @default {}
+             */
+            answers: {
+                [key: string]: unknown;
+            };
+            /** Booking Url */
+            booking_url?: string | null;
+            /** Build Log */
+            build_log?: string | null;
+            /** Business Name */
+            business_name?: string | null;
+            /**
+             * Checks
+             * @default {}
+             */
+            checks: {
+                [key: string]: unknown;
+            };
+            /** Confirmed Package */
+            confirmed_package?: string | null;
+            /** Contact Name */
+            contact_name: string;
+            /** Created At */
+            created_at: string;
+            /** Email */
+            email: string;
+            /** Expires At */
+            expires_at?: string | null;
+            /**
+             * Extended Count
+             * @default 0
+             */
+            extended_count: number;
+            /** Id */
+            id: string;
+            /** Light */
+            light?: ("green" | "amber" | "red") | null;
+            /** Locale */
+            locale: string;
+            /** Mock Url */
+            mock_url?: string | null;
+            /** Offer Number */
+            offer_number?: string | null;
+            /** Offer Url */
+            offer_url?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Price Note */
+            price_note?: string | null;
+            /** Proposed Package */
+            proposed_package?: string | null;
+            /** Reject Reason */
+            reject_reason?: string | null;
+            /** Staging Operator Id */
+            staging_operator_id?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "submitted" | "checking" | "review" | "approved" | "building" | "offer_ready" | "won" | "lost" | "rejected" | "expired";
+            /** Updated At */
+            updated_at: string;
+            /** Website */
+            website: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** ProspectPatchIn */
+        ProspectPatchIn: {
+            answers?: components["schemas"]["ProspectAnswersIn"] | null;
+            /** Business Name */
+            business_name?: string | null;
+            /** Phone */
+            phone?: string | null;
+        };
+        /** ProspectStartIn */
+        ProspectStartIn: {
+            /** Business Name */
+            business_name?: string | null;
+            /** Contact Name */
+            contact_name: string;
+            /** Email */
+            email: string;
+            /**
+             * Locale
+             * @default en
+             */
+            locale: string;
+            /** Phone */
+            phone?: string | null;
+            /** Turnstile Token */
+            turnstile_token?: string | null;
+            /** Website */
+            website: string;
+        };
+        /** ProspectStartOut */
+        ProspectStartOut: {
+            /** Id */
+            id: string;
+            /** Resume Token */
+            resume_token: string;
+        };
+        /** ProspectStatusOut */
+        ProspectStatusOut: {
+            /** Id */
+            id: string;
+            /** Status */
+            status: string;
+        };
         /** ProviderIn */
         ProviderIn: {
             /**
@@ -35040,10 +35427,32 @@ export interface components {
             /** Year */
             year: number;
         };
+        /** ApproveIn */
+        app__routers__landr_staff_promotions__ApproveIn: {
+            /**
+             * Backup
+             * @description landr-ubxgn — the approver's final say on backing up PROD before this run's migrations; omitted keeps what the proposal asked for.
+             */
+            backup?: boolean | null;
+            /** Notes */
+            notes?: string | null;
+        };
         /** RejectIn */
         app__routers__landr_staff_promotions__RejectIn: {
             /** Notes */
             notes: string;
+        };
+        /** ApproveIn */
+        app__routers__landr_staff_prospects__ApproveIn: {
+            /** Package */
+            package: string;
+            /** Price Note */
+            price_note?: string | null;
+        };
+        /** RejectIn */
+        app__routers__landr_staff_prospects__RejectIn: {
+            /** Reason */
+            reason: string;
         };
         /**
          * SignupIn
@@ -38844,7 +39253,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ApproveIn"];
+                "application/json": components["schemas"]["app__routers__landr_staff_promotions__ApproveIn"];
             };
         };
         responses: {
@@ -38997,6 +39406,314 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_prospects: {
+        parameters: {
+            query?: {
+                status?: ("draft" | "submitted" | "checking" | "review" | "approved" | "building" | "offer_ready" | "won" | "lost" | "rejected" | "expired") | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspectOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    claim_build: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspectOut"];
+                };
+            };
+            /** @description Nothing approved is waiting */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    due_expiry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspectOut"][];
+                };
+            };
+        };
+    };
+    get_prospect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_prospect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__routers__landr_staff_prospects__ApproveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    build_result: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuildResultIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    extend_prospect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_lost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_prospect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__routers__landr_staff_prospects__RejectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_won: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspectOut"];
                 };
             };
             /** @description Validation Error */
@@ -43623,6 +44340,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FixedDateWindow"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_prospect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProspectStartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspectStartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_prospect: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProspectPatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspectStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_prospect: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspectStatusOut"];
                 };
             };
             /** @description Validation Error */
