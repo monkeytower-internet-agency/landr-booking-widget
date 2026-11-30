@@ -7655,7 +7655,13 @@ export interface paths {
          *     rows split into dropped / reversed by the last lifecycle entry) and its
          *     ``open_adjustments`` (not yet netted into a payout) with their total
          *     (landr-xnbfe.39).
-         *     Read-only — earnings accrue via recipient_commission_drain, not this API.
+         *
+         *     landr-qvttt: each row also carries ``state`` (pending | payable | paid |
+         *     void | held | no_commission) and the booking's ``service_date`` (the last
+         *     activity day / check-out day) with ``service_passed``: a line is payable
+         *     only after its service date, and a cancelled / no-show booking's line is
+         *     void. The operator's open lines are settled against today first.
+         *     Earnings accrue via recipient_commission_drain, not this API.
          */
         get: operations["list_agent_earnings"];
         put?: never;
@@ -7690,10 +7696,16 @@ export interface paths {
          *     adjustments not yet netted into a payout (negative = to be deducted);
          *     ``payable_total`` = earned + open adjustments, what Mark paid would pay.
          *
+         *     landr-qvttt: ``projected_total`` is PENDING (the flight has not taken place
+         *     yet, or the customer has not paid), ``earned_total`` PAYABLE (service date
+         *     over, booking neither cancelled nor no-show) and ``reversed_total`` VOID
+         *     (cancelled / no-show / deleted, never payable). The operator's open lines
+         *     are settled against today before the totals are read.
+         *
          *     ``period=YYYY-MM`` narrows the rows to the bookings of that payout month
          *     (the month of the booking's cancellation_deadline in the operator's
          *     timezone, the same predicate mark-paid claims by) and adds the month's
-         *     latest paid ``batch_id`` / ``batch_status`` (null when none). Read-only.
+         *     latest paid ``batch_id`` / ``batch_status`` (null when none).
          */
         get: operations["agent_earnings_summary"];
         put?: never;
@@ -7873,6 +7885,13 @@ export interface paths {
          *     cover. Rows on a soft-deleted booking are hidden like My bookings hides the
          *     booking, except those still carrying money. The same scoping as the
          *     bookings list.
+         *
+         *     landr-qvttt: a line is payable only after the booking's service date and
+         *     void when the booking was cancelled or a no-show; each row carries
+         *     ``state`` (pending | payable | paid | void | held | no_commission) and
+         *     ``service_date`` (the last activity day / check-out day) with
+         *     ``service_passed`` (that day is over). The scoped open
+         *     lines are settled against today first.
          */
         get: operations["staff_agent_earnings_list"];
         put?: never;
@@ -10201,7 +10220,9 @@ export interface paths {
          *     transaction. 404 ``agent_not_found`` when the user has no agent contract at
          *     this operator, 409 ``nothing_to_pay`` when nothing is earned in the month
          *     (or open reversals outweigh it). Held, projected and reversed rows are
-         *     never payable. owner / admin / finance.
+         *     never payable: landr-qvttt, an agent line is paid only after its booking's
+         *     service date and never for a cancelled / no-show booking (the RPC settles
+         *     the agent's lines first). owner / admin / finance.
          */
         post: operations["commission_mark_payout_paid"];
         delete?: never;
