@@ -9526,6 +9526,62 @@
         "title": "CreateCustomerIn",
         "type": "object"
       },
+      "CreateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "build_hint": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Hint"
+          },
+          "operator_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operator Id"
+          },
+          "prospect_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prospect Id"
+          },
+          "spec": {
+            "additionalProperties": true,
+            "title": "Spec",
+            "type": "object"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "spec"
+        ],
+        "title": "CreateIn",
+        "type": "object"
+      },
       "CreateInviteBody": {
         "properties": {
           "contact_id": {
@@ -9829,6 +9885,195 @@
           "translations"
         ],
         "title": "CreateTermsChange",
+        "type": "object"
+      },
+      "CreatedOut": {
+        "additionalProperties": true,
+        "properties": {
+          "answers": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answers"
+          },
+          "build_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Hint"
+          },
+          "build_requested_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Requested At"
+          },
+          "build_started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Started At"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "last_saved_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Saved At"
+          },
+          "notified_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notified At"
+          },
+          "operator_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operator Id"
+          },
+          "processed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Processed At"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress",
+            "default": {
+              "fields_changed": 0,
+              "parts_done": 0,
+              "parts_started": 0,
+              "parts_total": 0
+            }
+          },
+          "prospect_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prospect Id"
+          },
+          "save_count": {
+            "default": 0,
+            "title": "Save Count",
+            "type": "integer"
+          },
+          "spec": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spec"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "transmitted",
+              "build_requested",
+              "building",
+              "processed",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          },
+          "transmit_count": {
+            "default": 0,
+            "title": "Transmit Count",
+            "type": "integer"
+          },
+          "transmitted_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transmitted At"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "created_at",
+          "updated_at",
+          "token"
+        ],
+        "title": "CreatedOut",
         "type": "object"
       },
       "CredentialUpsertIn": {
@@ -27976,6 +28221,44 @@
         "title": "PackageTier",
         "type": "object"
       },
+      "PartIn": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "default": 0,
+            "title": "At",
+            "type": "integer"
+          },
+          "done": {
+            "default": false,
+            "title": "Done",
+            "type": "boolean"
+          },
+          "rows": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "default": {},
+            "title": "Rows",
+            "type": "object"
+          },
+          "summary": {
+            "default": "",
+            "title": "Summary",
+            "type": "string"
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {},
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "title": "PartIn",
+        "type": "object"
+      },
       "PartialCreditNoteIn": {
         "properties": {
           "lines": {
@@ -28823,6 +29106,50 @@
           "new_password"
         ],
         "title": "PasswordIn",
+        "type": "object"
+      },
+      "PatchIn": {
+        "additionalProperties": false,
+        "properties": {
+          "build_hint": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Hint"
+          },
+          "spec": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spec"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "PatchIn",
         "type": "object"
       },
       "PatchMoscowIn": {
@@ -36366,6 +36693,32 @@
         "title": "ProductsCount",
         "type": "string"
       },
+      "Progress": {
+        "properties": {
+          "fields_changed": {
+            "default": 0,
+            "title": "Fields Changed",
+            "type": "integer"
+          },
+          "parts_done": {
+            "default": 0,
+            "title": "Parts Done",
+            "type": "integer"
+          },
+          "parts_started": {
+            "default": 0,
+            "title": "Parts Started",
+            "type": "integer"
+          },
+          "parts_total": {
+            "default": 0,
+            "title": "Parts Total",
+            "type": "integer"
+          }
+        },
+        "title": "Progress",
+        "type": "object"
+      },
       "PromoteApplyIn": {
         "properties": {
           "confirm_production": {
@@ -42817,6 +43170,19 @@
         "title": "RunIn",
         "type": "object"
       },
+      "SavedOut": {
+        "properties": {
+          "saved_at": {
+            "title": "Saved At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "saved_at"
+        ],
+        "title": "SavedOut",
+        "type": "object"
+      },
       "SavedViewIn": {
         "description": "Create payload. creator_user_id is server-stamped from the JWT.",
         "properties": {
@@ -48715,6 +49081,35 @@
         "title": "TourStatePatch",
         "type": "object"
       },
+      "TransmitOut": {
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "transmit_count": {
+            "title": "Transmit Count",
+            "type": "integer"
+          },
+          "transmitted_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transmitted At"
+          }
+        },
+        "required": [
+          "status",
+          "transmit_count"
+        ],
+        "title": "TransmitOut",
+        "type": "object"
+      },
       "TrelloBoardLinkCreate": {
         "properties": {
           "board_name": {
@@ -51304,6 +51699,241 @@
           "reason"
         ],
         "title": "RejectIn",
+        "type": "object"
+      },
+      "app__routers__landr_staff_setup_questionnaires__QuestionnaireOut": {
+        "additionalProperties": true,
+        "properties": {
+          "answers": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answers"
+          },
+          "build_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Hint"
+          },
+          "build_requested_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Requested At"
+          },
+          "build_started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Started At"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "last_saved_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Saved At"
+          },
+          "notified_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notified At"
+          },
+          "operator_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operator Id"
+          },
+          "processed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Processed At"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress",
+            "default": {
+              "fields_changed": 0,
+              "parts_done": 0,
+              "parts_started": 0,
+              "parts_total": 0
+            }
+          },
+          "prospect_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prospect Id"
+          },
+          "save_count": {
+            "default": 0,
+            "title": "Save Count",
+            "type": "integer"
+          },
+          "spec": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spec"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "transmitted",
+              "build_requested",
+              "building",
+              "processed",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "transmit_count": {
+            "default": 0,
+            "title": "Transmit Count",
+            "type": "integer"
+          },
+          "transmitted_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transmitted At"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "QuestionnaireOut",
+        "type": "object"
+      },
+      "app__routers__public_setup_questionnaires__QuestionnaireOut": {
+        "properties": {
+          "answers": {
+            "additionalProperties": true,
+            "title": "Answers",
+            "type": "object"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "spec": {
+            "additionalProperties": true,
+            "title": "Spec",
+            "type": "object"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "transmit_count": {
+            "title": "Transmit Count",
+            "type": "integer"
+          },
+          "transmitted_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transmitted At"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "spec",
+          "answers",
+          "status",
+          "transmit_count"
+        ],
+        "title": "QuestionnaireOut",
         "type": "object"
       },
       "app__routers__public_shuttle__SignupIn": {
@@ -58764,6 +59394,590 @@
         "summary": "Get Revenue Overview",
         "tags": [
           "landr-staff-revenue"
+        ]
+      }
+    },
+    "/api/landr-staff/setup-questionnaires": {
+      "get": {
+        "operationId": "staff_sq_list_questionnaires",
+        "parameters": [
+          {
+            "description": "one status or a comma list",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "one status or a comma list",
+              "title": "Status"
+            }
+          },
+          {
+            "description": "true = not processed/closed",
+            "in": "query",
+            "name": "active",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "true = not processed/closed",
+              "title": "Active"
+            }
+          },
+          {
+            "description": "false = only not-yet-notified",
+            "in": "query",
+            "name": "notified",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "false = only not-yet-notified",
+              "title": "Notified"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"
+                  },
+                  "title": "Response Staff Sq List Questionnaires",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Staff Sq List Questionnaires",
+        "tags": [
+          "landr-staff-setup-questionnaires"
+        ]
+      },
+      "post": {
+        "operationId": "staff_sq_create_questionnaire",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Staff Sq Create Questionnaire",
+        "tags": [
+          "landr-staff-setup-questionnaires"
+        ]
+      }
+    },
+    "/api/landr-staff/setup-questionnaires/{qid}": {
+      "get": {
+        "operationId": "staff_sq_get_questionnaire",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "qid",
+            "required": true,
+            "schema": {
+              "title": "Qid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Staff Sq Get Questionnaire",
+        "tags": [
+          "landr-staff-setup-questionnaires"
+        ]
+      },
+      "patch": {
+        "operationId": "staff_sq_patch_questionnaire",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "qid",
+            "required": true,
+            "schema": {
+              "title": "Qid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Staff Sq Patch Questionnaire",
+        "tags": [
+          "landr-staff-setup-questionnaires"
+        ]
+      }
+    },
+    "/api/landr-staff/setup-questionnaires/{qid}/claim-build": {
+      "post": {
+        "operationId": "staff_sq_claim_build",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "qid",
+            "required": true,
+            "schema": {
+              "title": "Qid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Staff Sq Claim Build",
+        "tags": [
+          "landr-staff-setup-questionnaires"
+        ]
+      }
+    },
+    "/api/landr-staff/setup-questionnaires/{qid}/close": {
+      "post": {
+        "operationId": "staff_sq_close_questionnaire",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "qid",
+            "required": true,
+            "schema": {
+              "title": "Qid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Staff Sq Close Questionnaire",
+        "tags": [
+          "landr-staff-setup-questionnaires"
+        ]
+      }
+    },
+    "/api/landr-staff/setup-questionnaires/{qid}/notified": {
+      "post": {
+        "operationId": "staff_sq_mark_notified",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "qid",
+            "required": true,
+            "schema": {
+              "title": "Qid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Staff Sq Mark Notified",
+        "tags": [
+          "landr-staff-setup-questionnaires"
+        ]
+      }
+    },
+    "/api/landr-staff/setup-questionnaires/{qid}/processed": {
+      "post": {
+        "operationId": "staff_sq_mark_processed",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "qid",
+            "required": true,
+            "schema": {
+              "title": "Qid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Staff Sq Mark Processed",
+        "tags": [
+          "landr-staff-setup-questionnaires"
+        ]
+      }
+    },
+    "/api/landr-staff/setup-questionnaires/{qid}/reopen": {
+      "post": {
+        "description": "closed -> transmitted if it was ever transmitted, else open.",
+        "operationId": "staff_sq_reopen_questionnaire",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "qid",
+            "required": true,
+            "schema": {
+              "title": "Qid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Staff Sq Reopen Questionnaire",
+        "tags": [
+          "landr-staff-setup-questionnaires"
+        ]
+      }
+    },
+    "/api/landr-staff/setup-questionnaires/{qid}/request-build": {
+      "post": {
+        "operationId": "staff_sq_request_build",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "qid",
+            "required": true,
+            "schema": {
+              "title": "Qid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Staff Sq Request Build",
+        "tags": [
+          "landr-staff-setup-questionnaires"
+        ]
+      }
+    },
+    "/api/landr-staff/setup-questionnaires/{qid}/rotate-token": {
+      "post": {
+        "operationId": "staff_sq_rotate_token",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "qid",
+            "required": true,
+            "schema": {
+              "title": "Qid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Staff Sq Rotate Token",
+        "tags": [
+          "landr-staff-setup-questionnaires"
         ]
       }
     },
@@ -66549,6 +67763,201 @@
         "summary": "Get Resource Calendar",
         "tags": [
           "public-resource-calendars"
+        ]
+      }
+    },
+    "/api/public/setup-questionnaires/{qid}": {
+      "get": {
+        "operationId": "public_sq_get_questionnaire",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "qid",
+            "required": true,
+            "schema": {
+              "title": "Qid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__routers__public_setup_questionnaires__QuestionnaireOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public Sq Get Questionnaire",
+        "tags": [
+          "public-setup-questionnaires"
+        ]
+      }
+    },
+    "/api/public/setup-questionnaires/{qid}/parts/{part_id}": {
+      "put": {
+        "description": "Replace one part inside ``answers`` in a single UPDATE (other parts untouched).",
+        "operationId": "public_sq_save_part",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "qid",
+            "required": true,
+            "schema": {
+              "title": "Qid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "part_id",
+            "required": true,
+            "schema": {
+              "title": "Part Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public Sq Save Part",
+        "tags": [
+          "public-setup-questionnaires"
+        ]
+      }
+    },
+    "/api/public/setup-questionnaires/{qid}/transmit": {
+      "post": {
+        "description": "open|processed -> transmitted (build_requested/building keep their status). Counts up and re-arms the staff notice.",
+        "operationId": "public_sq_transmit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "qid",
+            "required": true,
+            "schema": {
+              "title": "Qid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransmitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public Sq Transmit",
+        "tags": [
+          "public-setup-questionnaires"
         ]
       }
     },
