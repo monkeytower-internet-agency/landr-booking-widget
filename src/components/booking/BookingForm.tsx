@@ -541,6 +541,12 @@ interface Props {
    */
   onCompanionContactRequired?: (companionIndex: number) => void
   /**
+   * landr-nj4z0: fires when the API 422s `form_responses_required` — a required
+   * custom form was never shown. `formKeys` is the API's `form_keys` (may be
+   * empty). The caller refetches the flow and routes to the first missing form.
+   */
+  onFormResponsesRequired?: (formKeys: string[]) => void
+  /**
    * landr-f987a.1: jump back to the dates step (re-fetches availability) —
    * offered after a capacity_exceeded 422. Falls back to onBack.
    */
@@ -1087,6 +1093,18 @@ function readCompanionContactRequiredIndex(err: unknown): number | null {
   return typeof obj.companion_index === 'number' ? obj.companion_index : null
 }
 
+function readFormResponsesRequiredKeys(err: unknown): string[] | null {
+  if (!(err instanceof HttpError) || err.status !== 422) return null
+  if (err.detail === null || typeof err.detail !== 'object' || Array.isArray(err.detail)) {
+    return null
+  }
+  const obj = err.detail as Record<string, unknown>
+  if (obj.error !== 'form_responses_required') return null
+  return Array.isArray(obj.form_keys)
+    ? obj.form_keys.filter((k): k is string => typeof k === 'string')
+    : []
+}
+
 const firstSelectionDate = (selection: BookingSelection): string => {
   if (selection.kind === 'slot') return selection.slot.date
   return selection.selectedDays[0] ?? ''
@@ -1203,6 +1221,7 @@ export function BookingForm({
   unPriceable = false,
   calculatedTotal = null,
   onCompanionContactRequired,
+  onFormResponsesRequired,
   onBack,
   onChangeDates,
   extraLines = NO_EXTRA_LINES,
@@ -2370,6 +2389,11 @@ export function BookingForm({
         const companionIndex = readCompanionContactRequiredIndex(err)
         if (companionIndex !== null) {
           onCompanionContactRequired?.(companionIndex)
+        }
+        // landr-nj4z0: route to the missing required form.
+        const missingFormKeys = readFormResponsesRequiredKeys(err)
+        if (missingFormKeys !== null) {
+          onFormResponsesRequired?.(missingFormKeys)
         }
       } else {
         setServerError(err instanceof Error ? err.message : String(err))
