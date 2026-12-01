@@ -16287,6 +16287,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/shuttle/days/{day_date}/tandems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Day Tandems
+         * @description The day's booked tandems and where each sits (placed / waiting / no departure).
+         *
+         *     Re-syncs the day's tandem bookings first, so a departure staff just added
+         *     takes its holds. Needs ``shuttle_tandem_seats``.
+         */
+        get: operations["staff_shuttle_day_tandems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/shuttle/days/{day_date}/text": {
         parameters: {
             query?: never;
@@ -33226,6 +33249,14 @@ export interface components {
             /** Seats Per Car */
             seats_per_car?: number | null;
             share_texts?: components["schemas"]["ShareTexts"] | null;
+            /** Tandem Offset Minutes */
+            tandem_offset_minutes?: number | null;
+            /** Tandem Product Ids */
+            tandem_product_ids?: string[] | null;
+            /** Tandem Rides Shuttle */
+            tandem_rides_shuttle?: boolean | null;
+            /** Tandem Seats Per Guest */
+            tandem_seats_per_guest?: number | null;
             /** Template */
             template?: components["schemas"]["DepartureSpec"][] | null;
             /** Welcome Text */
@@ -65292,6 +65323,40 @@ export interface operations {
                 "application/json": components["schemas"]["PublishIn"] | null;
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_day_tandems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
