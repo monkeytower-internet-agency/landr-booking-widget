@@ -901,6 +901,19 @@ function reconstructCustomFormStep(
 }
 
 /**
+ * landr-nj4z0: the `custom-form` step for `formKey`, built from any step that
+ * carries the pre-review provenance bag (used to route a customer back to a
+ * required form after the submit 422'd form_responses_required).
+ */
+export function customFormStepFor(
+  formKey: string,
+  args: StepBeforeReviewArgs,
+  customFormAnswers?: Record<string, Record<string, unknown>>,
+): Step {
+  return reconstructCustomFormStep(formKey, { ...args, customFormAnswers })
+}
+
+/**
  * Reconstruct the upstream Step for a given middle step kind from the
  * provenance bag, with its previously-confirmed state restored. The single
  * place that maps a plan step → a concrete back-nav Step, so the routing

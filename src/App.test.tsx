@@ -1069,6 +1069,153 @@ describe('App', () => {
       await waitFor(() => expect(screen.getByTestId('availability-picker-submit')).toBeEnabled())
     })
 
+    // landr-nj4z0: A (required declarations form) -> "Also available" B ->
+    // back to A. The cached flow fetch for A used to return without
+    // re-publishing it, so remoteFlow stayed on B, A's declarations step was
+    // skipped and the booking 422'd form_responses_required.
+    function declarationsSwitchSetup() {
+      const day = new Date()
+      day.setDate(day.getDate() + 1)
+      const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`
+      mocks.getAvailability.mockImplementation(async (id: string) => [
+        {
+          availability_id: `${id}-0`,
+          date: iso,
+          start_time: null,
+          end_time: null,
+          capacity: 10,
+          capacity_reserved: 0,
+          available_seats: 10,
+          status: 'open',
+        } as AvailabilitySlot,
+      ])
+      const alt = (id: string, name: string) => ({
+        product_id: id,
+        slug: id,
+        name,
+        service_time_shape: 'single_date',
+        price_from: '189.00',
+        currency: 'EUR',
+        available_dates: [iso],
+      })
+      mocks.getProductAlternatives.mockImplementation(async (id: string) =>
+        id === 'p-tandem' ? [alt('p-action', 'Action flight')] : [alt('p-tandem', 'Tandem flight')],
+      )
+      mocks.listProducts.mockResolvedValue([
+        makeProduct({
+          product_id: 'p-tandem',
+          slug: 'p-tandem',
+          service_time_shape: 'single_date',
+          name: 'Tandem flight',
+          needs_pickup: false,
+          hotel_offering: 'none',
+        }),
+        makeProduct({
+          product_id: 'p-action',
+          slug: 'p-action',
+          service_time_shape: 'single_date',
+          name: 'Action flight',
+          needs_pickup: false,
+          hotel_offering: 'none',
+        }),
+      ])
+      const pickDay = async () => {
+        const find = () =>
+          Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-day]')).find(
+            (b) => {
+              const d = new Date(b.dataset.day ?? '')
+              return (
+                d.getFullYear() === day.getFullYear() &&
+                d.getMonth() === day.getMonth() &&
+                d.getDate() === day.getDate()
+              )
+            },
+          )
+        await waitFor(() => expect(find()).toBeDefined())
+        fireEvent.click(find()!)
+      }
+      const fillDetails = async () => {
+        await waitFor(() =>
+          expect(screen.getByText(/your contact details/i)).toBeInTheDocument(),
+        )
+        const setInput = (name: string, value: string) =>
+          fireEvent.change(
+            document.querySelector<HTMLInputElement>(`input[name="${name}"]`)!,
+            { target: { value } },
+          )
+        setInput('booker_first_name', 'Pat')
+        setInput('booker_last_name', 'Example')
+        setInput('booker_email', 'pat@example.com')
+        setInput('booker_phone', '+34 600000000')
+        fireEvent.click(screen.getByRole('button', { name: /continue/i }))
+      }
+      return { pickDay, fillDetails }
+    }
+
+    it('switching to an alternative and back keeps the original product required form (landr-nj4z0)', async () => {
+      const { pickDay, fillDetails } = declarationsSwitchSetup()
+      mocks.getProductFlow.mockImplementation(async (_t: string, id: string) =>
+        id === 'p-tandem' ? declarationsFlow() : { steps: null },
+      )
+      render(<App />)
+      await pickProduct('Tandem flight')
+      await pickDay()
+      fireEvent.click((await screen.findAllByTestId('alternative-row-p-action'))[0]!)
+      await waitFor(() =>
+        expect(mocks.getProductFlow).toHaveBeenCalledWith(MOCK_TOKEN, 'p-action'),
+      )
+      fireEvent.click((await screen.findAllByTestId('alternative-row-p-tandem'))[0]!)
+      await waitFor(() =>
+        expect(mocks.getAvailability).toHaveBeenLastCalledWith(
+          'p-tandem',
+          expect.anything(),
+          expect.anything(),
+          undefined,
+        ),
+      )
+      // The alternative switch carries the day, so Continue is live.
+      fireEvent.click(await screen.findByRole('button', { name: /continue/i }))
+      await fillDetails()
+      await passLanguageStep()
+      // The declarations step is shown, not billing-address.
+      await waitFor(() =>
+        expect(screen.getByTestId('cf-field-license_valid')).toBeInTheDocument(),
+      )
+    })
+
+    it('a 422 form_responses_required refetches the flow and routes to the missing form (landr-nj4z0)', async () => {
+      const { pickDay, fillDetails } = declarationsSwitchSetup()
+      // First fetch reports no flow (as if the client had lost it); the
+      // refetch after the 422 returns the real one.
+      mocks.getProductFlow
+        .mockResolvedValueOnce({ steps: null })
+        .mockResolvedValue(declarationsFlow())
+      mocks.submitBooking.mockRejectedValue(
+        new HttpError(
+          422,
+          'Unprocessable Entity',
+          JSON.stringify({
+            detail: {
+              error: 'form_responses_required',
+              form_keys: ['customer_declarations'],
+            },
+          }),
+        ),
+      )
+      render(<App />)
+      await pickProduct('Tandem flight')
+      await pickDay()
+      fireEvent.click(await screen.findByRole('button', { name: /continue/i }))
+      await fillDetails()
+      await passLanguageStep()
+      await passAddressStep()
+      fireEvent.click(await screen.findByRole('button', { name: /confirm booking/i }))
+      await waitFor(() => expect(mocks.submitBooking).toHaveBeenCalled())
+      await waitFor(() =>
+        expect(screen.getByTestId('cf-field-license_valid')).toBeInTheDocument(),
+      )
+    })
+
     // Shared setup for the switch edge cases below: a roomy Tandem (cap 8)
     // and a small Action (cap 2), both single_date, both offered to each other.
     function switchSetup(opts: { actionFlow?: unknown } = {}) {
