@@ -8283,6 +8283,33 @@
         "title": "ChecklistTemplateUpdate",
         "type": "object"
       },
+      "CiActionIn": {
+        "properties": {
+          "action": {
+            "enum": [
+              "cancel_rerun",
+              "rerun_failed"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "repo": {
+            "title": "Repo",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "repo",
+          "run_id",
+          "action"
+        ],
+        "title": "CiActionIn",
+        "type": "object"
+      },
       "ClaimIn": {
         "additionalProperties": false,
         "properties": {
@@ -57682,6 +57709,55 @@
         ]
       }
     },
+    "/api/landr-staff/promotions/ci-action": {
+      "post": {
+        "description": "landr-pdt0q \u2014 apply a \"Stuck?\" fix. Promoter|approver gate. The run is\naddressed through the repo path, so it must belong to that repo.\n``{ok, state: rerun_started|cancel_pending, message}``; GitHub 403/404 ->\n502 naming the missing token scope.",
+        "operationId": "post_ci_action",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CiActionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Ci Action",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Ci Action",
+        "tags": [
+          "landr-staff-promotions"
+        ]
+      }
+    },
     "/api/landr-staff/promotions/dev-to-staging": {
       "post": {
         "description": "Promote dev\u2192staging. Promoter|approver. Creates a queued run.\n\nTier gate (landr-7dya.21): only the DEV api may create dev_to_staging\nruns. Staging + prod 403 with ``wrong_tier_for_promotion``.\n\nlandr-cn46a.6 \u2014 ``express=true`` starts a \"Ship to prod\" chain (see\napp/workers/express_chain.py): approver-only, and refused up front\n(``_enforce_express_allowed``) while staging has a pending customer\nsign-off or an in-flight staging\u2192main for the repos that would ship.\n\nlandr-cn46a.22 \u2014 express levels ALL tiers: its candidate set is\n``repos_ahead_for_express`` (ahead on dev\u2192staging OR staging\u2192main), not\njust ``repos_ahead``, so a repo already level dev==staging but behind\nstaging\u2192main still ships (as a zero-ahead noop row the chain carries\nthrough at its staging tip). Non-express dev\u2192staging is unaffected.",
@@ -58413,6 +58489,94 @@
           }
         ],
         "summary": "Get Status",
+        "tags": [
+          "landr-staff-promotions"
+        ]
+      }
+    },
+    "/api/landr-staff/promotions/stuck-check": {
+      "get": {
+        "description": "landr-pdt0q \u2014 on-demand \"Stuck?\" diagnosis for one readiness reason.\nStaff gate like /readiness. ``pr`` or ``run_id`` (exactly one) addresses\nthe CI to inspect; ``{checked_at, repo, pr, run_id, jobs: [{run_id,\njob_id, workflow, name, status, current_step, elapsed_s, typical_s,\nverdict, summary, fix, url}]}``. Never takes an org from input.",
+        "operationId": "get_stuck_check",
+        "parameters": [
+          {
+            "description": "Component repo, e.g. landr-api.",
+            "in": "query",
+            "name": "repo",
+            "required": true,
+            "schema": {
+              "description": "Component repo, e.g. landr-api.",
+              "title": "Repo",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Open PR into dev.",
+            "in": "query",
+            "name": "pr",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Open PR into dev.",
+              "title": "Pr"
+            }
+          },
+          {
+            "description": "Actions run id in `repo`.",
+            "in": "query",
+            "name": "run_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Actions run id in `repo`.",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Stuck Check",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Stuck Check",
         "tags": [
           "landr-staff-promotions"
         ]

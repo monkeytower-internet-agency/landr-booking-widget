@@ -1783,6 +1783,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/promotions/ci-action": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Ci Action
+         * @description landr-pdt0q — apply a "Stuck?" fix. Promoter|approver gate. The run is
+         *     addressed through the repo path, so it must belong to that repo.
+         *     ``{ok, state: rerun_started|cancel_pending, message}``; GitHub 403/404 ->
+         *     502 naming the missing token scope.
+         */
+        post: operations["post_ci_action"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/promotions/dev-to-staging": {
         parameters: {
             query?: never;
@@ -2257,6 +2280,30 @@ export interface paths {
          *     "Request go-live" / "Approve & promote", prod shows neither.
          */
         get: operations["get_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/promotions/stuck-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Stuck Check
+         * @description landr-pdt0q — on-demand "Stuck?" diagnosis for one readiness reason.
+         *     Staff gate like /readiness. ``pr`` or ``run_id`` (exactly one) addresses
+         *     the CI to inspect; ``{checked_at, repo, pr, run_id, jobs: [{run_id,
+         *     job_id, workflow, name, status, current_step, elapsed_s, typical_s,
+         *     verdict, summary, fix, url}]}``. Never takes an org from input.
+         */
+        get: operations["get_stuck_check"];
         put?: never;
         post?: never;
         delete?: never;
@@ -21145,6 +21192,18 @@ export interface components {
             /** Items */
             items: components["schemas"]["ChecklistTemplateItem"][];
         };
+        /** CiActionIn */
+        CiActionIn: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "cancel_rerun" | "rerun_failed";
+            /** Repo */
+            repo: string;
+            /** Run Id */
+            run_id: number;
+        };
         /** ClaimIn */
         ClaimIn: {
             /** Prospect Id */
@@ -39373,6 +39432,41 @@ export interface operations {
             };
         };
     };
+    post_ci_action: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CiActionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_dev_to_staging: {
         parameters: {
             query?: never;
@@ -39880,6 +39974,44 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    get_stuck_check: {
+        parameters: {
+            query: {
+                /** @description Component repo, e.g. landr-api. */
+                repo: string;
+                /** @description Open PR into dev. */
+                pr?: number | null;
+                /** @description Actions run id in `repo`. */
+                run_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
