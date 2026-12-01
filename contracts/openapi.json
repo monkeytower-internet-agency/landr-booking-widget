@@ -48223,6 +48223,17 @@
         "title": "TagPatch",
         "type": "object"
       },
+      "TakeAlongIn": {
+        "properties": {
+          "overbook": {
+            "default": false,
+            "title": "Overbook",
+            "type": "boolean"
+          }
+        },
+        "title": "TakeAlongIn",
+        "type": "object"
+      },
       "TakeIn": {
         "additionalProperties": false,
         "properties": {
@@ -51192,6 +51203,33 @@
           }
         },
         "title": "VoucherPatch",
+        "type": "object"
+      },
+      "WalkInIn": {
+        "properties": {
+          "display_name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "overbook": {
+            "default": false,
+            "title": "Overbook",
+            "type": "boolean"
+          },
+          "seats": {
+            "default": 1,
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Seats",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "display_name"
+        ],
+        "title": "WalkInIn",
         "type": "object"
       },
       "WebhookConnectIn": {
@@ -104506,6 +104544,75 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/walk-in": {
+      "post": {
+        "description": "landr-uw603.1: the driver adds a hop-on rider (name, seats): on board at\nonce, the cash fare to collect. 409 shuttle_departure_full (seated, seat_cap)\nwhen the cars are full; resend with overbook to seat them beyond the seats.",
+        "operationId": "staff_shuttle_walk_in",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "departure_id",
+            "required": true,
+            "schema": {
+              "title": "Departure Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WalkInIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Staff Shuttle Walk In",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Walk In",
+        "tags": [
+          "staff-shuttle-boarding"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/shuttle/destinations": {
       "get": {
         "operationId": "staff_shuttle_list_destinations",
@@ -105181,6 +105288,82 @@
           }
         ],
         "summary": "No Show",
+        "tags": [
+          "staff-shuttle-boarding"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/shuttle/signups/{signup_id}/take-along": {
+      "post": {
+        "description": "landr-uw603.1: the driver seats a waiting pilot by hand, then ticks them on\nboard as usual. 409 shuttle_departure_full (seated, seat_cap) when the cars\nare full; resend with overbook to seat them beyond the seats.",
+        "operationId": "staff_shuttle_take_along",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "signup_id",
+            "required": true,
+            "schema": {
+              "title": "Signup Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/TakeAlongIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Staff Shuttle Take Along",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Take Along",
         "tags": [
           "staff-shuttle-boarding"
         ]
