@@ -44526,6 +44526,59 @@
               }
             ]
           },
+          "tandem_offset_minutes": {
+            "anyOf": [
+              {
+                "maximum": 600.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tandem Offset Minutes"
+          },
+          "tandem_product_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tandem Product Ids"
+          },
+          "tandem_rides_shuttle": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tandem Rides Shuttle"
+          },
+          "tandem_seats_per_guest": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tandem Seats Per Guest"
+          },
           "template": {
             "anyOf": [
               {
@@ -103441,6 +103494,65 @@
           }
         ],
         "summary": "Publish",
+        "tags": [
+          "staff-shuttle"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/shuttle/days/{day_date}/tandems": {
+      "get": {
+        "description": "The day's booked tandems and where each sits (placed / waiting / no departure).\n\nRe-syncs the day's tandem bookings first, so a departure staff just added\ntakes its holds. Needs ``shuttle_tandem_seats``.",
+        "operationId": "staff_shuttle_day_tandems",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "day_date",
+            "required": true,
+            "schema": {
+              "title": "Day Date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Staff Shuttle Day Tandems",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Day Tandems",
         "tags": [
           "staff-shuttle"
         ]
