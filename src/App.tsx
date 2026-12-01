@@ -172,6 +172,8 @@ import {
   type AlternativeBack,
   partyClampForSwitch,
   type AlternativeCarry,
+  customFormKeysBeforeReview,
+  customFormStepFor,
 } from './appStepMachine'
 import type { AlternativeSelection } from '@/components/booking/AlternativesPanel'
 import { isBookableKind, isStayKind, type RemoteFlow } from './flowPlan'
@@ -1069,7 +1071,22 @@ function BookingFlowApp() {
   const ensureProductFlow = useCallback(
     (productId: string): Promise<ProductFlowResponse | null> => {
       const inFlight = flowFetchesRef.current.get(productId)
-      if (inFlight) return inFlight
+      if (inFlight) {
+        // landr-nj4z0: a cached (or still in-flight) hit must ALSO publish the
+        // product's flow into `remoteFlow`. The original fetch only set it for
+        // whichever product was fetched LAST, so switching A -> B ("Also
+        // available") and back to A left remoteFlow on B: flowForProduct(A)
+        // was null for the rest of the session, the declarations step was
+        // skipped and the booking 422'd. Idempotent when already current.
+        return inFlight.then((flow) => {
+          setRemoteFlow((prev) =>
+            prev && prev.productId === productId && prev.flow === flow
+              ? prev
+              : { productId, flow },
+          )
+          return flow
+        })
+      }
       // landr-zeg4u.1: an invite link (`/i/<token>`, no `?w=`) mounts with
       // `token` null — bootstrapToken only arrives once the invite prefill
       // resolves. Fetching with no token 404s (getProductFlow swallows it to
@@ -4173,6 +4190,22 @@ function BookingFlowApp() {
             // (afterDetails commits them there on the way forward) —
             // mirrors the pattern App.tsx already uses for a breadcrumb
             // jump back to Dates.
+            // landr-nj4z0 safety net: the submit 422'd form_responses_required
+            // (a required custom form was never shown). Refetch the product's
+            // flow and route to the first missing form step instead of a
+            // dead-end error.
+            onFormResponsesRequired={(formKeys) => {
+              clearProductFlowCache()
+              void ensureProductFlow(step.product.product_id).then((flow) => {
+                const planKeys = customFormKeysBeforeReview(step.product, flow)
+                const target =
+                  formKeys.find((k) => planKeys.includes(k)) ?? planKeys[0]
+                if (!target) return
+                setStep(
+                  customFormStepFor(target, step, bookingDraft.customFormAnswers),
+                )
+              })
+            }}
             onCompanionContactRequired={(companionIndex) => {
               setFocusCompanionContactIndex(companionIndex)
               setStep(detailsFromDraft(step.product, step.selection, bookingDraft))
