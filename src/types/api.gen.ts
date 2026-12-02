@@ -16574,6 +16574,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/walk-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Walk In
+         * @description landr-uw603.1: the driver adds a hop-on rider (name, seats): on board at
+         *     once, the cash fare to collect. 409 shuttle_departure_full (seated, seat_cap)
+         *     when the cars are full; resend with overbook to seat them beyond the seats.
+         */
+        post: operations["staff_shuttle_walk_in"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/shuttle/destinations": {
         parameters: {
             query?: never;
@@ -16730,6 +16752,28 @@ export interface paths {
         put?: never;
         /** No Show */
         post: operations["staff_shuttle_no_show_signup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/signups/{signup_id}/take-along": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take Along
+         * @description landr-uw603.1: the driver seats a waiting pilot by hand, then ticks them on
+         *     board as usual. 409 shuttle_departure_full (seated, seat_cap) when the cars
+         *     are full; resend with overbook to seat them beyond the seats.
+         */
+        post: operations["staff_shuttle_take_along"];
         delete?: never;
         options?: never;
         head?: never;
@@ -34586,6 +34630,14 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** TakeAlongIn */
+        TakeAlongIn: {
+            /**
+             * Overbook
+             * @default false
+             */
+            overbook: boolean;
+        };
         /** TakeIn */
         TakeIn: {
             /** Group Ids */
@@ -35770,6 +35822,21 @@ export interface components {
             valid_from?: string | null;
             /** Valid Until */
             valid_until?: string | null;
+        };
+        /** WalkInIn */
+        WalkInIn: {
+            /** Display Name */
+            display_name: string;
+            /**
+             * Overbook
+             * @default false
+             */
+            overbook: boolean;
+            /**
+             * Seats
+             * @default 1
+             */
+            seats: number;
         };
         /**
          * WebhookConnectIn
@@ -65945,6 +66012,44 @@ export interface operations {
             };
         };
     };
+    staff_shuttle_walk_in: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                departure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WalkInIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     staff_shuttle_list_destinations: {
         parameters: {
             query?: never;
@@ -66318,6 +66423,44 @@ export interface operations {
         requestBody?: {
             content: {
                 "application/json": components["schemas"]["app__routers__staff_shuttle_boarding__NoShowIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_take_along: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                signup_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TakeAlongIn"] | null;
             };
         };
         responses: {
