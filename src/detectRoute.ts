@@ -126,3 +126,29 @@ export function deepLinkDate(search: string): string | null {
   if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== raw) return null
   return raw
 }
+
+/**
+ * landr-08ckd: `?checkout=YYYY-MM-DD` — with `?date=` (the check-in) on a
+ * stay opened by `?product=<slug>&start=dates`, the stay picker opens with
+ * the whole range chosen (a guest switching over from a linked account's
+ * widget). Null unless both are real days and check-out is after check-in.
+ */
+export function deepLinkCheckout(search: string): string | null {
+  const checkIn = deepLinkDate(search)
+  const raw = new URLSearchParams(search).get('checkout')
+  if (!checkIn || !raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null
+  const d = new Date(`${raw}T00:00:00Z`)
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== raw) return null
+  return raw > checkIn ? raw : null
+}
+
+/**
+ * landr-08ckd: `?guests=N` — the party size a guest brought over from a
+ * linked account's widget (a count only, never names). 1..50, else null.
+ */
+export function deepLinkGuests(search: string): number | null {
+  const raw = new URLSearchParams(search).get('guests')
+  if (!raw || !/^\d{1,2}$/.test(raw)) return null
+  const n = Number(raw)
+  return n >= 1 && n <= 50 ? n : null
+}
