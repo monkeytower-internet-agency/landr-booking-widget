@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { deepLinkDate, detectRoute, invitePathToken, shortLinkCode, startsAtDates } from './detectRoute'
+import {
+  deepLinkCheckout,
+  deepLinkDate,
+  deepLinkGuests,
+  detectRoute,
+  invitePathToken,
+  shortLinkCode,
+  startsAtDates,
+} from './detectRoute'
 
 /**
  * Path-based route detection (landr-sgnd). The widget is otherwise a
@@ -287,5 +295,28 @@ describe('deepLinkDate', () => {
     expect(deepLinkDate('?date=2026-02-30')).toBeNull()
     expect(deepLinkDate('?date=tomorrow')).toBeNull()
     expect(deepLinkDate('?date=2026-1-5')).toBeNull()
+  })
+})
+
+describe('deepLinkCheckout (landr-08ckd)', () => {
+  it('reads a real check-out after the check-in', () => {
+    expect(deepLinkCheckout('?date=2026-12-05&checkout=2026-12-08')).toBe('2026-12-08')
+  })
+  it('ignores it without a check-in, on or before it, or when not a real day', () => {
+    expect(deepLinkCheckout('?checkout=2026-12-08')).toBeNull()
+    expect(deepLinkCheckout('?date=2026-12-05&checkout=2026-12-05')).toBeNull()
+    expect(deepLinkCheckout('?date=2026-12-05&checkout=2026-12-01')).toBeNull()
+    expect(deepLinkCheckout('?date=2026-12-05&checkout=2026-02-30')).toBeNull()
+  })
+})
+
+describe('deepLinkGuests (landr-08ckd)', () => {
+  it('reads a small positive count only', () => {
+    expect(deepLinkGuests('?guests=3')).toBe(3)
+    expect(deepLinkGuests('?guests=0')).toBeNull()
+    expect(deepLinkGuests('?guests=-1')).toBeNull()
+    expect(deepLinkGuests('?guests=99')).toBeNull()
+    expect(deepLinkGuests('?guests=two')).toBeNull()
+    expect(deepLinkGuests('')).toBeNull()
   })
 })
