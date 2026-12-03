@@ -23,6 +23,7 @@ import type {
   AddonDayStock,
   OfferEvaluateRequest,
   OfferEvaluateResponse,
+  LinkedAlternative,
   ProductAlternative,
   ProductHint,
   ProductGroup,
@@ -549,6 +550,28 @@ export async function getProductAlternatives(
   })
   return http<ProductAlternative[]>(
     `/api/public/products/${encodeURIComponent(productId)}/alternatives?${qs}`,
+  )
+}
+
+/**
+ * landr-08ckd: stays of LINKED accounts with their free nights in
+ * [from, to] (GET /api/public/products/{id}/linked-alternatives). Empty for
+ * every account without the feature, so callers need no gate of their own.
+ */
+export async function getLinkedAlternatives(
+  productId: string,
+  fromIso: string,
+  toIso: string,
+  party = 1,
+): Promise<LinkedAlternative[]> {
+  if (mocksEnabled() || isDemoMode()) return []
+  const qs = new URLSearchParams({
+    from: fromIso,
+    to: toIso,
+    party: String(Math.max(1, party)),
+  })
+  return http<LinkedAlternative[]>(
+    `/api/public/products/${encodeURIComponent(productId)}/linked-alternatives?${qs}`,
   )
 }
 

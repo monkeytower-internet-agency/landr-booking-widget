@@ -18,7 +18,7 @@ import {
   AccommodationStep,
   type AccommodationMode,
 } from '@/components/booking/AccommodationStep'
-import { disambiguatePartyLabels } from '@/components/booking/accommodationCalc'
+import { disambiguatePartyLabels, nightsBetween } from '@/components/booking/accommodationCalc'
 import { isBookable } from '@/components/booking/bookability'
 import type {
   BreakfastMap,
@@ -186,7 +186,14 @@ import {
 } from './bookingPersistence'
 import { resolveAgentToken, sanitizeAgentToken, writeStoredAgentToken } from '@/lib/agentReferral'
 import { limitGroups, parseGroupParam, singleGroup } from '@/lib/groupParam'
-import { deepLinkDate, detectRoute, invitePathToken, startsAtDates } from './detectRoute'
+import {
+  deepLinkCheckout,
+  deepLinkDate,
+  deepLinkGuests,
+  detectRoute,
+  invitePathToken,
+  startsAtDates,
+} from './detectRoute'
 import { LandingPage } from '@/components/booking/LandingPage'
 import { TierBadge } from '@/components/TierBadge'
 import {
@@ -245,6 +252,8 @@ function readQueryParams() {
       agent: null as string | null,
       startAtDates: false,
       date: null as string | null,
+      checkout: null as string | null,
+      guests: null as number | null,
     }
   }
   const params = new URLSearchParams(window.location.search)
@@ -306,6 +315,9 @@ function readQueryParams() {
     // no back link / crumb leads to it.
     startAtDates: startsAtDates(window.location.search),
     date: deepLinkDate(window.location.search),
+    // landr-08ckd: a guest switching over from a linked account's widget.
+    checkout: deepLinkCheckout(window.location.search),
+    guests: deepLinkGuests(window.location.search),
   }
 }
 
@@ -500,6 +512,8 @@ function BookingFlowApp() {
     agent: queryAgent,
     startAtDates,
     date: deepLinkDay,
+    checkout: deepLinkCheckoutDay,
+    guests: deepLinkParty,
   } = useMemo(() => readQueryParams(), [])
   // landr-5lrov: an invite link (`/i/<token>`) carries NO `?w=` — the widget
   // token comes back with the invite prefill and is adopted here, so every
@@ -3212,7 +3226,17 @@ function BookingFlowApp() {
             onLoaded={onSelectionLoaded}
             onBack={datePickerBack}
             initialSelectedDays={
-              step.selection?.kind === 'days' ? step.selection.selectedDays : undefined
+              step.selection?.kind === 'days'
+                ? step.selection.selectedDays
+                : opensOnDates(step.product) && deepLinkDay && deepLinkCheckoutDay
+                  ? nightsBetween(deepLinkDay, deepLinkCheckoutDay)
+                  : undefined
+            }
+            // landr-08ckd: linked-account suggestions seat this party.
+            partySize={
+              participantsFirstFor(step.product) && bookingDraft.participants?.length
+                ? seatsNeeded(bookingDraft.participants.length, bookingDraft.companions, undefined)
+                : (deepLinkParty ?? 1)
             }
             onLiveDaysChange={setLiveSelectionDays}
             onConfirm={(nights) =>

@@ -257,6 +257,9 @@ function CalendarDayButton({
   // Staff only: a day before the operator's today (clickable for backfilling).
   const past = modifiers.past === true
   const altOnly = modifiers.altOnly === true
+  // landr-08ckd: the stay is taken that night but a stay of a LINKED account
+  // (same hosts, another Landr account) is free: the same dot, its own words.
+  const linkedFree = modifiers.linkedFree === true
   // The product has no slot at all that day (not merely full): wording only.
   const notOffered = modifiers.notOffered === true
   const hintFor = React.useContext(CalendarDayHintContext)
@@ -302,13 +305,14 @@ function CalendarDayButton({
     )
   }
 
-  if (altOnly) {
+  if (altOnly || linkedFree) {
     const base =
       typeof ariaLabelProp === "string"
         ? stripSelectedSuffix(ariaLabelProp, tr("calendarDaySelected", customerLocale))
         : ""
-    const altWord =
-      short && party !== null
+    const altWord = !altOnly
+      ? tr("linkedDayAria", customerLocale)
+      : short && party !== null
         ? tr("altDayShortAria", customerLocale).replace("{n}", String(party))
         : tr(notOffered ? "altDayNotOfferedAria" : "altDayAria", customerLocale)
     ariaLabel = `${base}: ${altWord}${
@@ -347,7 +351,7 @@ function CalendarDayButton({
       data-short={short || undefined}
       data-override={override || undefined}
       data-past={past || undefined}
-      data-alt-only={altOnly || undefined}
+      data-alt-only={altOnly || linkedFree || undefined}
       aria-label={ariaLabel}
       title={hint}
       className={cn(

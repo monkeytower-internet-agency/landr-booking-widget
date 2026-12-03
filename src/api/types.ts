@@ -133,6 +133,33 @@ export interface ProductAlternative {
   max_party_size?: number | null
 }
 
+/**
+ * landr-08ckd: a stay of a LINKED account (another Landr account of the same
+ * hosts) the stay picker suggests when the guest's nights are taken here.
+ * Public facts only; the guest continues on that account's own widget.
+ */
+export interface LinkedAlternative {
+  product_id: string
+  slug: string
+  name: string
+  name_localized?: Record<string, unknown> | null
+  thumb_url?: string | null
+  /** Decimal string, e.g. "89.00". */
+  price_from?: string | null
+  currency?: string | null
+  product_kind: string
+  capacity_per_unit?: number | null
+  max_party_size?: number | null
+  min_nights: number
+  max_nights?: number | null
+  /** Second tier: shown only when no first-tier suggestion fits the range. */
+  fallback: boolean
+  /** The target account's own widget token. */
+  widget_token: string
+  /** ISO nights in the requested window the target can still sell. */
+  free_nights: string[]
+}
+
 export interface FixedDateWindow {
   id: string
   /** landr-my6fc.9: optional operator-given course name (e.g. "Bus 1"). */

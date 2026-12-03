@@ -867,6 +867,11 @@ export type Bundle = {
   altDayShortNotice: string
   altDayGate: string
   altDayLegend: string
+  linkedDayLegend: string
+  linkedDayAria: string
+  linkedStayHeading: string
+  linkedStayHint: string
+  linkedStayContinue: string
   gridViewLabel: string
   listViewLabel: string
   catalogueLayoutAria: string
@@ -1967,6 +1972,11 @@ const en: Bundle = {
   altDayShortNotice: '{product} has too few seats left for your group on {date}',
   altDayGate: 'Pick one of the other activities below',
   altDayLegend: 'another activity is free on this day',
+  linkedDayLegend: 'another stay of the same hosts is free this night',
+  linkedDayAria: 'another stay of the same hosts is free',
+  linkedStayHeading: 'Free on your dates',
+  linkedStayHint: 'Same hosts, another place to stay. Your dates come with you.',
+  linkedStayContinue: 'Continue with {name}',
   gridViewLabel: 'Grid view',
   listViewLabel: 'List view',
   catalogueLayoutAria: 'Catalogue layout',

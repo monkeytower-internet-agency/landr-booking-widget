@@ -2773,6 +2773,26 @@ export interface paths {
         patch: operations["staff_sq_patch_questionnaire"];
         trace?: never;
     };
+    "/api/landr-staff/setup-questionnaires/{qid}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Staff Sq Put Answers
+         * @description Staff replace ``answers`` (and optionally move the status) without the customer link.
+         */
+        put: operations["staff_sq_put_answers"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/setup-questionnaires/{qid}/claim-build": {
         parameters: {
             query?: never;
@@ -2887,7 +2907,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Staff Sq Rotate Token */
+        /**
+         * Staff Sq Rotate Token
+         * @description Renews BOTH credentials: new link token, new entry code, and every code-entry session ends.
+         */
         post: operations["staff_sq_rotate_token"];
         delete?: never;
         options?: never;
@@ -5816,6 +5839,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/post-trip-thanks/{token}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Follow Review Link */
+        get: operations["follow_review_link"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/products/{product_id}/addons": {
         parameters: {
             query?: never;
@@ -5951,6 +5991,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/products/{product_id}/linked-alternatives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Product Linked Alternatives
+         * @description Stays of linked accounts the widget suggests when the guest's nights
+         *     are taken on this stay (landr-08ckd.1), each with its free nights inside
+         *     [from, to]. Liveness (accepted link, both accounts live, account_linking
+         *     on both, linked_alternatives on for this account) is evaluated per call
+         *     by linked_alternative_targets. Every free night comes from the SAME path
+         *     as GET /products/{id}/availability on the target (unit pool, owner and
+         *     platform blocks, lead time, the target's booking window). A unit that
+         *     cannot seat ``party`` is left out. Unknown / unlisted / unlinked -> [].
+         */
+        get: operations["get_product_linked_alternatives"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/prospects": {
         parameters: {
             query?: never;
@@ -6044,6 +6111,30 @@ export interface paths {
         get: operations["get_resource_calendar"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/setup-questionnaires/by-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Public Sq By Code
+         * @description Entry code -> {id, session_token}. The link token is NOT rotated; both stay valid.
+         *
+         *     Wrong tries (unknown, closed or malformed code, all the same 403 ``code_invalid``) count
+         *     per IP and platform-wide; once either cap is hit even a right code gets 429. A right code
+         *     costs nothing, so a customer is never locked out by their own success.
+         */
+        post: operations["public_sq_by_code"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11805,6 +11896,46 @@ export interface paths {
         head?: never;
         /** Patch Link Partner */
         patch: operations["patch_link_partner"];
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/linked-alternatives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Linked Alternatives
+         * @description This account's suggestions (optionally of one own stay), each marked
+         *     live or paused, plus the stays of every live linked account.
+         */
+        get: operations["list_linked_alternatives"];
+        put?: never;
+        /** Create Linked Alternative */
+        post: operations["create_linked_alternative"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/linked-alternatives/{row_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Linked Alternative */
+        delete: operations["delete_linked_alternative"];
+        options?: never;
+        head?: never;
+        /** Update Linked Alternative */
+        patch: operations["update_linked_alternative"];
         trace?: never;
     };
     "/api/staff/operators/{operator_id}/links": {
@@ -17613,7 +17744,7 @@ export interface paths {
          * @description One read for a widget screen: the screen and every widget version the
          *     caller may see.
          *
-         *     `ref` is a screen key ('home', 'booking', 'calendar') or the id of a
+         *     `ref` is a screen key ('home', 'booking', 'calendar', 'release') or the id of a
          *     saved View with entity_type 'dashboard' that the caller may read. A
          *     screen key creates the account's row for that screen on first read.
          *
@@ -18569,6 +18700,15 @@ export interface components {
              * Format: date
              */
             start_date: string;
+        };
+        /** AnswersIn */
+        AnswersIn: {
+            /** Answers */
+            answers: {
+                [key: string]: unknown;
+            };
+            /** Status */
+            status?: ("open" | "transmitted" | "build_requested" | "building" | "processed" | "closed") | null;
         };
         /**
          * ApiBudget
@@ -21253,6 +21393,11 @@ export interface components {
             /** Prospect Id */
             prospect_id?: string | null;
         };
+        /** CodeIn */
+        CodeIn: {
+            /** Code */
+            code: string;
+        };
         /** CollectCardIn */
         CollectCardIn: {
             /**
@@ -21699,6 +21844,8 @@ export interface components {
             build_requested_at?: string | null;
             /** Build Started At */
             build_started_at?: string | null;
+            /** Code */
+            code: string;
             /** Created At */
             created_at: string;
             /** Id */
@@ -25490,6 +25637,118 @@ export interface components {
         LinkSetIn: {
             /** Linked Resource Ids */
             linked_resource_ids?: string[];
+        };
+        /** LinkedAccountStaysOut */
+        LinkedAccountStaysOut: {
+            /** Operator Id */
+            operator_id: string;
+            /** Operator Name */
+            operator_name?: string | null;
+            /** Products */
+            products: components["schemas"]["LinkedStayOut"][];
+        };
+        /**
+         * LinkedAlternative
+         * @description One stay of a LINKED account the widget may suggest (landr-08ckd.1).
+         *     Public facts of the target product only - nothing from the
+         *     operator_links occupancy / details read models, no guest data. The
+         *     field list is pinned by app/tests/test_linked_alternatives.py.
+         */
+        LinkedAlternative: {
+            /** Capacity Per Unit */
+            capacity_per_unit?: number | null;
+            /** Currency */
+            currency?: string | null;
+            /**
+             * Fallback
+             * @default false
+             */
+            fallback: boolean;
+            /** Free Nights */
+            free_nights: string[];
+            /** Max Nights */
+            max_nights?: number | null;
+            /** Max Party Size */
+            max_party_size?: number | null;
+            /**
+             * Min Nights
+             * @default 1
+             */
+            min_nights: number;
+            /** Name */
+            name: string;
+            /** Name Localized */
+            name_localized?: {
+                [key: string]: unknown;
+            } | null;
+            /** Price From */
+            price_from?: string | null;
+            /** Product Id */
+            product_id: string;
+            /** Product Kind */
+            product_kind: string;
+            /** Slug */
+            slug: string;
+            /** Thumb Url */
+            thumb_url?: string | null;
+            /** Widget Token */
+            widget_token: string;
+        };
+        /** LinkedAlternativeIn */
+        LinkedAlternativeIn: {
+            /**
+             * Fallback
+             * @default false
+             */
+            fallback: boolean;
+            /** Product Id */
+            product_id: string;
+            /** Target Product Id */
+            target_product_id: string;
+        };
+        /** LinkedAlternativePatch */
+        LinkedAlternativePatch: {
+            /** Fallback */
+            fallback?: boolean | null;
+            /** Sort Order */
+            sort_order?: number | null;
+        };
+        /** LinkedAlternativeRowOut */
+        LinkedAlternativeRowOut: {
+            /** Fallback */
+            fallback: boolean;
+            /** Id */
+            id: string;
+            /** Live */
+            live: boolean;
+            /** Product Id */
+            product_id: string;
+            /** Sort Order */
+            sort_order: number;
+            /** Target Operator Id */
+            target_operator_id: string;
+            /** Target Operator Name */
+            target_operator_name?: string | null;
+            /** Target Product Id */
+            target_product_id: string;
+            /** Target Product Name */
+            target_product_name?: string | null;
+        };
+        /** LinkedAlternativesOut */
+        LinkedAlternativesOut: {
+            /** Candidates */
+            candidates: components["schemas"]["LinkedAccountStaysOut"][];
+            /** Feature Enabled */
+            feature_enabled: boolean;
+            /** Items */
+            items: components["schemas"]["LinkedAlternativeRowOut"][];
+        };
+        /** LinkedStayOut */
+        LinkedStayOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
         };
         /** LocationIn */
         LocationIn: {
@@ -33271,6 +33530,15 @@ export interface components {
             /** Sort Order */
             sort_order?: number | null;
         };
+        /** SessionOut */
+        SessionOut: {
+            /** Expires At */
+            expires_at: string;
+            /** Id */
+            id: string;
+            /** Session Token */
+            session_token: string;
+        };
         /** SetSiteWarningPublisherRequest */
         SetSiteWarningPublisherRequest: {
             /** Can Publish */
@@ -40845,6 +41113,41 @@ export interface operations {
             };
         };
     };
+    staff_sq_put_answers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswersIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     staff_sq_claim_build: {
         parameters: {
             query?: never;
@@ -45550,6 +45853,37 @@ export interface operations {
             };
         };
     };
+    follow_review_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_product_addons: {
         parameters: {
             query?: {
@@ -45723,6 +46057,41 @@ export interface operations {
             };
         };
     };
+    get_product_linked_alternatives: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                party?: number;
+            };
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedAlternative"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     start_prospect: {
         parameters: {
             query?: never;
@@ -45881,6 +46250,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_sq_by_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
                 };
             };
             /** @description Validation Error */
@@ -56127,6 +56529,140 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LinkPartnerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_linked_alternatives: {
+        parameters: {
+            query?: {
+                product_id?: string | null;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedAlternativesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_linked_alternative: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkedAlternativeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedAlternativeRowOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_linked_alternative: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                row_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_linked_alternative: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                row_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkedAlternativePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedAlternativeRowOut"];
                 };
             };
             /** @description Validation Error */

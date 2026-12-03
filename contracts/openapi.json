@@ -1402,6 +1402,40 @@
         "title": "AlternativeWindow",
         "type": "object"
       },
+      "AnswersIn": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "additionalProperties": true,
+            "title": "Answers",
+            "type": "object"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "transmitted",
+                  "build_requested",
+                  "building",
+                  "processed",
+                  "closed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "required": [
+          "answers"
+        ],
+        "title": "AnswersIn",
+        "type": "object"
+      },
       "ApiBudget": {
         "description": "landr-g1ao.7: the operator's latest known Holded API quota snapshot,\nfrom ``operator_integration_usage`` (populated by\n``app/workers/holded_usage_probe.py``, itself opt-in and default-off \u2014\nsee ``Settings.holded_usage_probe_enabled``). The dashboard renders a\nwarning band once ``used`` crosses the same 95% threshold\n``run_holded_sync`` itself guards on (``HOLDED_BUDGET_GUARD_THRESHOLD``).",
         "properties": {
@@ -8328,6 +8362,21 @@
         "title": "ClaimIn",
         "type": "object"
       },
+      "CodeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 64,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "CodeIn",
+        "type": "object"
+      },
       "CollectCardIn": {
         "properties": {
           "card_id": {
@@ -9962,6 +10011,10 @@
             ],
             "title": "Build Started At"
           },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
           "created_at": {
             "title": "Created At",
             "type": "string"
@@ -10098,7 +10151,8 @@
           "status",
           "created_at",
           "updated_at",
-          "token"
+          "token",
+          "code"
         ],
         "title": "CreatedOut",
         "type": "object"
@@ -20803,6 +20857,339 @@
           }
         },
         "title": "LinkSetIn",
+        "type": "object"
+      },
+      "LinkedAccountStaysOut": {
+        "properties": {
+          "operator_id": {
+            "title": "Operator Id",
+            "type": "string"
+          },
+          "operator_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operator Name"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/LinkedStayOut"
+            },
+            "title": "Products",
+            "type": "array"
+          }
+        },
+        "required": [
+          "operator_id",
+          "products"
+        ],
+        "title": "LinkedAccountStaysOut",
+        "type": "object"
+      },
+      "LinkedAlternative": {
+        "description": "One stay of a LINKED account the widget may suggest (landr-08ckd.1).\nPublic facts of the target product only - nothing from the\noperator_links occupancy / details read models, no guest data. The\nfield list is pinned by app/tests/test_linked_alternatives.py.",
+        "properties": {
+          "capacity_per_unit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity Per Unit"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "fallback": {
+            "default": false,
+            "title": "Fallback",
+            "type": "boolean"
+          },
+          "free_nights": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Free Nights",
+            "type": "array"
+          },
+          "max_nights": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Nights"
+          },
+          "max_party_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Party Size"
+          },
+          "min_nights": {
+            "default": 1,
+            "title": "Min Nights",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "name_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Localized"
+          },
+          "price_from": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price From"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "string"
+          },
+          "product_kind": {
+            "title": "Product Kind",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "thumb_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumb Url"
+          },
+          "widget_token": {
+            "title": "Widget Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id",
+          "slug",
+          "name",
+          "product_kind",
+          "widget_token",
+          "free_nights"
+        ],
+        "title": "LinkedAlternative",
+        "type": "object"
+      },
+      "LinkedAlternativeIn": {
+        "properties": {
+          "fallback": {
+            "default": false,
+            "title": "Fallback",
+            "type": "boolean"
+          },
+          "product_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Product Id",
+            "type": "string"
+          },
+          "target_product_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Target Product Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id",
+          "target_product_id"
+        ],
+        "title": "LinkedAlternativeIn",
+        "type": "object"
+      },
+      "LinkedAlternativePatch": {
+        "properties": {
+          "fallback": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback"
+          },
+          "sort_order": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sort Order"
+          }
+        },
+        "title": "LinkedAlternativePatch",
+        "type": "object"
+      },
+      "LinkedAlternativeRowOut": {
+        "properties": {
+          "fallback": {
+            "title": "Fallback",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "live": {
+            "title": "Live",
+            "type": "boolean"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "string"
+          },
+          "sort_order": {
+            "title": "Sort Order",
+            "type": "integer"
+          },
+          "target_operator_id": {
+            "title": "Target Operator Id",
+            "type": "string"
+          },
+          "target_operator_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Operator Name"
+          },
+          "target_product_id": {
+            "title": "Target Product Id",
+            "type": "string"
+          },
+          "target_product_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Product Name"
+          }
+        },
+        "required": [
+          "id",
+          "product_id",
+          "target_operator_id",
+          "target_product_id",
+          "fallback",
+          "sort_order",
+          "live"
+        ],
+        "title": "LinkedAlternativeRowOut",
+        "type": "object"
+      },
+      "LinkedAlternativesOut": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/LinkedAccountStaysOut"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "feature_enabled": {
+            "title": "Feature Enabled",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LinkedAlternativeRowOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "feature_enabled",
+          "items",
+          "candidates"
+        ],
+        "title": "LinkedAlternativesOut",
+        "type": "object"
+      },
+      "LinkedStayOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "LinkedStayOut",
         "type": "object"
       },
       "LocationIn": {
@@ -44193,6 +44580,29 @@
         "title": "ServiceRolePatch",
         "type": "object"
       },
+      "SessionOut": {
+        "properties": {
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "session_token": {
+            "title": "Session Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "session_token",
+          "expires_at"
+        ],
+        "title": "SessionOut",
+        "type": "object"
+      },
       "SetSiteWarningPublisherRequest": {
         "properties": {
           "can_publish": {
@@ -59906,6 +60316,64 @@
         ]
       }
     },
+    "/api/landr-staff/setup-questionnaires/{qid}/answers": {
+      "put": {
+        "description": "Staff replace ``answers`` (and optionally move the status) without the customer link.",
+        "operationId": "staff_sq_put_answers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "qid",
+            "required": true,
+            "schema": {
+              "title": "Qid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswersIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Staff Sq Put Answers",
+        "tags": [
+          "landr-staff-setup-questionnaires"
+        ]
+      }
+    },
     "/api/landr-staff/setup-questionnaires/{qid}/claim-build": {
       "post": {
         "operationId": "staff_sq_claim_build",
@@ -60191,6 +60659,7 @@
     },
     "/api/landr-staff/setup-questionnaires/{qid}/rotate-token": {
       "post": {
+        "description": "Renews BOTH credentials: new link token, new entry code, and every code-entry session ends.",
         "operationId": "staff_sq_rotate_token",
         "parameters": [
           {
@@ -67381,6 +67850,46 @@
         ]
       }
     },
+    "/api/public/post-trip-thanks/{token}/review": {
+      "get": {
+        "operationId": "follow_review_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Follow Review Link",
+        "tags": [
+          "public-post-trip-thanks"
+        ]
+      }
+    },
     "/api/public/products/{product_id}/addons": {
       "get": {
         "description": "Add-ons configured for a parent product (landr-cip6 / epic landr-ie8g).\n\nThin FastAPI wrapper over the service-role RPC\n`offered_addons_for_parent` (landr-tm48v.25). Returns one row per linked add-on\nproduct, including the add-on's display name, per-unit price (when\nthe scheme exposes a per_day_base rule), and the offer's config\n(is_required = mandatory, min_qty, max_qty, sort_order; landr-tm48v.2:\nthe RPC reads ``offers`` -- rows needing guests or dates are left out,\nPOST /offers/evaluate judges those). The widget\ncalls this after the customer picks a parent product to render\nqty steppers + the orange overbook warning + required-min gating.\n\nReturns an empty list when the parent has no add-ons (including\nwhen the parent itself is hidden \u2014 see RPC docstring); the widget\ntreats an empty list as \"no add-ons\" and skips the add-on UI.",
@@ -67756,6 +68265,85 @@
         ]
       }
     },
+    "/api/public/products/{product_id}/linked-alternatives": {
+      "get": {
+        "description": "Stays of linked accounts the widget suggests when the guest's nights\nare taken on this stay (landr-08ckd.1), each with its free nights inside\n[from, to]. Liveness (accepted link, both accounts live, account_linking\non both, linked_alternatives on for this account) is evaluated per call\nby linked_alternative_targets. Every free night comes from the SAME path\nas GET /products/{id}/availability on the target (unit pool, owner and\nplatform blocks, lead time, the target's booking window). A unit that\ncannot seat ``party`` is left out. Unknown / unlisted / unlinked -> [].",
+        "operationId": "get_product_linked_alternatives",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "To",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "party",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Party",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LinkedAlternative"
+                  },
+                  "title": "Response Get Product Linked Alternatives",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Product Linked Alternatives",
+        "tags": [
+          "public-operators"
+        ]
+      }
+    },
     "/api/public/prospects": {
       "post": {
         "description": "Step 1: save website, name, email, phone at once. Returns the resume token (shown once).",
@@ -68018,6 +68606,48 @@
         "summary": "Get Resource Calendar",
         "tags": [
           "public-resource-calendars"
+        ]
+      }
+    },
+    "/api/public/setup-questionnaires/by-code": {
+      "post": {
+        "description": "Entry code -> {id, session_token}. The link token is NOT rotated; both stay valid.\n\nWrong tries (unknown, closed or malformed code, all the same 403 ``code_invalid``) count\nper IP and platform-wide; once either cap is hit even a right code gets 429. A right code\ncosts nothing, so a customer is never locked out by their own success.",
+        "operationId": "public_sq_by_code",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public Sq By Code",
+        "tags": [
+          "public-setup-questionnaires"
         ]
       }
     },
@@ -86252,6 +86882,239 @@
         "summary": "Patch Link Partner",
         "tags": [
           "staff-link-partners"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/linked-alternatives": {
+      "get": {
+        "description": "This account's suggestions (optionally of one own stay), each marked\nlive or paused, plus the stays of every live linked account.",
+        "operationId": "list_linked_alternatives",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "product_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Product Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkedAlternativesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Linked Alternatives",
+        "tags": [
+          "linked-alternatives"
+        ]
+      },
+      "post": {
+        "operationId": "create_linked_alternative",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkedAlternativeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkedAlternativeRowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Linked Alternative",
+        "tags": [
+          "linked-alternatives"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/linked-alternatives/{row_id}": {
+      "delete": {
+        "operationId": "delete_linked_alternative",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "row_id",
+            "required": true,
+            "schema": {
+              "title": "Row Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Linked Alternative",
+        "tags": [
+          "linked-alternatives"
+        ]
+      },
+      "patch": {
+        "operationId": "update_linked_alternative",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "row_id",
+            "required": true,
+            "schema": {
+              "title": "Row Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkedAlternativePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkedAlternativeRowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Linked Alternative",
+        "tags": [
+          "linked-alternatives"
         ]
       }
     },
@@ -108215,7 +109078,7 @@
     },
     "/api/staff/operators/{operator_id}/widget-screens/{ref}": {
       "get": {
-        "description": "One read for a widget screen: the screen and every widget version the\ncaller may see.\n\n`ref` is a screen key ('home', 'booking', 'calendar') or the id of a\nsaved View with entity_type 'dashboard' that the caller may read. A\nscreen key creates the account's row for that screen on first read.\n\nReturns {\"screen\": <the saved-view row with user_state, whose `layout` is\nthe caller's own layout or null>, \"widgets\": [<every saved-view row with\nentity_type 'widget' on this operator that is shared, or personal and\ncreated by the caller>]}.\n\n404 view_not_found for an unknown key, an id on another operator, a View\nthat is not a dashboard, or someone else's personal dashboard.",
+        "description": "One read for a widget screen: the screen and every widget version the\ncaller may see.\n\n`ref` is a screen key ('home', 'booking', 'calendar', 'release') or the id of a\nsaved View with entity_type 'dashboard' that the caller may read. A\nscreen key creates the account's row for that screen on first read.\n\nReturns {\"screen\": <the saved-view row with user_state, whose `layout` is\nthe caller's own layout or null>, \"widgets\": [<every saved-view row with\nentity_type 'widget' on this operator that is shared, or personal and\ncreated by the caller>]}.\n\n404 view_not_found for an unknown key, an id on another operator, a View\nthat is not a dashboard, or someone else's personal dashboard.",
         "operationId": "get_widget_screen",
         "parameters": [
           {
