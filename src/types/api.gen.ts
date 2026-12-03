@@ -5991,6 +5991,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/products/{product_id}/linked-alternatives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Product Linked Alternatives
+         * @description Stays of linked accounts the widget suggests when the guest's nights
+         *     are taken on this stay (landr-08ckd.1), each with its free nights inside
+         *     [from, to]. Liveness (accepted link, both accounts live, account_linking
+         *     on both, linked_alternatives on for this account) is evaluated per call
+         *     by linked_alternative_targets. Every free night comes from the SAME path
+         *     as GET /products/{id}/availability on the target (unit pool, owner and
+         *     platform blocks, lead time, the target's booking window). A unit that
+         *     cannot seat ``party`` is left out. Unknown / unlisted / unlinked -> [].
+         */
+        get: operations["get_product_linked_alternatives"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/prospects": {
         parameters: {
             query?: never;
@@ -11869,6 +11896,46 @@ export interface paths {
         head?: never;
         /** Patch Link Partner */
         patch: operations["patch_link_partner"];
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/linked-alternatives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Linked Alternatives
+         * @description This account's suggestions (optionally of one own stay), each marked
+         *     live or paused, plus the stays of every live linked account.
+         */
+        get: operations["list_linked_alternatives"];
+        put?: never;
+        /** Create Linked Alternative */
+        post: operations["create_linked_alternative"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/linked-alternatives/{row_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Linked Alternative */
+        delete: operations["delete_linked_alternative"];
+        options?: never;
+        head?: never;
+        /** Update Linked Alternative */
+        patch: operations["update_linked_alternative"];
         trace?: never;
     };
     "/api/staff/operators/{operator_id}/links": {
@@ -25570,6 +25637,118 @@ export interface components {
         LinkSetIn: {
             /** Linked Resource Ids */
             linked_resource_ids?: string[];
+        };
+        /** LinkedAccountStaysOut */
+        LinkedAccountStaysOut: {
+            /** Operator Id */
+            operator_id: string;
+            /** Operator Name */
+            operator_name?: string | null;
+            /** Products */
+            products: components["schemas"]["LinkedStayOut"][];
+        };
+        /**
+         * LinkedAlternative
+         * @description One stay of a LINKED account the widget may suggest (landr-08ckd.1).
+         *     Public facts of the target product only - nothing from the
+         *     operator_links occupancy / details read models, no guest data. The
+         *     field list is pinned by app/tests/test_linked_alternatives.py.
+         */
+        LinkedAlternative: {
+            /** Capacity Per Unit */
+            capacity_per_unit?: number | null;
+            /** Currency */
+            currency?: string | null;
+            /**
+             * Fallback
+             * @default false
+             */
+            fallback: boolean;
+            /** Free Nights */
+            free_nights: string[];
+            /** Max Nights */
+            max_nights?: number | null;
+            /** Max Party Size */
+            max_party_size?: number | null;
+            /**
+             * Min Nights
+             * @default 1
+             */
+            min_nights: number;
+            /** Name */
+            name: string;
+            /** Name Localized */
+            name_localized?: {
+                [key: string]: unknown;
+            } | null;
+            /** Price From */
+            price_from?: string | null;
+            /** Product Id */
+            product_id: string;
+            /** Product Kind */
+            product_kind: string;
+            /** Slug */
+            slug: string;
+            /** Thumb Url */
+            thumb_url?: string | null;
+            /** Widget Token */
+            widget_token: string;
+        };
+        /** LinkedAlternativeIn */
+        LinkedAlternativeIn: {
+            /**
+             * Fallback
+             * @default false
+             */
+            fallback: boolean;
+            /** Product Id */
+            product_id: string;
+            /** Target Product Id */
+            target_product_id: string;
+        };
+        /** LinkedAlternativePatch */
+        LinkedAlternativePatch: {
+            /** Fallback */
+            fallback?: boolean | null;
+            /** Sort Order */
+            sort_order?: number | null;
+        };
+        /** LinkedAlternativeRowOut */
+        LinkedAlternativeRowOut: {
+            /** Fallback */
+            fallback: boolean;
+            /** Id */
+            id: string;
+            /** Live */
+            live: boolean;
+            /** Product Id */
+            product_id: string;
+            /** Sort Order */
+            sort_order: number;
+            /** Target Operator Id */
+            target_operator_id: string;
+            /** Target Operator Name */
+            target_operator_name?: string | null;
+            /** Target Product Id */
+            target_product_id: string;
+            /** Target Product Name */
+            target_product_name?: string | null;
+        };
+        /** LinkedAlternativesOut */
+        LinkedAlternativesOut: {
+            /** Candidates */
+            candidates: components["schemas"]["LinkedAccountStaysOut"][];
+            /** Feature Enabled */
+            feature_enabled: boolean;
+            /** Items */
+            items: components["schemas"]["LinkedAlternativeRowOut"][];
+        };
+        /** LinkedStayOut */
+        LinkedStayOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
         };
         /** LocationIn */
         LocationIn: {
@@ -45878,6 +46057,41 @@ export interface operations {
             };
         };
     };
+    get_product_linked_alternatives: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                party?: number;
+            };
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedAlternative"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     start_prospect: {
         parameters: {
             query?: never;
@@ -56315,6 +56529,140 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LinkPartnerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_linked_alternatives: {
+        parameters: {
+            query?: {
+                product_id?: string | null;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedAlternativesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_linked_alternative: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkedAlternativeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedAlternativeRowOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_linked_alternative: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                row_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_linked_alternative: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                row_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkedAlternativePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedAlternativeRowOut"];
                 };
             };
             /** @description Validation Error */
