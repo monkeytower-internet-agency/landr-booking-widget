@@ -2773,6 +2773,26 @@ export interface paths {
         patch: operations["staff_sq_patch_questionnaire"];
         trace?: never;
     };
+    "/api/landr-staff/setup-questionnaires/{qid}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Staff Sq Put Answers
+         * @description Staff replace ``answers`` (and optionally move the status) without the customer link.
+         */
+        put: operations["staff_sq_put_answers"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/setup-questionnaires/{qid}/claim-build": {
         parameters: {
             query?: never;
@@ -2887,7 +2907,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Staff Sq Rotate Token */
+        /**
+         * Staff Sq Rotate Token
+         * @description Renews BOTH credentials: new link token, new entry code, and every code-entry session ends.
+         */
         post: operations["staff_sq_rotate_token"];
         delete?: never;
         options?: never;
@@ -5816,6 +5839,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/post-trip-thanks/{token}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Follow Review Link */
+        get: operations["follow_review_link"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/products/{product_id}/addons": {
         parameters: {
             query?: never;
@@ -6044,6 +6084,30 @@ export interface paths {
         get: operations["get_resource_calendar"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/setup-questionnaires/by-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Public Sq By Code
+         * @description Entry code -> {id, session_token}. The link token is NOT rotated; both stay valid.
+         *
+         *     Wrong tries (unknown, closed or malformed code, all the same 403 ``code_invalid``) count
+         *     per IP and platform-wide; once either cap is hit even a right code gets 429. A right code
+         *     costs nothing, so a customer is never locked out by their own success.
+         */
+        post: operations["public_sq_by_code"];
         delete?: never;
         options?: never;
         head?: never;
@@ -18570,6 +18634,15 @@ export interface components {
              */
             start_date: string;
         };
+        /** AnswersIn */
+        AnswersIn: {
+            /** Answers */
+            answers: {
+                [key: string]: unknown;
+            };
+            /** Status */
+            status?: ("open" | "transmitted" | "build_requested" | "building" | "processed" | "closed") | null;
+        };
         /**
          * ApiBudget
          * @description landr-g1ao.7: the operator's latest known Holded API quota snapshot,
@@ -21253,6 +21326,11 @@ export interface components {
             /** Prospect Id */
             prospect_id?: string | null;
         };
+        /** CodeIn */
+        CodeIn: {
+            /** Code */
+            code: string;
+        };
         /** CollectCardIn */
         CollectCardIn: {
             /**
@@ -21699,6 +21777,8 @@ export interface components {
             build_requested_at?: string | null;
             /** Build Started At */
             build_started_at?: string | null;
+            /** Code */
+            code: string;
             /** Created At */
             created_at: string;
             /** Id */
@@ -33271,6 +33351,15 @@ export interface components {
             /** Sort Order */
             sort_order?: number | null;
         };
+        /** SessionOut */
+        SessionOut: {
+            /** Expires At */
+            expires_at: string;
+            /** Id */
+            id: string;
+            /** Session Token */
+            session_token: string;
+        };
         /** SetSiteWarningPublisherRequest */
         SetSiteWarningPublisherRequest: {
             /** Can Publish */
@@ -40845,6 +40934,41 @@ export interface operations {
             };
         };
     };
+    staff_sq_put_answers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswersIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__routers__landr_staff_setup_questionnaires__QuestionnaireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     staff_sq_claim_build: {
         parameters: {
             query?: never;
@@ -45550,6 +45674,37 @@ export interface operations {
             };
         };
     };
+    follow_review_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_product_addons: {
         parameters: {
             query?: {
@@ -45881,6 +46036,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_sq_by_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
                 };
             };
             /** @description Validation Error */
