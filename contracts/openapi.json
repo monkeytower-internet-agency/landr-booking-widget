@@ -3241,6 +3241,22 @@
             "title": "Country",
             "type": "string"
           },
+          "invoice_detail_mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "appendix",
+                  "separate",
+                  "none"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Detail Mode"
+          },
           "invoice_email": {
             "maxLength": 254,
             "minLength": 3,
@@ -56021,6 +56037,51 @@
         ]
       }
     },
+    "/api/landr-staff/billing/invoices/{invoice_id}/booking-details": {
+      "get": {
+        "operationId": "staff_invoice_booking_details",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "title": "Invoice Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Staff Invoice Booking Details",
+        "tags": [
+          "landr-staff-billing"
+        ]
+      }
+    },
     "/api/landr-staff/billing/invoices/{invoice_id}/credit-note": {
       "post": {
         "operationId": "create_credit_note",
@@ -75794,6 +75855,60 @@
           }
         ],
         "summary": "List My Invoices",
+        "tags": [
+          "billing-statements"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/billing-invoices/{invoice_id}/booking-details": {
+      "get": {
+        "operationId": "my_invoice_booking_details",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "title": "Invoice Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Invoice Booking Details",
         "tags": [
           "billing-statements"
         ]
