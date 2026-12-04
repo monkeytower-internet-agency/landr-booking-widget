@@ -1216,6 +1216,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/billing/operators/{operator_id}/billed-via": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Billed Via */
+        get: operations["get_billed_via"];
+        /** Put Billed Via */
+        put: operations["put_billed_via"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/billing/operators/{operator_id}/billing-plan": {
         parameters: {
             query?: never;
@@ -8700,6 +8718,27 @@ export interface paths {
         };
         /** Get My Statement */
         get: operations["get_my_statement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/billing-via": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Billing Via
+         * @description Who pays this account's invoices (shown as "Your invoices are combined into
+         *     <payer>'s invoice") and which accounts this one pays for.
+         */
+        get: operations["my_billing_via"];
         put?: never;
         post?: never;
         delete?: never;
@@ -19451,6 +19490,11 @@ export interface components {
             ticket_id: string;
             /** Title */
             title: string;
+        };
+        /** BilledViaIn */
+        BilledViaIn: {
+            /** Billed Via Operator Id */
+            billed_via_operator_id?: string | null;
         };
         /**
          * BillingAddressIn
@@ -38655,6 +38699,76 @@ export interface operations {
             };
         };
     };
+    get_billed_via: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_billed_via: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BilledViaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_billing_plan: {
         parameters: {
             query?: never;
@@ -50782,6 +50896,39 @@ export interface operations {
             path: {
                 operator_id: string;
                 statement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_billing_via: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
             };
             cookie?: never;
         };
