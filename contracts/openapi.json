@@ -13436,6 +13436,24 @@
         "title": "DomainEligibility",
         "type": "object"
       },
+      "DraftIn": {
+        "properties": {
+          "hint": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hint"
+          }
+        },
+        "title": "DraftIn",
+        "type": "object"
+      },
       "DriverIn": {
         "properties": {
           "driver_provider_id": {
@@ -40147,21 +40165,6 @@
         "title": "ReplacedContactOut",
         "type": "object"
       },
-      "ReplyIn": {
-        "properties": {
-          "body": {
-            "maxLength": 5000,
-            "minLength": 1,
-            "title": "Body",
-            "type": "string"
-          }
-        },
-        "required": [
-          "body"
-        ],
-        "title": "ReplyIn",
-        "type": "object"
-      },
       "RequestChannelIn": {
         "properties": {
           "active": {
@@ -46382,6 +46385,27 @@
         "title": "SlotTime",
         "type": "object"
       },
+      "SnippetIn": {
+        "properties": {
+          "body": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "locale": {
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
+            "title": "Locale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body",
+          "locale"
+        ],
+        "title": "SnippetIn",
+        "type": "object"
+      },
       "SosEventResponse": {
         "properties": {
           "broadcast_radius_km": {
@@ -52346,6 +52370,21 @@
         "title": "YearBreakdown",
         "type": "object"
       },
+      "app__routers__help_requests__ReplyIn": {
+        "properties": {
+          "body": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "ReplyIn",
+        "type": "object"
+      },
       "app__routers__landr_staff_promotions__ApproveIn": {
         "properties": {
           "backup": {
@@ -52617,6 +52656,27 @@
           "updated_at"
         ],
         "title": "QuestionnaireOut",
+        "type": "object"
+      },
+      "app__routers__landr_staff_ticket_replies__ReplyIn": {
+        "properties": {
+          "body": {
+            "maxLength": 10000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "body"
+        ],
+        "title": "ReplyIn",
         "type": "object"
       },
       "app__routers__public_setup_questionnaires__QuestionnaireOut": {
@@ -62200,6 +62260,103 @@
         ]
       }
     },
+    "/api/landr-staff/ticket-comments/{comment_id}/public-snippet": {
+      "delete": {
+        "operationId": "delete_public_snippet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "comment_id",
+            "required": true,
+            "schema": {
+              "title": "Comment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Public Snippet",
+        "tags": [
+          "landr-staff-ticket-replies"
+        ]
+      },
+      "put": {
+        "operationId": "put_public_snippet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "comment_id",
+            "required": true,
+            "schema": {
+              "title": "Comment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SnippetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Public Snippet",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Public Snippet",
+        "tags": [
+          "landr-staff-ticket-replies"
+        ]
+      }
+    },
     "/api/landr-staff/tickets/{ticket_id}/bd-intent": {
       "post": {
         "description": "Insert a bd_intent row (status=pending) for the given ticket.\n\nThe Trillian-side bd_intent_drain worker picks this up on its next poll,\nruns ``bd create``, and writes back ``bd_intent.bd_id``,\n``bd_intent.status=done``, and ``tickets.linked_bd_id``. If the drain\nworker is offline (Trillian down), the row stays pending and settles\nwhen the drain comes back online.\n\nAuth:\n    Returns 403 for any caller without is_landr_staff = true.\n\nReturns:\n    201 with the newly created bd_intent row.",
@@ -62371,6 +62528,169 @@
         "summary": "Set promotion_prompt + promotion_requested_at on a ticket (landr-staff only).",
         "tags": [
           "landr-staff-tickets-gateway"
+        ]
+      }
+    },
+    "/api/landr-staff/tickets/{ticket_id}/replies": {
+      "post": {
+        "operationId": "send_reply",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__routers__landr_staff_ticket_replies__ReplyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Reply",
+        "tags": [
+          "landr-staff-ticket-replies"
+        ]
+      }
+    },
+    "/api/landr-staff/tickets/{ticket_id}/reply-context": {
+      "get": {
+        "operationId": "reply_context",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Reply Context",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reply Context",
+        "tags": [
+          "landr-staff-ticket-replies"
+        ]
+      }
+    },
+    "/api/landr-staff/tickets/{ticket_id}/reply-draft": {
+      "post": {
+        "operationId": "reply_draft",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Reply Draft",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reply Draft",
+        "tags": [
+          "landr-staff-ticket-replies"
         ]
       }
     },
@@ -85432,7 +85752,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReplyIn"
+                "$ref": "#/components/schemas/app__routers__help_requests__ReplyIn"
               }
             }
           },
