@@ -11241,6 +11241,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/help/hugs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Hug */
+        post: operations["record_hug"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/help/requests": {
         parameters: {
             query?: never;
@@ -25135,6 +25152,29 @@ export interface components {
             picks: components["schemas"]["HotfixPickPreview"][];
             /** Repo */
             repo: string;
+        };
+        /** HugIn */
+        HugIn: {
+            /**
+             * Variant
+             * @enum {string}
+             */
+            variant: "heart" | "wing" | "face" | "people";
+        };
+        /** HugOut */
+        HugOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: string;
+            /**
+             * Variant
+             * @enum {string}
+             */
+            variant: "heart" | "wing" | "face" | "people";
         };
         /**
          * ImpactPreviewIn
@@ -55664,6 +55704,41 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_hug: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HugIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HugOut"];
                 };
             };
             /** @description Validation Error */
