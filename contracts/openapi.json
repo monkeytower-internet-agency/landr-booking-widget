@@ -2957,6 +2957,23 @@
         "title": "BdIntentOut",
         "type": "object"
       },
+      "BilledViaIn": {
+        "properties": {
+          "billed_via_operator_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Billed Via Operator Id"
+          }
+        },
+        "title": "BilledViaIn",
+        "type": "object"
+      },
       "BillingAddressIn": {
         "description": "The invoice recipient's postal address.\n\n``address_line1``, ``postal_code``, ``city`` and ``country`` are required\nand must be non-blank after stripping (a whitespace-only value is a 422,\nnot a silently-missing address). The rest are optional and blank-fold to\n``None``. ``company`` + ``tax_id`` are the \"invoice to a company\" pair;\n``name`` (landr-jsu3n.2) is an optional different bill-to name.",
         "properties": {
@@ -56353,6 +56370,112 @@
         ]
       }
     },
+    "/api/landr-staff/billing/operators/{operator_id}/billed-via": {
+      "get": {
+        "operationId": "get_billed_via",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Billed Via",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Billed Via",
+        "tags": [
+          "landr-staff-billing"
+        ]
+      },
+      "put": {
+        "operationId": "put_billed_via",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BilledViaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Billed Via",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Billed Via",
+        "tags": [
+          "landr-staff-billing"
+        ]
+      }
+    },
     "/api/landr-staff/billing/operators/{operator_id}/billing-plan": {
       "get": {
         "operationId": "get_billing_plan",
@@ -76176,6 +76299,56 @@
           }
         ],
         "summary": "Get My Statement",
+        "tags": [
+          "billing-statements"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/billing-via": {
+      "get": {
+        "description": "Who pays this account's invoices (shown as \"Your invoices are combined into\n<payer>'s invoice\") and which accounts this one pays for.",
+        "operationId": "my_billing_via",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response My Billing Via",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Billing Via",
         "tags": [
           "billing-statements"
         ]
