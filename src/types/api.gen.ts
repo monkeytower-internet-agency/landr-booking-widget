@@ -3313,6 +3313,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/ticket-comments/{comment_id}/public-snippet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Public Snippet */
+        put: operations["put_public_snippet"];
+        post?: never;
+        /** Delete Public Snippet */
+        delete: operations["delete_public_snippet"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/tickets/{ticket_id}/bd-intent": {
         parameters: {
             query?: never;
@@ -3411,6 +3429,57 @@ export interface paths {
          *         promotion_requested_at, linked_bd_id).
          */
         post: operations["promote_ticket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/tickets/{ticket_id}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Reply */
+        post: operations["send_reply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/tickets/{ticket_id}/reply-context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reply Context */
+        get: operations["reply_context"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/tickets/{ticket_id}/reply-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reply Draft */
+        post: operations["reply_draft"];
         delete?: never;
         options?: never;
         head?: never;
@@ -23275,6 +23344,11 @@ export interface components {
              */
             registered_with_us?: boolean | null;
         };
+        /** DraftIn */
+        DraftIn: {
+            /** Hint */
+            hint?: string | null;
+        };
         /** DriverIn */
         DriverIn: {
             /** Driver Provider Id */
@@ -32064,11 +32138,6 @@ export interface components {
             /** Phone */
             phone?: string | null;
         };
-        /** ReplyIn */
-        ReplyIn: {
-            /** Body */
-            body: string;
-        };
         /** RequestChannelIn */
         RequestChannelIn: {
             /**
@@ -34278,6 +34347,13 @@ export interface components {
              * Format: time
              */
             start_time: string;
+        };
+        /** SnippetIn */
+        SnippetIn: {
+            /** Body */
+            body: string;
+            /** Locale */
+            locale: string;
         };
         /** SosEventResponse */
         SosEventResponse: {
@@ -36677,6 +36753,11 @@ export interface components {
             /** Year */
             year: number;
         };
+        /** ReplyIn */
+        app__routers__help_requests__ReplyIn: {
+            /** Body */
+            body: string;
+        };
         /** ApproveIn */
         app__routers__landr_staff_promotions__ApproveIn: {
             /**
@@ -36766,6 +36847,16 @@ export interface components {
             updated_at: string;
         } & {
             [key: string]: unknown;
+        };
+        /** ReplyIn */
+        app__routers__landr_staff_ticket_replies__ReplyIn: {
+            /** Body */
+            body: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
         };
         /** QuestionnaireOut */
         app__routers__public_setup_questionnaires__QuestionnaireOut: {
@@ -42457,6 +42548,72 @@ export interface operations {
             };
         };
     };
+    put_public_snippet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SnippetIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_public_snippet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_bd_intent: {
         parameters: {
             query?: never;
@@ -42549,6 +42706,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PromoteTicketOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_reply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__routers__landr_staff_ticket_replies__ReplyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reply_context: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reply_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -55867,7 +56129,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReplyIn"];
+                "application/json": components["schemas"]["app__routers__help_requests__ReplyIn"];
             };
         };
         responses: {
