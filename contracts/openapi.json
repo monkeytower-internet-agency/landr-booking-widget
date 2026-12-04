@@ -18944,6 +18944,56 @@
         "title": "HotfixRepoPreview",
         "type": "object"
       },
+      "HugIn": {
+        "additionalProperties": false,
+        "properties": {
+          "variant": {
+            "enum": [
+              "heart",
+              "wing",
+              "face",
+              "people"
+            ],
+            "title": "Variant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variant"
+        ],
+        "title": "HugIn",
+        "type": "object"
+      },
+      "HugOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "variant": {
+            "enum": [
+              "heart",
+              "wing",
+              "face",
+              "people"
+            ],
+            "title": "Variant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "variant",
+          "created_at"
+        ],
+        "title": "HugOut",
+        "type": "object"
+      },
       "ImpactPreviewIn": {
         "description": "``POST .../impact-preview`` \u2014 \"what would this change break?\"\n\n``change`` is either the literal ``\"not_in_fleet\"`` (the unit leaves the\nfleet entirely, every day) or an ``out_of_service`` window. Both are\nHYPOTHETICAL: this endpoint writes nothing and the unit is untouched\nwhatever the answer.\n\nThe two shapes are one field rather than two endpoints because the\ndashboard asks the same question from the same dialog \u2014 \"show me the days\nthis hurts\" \u2014 and the only difference is which days the unit disappears\non.",
         "properties": {
@@ -85119,6 +85169,63 @@
         "summary": "Preview Template",
         "tags": [
           "staff-email-templates"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/hugs": {
+      "post": {
+        "operationId": "record_hug",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HugIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HugOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Hug",
+        "tags": [
+          "help-hub"
         ]
       }
     },
