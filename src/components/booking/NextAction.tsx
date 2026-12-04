@@ -53,7 +53,7 @@ export function NextAction({
       )}
     >
       {active ? (
-        <p className="text-xs font-semibold text-primary" data-testid="next-action-cue">
+        <p className="border-l-[length:var(--accent-mark,0px)] border-primary pl-[calc(var(--accent-mark,0px)*2)] text-xs font-semibold text-primary" data-testid="next-action-cue">
           {label ?? `${tr('nextActionPrefix', browserLocale())} ${cue}`}
         </p>
       ) : null}
