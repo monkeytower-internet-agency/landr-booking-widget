@@ -850,6 +850,16 @@ export interface OperatorSettings {
    */
   contact_email?: string | null
   /**
+   * landr-qiizn: whether fully booked course dates stay listed (as "Fully
+   * booked"). Optional, fail-open: absent = the API's own filtering applies.
+   */
+  widget_show_full_dates?: boolean
+  /**
+   * landr-qiizn: RESOLVED waiting-list address (already falls back to the
+   * contact email server-side). Null / absent = no waiting-list link.
+   */
+  waitlist_email?: string | null
+  /**
    * landr-4a5j: operator-configured first-step catalog layout.
    * 'categories' (default/current behaviour — the first step shows category
    * tiles, customer drills in to see products) or 'expanded' (the first
