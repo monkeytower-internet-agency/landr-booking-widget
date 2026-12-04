@@ -32,7 +32,7 @@ describe('FixedDateWindowChips', () => {
     expect(chips).toHaveTextContent(/Aug 4, 2026.*Aug 10, 2026/)
     expect(chips).toHaveTextContent('8 seats left')
     expect(chips).toHaveTextContent(/Aug 18, 2026.*Aug 24, 2026/)
-    expect(chips).toHaveTextContent('Full')
+    expect(chips).toHaveTextContent('Fully booked')
   })
 
   it('shows "Available" instead of a seat count when exposeSeats is false', async () => {

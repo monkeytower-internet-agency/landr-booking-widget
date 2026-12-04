@@ -132,6 +132,9 @@ export type Bundle = {
   noUpcomingWindows: string
   upcomingWindowsFor: string
   fullBadge: string
+  fullyBookedBadge: string
+  joinWaitingList: string
+  waitlistSubject: string
   tooLateToBook: string
   availableBadge: string
   seatLeftSingular: string
@@ -1292,6 +1295,9 @@ const en: Bundle = {
   noUpcomingWindows: 'No upcoming dates for this course. Please check back later.',
   upcomingWindowsFor: 'Upcoming dates for {name}. Pick one to continue.',
   fullBadge: 'Full',
+  fullyBookedBadge: 'Fully booked',
+  joinWaitingList: 'Join the waiting list',
+  waitlistSubject: 'Waiting list',
   tooLateToBook: 'Too late to book',
   availableBadge: 'Available',
   seatLeftSingular: '{n} seat left',

@@ -3078,6 +3078,7 @@ function BookingFlowApp() {
             onPartySizeChange={onPartySizeChange}
             operatorToken={token ?? undefined}
             contactEmail={operatorSettings.contact_email ?? null}
+            waitlistEmail={operatorSettings.waitlist_email ?? null}
             onBack={datePickerBack}
             // landr (breadcrumb): the committed window id rides on the restored
             // slot's availability_id — re-select it on back-nav re-entry.

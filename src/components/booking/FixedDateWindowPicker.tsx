@@ -94,6 +94,8 @@ interface Props {
   /** landr-rmcsu.7: widget token + contact email for the group-inquiry exit. */
   operatorToken?: string
   contactEmail?: string | null
+  /** landr-qiizn: resolved waiting-list address; null/absent = no link. */
+  waitlistEmail?: string | null
   /**
    * Tapping a row of the "Also available" panel. A wiring point: the product
    * switch hooks in here; without a handler a tap does nothing.
@@ -163,6 +165,7 @@ export function FixedDateWindowPicker({
   onPartySizeChange,
   operatorToken,
   contactEmail,
+  waitlistEmail,
   onSelectAlternative,
   operatorTimezone,
 }: Props) {
@@ -250,6 +253,15 @@ export function FixedDateWindowPicker({
       selectedWindow.capacity - selectedWindow.capacity_reserved >= need
     return forceReasonsFor(hasRoom, selectedWindow, product.hotel_offering)
   }, [selectedWindow, product.hotel_offering, need])
+
+  // landr-qiizn: mailto for the waiting-list link on a fully booked window.
+  const waitlistAddress = waitlistEmail?.trim() || ''
+  const waitlistMailto = waitlistAddress
+    ? (w: FixedDateWindow) =>
+        `mailto:${waitlistAddress}?subject=${encodeURIComponent(
+          `${tr('waitlistSubject', locale)} — ${product.name} ${formatWindowRangeLabel(w.start_date, w.end_date, locale)}`,
+        )}`
+    : null
 
   // landr-rmcsu.7: windows with room for the group (not full, not too late) —
   // for "n course dates fit 4 people" / the none-fit exits.
@@ -438,7 +450,7 @@ export function FixedDateWindowPicker({
                           )}
                         >
                           {isFull
-                            ? tr('fullBadge', locale)
+                            ? tr('fullyBookedBadge', locale)
                             : leadTimeBlocked
                               ? tr('tooLateToBook', locale)
                               : isShort
@@ -450,6 +462,15 @@ export function FixedDateWindowPicker({
                       )}
                     </span>
                   </button>
+                  {isFull && waitlistMailto ? (
+                    <a
+                      href={waitlistMailto(dateWindow)}
+                      className="mt-1 inline-block px-3 text-sm font-medium text-primary underline underline-offset-2"
+                      data-testid={`fixed-date-window-waitlist-${dateWindow.id}`}
+                    >
+                      {tr('joinWaitingList', locale)}
+                    </a>
+                  ) : null}
                 </li>
               )
             })}
