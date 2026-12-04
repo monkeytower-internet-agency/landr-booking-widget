@@ -267,7 +267,14 @@ export function widgetThemeStyle(
     const mix = surfaceTintMix(theme.accent)
     if (mix) style['--surface-tint-mix'] = mix
     const text = readableAccentText(theme.accent, theme.background)
-    if (text) style['--primary-text'] = text
+    // landr-vdv8e: with a brand colour that reads, accent-coloured text uses it
+    // (la-mia-casa: black and gold) and --accent-mark puts an accent bar beside
+    // the next-action cue, so the accent still marks it.
+    if (text) {
+      const brandReads = parseHex(theme.brand) && !readableAccentText(theme.brand, theme.background)
+      style['--primary-text'] = brandReads ? theme.brand : text
+      style['--accent-mark'] = '4px'
+    }
     return style
   }
   if (settings.primary_color) {

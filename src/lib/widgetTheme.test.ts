@@ -224,9 +224,15 @@ describe('default accent for unthemed operators (landr-80ubl.1)', () => {
 describe('accent as text (landr-pxaqw)', () => {
   const gold = { brand: '#1c1c1c', accent: '#ffd700', background: '#ffffff' }
 
-  it('darkens a light accent for text and keeps it for fills', () => {
+  it('writes accent text in the brand colour, with an accent mark', () => {
     const style = widgetThemeStyle({ theme: gold, primary_color: null })
     expect(style['--primary']).toBe('#ffd700')
+    expect(style['--primary-text']).toBe('#1c1c1c')
+    expect(style['--accent-mark']).toBe('4px')
+  })
+
+  it('darkens the accent when there is no brand colour', () => {
+    const style = widgetThemeStyle({ theme: null, primary_color: '#ffd700' })
     const [r, g, b] = parseHex(style['--primary-text']!)!
     expect(r).toBeLessThan(160)
     expect(r).toBeGreaterThan(g)
