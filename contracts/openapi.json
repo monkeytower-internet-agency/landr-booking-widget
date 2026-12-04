@@ -19811,6 +19811,25 @@
         "title": "InvoicesResponse",
         "type": "object"
       },
+      "IssueIn": {
+        "description": "Optional body of the issue call. ``issue_date`` back-dates the invoice (landr-nw2kb).",
+        "properties": {
+          "issue_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue Date"
+          }
+        },
+        "title": "IssueIn",
+        "type": "object"
+      },
       "JoinIn": {
         "additionalProperties": false,
         "properties": {
@@ -43661,6 +43680,11 @@
       },
       "RunIn": {
         "properties": {
+          "in_advance": {
+            "default": false,
+            "title": "In Advance",
+            "type": "boolean"
+          },
           "operator_id": {
             "anyOf": [
               {
@@ -57024,6 +57048,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/IssueIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {

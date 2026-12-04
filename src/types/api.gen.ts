@@ -25370,6 +25370,14 @@ export interface components {
             rows: components["schemas"]["InvoiceRow"][];
             summary: components["schemas"]["InvoiceSummary"];
         };
+        /**
+         * IssueIn
+         * @description Optional body of the issue call. ``issue_date`` back-dates the invoice (landr-nw2kb).
+         */
+        IssueIn: {
+            /** Issue Date */
+            issue_date?: string | null;
+        };
         /** JoinIn */
         JoinIn: {
             /**
@@ -33185,6 +33193,11 @@ export interface components {
         };
         /** RunIn */
         RunIn: {
+            /**
+             * In Advance
+             * @default false
+             */
+            in_advance: boolean;
             /** Operator Id */
             operator_id?: string | null;
             /** Period */
@@ -39069,7 +39082,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["IssueIn"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
