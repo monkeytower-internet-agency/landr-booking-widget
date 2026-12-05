@@ -5713,6 +5713,137 @@
         "title": "BriefingPushSubscription",
         "type": "object"
       },
+      "BugContextIn": {
+        "additionalProperties": false,
+        "description": "What the dashboard attaches to a bug report (landr-xf9lr.7): the browser-scrubbed last\nerrors (newest first) and the environment, exactly as the person saw them in the preview.",
+        "properties": {
+          "environment": {
+            "$ref": "#/components/schemas/BugEnvironmentIn"
+          },
+          "recent_errors": {
+            "items": {
+              "$ref": "#/components/schemas/BugErrorIn"
+            },
+            "maxItems": 20,
+            "title": "Recent Errors",
+            "type": "array"
+          }
+        },
+        "title": "BugContextIn",
+        "type": "object"
+      },
+      "BugEnvironmentIn": {
+        "additionalProperties": false,
+        "properties": {
+          "browser": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Browser"
+          },
+          "device": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          },
+          "viewport": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Viewport"
+          }
+        },
+        "title": "BugEnvironmentIn",
+        "type": "object"
+      },
+      "BugErrorIn": {
+        "additionalProperties": false,
+        "properties": {
+          "context": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "message": {
+            "maxLength": 500,
+            "title": "Message",
+            "type": "string"
+          },
+          "ts": {
+            "maxLength": 40,
+            "title": "Ts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ts",
+          "message"
+        ],
+        "title": "BugErrorIn",
+        "type": "object"
+      },
       "BuildResultIn": {
         "additionalProperties": false,
         "properties": {
@@ -19780,6 +19911,18 @@
               }
             ],
             "title": "Attached Error"
+          },
+          "attached_screenshot": {
+            "anyOf": [
+              {
+                "maxLength": 1400000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attached Screenshot"
           },
           "finish": {
             "default": false,
@@ -45096,6 +45239,16 @@
               }
             ],
             "title": "App Version"
+          },
+          "bug_context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BugContextIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "page_url": {
             "anyOf": [

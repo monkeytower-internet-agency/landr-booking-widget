@@ -20956,6 +20956,40 @@ export interface components {
             expirationTime?: number | null;
             keys: components["schemas"]["BriefingPushKeys"];
         };
+        /**
+         * BugContextIn
+         * @description What the dashboard attaches to a bug report (landr-xf9lr.7): the browser-scrubbed last
+         *     errors (newest first) and the environment, exactly as the person saw them in the preview.
+         */
+        BugContextIn: {
+            environment?: components["schemas"]["BugEnvironmentIn"];
+            /** Recent Errors */
+            recent_errors?: components["schemas"]["BugErrorIn"][];
+        };
+        /** BugEnvironmentIn */
+        BugEnvironmentIn: {
+            /** Browser */
+            browser?: string | null;
+            /** Device */
+            device?: string | null;
+            /** Locale */
+            locale?: string | null;
+            /** Timezone */
+            timezone?: string | null;
+            /** Viewport */
+            viewport?: string | null;
+        };
+        /** BugErrorIn */
+        BugErrorIn: {
+            /** Context */
+            context?: string | null;
+            /** Detail */
+            detail?: string | null;
+            /** Message */
+            message: string;
+            /** Ts */
+            ts: string;
+        };
         /** BuildResultIn */
         BuildResultIn: {
             /** Booking Url */
@@ -25796,6 +25830,8 @@ export interface components {
         InterviewMessageIn: {
             /** Attached Error */
             attached_error?: string | null;
+            /** Attached Screenshot */
+            attached_screenshot?: string | null;
             /**
              * Finish
              * @default false
@@ -34227,6 +34263,7 @@ export interface components {
         SendIn: {
             /** App Version */
             app_version?: string | null;
+            bug_context?: components["schemas"]["BugContextIn"] | null;
             /** Page Url */
             page_url?: string | null;
             /** Report Id */
