@@ -1769,6 +1769,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/platform-settings/help-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Help Sessions Config */
+        get: operations["get_help_sessions_config"];
+        /** Put Help Sessions Config */
+        put: operations["put_help_sessions_config"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/platform-settings/help-sessions/provision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Provision Help Sessions
+         * @description Create the three session products for the named operator (idempotent SQL function
+         *     from the landr-xf9lr.10 migration) and point ``help_sessions`` at them.
+         */
+        post: operations["provision_help_sessions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/platform-settings/onboarding-call": {
         parameters: {
             query?: never;
@@ -4619,6 +4658,27 @@ export interface paths {
          *     (de-duplicated, first occurrence wins; the list order is the hint order).
          */
         put: operations["put_product_suggestions"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/platform-settings/help-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Help Sessions
+         * @description The Help hub's "Book a 1:1 session" offers. ``require_help_hub`` resolves the caller's
+         *     membership of ``?operator_id=`` first and answers 404 while ``help_hub`` is off for it.
+         */
+        get: operations["get_help_sessions"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -24967,6 +25027,61 @@ export interface components {
             /** Seat Hold Expires At */
             seat_hold_expires_at: string;
         };
+        /** HelpSessionOffer */
+        HelpSessionOffer: {
+            /** Label Key */
+            label_key: string;
+            /** Minutes */
+            minutes: number;
+            /** Product Slug */
+            product_slug: string;
+        };
+        /**
+         * HelpSessionOfferPublic
+         * @description An offer with its price shown net: the product's gross price with the operator's
+         *     ``default_tax_rate`` carved out (the widget checkout itself quotes the gross).
+         */
+        HelpSessionOfferPublic: {
+            /**
+             * Currency
+             * @default EUR
+             */
+            currency: string;
+            /** Label Key */
+            label_key: string;
+            /** Minutes */
+            minutes: number;
+            /** Net Amount */
+            net_amount?: number | null;
+            /** Product Slug */
+            product_slug: string;
+            /** Tax Rate */
+            tax_rate?: number | null;
+        };
+        /** HelpSessionsConfig */
+        HelpSessionsConfig: {
+            /** Offers */
+            offers?: components["schemas"]["HelpSessionOffer"][];
+            /**
+             * Operator Slug
+             * @default
+             */
+            operator_slug: string;
+        };
+        /** HelpSessionsProvision */
+        HelpSessionsProvision: {
+            /** Operator Slug */
+            operator_slug: string;
+        };
+        /** HelpSessionsPublic */
+        HelpSessionsPublic: {
+            /** Enabled */
+            enabled: boolean;
+            /** Offers */
+            offers?: components["schemas"]["HelpSessionOfferPublic"][];
+            /** Widget Token */
+            widget_token?: string | null;
+        };
         /** HeroOut */
         HeroOut: {
             /** Path */
@@ -40226,6 +40341,92 @@ export interface operations {
             };
         };
     };
+    get_help_sessions_config: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpSessionsConfig"];
+                };
+            };
+        };
+    };
+    put_help_sessions_config: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HelpSessionsConfig"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpSessionsConfig"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    provision_help_sessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HelpSessionsProvision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpSessionsConfig"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_onboarding_call_config: {
         parameters: {
             query?: never;
@@ -44605,6 +44806,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductSuggestion"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_help_sessions: {
+        parameters: {
+            query: {
+                operator_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpSessionsPublic"];
                 };
             };
             /** @description Validation Error */
