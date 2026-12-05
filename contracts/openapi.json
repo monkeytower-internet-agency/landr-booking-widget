@@ -17953,6 +17953,153 @@
         "title": "HeldSeatRow",
         "type": "object"
       },
+      "HelpSessionOffer": {
+        "properties": {
+          "label_key": {
+            "maxLength": 32,
+            "title": "Label Key",
+            "type": "string"
+          },
+          "minutes": {
+            "maximum": 1440.0,
+            "minimum": 1.0,
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "product_slug": {
+            "maxLength": 63,
+            "title": "Product Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_slug",
+          "label_key",
+          "minutes"
+        ],
+        "title": "HelpSessionOffer",
+        "type": "object"
+      },
+      "HelpSessionOfferPublic": {
+        "description": "An offer with its price shown net: the product's gross price with the operator's\n``default_tax_rate`` carved out (the widget checkout itself quotes the gross).",
+        "properties": {
+          "currency": {
+            "default": "EUR",
+            "title": "Currency",
+            "type": "string"
+          },
+          "label_key": {
+            "maxLength": 32,
+            "title": "Label Key",
+            "type": "string"
+          },
+          "minutes": {
+            "maximum": 1440.0,
+            "minimum": 1.0,
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "net_amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Net Amount"
+          },
+          "product_slug": {
+            "maxLength": 63,
+            "title": "Product Slug",
+            "type": "string"
+          },
+          "tax_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Rate"
+          }
+        },
+        "required": [
+          "product_slug",
+          "label_key",
+          "minutes"
+        ],
+        "title": "HelpSessionOfferPublic",
+        "type": "object"
+      },
+      "HelpSessionsConfig": {
+        "properties": {
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/HelpSessionOffer"
+            },
+            "maxItems": 10,
+            "title": "Offers",
+            "type": "array"
+          },
+          "operator_slug": {
+            "default": "",
+            "maxLength": 63,
+            "title": "Operator Slug",
+            "type": "string"
+          }
+        },
+        "title": "HelpSessionsConfig",
+        "type": "object"
+      },
+      "HelpSessionsProvision": {
+        "properties": {
+          "operator_slug": {
+            "maxLength": 63,
+            "title": "Operator Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operator_slug"
+        ],
+        "title": "HelpSessionsProvision",
+        "type": "object"
+      },
+      "HelpSessionsPublic": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/HelpSessionOfferPublic"
+            },
+            "title": "Offers",
+            "type": "array"
+          },
+          "widget_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Widget Token"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "HelpSessionsPublic",
+        "type": "object"
+      },
       "HeroOut": {
         "properties": {
           "path": {
@@ -58581,6 +58728,123 @@
         ]
       }
     },
+    "/api/landr-staff/platform-settings/help-sessions": {
+      "get": {
+        "operationId": "get_help_sessions_config",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpSessionsConfig"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Help Sessions Config",
+        "tags": [
+          "landr-staff-platform-settings"
+        ]
+      },
+      "put": {
+        "operationId": "put_help_sessions_config",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpSessionsConfig"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpSessionsConfig"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Help Sessions Config",
+        "tags": [
+          "landr-staff-platform-settings"
+        ]
+      }
+    },
+    "/api/landr-staff/platform-settings/help-sessions/provision": {
+      "post": {
+        "description": "Create the three session products for the named operator (idempotent SQL function\nfrom the landr-xf9lr.10 migration) and point ``help_sessions`` at them.",
+        "operationId": "provision_help_sessions",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpSessionsProvision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpSessionsConfig"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Provision Help Sessions",
+        "tags": [
+          "landr-staff-platform-settings"
+        ]
+      }
+    },
     "/api/landr-staff/platform-settings/onboarding-call": {
       "get": {
         "operationId": "get_onboarding_call_config",
@@ -65711,6 +65975,54 @@
         "summary": "Put Product Suggestions",
         "tags": [
           "staff-product-suggestions"
+        ]
+      }
+    },
+    "/api/platform-settings/help-sessions": {
+      "get": {
+        "description": "The Help hub's \"Book a 1:1 session\" offers. ``require_help_hub`` resolves the caller's\nmembership of ``?operator_id=`` first and answers 404 while ``help_hub`` is off for it.",
+        "operationId": "get_help_sessions",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpSessionsPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Help Sessions",
+        "tags": [
+          "platform-settings"
         ]
       }
     },
