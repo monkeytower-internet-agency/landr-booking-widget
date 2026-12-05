@@ -19739,8 +19739,11 @@
         "additionalProperties": false,
         "properties": {
           "kind": {
-            "const": "idea",
             "default": "idea",
+            "enum": [
+              "idea",
+              "bug"
+            ],
             "title": "Kind",
             "type": "string"
           },
@@ -19766,6 +19769,18 @@
       "InterviewMessageIn": {
         "additionalProperties": false,
         "properties": {
+          "attached_error": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attached Error"
+          },
           "finish": {
             "default": false,
             "title": "Finish",

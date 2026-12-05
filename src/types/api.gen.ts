@@ -25786,14 +25786,16 @@ export interface components {
             /**
              * Kind
              * @default idea
-             * @constant
+             * @enum {string}
              */
-            kind: "idea";
+            kind: "idea" | "bug";
             /** Locale */
             locale?: ("de" | "en") | null;
         };
         /** InterviewMessageIn */
         InterviewMessageIn: {
+            /** Attached Error */
+            attached_error?: string | null;
             /**
              * Finish
              * @default false
