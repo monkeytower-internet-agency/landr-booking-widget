@@ -2788,6 +2788,35 @@
         "title": "AvailabilitySlot",
         "type": "object"
       },
+      "BadgeOut": {
+        "properties": {
+          "earned_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earned At"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "scope"
+        ],
+        "title": "BadgeOut",
+        "type": "object"
+      },
       "BalanceIn": {
         "properties": {
           "code": {
@@ -17285,6 +17314,71 @@
         "title": "GroupInquiryRequest",
         "type": "object"
       },
+      "GroupNumbers": {
+        "properties": {
+          "answered_by_ai": {
+            "title": "Answered By Ai",
+            "type": "integer"
+          },
+          "best_month_count": {
+            "default": 0,
+            "title": "Best Month Count",
+            "type": "integer"
+          },
+          "best_month_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Month Start"
+          },
+          "best_week_count": {
+            "default": 0,
+            "title": "Best Week Count",
+            "type": "integer"
+          },
+          "best_week_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Week Start"
+          },
+          "hugs": {
+            "title": "Hugs",
+            "type": "integer"
+          },
+          "ideas_sent": {
+            "title": "Ideas Sent",
+            "type": "integer"
+          },
+          "operator_count": {
+            "title": "Operator Count",
+            "type": "integer"
+          },
+          "questions_asked": {
+            "title": "Questions Asked",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "questions_asked",
+          "answered_by_ai",
+          "ideas_sent",
+          "hugs",
+          "operator_count"
+        ],
+        "title": "GroupNumbers",
+        "type": "object"
+      },
       "GuestAttributeDefinition": {
         "description": "A guest_attribute_definitions row as the API returns it.",
         "properties": {
@@ -18098,6 +18192,52 @@
           "enabled"
         ],
         "title": "HelpSessionsPublic",
+        "type": "object"
+      },
+      "HelpStatsOut": {
+        "properties": {
+          "badges": {
+            "items": {
+              "$ref": "#/components/schemas/BadgeOut"
+            },
+            "title": "Badges",
+            "type": "array"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GroupNumbers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "team": {
+            "$ref": "#/components/schemas/Numbers"
+          }
+        },
+        "required": [
+          "team",
+          "badges"
+        ],
+        "title": "HelpStatsOut",
+        "type": "object"
+      },
+      "HelpStatsOverviewOut": {
+        "properties": {
+          "operators": {
+            "items": {
+              "$ref": "#/components/schemas/OperatorStatsOut"
+            },
+            "title": "Operators",
+            "type": "array"
+          }
+        },
+        "required": [
+          "operators"
+        ],
+        "title": "HelpStatsOverviewOut",
         "type": "object"
       },
       "HeroOut": {
@@ -19207,6 +19347,14 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "new_badges": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "New Badges",
+            "type": "array"
           },
           "variant": {
             "enum": [
@@ -23828,6 +23976,66 @@
           }
         },
         "title": "NumberingSeriesListResult",
+        "type": "object"
+      },
+      "Numbers": {
+        "properties": {
+          "answered_by_ai": {
+            "title": "Answered By Ai",
+            "type": "integer"
+          },
+          "best_month_count": {
+            "default": 0,
+            "title": "Best Month Count",
+            "type": "integer"
+          },
+          "best_month_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Month Start"
+          },
+          "best_week_count": {
+            "default": 0,
+            "title": "Best Week Count",
+            "type": "integer"
+          },
+          "best_week_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Week Start"
+          },
+          "hugs": {
+            "title": "Hugs",
+            "type": "integer"
+          },
+          "ideas_sent": {
+            "title": "Ideas Sent",
+            "type": "integer"
+          },
+          "questions_asked": {
+            "title": "Questions Asked",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "questions_asked",
+          "answered_by_ai",
+          "ideas_sent",
+          "hugs"
+        ],
+        "title": "Numbers",
         "type": "object"
       },
       "OccupancyChildBand": {
@@ -28763,6 +28971,89 @@
           "slug"
         ],
         "title": "OperatorSettings",
+        "type": "object"
+      },
+      "OperatorStatsOut": {
+        "properties": {
+          "answered_by_ai": {
+            "title": "Answered By Ai",
+            "type": "integer"
+          },
+          "badges": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Badges",
+            "type": "array"
+          },
+          "best_month_count": {
+            "default": 0,
+            "title": "Best Month Count",
+            "type": "integer"
+          },
+          "best_month_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Month Start"
+          },
+          "best_week_count": {
+            "default": 0,
+            "title": "Best Week Count",
+            "type": "integer"
+          },
+          "best_week_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Week Start"
+          },
+          "hugs": {
+            "title": "Hugs",
+            "type": "integer"
+          },
+          "ideas_sent": {
+            "title": "Ideas Sent",
+            "type": "integer"
+          },
+          "operator_id": {
+            "title": "Operator Id",
+            "type": "string"
+          },
+          "operator_name": {
+            "title": "Operator Name",
+            "type": "string"
+          },
+          "operator_slug": {
+            "title": "Operator Slug",
+            "type": "string"
+          },
+          "questions_asked": {
+            "title": "Questions Asked",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "questions_asked",
+          "answered_by_ai",
+          "ideas_sent",
+          "hugs",
+          "operator_id",
+          "operator_name",
+          "operator_slug",
+          "badges"
+        ],
+        "title": "OperatorStatsOut",
         "type": "object"
       },
       "OperatorTemplateOut": {
@@ -57860,6 +58151,32 @@
         "summary": "Create Customer",
         "tags": [
           "landr-staff-customers"
+        ]
+      }
+    },
+    "/api/landr-staff/help/stats": {
+      "get": {
+        "operationId": "get_help_stats_overview",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpStatsOverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Help Stats Overview",
+        "tags": [
+          "help-hub"
         ]
       }
     },
@@ -87043,6 +87360,53 @@
         "summary": "Mark Request Solved",
         "tags": [
           "help-requests"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/stats": {
+      "get": {
+        "operationId": "get_help_stats",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpStatsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Help Stats",
+        "tags": [
+          "help-hub"
         ]
       }
     },
