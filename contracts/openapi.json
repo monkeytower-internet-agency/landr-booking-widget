@@ -19587,6 +19587,55 @@
         "title": "IntegrationCredentialsListOut",
         "type": "object"
       },
+      "InterviewIn": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "idea",
+            "default": "idea",
+            "title": "Kind",
+            "type": "string"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "enum": [
+                  "de",
+                  "en"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          }
+        },
+        "title": "InterviewIn",
+        "type": "object"
+      },
+      "InterviewMessageIn": {
+        "additionalProperties": false,
+        "properties": {
+          "finish": {
+            "default": false,
+            "title": "Finish",
+            "type": "boolean"
+          },
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "InterviewMessageIn",
+        "type": "object"
+      },
       "InvitePrefillOut": {
         "additionalProperties": false,
         "description": "What an invite link may reveal \u2014 an ALLOWLIST, not a filter.\n\n``extra=\"forbid\"`` is the point of this model. The service resolves the\ninvite against the host's booking and naturally has its uuid and the\ncompanion row's id in hand; neither may cross to the browser. A raw booking\nuuid is a bearer capability here (``/api/public/bookings/{id}/cancel`` and\nthe ``.ics`` download take the bare id), so leaking the host's would let the\ninvitee cancel the booking that invited them. The widget never needs it\neither: it echoes the ``invite_token`` back on submit, and the server\nre-resolves.\n\nWith ``forbid``, a field added to the service payload later fails loudly\nhere instead of silently widening the anonymous surface.",
@@ -44727,6 +44776,70 @@
         "title": "SendConfirmationBody",
         "type": "object"
       },
+      "SendIn": {
+        "additionalProperties": false,
+        "properties": {
+          "app_version": {
+            "anyOf": [
+              {
+                "pattern": "^[\\w.+-]{1,64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "page_url": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          },
+          "report_id": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Report Id",
+            "type": "string"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "pattern": "^/\\S{0,499}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route"
+          },
+          "ui_locale": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ui Locale"
+          }
+        },
+        "required": [
+          "report_id"
+        ],
+        "title": "SendIn",
+        "type": "object"
+      },
       "SendMessageRequest": {
         "properties": {
           "body": {
@@ -47934,6 +48047,50 @@
           "picks"
         ],
         "title": "StagingHotfixPreviewIn",
+        "type": "object"
+      },
+      "StatusLineIn": {
+        "additionalProperties": false,
+        "properties": {
+          "line": {
+            "anyOf": [
+              {
+                "maxLength": 480,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line"
+          }
+        },
+        "title": "StatusLineIn",
+        "type": "object"
+      },
+      "StatusLineOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "public_status_line": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Public Status Line"
+          }
+        },
+        "required": [
+          "id",
+          "public_status_line"
+        ],
+        "title": "StatusLineOut",
         "type": "object"
       },
       "StatusOut": {
@@ -62881,6 +63038,63 @@
         "summary": "Set promotion_prompt + promotion_requested_at on a ticket (landr-staff only).",
         "tags": [
           "landr-staff-tickets-gateway"
+        ]
+      }
+    },
+    "/api/landr-staff/tickets/{ticket_id}/public-status-line": {
+      "patch": {
+        "operationId": "patch_public_status_line",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusLineIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusLineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch Public Status Line",
+        "tags": [
+          "landr-staff-tickets-status-line"
         ]
       }
     },
@@ -85947,6 +86161,319 @@
         "summary": "Record Hug",
         "tags": [
           "help-hub"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/interviews": {
+      "post": {
+        "operationId": "start_interview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Start Interview",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Interview",
+        "tags": [
+          "help-interviews"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/interviews/{session_id}": {
+      "get": {
+        "operationId": "get_interview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Interview",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Interview",
+        "tags": [
+          "help-interviews"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/interviews/{session_id}/close": {
+      "post": {
+        "description": "'Start over': the interview closes unsent (reason abandoned).",
+        "operationId": "close_interview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Close Interview",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Interview",
+        "tags": [
+          "help-interviews"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/interviews/{session_id}/messages": {
+      "post": {
+        "operationId": "post_interview_message",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterviewMessageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Interview Message",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Interview Message",
+        "tags": [
+          "help-interviews"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/interviews/{session_id}/send": {
+      "post": {
+        "description": "'Send to support' for the report the person just read. Idempotent per\ninterview: a repeat press answers the same ticket with ``created: false``.",
+        "operationId": "send_interview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Send Interview",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Interview",
+        "tags": [
+          "help-interviews"
         ]
       }
     },
