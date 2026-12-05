@@ -1458,6 +1458,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/help/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Help Stats Overview */
+        get: operations["get_help_stats_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/me/capabilities": {
         parameters: {
             query?: never;
@@ -11653,6 +11670,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/help/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Help Stats */
+        get: operations["get_help_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/hidden-roles": {
         parameters: {
             query?: never;
@@ -19811,6 +19845,15 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** BadgeOut */
+        BadgeOut: {
+            /** Earned At */
+            earned_at?: string | null;
+            /** Key */
+            key: string;
+            /** Scope */
+            scope: string;
+        };
         /** BalanceIn */
         BalanceIn: {
             /** Code */
@@ -24866,6 +24909,33 @@ export interface components {
             /** Product Slug */
             product_slug?: string | null;
         };
+        /** GroupNumbers */
+        GroupNumbers: {
+            /** Answered By Ai */
+            answered_by_ai: number;
+            /**
+             * Best Month Count
+             * @default 0
+             */
+            best_month_count: number;
+            /** Best Month Start */
+            best_month_start?: string | null;
+            /**
+             * Best Week Count
+             * @default 0
+             */
+            best_week_count: number;
+            /** Best Week Start */
+            best_week_start?: string | null;
+            /** Hugs */
+            hugs: number;
+            /** Ideas Sent */
+            ideas_sent: number;
+            /** Operator Count */
+            operator_count: number;
+            /** Questions Asked */
+            questions_asked: number;
+        };
         /**
          * GuestAttributeDefinition
          * @description A guest_attribute_definitions row as the API returns it.
@@ -25190,6 +25260,18 @@ export interface components {
             offers?: components["schemas"]["HelpSessionOfferPublic"][];
             /** Widget Token */
             widget_token?: string | null;
+        };
+        /** HelpStatsOut */
+        HelpStatsOut: {
+            /** Badges */
+            badges: components["schemas"]["BadgeOut"][];
+            group?: components["schemas"]["GroupNumbers"] | null;
+            team: components["schemas"]["Numbers"];
+        };
+        /** HelpStatsOverviewOut */
+        HelpStatsOverviewOut: {
+            /** Operators */
+            operators: components["schemas"]["OperatorStatsOut"][];
         };
         /** HeroOut */
         HeroOut: {
@@ -25536,6 +25618,11 @@ export interface components {
             created_at: string;
             /** Id */
             id: string;
+            /**
+             * New Badges
+             * @default []
+             */
+            new_badges: string[];
             /**
              * Variant
              * @enum {string}
@@ -27147,6 +27234,31 @@ export interface components {
             /** Items */
             items?: components["schemas"]["NumberingSeriesItem"][];
         };
+        /** Numbers */
+        Numbers: {
+            /** Answered By Ai */
+            answered_by_ai: number;
+            /**
+             * Best Month Count
+             * @default 0
+             */
+            best_month_count: number;
+            /** Best Month Start */
+            best_month_start?: string | null;
+            /**
+             * Best Week Count
+             * @default 0
+             */
+            best_week_count: number;
+            /** Best Week Start */
+            best_week_start?: string | null;
+            /** Hugs */
+            hugs: number;
+            /** Ideas Sent */
+            ideas_sent: number;
+            /** Questions Asked */
+            questions_asked: number;
+        };
         /** OccupancyChildBand */
         OccupancyChildBand: {
             /** Max Age */
@@ -28724,6 +28836,39 @@ export interface components {
             widget_waitlist_enabled: boolean;
         } & {
             [key: string]: unknown;
+        };
+        /** OperatorStatsOut */
+        OperatorStatsOut: {
+            /** Answered By Ai */
+            answered_by_ai: number;
+            /** Badges */
+            badges: string[];
+            /**
+             * Best Month Count
+             * @default 0
+             */
+            best_month_count: number;
+            /** Best Month Start */
+            best_month_start?: string | null;
+            /**
+             * Best Week Count
+             * @default 0
+             */
+            best_week_count: number;
+            /** Best Week Start */
+            best_week_start?: string | null;
+            /** Hugs */
+            hugs: number;
+            /** Ideas Sent */
+            ideas_sent: number;
+            /** Operator Id */
+            operator_id: string;
+            /** Operator Name */
+            operator_name: string;
+            /** Operator Slug */
+            operator_slug: string;
+            /** Questions Asked */
+            questions_asked: number;
         };
         /** OperatorTemplateOut */
         OperatorTemplateOut: {
@@ -39824,6 +39969,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_help_stats_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpStatsOverviewOut"];
                 };
             };
         };
@@ -57001,6 +57166,37 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_help_stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpStatsOut"];
                 };
             };
             /** @description Validation Error */
