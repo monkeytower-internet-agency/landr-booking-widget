@@ -41,6 +41,13 @@ export type Bundle = {
   customerCommentAdd: string
   /** aria-label of the dismiss (x) button on the invite notice banner. */
   dismissLabel: string
+  closeLabel: string
+  pageTitle: string
+  resolvingInvite: string
+  checkingBookingRequirements: string
+  backToAllCategories: string
+  unPriceableMessage: string
+  bootLoadingLabel: string
   /** Placeholder of the shared-double reference-code input. */
   sharedDoubleRefPlaceholder: string
   /** landr-80ubl.1: LanguageStep's explanation copy (behind HelpDisclosure). */
@@ -312,7 +319,6 @@ export type Bundle = {
   messageLabel: string
   addYourNameAndEmailCue: string
   yourNameLabel: string
-  closeLabel: string
   cancelLabel: string
   thanksWellBeInTouch: string
   couldNotSendMessage: string
@@ -1215,6 +1221,13 @@ const en: Bundle = {
   continueLabel: 'Continue',
   customerCommentAdd: 'a note for us',
   dismissLabel: 'Dismiss',
+  closeLabel: 'Close',
+  pageTitle: 'Book — LANDR',
+  resolvingInvite: 'Resolving your invite…',
+  checkingBookingRequirements: 'Checking your booking requirements…',
+  backToAllCategories: '← All categories',
+  unPriceableMessage: 'Pricing for this selection isn\'t available right now — please contact us.',
+  bootLoadingLabel: 'Loading',
   sharedDoubleRefPlaceholder: 'e.g. A1B2C3D4',
   languageStepWhy:
     'Tell us who speaks what, so the guide briefs everyone in a language ' +
@@ -1466,7 +1479,6 @@ const en: Bundle = {
   messageLabel: 'Message',
   addYourNameAndEmailCue: 'add your name and email',
   yourNameLabel: 'Your name',
-  closeLabel: 'Close',
   cancelLabel: 'Cancel',
   thanksWellBeInTouch: "Thanks — we'll be in touch!",
   couldNotSendMessage: "Couldn't send your message. Please get in touch",

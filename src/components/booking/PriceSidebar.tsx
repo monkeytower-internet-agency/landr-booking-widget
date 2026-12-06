@@ -83,7 +83,7 @@ import {
   formatMoney,
   isDiscountRule,
   splitLineItems,
-  UN_PRICEABLE_MESSAGE,
+  unPriceableMessage,
 } from './priceSidebarHelpers'
 
 interface Props {
@@ -276,7 +276,7 @@ function BookingOverviewBody({
         data-testid="price-sidebar-unpriceable"
       >
         <p className="text-amber-900 dark:text-amber-100">
-          {UN_PRICEABLE_MESSAGE}
+          {unPriceableMessage()}
         </p>
         {data.warnings.length > 0 ? (
           <ul className="mt-2 space-y-1 text-xs text-amber-800 dark:text-amber-200">

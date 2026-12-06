@@ -112,6 +112,7 @@ import {
   subscribeUiCatalogs,
   tr,
 } from '@/lib/strings'
+import { syncDocumentLanguage } from '@/lib/documentLanguage'
 import { FullyBookedNotice } from '@/components/booking/FullyBookedNotice'
 import { ShopComingSoonStub } from '@/components/booking/ShopComingSoonStub'
 import { StayRangePicker } from '@/components/booking/StayRangePicker'
@@ -356,6 +357,12 @@ function App() {
         : detectRoute(window.location.pathname),
     [],
   )
+  // `<html lang>` + generic tab title follow the resolved UI language. The
+  // details/pay pages name their own tab, so they keep the title.
+  const ownsTitle = route.kind === 'details' || route.kind === 'pay'
+  useEffect(() => {
+    syncDocumentLanguage({ title: !ownsTitle })
+  })
   // landr-1kk.5: Stripe's membership-checkout return (see its branch below).
   const memberParam =
     typeof window !== 'undefined'
@@ -497,6 +504,10 @@ function App() {
 }
 
 function BookingFlowApp() {
+  // The operator whitelist / invite language resolve after App's own render.
+  useEffect(() => {
+    syncDocumentLanguage({ title: true })
+  })
   const {
     token: queryToken,
     product,
@@ -2505,7 +2516,7 @@ function BookingFlowApp() {
             role="status"
             aria-live="polite"
           >
-            <span>Resolving your invite…</span>
+            <span>{tr('resolvingInvite', browserLocale())}</span>
           </div>
         </div>
       </div>
@@ -2698,7 +2709,7 @@ function BookingFlowApp() {
             role="status"
             aria-live="polite"
           >
-            <span>Checking your booking requirements…</span>
+            <span>{tr('checkingBookingRequirements', browserLocale())}</span>
           </div>
         ) : null}
 
@@ -2789,7 +2800,7 @@ function BookingFlowApp() {
             }}
             data-testid="back-to-categories"
           >
-            ← All categories
+            {tr('backToAllCategories', browserLocale())}
           </button>
         ) : null}
 

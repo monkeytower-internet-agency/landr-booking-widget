@@ -9,6 +9,7 @@ import type {
   EstimateLineItem,
 } from '@/api/types'
 import { plural, tr } from '@/lib/strings'
+import { browserLocale } from '@/lib/locale'
 import type { RoomSelection } from './accommodationCalc'
 
 /**
@@ -78,8 +79,9 @@ export function formatMoney(amount: string, currency: string, locale?: string): 
  * 422 {"error":"un_priceable"}, for the rare case an estimate goes stale)
  * so the customer sees identical wording whichever path catches it.
  */
-export const UN_PRICEABLE_MESSAGE =
-  "Pricing for this selection isn't available right now — please contact us."
+export function unPriceableMessage(): string {
+  return tr('unPriceableMessage', browserLocale())
+}
 
 /**
  * Partition the line items by who the customer pays: the operator at

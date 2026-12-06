@@ -83,7 +83,7 @@ import {
   type InlineModuleState,
   childAgesFromEntries,
 } from './crossSell'
-import { UN_PRICEABLE_MESSAGE } from './priceSidebarHelpers'
+import { unPriceableMessage } from './priceSidebarHelpers'
 import {
   additionalAccommodationHeading,
   fmt,
@@ -515,7 +515,7 @@ interface Props {
    * onUnPriceableChange doc — both components are fed the same inputs on
    * this step, so this mirrors what a live estimate for this exact
    * submission would say). Disables the Confirm CTA and shows
-   * UN_PRICEABLE_MESSAGE instead of letting the customer attempt a submit
+   * unPriceableMessage instead of letting the customer attempt a submit
    * the API would 422 anyway. Defaults false so existing callers/tests
    * are unaffected.
    */
@@ -942,7 +942,7 @@ const formatHttpError = (
     typeof err.detail === 'object' &&
     (err.detail as { error?: unknown }).error === 'un_priceable'
   ) {
-    return UN_PRICEABLE_MESSAGE
+    return unPriceableMessage()
   }
   // landr-otml0.3 D11: server-side backstop for the same rule DetailsStep
   // already enforces client-side (detailsAreComplete) — should be
@@ -1794,7 +1794,7 @@ export function BookingForm({
     // disabled while unPriceable, but a disabled control shouldn't be the
     // ONLY thing standing between the customer and a doomed submit.
     if (unPriceable) {
-      setServerError(UN_PRICEABLE_MESSAGE)
+      setServerError(unPriceableMessage())
       return
     }
     if (voucherBlocked) {
@@ -2809,7 +2809,7 @@ export function BookingForm({
             data-testid="review-unpriceable"
           >
             <p className="text-amber-900 dark:text-amber-100">
-              {UN_PRICEABLE_MESSAGE}
+              {unPriceableMessage()}
             </p>
           </div>
         ) : null}
@@ -2940,7 +2940,7 @@ export function BookingForm({
               : submitting && offers.isPending
               ? tr('offerChecking', locale)
               : unPriceable
-              ? UN_PRICEABLE_MESSAGE
+              ? unPriceableMessage()
               : voucherBlocked
               ? tr('voucherFixBeforeConfirm', locale)
               : extrasBlocked
