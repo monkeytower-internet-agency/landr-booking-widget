@@ -226,6 +226,14 @@ export function CategoryTile({
       }
     : { onClick: () => onPick(group) }
 
+  // A sold-out tile is a disabled button; say what happens next in visible
+  // text (the same blurb the aria-label carries), not only to screen readers.
+  const soldOutNote = fullySoldOut ? (
+    <p className="text-xs text-muted-foreground" data-testid="category-sold-out-note">
+      {tr('fullyBookedBlurb', locale)}
+    </p>
+  ) : null
+
   // --- aurora: text-on-image with a brand gradient scrim. ---
   if (variant === 'aurora') {
     return (
@@ -273,6 +281,7 @@ export function CategoryTile({
               {description}
             </p>
           ) : null}
+          {soldOutNote}
         </div>
       </button>
     )
@@ -300,10 +309,11 @@ export function CategoryTile({
             {countChip}
           </div>
           {description ? (
-            <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+            <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground" title={description}>
               {description}
             </p>
           ) : null}
+          {soldOutNote}
         </div>
       </button>
     )
@@ -335,8 +345,9 @@ export function CategoryTile({
           {countChip}
         </div>
         {description ? (
-          <p className="line-clamp-2 text-xs text-muted-foreground">{description}</p>
+          <p className="line-clamp-2 text-xs text-muted-foreground" title={description}>{description}</p>
         ) : null}
+        {soldOutNote}
       </div>
     </button>
   )

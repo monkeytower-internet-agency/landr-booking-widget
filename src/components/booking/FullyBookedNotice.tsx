@@ -93,7 +93,7 @@ export function FullyBookedNotice({
         {!hintNotice && contactEmail?.trim() ? (
           <p className="mt-2" data-testid="fully-booked-contact">
             {tr('fullyBookedContact', locale)}{' '}
-            <a className="underline" href={`mailto:${contactEmail.trim()}`}>
+            <a className="underline break-all" href={`mailto:${contactEmail.trim()}`}>
               {contactEmail.trim()}
             </a>
           </p>

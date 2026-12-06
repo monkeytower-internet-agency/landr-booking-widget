@@ -29,6 +29,8 @@ export interface CancelBundle {
   yes: string
   busy: string
   no: string
+  keptTitle: string
+  keptBody: string
   tooLateTitle: string
   tooLateBody: string
   tooLateBodyNoDeadline: string
@@ -62,6 +64,8 @@ const en: CancelBundle = {
   yes: 'Yes, cancel booking',
   busy: 'Cancelling…',
   no: 'No, keep booking',
+  keptTitle: 'Your booking stays as it is',
+  keptBody: 'Nothing was cancelled. You can close this page.',
   tooLateTitle: 'This booking can no longer be cancelled online',
   tooLateBody:
     'Free cancellation was available until {deadline}. Contact {operator} to change or cancel your booking.',
@@ -101,6 +105,8 @@ const de: CancelBundle = {
   yes: 'Ja, Buchung stornieren',
   busy: 'Wird storniert …',
   no: 'Nein, Buchung behalten',
+  keptTitle: 'Ihre Buchung bleibt bestehen',
+  keptBody: 'Es wurde nichts storniert. Sie können diese Seite schließen.',
   tooLateTitle: 'Diese Buchung kann nicht mehr online storniert werden',
   tooLateBody:
     'Eine kostenlose Stornierung war bis {deadline} möglich. Wenden Sie sich an {operator}, um Ihre Buchung zu ändern oder zu stornieren.',
@@ -141,6 +147,8 @@ const deInformal: CancelBundle = {
   yes: 'Ja, Buchung stornieren',
   busy: 'Wird storniert …',
   no: 'Nein, Buchung behalten',
+  keptTitle: 'Deine Buchung bleibt bestehen',
+  keptBody: 'Es wurde nichts storniert. Du kannst diese Seite schließen.',
   tooLateTitle: 'Diese Buchung kann nicht mehr online storniert werden',
   tooLateBody:
     'Eine kostenlose Stornierung war bis {deadline} möglich. Wende dich an {operator}, um deine Buchung zu ändern oder zu stornieren.',
@@ -179,6 +187,8 @@ const it: CancelBundle = {
   yes: 'Sì, cancella la prenotazione',
   busy: 'Cancellazione in corso…',
   no: 'No, mantieni la prenotazione',
+  keptTitle: 'La tua prenotazione resta invariata',
+  keptBody: 'Non è stato annullato nulla. Puoi chiudere questa pagina.',
   tooLateTitle: 'Questa prenotazione non si può più cancellare online',
   tooLateBody:
     'La cancellazione gratuita era possibile fino al {deadline}. Contatta {operator} per modificare o cancellare la prenotazione.',
@@ -216,6 +226,8 @@ const es: CancelBundle = {
   yes: 'Sí, cancelar la reserva',
   busy: 'Cancelando…',
   no: 'No, mantener la reserva',
+  keptTitle: 'Tu reserva se queda como está',
+  keptBody: 'No se ha cancelado nada. Puedes cerrar esta página.',
   tooLateTitle: 'Esta reserva ya no se puede cancelar en línea',
   tooLateBody:
     'La cancelación gratuita era posible hasta el {deadline}. Contacta con {operator} para cambiar o cancelar tu reserva.',
@@ -253,6 +265,8 @@ const tr: CancelBundle = {
   yes: 'Evet, rezervasyonu iptal et',
   busy: 'İptal ediliyor…',
   no: 'Hayır, rezervasyonu koru',
+  keptTitle: 'Rezervasyonunuz olduğu gibi kalıyor',
+  keptBody: 'Hiçbir şey iptal edilmedi. Bu sayfayı kapatabilirsiniz.',
   tooLateTitle: 'Bu rezervasyon artık çevrimiçi iptal edilemez',
   tooLateBody:
     'Ücretsiz iptal {deadline} tarihine kadar mümkündü. Rezervasyonunuzu değiştirmek veya iptal etmek için {operator} ile iletişime geçin.',
@@ -290,6 +304,8 @@ const trInformal: CancelBundle = {
   yes: 'Evet, rezervasyonu iptal et',
   busy: 'İptal ediliyor…',
   no: 'Hayır, rezervasyonu koru',
+  keptTitle: 'Rezervasyonun olduğu gibi kalıyor',
+  keptBody: 'Hiçbir şey iptal edilmedi. Bu sayfayı kapatabilirsin.',
   tooLateTitle: 'Bu rezervasyon artık çevrimiçi iptal edilemez',
   tooLateBody:
     'Ücretsiz iptal {deadline} tarihine kadar mümkündü. Rezervasyonunu değiştirmek veya iptal etmek için {operator} ile iletişime geç.',

@@ -1266,7 +1266,7 @@ export function Confirmation({
             {contactEmail?.trim() ? (
               <p data-testid="confirmation-held-contact">
                 {tr('heldContactLabel', locale)}:{' '}
-                <a className="underline" href={`mailto:${contactEmail.trim()}`}>
+                <a className="underline break-all" href={`mailto:${contactEmail.trim()}`}>
                   {contactEmail.trim()}
                 </a>
               </p>

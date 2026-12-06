@@ -638,6 +638,8 @@ function BookingOverviewBody({
       <div
         className="flex items-baseline justify-between border-t pt-3"
         data-testid="price-sidebar-grand-total"
+        aria-live="polite"
+        aria-atomic="true"
       >
         <span className="text-base font-semibold">{tr('grandTotalLabel', locale)}</span>
         {isLoading ? (
@@ -861,6 +863,20 @@ export default function PriceSidebar(props: Props) {
   // to dismiss it.
   const [mobileOpen, setMobileOpen] = useState(false)
   const mobileBarRef = useRef<HTMLDivElement>(null)
+  // Height of the collapsed bar, so the spacer below the step reserves exactly
+  // what the fixed bar covers (it grows with the sub-lines) instead of a
+  // guessed h-20 that can leave a focused field underneath it.
+  const [barHeight, setBarHeight] = useState(80)
+  useEffect(() => {
+    const bar = mobileBarRef.current
+    if (!bar || mobileOpen || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => {
+      const h = Math.ceil(bar.getBoundingClientRect().height)
+      if (h > 0) setBarHeight(h)
+    })
+    observer.observe(bar)
+    return () => observer.disconnect()
+  }, [mobileOpen])
 
   // Lock body scroll while the mobile drawer is open so the underlying
   // step doesn't scroll behind the modal — same convention the Dialog
@@ -1037,7 +1053,11 @@ export default function PriceSidebar(props: Props) {
             <span className="text-xs font-medium text-muted-foreground">
               {tr('amountDueLabel', locale)}
             </span>
-            <span className="text-lg font-semibold tabular-nums text-foreground">
+            <span
+              className="text-lg font-semibold tabular-nums text-foreground"
+              aria-live="polite"
+              aria-atomic="true"
+            >
               {bookingTotalLabel}
             </span>
             {atHotelLabel ? (
@@ -1108,7 +1128,7 @@ export default function PriceSidebar(props: Props) {
             data-testid="price-sidebar-mobile-panel"
             // landr-tkgx8.3: vh inside an auto-height iframe is the whole
             // widget's height (and grows with the drawer) — cap in px there.
-            className="[--muted-foreground:var(--surface-tint-muted-foreground)] max-h-[60vh] embedded:max-h-[480px] overflow-y-auto overscroll-contain border-b border-b-primary/15 bg-surface-tint px-4 py-4 animate-in fade-in-0 slide-in-from-bottom-4 duration-200 motion-reduce:animate-none"
+            className="[--muted-foreground:var(--surface-tint-muted-foreground)] max-h-[60dvh] embedded:max-h-[480px] overflow-y-auto overscroll-contain border-b border-b-primary/15 bg-surface-tint px-4 py-4 animate-in fade-in-0 slide-in-from-bottom-4 duration-200 motion-reduce:animate-none"
           >
             <BookingOverviewBody
             {...visible}
@@ -1130,7 +1150,11 @@ export default function PriceSidebar(props: Props) {
           height grew (larger total + the optional "+ €X at hotel" sub-line),
           so the spacer reserves enough room that the fixed bar never overlaps
           the last step content at 360px. */}
-      <div aria-hidden className="md:hidden h-20 embedded:hidden" />
+      <div
+        aria-hidden
+        className="md:hidden h-20 embedded:hidden"
+        style={{ height: barHeight }}
+      />
     </>
   )
 }

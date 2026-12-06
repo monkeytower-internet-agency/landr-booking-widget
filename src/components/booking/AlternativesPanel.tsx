@@ -129,7 +129,7 @@ function PanelRows({
                 ) : null}
                 <span className="flex min-w-0 flex-1 items-center justify-between gap-3">
                   <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-sm font-medium">{name}</span>
+                    <span className="break-words text-sm font-medium">{name}</span>
                     {starts ? (
                       <span className="text-xs text-muted-foreground">{starts}</span>
                     ) : null}

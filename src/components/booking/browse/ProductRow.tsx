@@ -100,8 +100,8 @@ export function ProductRow({ product, locale, showDateModel, party, onSelect }: 
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-center gap-2">
-          <h2 className={cn('min-w-0 truncate leading-snug', tokens.typeAccent)}>
-            <button type="button" className="max-w-full truncate text-left focus-visible:outline-none after:absolute after:inset-0 after:content-['']">
+          <h2 className={cn('min-w-0 break-words leading-snug', tokens.typeAccent)}>
+            <button type="button" className="max-w-full break-words text-left focus-visible:outline-none after:absolute after:inset-0 after:content-['']">
               {name}
             </button>
           </h2>
@@ -116,7 +116,7 @@ export function ProductRow({ product, locale, showDateModel, party, onSelect }: 
         </div>
 
         {description ? (
-          <p className="line-clamp-1 text-sm text-muted-foreground">
+          <p className="line-clamp-2 text-sm text-muted-foreground" title={description}>
             {description}
           </p>
         ) : null}

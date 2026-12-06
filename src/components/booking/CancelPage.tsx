@@ -151,6 +151,7 @@ export function CancelPage({ token }: Props) {
   const [preview, setPreview] = useState<CancelPreview | null>(null)
   // Set when the POST answers 409: the window closed while the page was open.
   const [closedMeanwhile, setClosedMeanwhile] = useState(false)
+  const [kept, setKept] = useState(false)
   const [result, setResult] = useState<CancelBookingResponse | null>(null)
 
   // Read-only, exactly once per token (see the prefetcher note above).
@@ -196,9 +197,22 @@ export function CancelPage({ token }: Props) {
   const onNo = () => {
     if (typeof window !== 'undefined' && window.history.length > 1) {
       window.history.back()
+      return
     }
-    // Else: leave the page as-is. Closing the tab is the natural "abandon"
-    // gesture; we don't know which page (a webmail tab?) sent the user here.
+    // Opened straight from an email: nothing to go back to, so confirm that
+    // the booking is untouched instead of doing nothing.
+    setKept(true)
+  }
+
+  if (kept) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle as="h1">{t.keptTitle}</CardTitle>
+          <CardDescription>{t.keptBody}</CardDescription>
+        </CardHeader>
+      </Card>
+    )
   }
 
   if (status === 'loading') {
