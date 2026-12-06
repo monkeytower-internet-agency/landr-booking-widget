@@ -156,7 +156,7 @@ export function GuestAttributesStep({
                             value={value}
                             {...a11y}
                             onChange={(e) => set(i, def.key, e.target.value, true)}
-                            className="border-input bg-surface-page h-9 rounded-md border px-2 text-base md:text-sm"
+                            className="border-input bg-surface-page h-11 md:h-9 rounded-md border px-2 text-base md:text-sm"
                           >
                             <option value="">{tr('guestAttrsChoose', locale)}</option>
                             {ranges.map((r) => (
@@ -172,7 +172,7 @@ export function GuestAttributesStep({
                             value={value}
                             {...a11y}
                             onChange={(e) => set(i, def.key, e.target.value, true)}
-                            className="border-input bg-surface-page h-9 rounded-md border px-2 text-base md:text-sm"
+                            className="border-input bg-surface-page h-11 md:h-9 rounded-md border px-2 text-base md:text-sm"
                           >
                             <option value="">{tr('guestAttrsChoose', locale)}</option>
                             {(def.choices ?? []).map((c) => (

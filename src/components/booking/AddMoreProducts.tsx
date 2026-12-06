@@ -526,7 +526,7 @@ export function AddMoreProducts({
                   {tr('addMoreDate', locale)}
                   <input
                     type="date"
-                    className="rounded border border-border px-2 py-1 text-base md:text-sm"
+                    className="min-h-11 md:min-h-0 rounded border border-border px-2 py-1 text-base md:text-sm"
                     value={line.days[0] ?? ''}
                     onChange={(e) =>
                       update(line.key, {
@@ -574,7 +574,7 @@ export function AddMoreProducts({
                 <label className="flex flex-col gap-1 text-sm">
                   {tr('addMorePickWindow', locale)}
                   <select
-                    className="rounded border border-border px-2 py-1 text-base md:text-sm"
+                    className="min-h-11 md:min-h-0 rounded border border-border px-2 py-1 text-base md:text-sm"
                     value={line.windowId ?? ''}
                     onChange={(e) => {
                       const w = windows.find((x) => x.id === e.target.value)

@@ -292,7 +292,7 @@ function OccupantAgeControl({
           const next = e.target.value as OccupantAgeBand
           onAgeBandChange(memberIndex, next, next === 'adult' ? null : age)
         }}
-        className="min-h-[1.5rem] rounded border border-border bg-surface-page px-1 py-0.5 text-base md:text-xs"
+        className="min-h-11 md:min-h-[1.5rem] rounded border border-border bg-surface-page px-1 py-0.5 text-base md:text-xs"
       >
         <option value="adult">{tr('adultOption', locale)}</option>
         <option value="child">{tr('childOption', locale)}</option>
@@ -478,7 +478,7 @@ function OccupantRow({
           data-testid={`give-breakfast-${memberIndex}`}
           aria-label={tr('giveBreakfastToTemplate', browserLocale()).replace('{name}', label)}
           onClick={() => onBreakfastAssign(memberIndex)}
-          className="min-h-[1.5rem] rounded-md border border-primary/40 px-2 py-0.5 text-xs text-primary hover:bg-primary/5"
+          className="min-h-11 md:min-h-[1.5rem] rounded-md border border-primary/40 px-2 py-0.5 text-xs text-primary hover:bg-primary/5"
         >
           {tr('addBreakfastButton', browserLocale())}
         </button>
@@ -929,7 +929,7 @@ export function RoomAssignment({
                       const u = unitByKey.get(v) ?? null
                       onAssign(pIdx, u)
                     }}
-                    className="rounded-md border border-border bg-background px-2 py-1 text-base md:text-sm"
+                    className="min-h-11 md:min-h-0 rounded-md border border-border bg-background px-2 py-1 text-base md:text-sm"
                   >
                     <option value="">{tr('unassignedOption', locale)}</option>
                     {units.map((u) => {
@@ -1068,7 +1068,7 @@ function UnassignedTray({
                   const u = unitByKey.get(v) ?? null
                   if (u) onAssign(pIdx, u)
                 }}
-                className="min-h-[1.5rem] rounded-md border border-border bg-background px-1 py-0.5 text-base md:text-xs"
+                className="min-h-11 md:min-h-[1.5rem] rounded-md border border-border bg-background px-1 py-0.5 text-base md:text-xs"
               >
                 <option value="">{tr('unassignedOption', browserLocale())}</option>
                 {units.map((u) => {
