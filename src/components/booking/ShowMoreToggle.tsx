@@ -12,16 +12,21 @@ interface Props {
   locale: string
   expanded: boolean
   controls: string
+  /** Item title; appended to the accessible name ("Show more, <label>"). */
+  label?: string
   onToggle: () => void
   className?: string
 }
 
-export function ShowMoreToggle({ locale, expanded, controls, onToggle, className }: Props) {
+export function ShowMoreToggle({ locale, expanded, controls, label, onToggle, className }: Props) {
+  const text = tr(expanded ? 'showLess' : 'showMore', locale)
   return (
     <button
       type="button"
       aria-expanded={expanded}
       aria-controls={controls}
+      // Starts with the visible text (label-in-name) and adds the item for screen readers.
+      aria-label={label ? `${text}, ${label}` : undefined}
       data-testid="show-more-toggle"
       onClick={(e: MouseEvent) => {
         e.stopPropagation()
@@ -32,7 +37,7 @@ export function ShowMoreToggle({ locale, expanded, controls, onToggle, className
         className,
       )}
     >
-      {tr(expanded ? 'showLess' : 'showMore', locale)}
+      {text}
     </button>
   )
 }

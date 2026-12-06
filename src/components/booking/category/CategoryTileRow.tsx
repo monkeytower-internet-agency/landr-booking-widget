@@ -137,6 +137,7 @@ export function CategoryTileRow({
           locale={locale}
           expanded={expanded}
           controls={textId}
+          label={name}
           onToggle={toggle}
           className="absolute bottom-3 left-[7.75rem] text-muted-foreground sm:left-[9.75rem]"
         />

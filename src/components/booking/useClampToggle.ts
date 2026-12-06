@@ -5,20 +5,27 @@
  * in it) is only shown when the collapsed text actually overflows.
  *
  * Overflow is measured with scrollHeight > clientHeight, on mount and on
- * every resize of the text box. Once the text has been seen overflowing, the
- * flag latches so expanding (which removes the overflow) keeps "Show less".
+ * every resize of the text box, and the flag is set both ways while collapsed
+ * (rotation, resize or a locale change hide a toggle that has become dead).
+ * While expanded the measurement is skipped: the unclamped text never
+ * overflows, and the flag must keep "Show less" available.
  */
-import { useCallback, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 
 export function useClampToggle() {
   const textId = useId()
   const [expanded, setExpanded] = useState(false)
   const [overflows, setOverflows] = useState(false)
+  const expandedRef = useRef(false)
+  useEffect(() => {
+    expandedRef.current = expanded
+  }, [expanded])
 
   const measureRef = useCallback((node: HTMLElement | null) => {
     if (!node) return
     const measure = () => {
-      if (node.scrollHeight > node.clientHeight) setOverflows(true)
+      if (expandedRef.current) return
+      setOverflows(node.scrollHeight > node.clientHeight)
     }
     measure()
     if (typeof ResizeObserver === 'undefined') return
