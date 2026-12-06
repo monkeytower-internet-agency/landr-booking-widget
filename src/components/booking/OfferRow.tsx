@@ -329,7 +329,7 @@ export function OfferRow({
             <select
               data-testid={`offer-option-${offer.id}`}
               aria-label={name}
-              className="rounded border border-border px-2 py-0.5 text-base md:text-sm"
+              className="min-h-11 md:min-h-0 rounded border border-border px-2 py-0.5 text-base md:text-sm"
               value={pick?.options[WHOLE_BOOKING] ?? ''}
               disabled={off}
               onChange={(e) => e.target.value && onOption(WHOLE_BOOKING, e.target.value)}

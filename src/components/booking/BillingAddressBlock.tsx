@@ -255,7 +255,7 @@ export function BillingAddressBlock({
               value={billing.country}
               onChange={(e) => updateField('country', e.target.value)}
               data-testid="booker-billing-country"
-              className="border-input bg-surface-page shadow-well ring-offset-background focus-visible:ring-ring aria-invalid:border-destructive flex h-10 w-full rounded-md border px-3 py-2 text-base md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              className="border-input bg-surface-page shadow-well ring-offset-background focus-visible:ring-ring aria-invalid:border-destructive flex h-11 md:h-10 w-full rounded-md border px-3 py-2 text-base md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               {...vCountry.inputProps}
             >
               <option value="">{tr('billingCountryPlaceholder', locale)}</option>

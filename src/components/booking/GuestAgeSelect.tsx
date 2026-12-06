@@ -24,7 +24,7 @@ interface Props {
   guestLabel?: string
 }
 
-const SELECT = 'border-input bg-surface-page h-9 rounded-md border px-2 text-base md:text-sm'
+const SELECT = 'border-input bg-surface-page h-11 md:h-9 rounded-md border px-2 text-base md:text-sm'
 
 const childYearsLabel = (age: number, locale: string): string =>
   tr(age === 1 ? 'childYearOption' : 'childYearsOption', locale).replace('{n}', String(age))

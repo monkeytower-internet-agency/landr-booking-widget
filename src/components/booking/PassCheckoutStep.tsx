@@ -500,7 +500,7 @@ export function PassCheckoutStep({
               </div>
               <select
                 aria-label={tr('billingCountryLabel', locale)}
-                className="h-9 rounded-md border bg-background px-3 text-base md:text-sm"
+                className="h-11 md:h-9 rounded-md border bg-background px-3 text-base md:text-sm"
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
               >

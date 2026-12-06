@@ -398,7 +398,7 @@ function FieldRenderer({
             value={val}
             onChange={(e) => onChange(field.key, e.target.value)}
             data-testid={`${idPrefix}-field-${field.key}`}
-            className={inputClassName}
+            className={inputClassName.replace(' h-10 ', ' h-11 md:h-10 ')}
           >
             <option value="">{tr('selectPlaceholder', browserLocale())}</option>
             {(field.options ?? []).map((opt) => (
