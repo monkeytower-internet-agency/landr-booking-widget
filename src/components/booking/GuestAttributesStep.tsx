@@ -225,6 +225,7 @@ export function GuestAttributesStep({
         <ContinueAction
           ready
           active={ready}
+          soft={!ready}
           reason={
             ready
               ? tr('guestAttrsOk', locale)

@@ -41,4 +41,19 @@ describe('ContinueAction (landr-80ubl.1)', () => {
     )
     expect(container.querySelector('[data-next-action="active"]')).toBeNull()
   })
+
+  it('soft: tappable but muted, and still described by the reason', () => {
+    render(
+      <ContinueAction ready soft active={false} reason="Fill in every field." reasonId="gate" onContinue={vi.fn()} data-testid="go" />,
+    )
+    const btn = screen.getByTestId('go')
+    expect(btn).toBeEnabled()
+    expect(btn).toHaveAttribute('data-variant', 'secondary')
+    expect(btn).toHaveAttribute('aria-describedby', 'gate')
+  })
+
+  it('ready and not soft: primary and described by the reason', () => {
+    render(<ContinueAction ready reason="All set." reasonId="gate" onContinue={vi.fn()} data-testid="go" />)
+    expect(screen.getByTestId('go')).toHaveAttribute('aria-describedby', 'gate')
+  })
 })
