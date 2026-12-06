@@ -86,4 +86,17 @@ describe('StepTransition focus management (landr-qhv5k.2)', () => {
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Second' }))
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0)
   })
+
+  it('also refocuses when going Back to the first step (a -> b -> a)', () => {
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
+    const view = (k: string, t: string) => (
+      <StepTransition stepKey={k}>
+        <h2>{t}</h2>
+      </StepTransition>
+    )
+    const { rerender } = render(view('a', 'First'))
+    rerender(view('b', 'Second'))
+    rerender(view('a', 'First'))
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'First' }))
+  })
 })

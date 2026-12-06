@@ -26,9 +26,10 @@ export function StepTransition({
   children: ReactNode
 }) {
   const ref = useRef<HTMLElement>(null)
-  const firstKey = useRef(stepKey)
+  const prevKey = useRef(stepKey)
   useEffect(() => {
-    if (firstKey.current === stepKey) return
+    if (prevKey.current === stepKey) return
+    prevKey.current = stepKey
     const main = ref.current
     if (!main) return
     const target = main.querySelector<HTMLElement>('h1, h2') ?? main

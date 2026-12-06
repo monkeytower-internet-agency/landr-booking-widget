@@ -610,7 +610,7 @@ function PartyBlock({
   ].filter((g) => g.people.length > 0)
   return (
     <div data-testid="confirmation-party" className="space-y-2 pt-1">
-      <h4 className="text-sm font-semibold">{tr('partyHeading', locale)}</h4>
+      <h3 className="text-sm font-semibold">{tr('partyHeading', locale)}</h3>
       {groups.map((g) => (
         <div key={g.key} data-testid={`confirmation-party-${g.key}`}>
           <p className="text-xs font-semibold text-muted-foreground">{g.heading}</p>
@@ -1041,7 +1041,7 @@ function PostBookingSection({
             className="rounded-lg border bg-surface-card p-4"
           >
             {heading ? (
-              <h4 className="mb-2 text-sm font-semibold">{heading}</h4>
+              <h3 className="mb-2 text-sm font-semibold">{heading}</h3>
             ) : null}
             {item.html ? (
               <div
