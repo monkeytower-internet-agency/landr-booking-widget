@@ -264,7 +264,8 @@ function CalendarDayButton({
   const notOffered = modifiers.notOffered === true
   const hintFor = React.useContext(CalendarDayHintContext)
   const party = React.useContext(CalendarPartyContext)
-  const hint = hintFor?.(day.date)
+  const hintInfo = hintFor?.(day.date)
+  const hint = hintInfo?.text
 
   const isSelectedSingle =
     modifiers.selected &&
@@ -306,16 +307,25 @@ function CalendarDayButton({
   }
 
   // Touch has no hover: show the seat count in the cell itself (the full
-  // phrase stays in the aria-label and tooltip).
-  const seatCount = short && hint ? /\d+/.exec(hint)?.[0] : undefined
-  if (seatCount) {
+  // phrase stays in the aria-label and tooltip). The number comes from the
+  // hint's data, never parsed back out of the localized text.
+  const seatCount = short ? hintInfo?.seats : undefined
+  if (seatCount !== undefined) {
     content = (
       <>
         {content}
         <span
           aria-hidden="true"
           data-testid="day-seat-count"
-          className="absolute bottom-0.5 right-1 text-[0.6em] leading-none font-semibold text-amber-700 dark:text-amber-400"
+          // `!` beats the button's [&>span]:text-xs / opacity-70 rule, which is
+          // meant for the day number; the colour flips on a selected (primary)
+          // day so the badge keeps its contrast there.
+          className={cn(
+            "absolute bottom-0.5 right-1 text-[0.6em]! leading-none font-semibold opacity-100!",
+            modifiers.selected
+              ? "text-primary-foreground"
+              : "text-amber-700 dark:text-amber-400"
+          )}
         >
           {seatCount}
         </span>

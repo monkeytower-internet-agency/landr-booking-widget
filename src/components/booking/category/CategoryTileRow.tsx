@@ -99,8 +99,13 @@ export function CategoryTileRow({
           {name}
         </h3>
         {description ? (
-          <p className="line-clamp-2 text-sm text-muted-foreground" title={description}>
+          <p className={cn(!fullySoldOut && 'line-clamp-2', 'text-sm text-muted-foreground')}>
             {description}
+          </p>
+        ) : null}
+        {fullySoldOut ? (
+          <p className="text-xs text-muted-foreground" data-testid="category-sold-out-note">
+            {tr('fullyBookedBlurb', locale)}
           </p>
         ) : null}
       </div>

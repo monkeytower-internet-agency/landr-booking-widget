@@ -147,6 +147,7 @@ import {
   type Step,
   type BookingDraft,
   buildBreadcrumb,
+  breadcrumbProgress,
   productEntryStep,
   deriveAccommodationMode,
   detailsFromDraft,
@@ -2182,7 +2183,7 @@ function BookingFlowApp() {
     companions: draftCompanions,
   } = bookingDraft
   const crumbLocale = browserLocale()
-  const breadcrumbItems = useMemo(() => {
+  const breadcrumbTrail = useMemo(() => {
     const productLabel =
       'product' in step
         ? pickLocalized(
@@ -2191,7 +2192,7 @@ function BookingFlowApp() {
             crumbLocale,
           )
         : undefined
-    return buildBreadcrumb(step, {
+    const opts = {
       remoteFlow: activeFlow,
       customFormAnswers: bookingDraft.customFormAnswers,
       productLabel,
@@ -2209,7 +2210,14 @@ function BookingFlowApp() {
         participants: draftParticipants,
         companions: draftCompanions,
       },
-    })
+    }
+    const items = buildBreadcrumb(step, opts)
+    return {
+      items,
+      // "Step n of m" for screen readers: the trail so far plus the steps
+      // still ahead on the product's flow plan.
+      progress: breadcrumbProgress(step, opts, items.length),
+    }
   }, [
     step,
     activeFlow,
@@ -2224,8 +2232,13 @@ function BookingFlowApp() {
   // landr-3knn9: the funnel's main product decides participant vs guest wording.
   const productKind = 'product' in step ? step.product.product_kind : null
   const breadcrumbNav = useMemo(
-    () => ({ items: breadcrumbItems, onNavigate: navigateTo, productKind }),
-    [breadcrumbItems, navigateTo, productKind],
+    () => ({
+      items: breadcrumbTrail.items,
+      progress: breadcrumbTrail.progress,
+      onNavigate: navigateTo,
+      productKind,
+    }),
+    [breadcrumbTrail, navigateTo, productKind],
   )
 
   // landr-tkgx8.1: drop the boot splash once the step the customer lands on
@@ -2870,6 +2883,11 @@ function BookingFlowApp() {
             // list to the chosen group. The URL ?group= param takes priority
             // (deep-link case); pickedGroupSlug handles the in-app navigation.
             productGroup={group ?? pickedGroupSlug ?? undefined}
+            group={
+              productGroups?.find((g) => g.slug === (group ?? pickedGroupSlug)) ??
+              null
+            }
+            contactEmail={operatorSettings.contact_email ?? null}
             preselectSlug={product ?? undefined}
             // landr-wwoap: a start=dates deep link lands on the date list,
             // so say so while the catalogue fetch resolves the product.

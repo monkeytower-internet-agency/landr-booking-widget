@@ -214,7 +214,9 @@ export function SingleDatePicker({
   const dayHint = useCallback(
     (date: Date) => {
       const left = shortSeats.get(isoDate(date))
-      return left === undefined ? undefined : seatsLeftLabel(left, locale)
+      return left === undefined
+        ? undefined
+        : { text: seatsLeftLabel(left, locale), seats: left }
     },
     [shortSeats, locale],
   )

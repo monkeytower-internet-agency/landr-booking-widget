@@ -108,6 +108,7 @@ export type Bundle = {
   couldNotSendLink: string
   backLabel: string
   bookingStepsAriaLabel: string
+  stepOfTotal: string
   crumbOverview: string
   crumbDates: string
   crumbParticipants: string
@@ -1329,6 +1330,7 @@ const en: Bundle = {
   couldNotSendLink: "We couldn't send the link. Your booking is still confirmed.",
   backLabel: 'Back',
   bookingStepsAriaLabel: 'Booking steps',
+  stepOfTotal: 'Step {n} of {m}',
   crumbOverview: 'Overview',
   crumbDates: 'Dates',
   crumbParticipants: 'Participants',

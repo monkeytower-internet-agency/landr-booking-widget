@@ -1305,7 +1305,7 @@ describe('PriceSidebar mobile drawer (landr-v94dz)', () => {
     try {
       const { bar, toggle } = await renderLoaded()
       expect(bar).toHaveClass('embedded:static', 'embedded:flex-col')
-      expect(bar.nextElementSibling).toHaveClass('h-20', 'embedded:hidden')
+      expect(bar.nextElementSibling).toHaveClass('embedded:hidden')
       fireEvent.click(toggle)
       expect(screen.getByTestId('price-sidebar-mobile-panel')).toHaveClass(
         'max-h-[60dvh]',

@@ -863,20 +863,22 @@ export default function PriceSidebar(props: Props) {
   // to dismiss it.
   const [mobileOpen, setMobileOpen] = useState(false)
   const mobileBarRef = useRef<HTMLDivElement>(null)
-  // Height of the collapsed bar, so the spacer below the step reserves exactly
-  // what the fixed bar covers (it grows with the sub-lines) instead of a
-  // guessed h-20 that can leave a focused field underneath it.
+  const mobileToggleRef = useRef<HTMLButtonElement>(null)
+  // Height of the collapsed bar (its toggle row, which keeps the same height
+  // open or closed), so the spacer below the step reserves exactly what the
+  // fixed bar covers (it grows with the sub-lines). Measured on mount and on
+  // every resize, whether or not the drawer is open.
   const [barHeight, setBarHeight] = useState(80)
   useEffect(() => {
-    const bar = mobileBarRef.current
-    if (!bar || mobileOpen || typeof ResizeObserver === 'undefined') return
+    const toggle = mobileToggleRef.current
+    if (!toggle || typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(() => {
-      const h = Math.ceil(bar.getBoundingClientRect().height)
+      const h = Math.ceil(toggle.getBoundingClientRect().height)
       if (h > 0) setBarHeight(h)
     })
-    observer.observe(bar)
+    observer.observe(toggle)
     return () => observer.disconnect()
-  }, [mobileOpen])
+  }, [])
 
   // Lock body scroll while the mobile drawer is open so the underlying
   // step doesn't scroll behind the modal — same convention the Dialog
@@ -1042,6 +1044,7 @@ export default function PriceSidebar(props: Props) {
         )}
       >
         <button
+          ref={mobileToggleRef}
           type="button"
           data-testid="price-sidebar-mobile-toggle"
           className="tap-44 relative z-10 flex w-full items-center justify-between gap-3 bg-surface-raised px-4 py-3 text-left transition-colors hover:bg-surface-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
@@ -1146,13 +1149,10 @@ export default function PriceSidebar(props: Props) {
         ) : null}
       </div>
       {/* Spacer so the mobile fixed bar never covers the last bit of
-          step content. landr-3mo4: bumped h-16→h-20 — the bar's collapsed
-          height grew (larger total + the optional "+ €X at hotel" sub-line),
-          so the spacer reserves enough room that the fixed bar never overlaps
-          the last step content at 360px. */}
+          step content; its height is the measured collapsed bar (barHeight). */}
       <div
         aria-hidden
-        className="md:hidden h-20 embedded:hidden"
+        className="md:hidden embedded:hidden"
         style={{ height: barHeight }}
       />
     </>
