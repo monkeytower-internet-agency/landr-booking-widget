@@ -2216,7 +2216,8 @@ export function DetailsStep({
               type="button"
               variant="ghost"
               className="tap-44 w-full justify-center rounded bg-primary/10 text-foreground shadow-elev-1 hover:bg-primary/20"
-              aria-label={tr('addCompanionAria', locale)}
+              // Visible text first (WCAG 2.5.3 label-in-name), then the fuller action.
+              aria-label={`${tr('addGuestButton', locale)}, ${tr('addCompanionAria', locale)}`}
               data-testid="add-companion"
               onClick={addCompanion}
             >

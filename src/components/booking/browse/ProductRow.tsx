@@ -69,11 +69,6 @@ export function ProductRow({ product, locale, showDateModel, party, onSelect }: 
     <div
       role="button"
       tabIndex={0}
-      aria-label={
-        tooSmall
-          ? `${name}, ${tr('tooSmallForParty', locale).replace('{n}', String(party))}`
-          : name
-      }
       aria-disabled={false}
       data-testid={`product-row-${product.slug}`}
       onClick={activate}

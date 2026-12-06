@@ -252,7 +252,7 @@ describe('MultiDayStep — group-size stepper + seat-aware calendar (landr-rmcsu
     fireEvent.click(screen.getByRole('button', { name: 'One person more' }))
     expect(screen.getByTestId('party-size-value')).toHaveTextContent('3')
     expect(onPartySizeChange).toHaveBeenLastCalledWith(3)
-    expect(screen.getByRole('button', { name: 'One person more' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'One person more' })).toHaveAttribute('aria-disabled', 'true')
     // OPEN_A has 2 seats: now short for 3 → marked + disabled.
     expect(screen.getByTestId('seat-fit-count')).toHaveTextContent('1 date fits 3 people')
     expect(dayBtn(OPEN_A)).toBeDisabled()
@@ -270,7 +270,7 @@ describe('MultiDayStep — group-size stepper + seat-aware calendar (landr-rmcsu
       />,
     )
     expect(screen.getByTestId('party-size-value')).toHaveTextContent('6')
-    expect(screen.getByRole('button', { name: 'One person more' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'One person more' })).toHaveAttribute('aria-disabled', 'true')
   })
 
   it('no stepper unless asked for (participants already known — landr-rmcsu.6)', () => {

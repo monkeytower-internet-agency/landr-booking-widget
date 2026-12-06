@@ -83,7 +83,10 @@ export function PartySizeStepper({ value, max, onChange, decreaseRef }: PartySiz
           size="icon-sm"
           variant="outline"
           aria-label={tr('partySizeIncreaseAria', locale)}
-          disabled={value >= max}
+          // aria-disabled (not disabled) keeps focus on the button when the
+          // maximum is reached instead of dropping it to the body.
+          aria-disabled={value >= max || undefined}
+          className="aria-disabled:opacity-50"
           onClick={() => {
             if (value < max) onChange(value + 1)
           }}

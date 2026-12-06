@@ -18,7 +18,7 @@ import type { FormResponseEntry, ProductFlowResponse } from '@/api/flowTypes'
 import type { AvailabilitySlot, EstimateLineItem, EvaluatedLine, EvaluatedOffer, FixedDateWindow, Product } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { pickLocalized } from '@/lib/locale'
-import { fmt, tr } from '@/lib/strings'
+import { fmt, qtyAdjustAriaLabel, tr } from '@/lib/strings'
 import {
   bookingLanguageOffer,
   crossSellExclusion,
@@ -602,7 +602,7 @@ export function AddMoreProducts({
                 type="button"
                 size="icon-sm"
                 variant="outline"
-                aria-label="−"
+                aria-label={qtyAdjustAriaLabel('decrease', name(line.product), locale)}
                 disabled={line.quantity <= 1}
                 onClick={() => update(line.key, { quantity: Math.max(1, line.quantity - 1) })}
               >
@@ -613,7 +613,7 @@ export function AddMoreProducts({
                 type="button"
                 size="icon-sm"
                 variant="outline"
-                aria-label="+"
+                aria-label={qtyAdjustAriaLabel('increase', name(line.product), locale)}
                 disabled={atMax}
                 onClick={() => update(line.key, { quantity: line.quantity + 1 })}
               >

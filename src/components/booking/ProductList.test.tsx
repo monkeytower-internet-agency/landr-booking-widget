@@ -93,7 +93,7 @@ describe('ProductList — bookability visibility (landr-7jgo)', () => {
     )
     // landr-d8rg.6: the whole card is the selectable affordance (role=button,
     // labelled by the product name) — the per-card "Select" button is gone.
-    const card = screen.getByRole('button', { name: 'Legacy Product' })
+    const card = screen.getByRole('button', { name: /^Legacy Product/ })
     expect(card).toBeInTheDocument()
     card.click()
     expect(onSelect).toHaveBeenCalledTimes(1)
@@ -117,7 +117,7 @@ describe('ProductList — bookability visibility (landr-7jgo)', () => {
     // labelled by its name); the sold-out one renders a FullyBookedNotice with
     // NO selectable card. So exactly the bookable product is clickable.
     expect(
-      screen.getByRole('button', { name: 'Open Product' }),
+      screen.getByRole('button', { name: /^Open Product/ }),
     ).toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Sold Out Product' }),
@@ -409,7 +409,7 @@ describe('ProductList — sold-out across layouts (landr-d8rg.6)', () => {
     )
     // Sold-out has no selectable card; the bookable one does.
     expect(
-      screen.getByRole('button', { name: 'Open Product' }),
+      screen.getByRole('button', { name: /^Open Product/ }),
     ).toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Sold Out Product' }),
@@ -427,7 +427,7 @@ describe('ProductList — sold-out across layouts (landr-d8rg.6)', () => {
       /next dates coming soon/i,
     )
     expect(
-      screen.getByRole('button', { name: 'Open Product' }),
+      screen.getByRole('button', { name: /^Open Product/ }),
     ).toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Sold Out Product' }),
@@ -562,20 +562,20 @@ describe('ProductList — max guests chip + dimming (landr-kb7mh)', () => {
     render(<ProductList operatorToken="tok" partySize={3} onSelect={onSelect} />)
     await screen.findByText('Studio')
     expect(screen.getAllByTestId('too-small-hint')).toHaveLength(1)
-    const card = screen.getByRole('button', { name: 'Studio, too small for 3' })
+    const card = screen.getByRole('button', { name: /^Studio/  })
     expect(card).toHaveClass('opacity-60')
     expect(card).toHaveAttribute('aria-disabled', 'false')
     fireEvent.click(card)
     expect(onSelect).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('button', { name: 'Family' })).not.toHaveClass('opacity-60')
+    expect(screen.getByRole('button', { name: /^Family/ })).not.toHaveClass('opacity-60')
   })
 
   it('dims against max_party_size when lower than capacity (party 5, list view)', async () => {
     window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, 'list')
     render(<ProductList operatorToken="tok" partySize={5} onSelect={vi.fn()} />)
     await screen.findByText('Studio')
-    expect(screen.getByRole('button', { name: 'Suite, too small for 5' })).toHaveClass('opacity-60')
-    expect(screen.getByRole('button', { name: 'Family' })).not.toHaveClass('opacity-60')
+    expect(screen.getByRole('button', { name: /^Suite/  })).toHaveClass('opacity-60')
+    expect(screen.getByRole('button', { name: /^Family/ })).not.toHaveClass('opacity-60')
     window.localStorage.removeItem(VIEW_MODE_STORAGE_KEY)
   })
 })

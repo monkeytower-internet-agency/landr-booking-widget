@@ -560,6 +560,7 @@ export function AvailabilityPicker({
                   <Button
                     key={slotKey(slot)}
                     type="button"
+                    aria-pressed={Boolean(selectedSlot && slotKey(selectedSlot) === slotKey(slot))}
                     // A pick that stopped fitting (stepper raised) no longer reads as chosen.
                     variant={
                       selectedSlot && slotKey(selectedSlot) === slotKey(slot)
