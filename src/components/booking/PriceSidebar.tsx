@@ -228,6 +228,12 @@ interface BookingOverviewBodyProps
   operatorName?: string | null
   /** Payment terms line under the total (checkoutPaymentTermsNote). */
   paymentTermsNote?: string | null
+  /**
+   * Whether the price-error block is a live `role="alert"` region. The
+   * desktop rail and the mobile drawer both render this body; only one copy
+   * may be live at a time or a screen reader announces the error twice.
+   */
+  announceError?: boolean
 }
 
 function BookingOverviewBody({
@@ -245,6 +251,7 @@ function BookingOverviewBody({
   payDirectly = false,
   operatorName = null,
   paymentTermsNote = null,
+  announceError = true,
 }: BookingOverviewBodyProps) {
   const locale = browserLocale()
   if (!data && isLoading) {
@@ -255,7 +262,7 @@ function BookingOverviewBody({
   if (!data && error) {
     return (
       <div
-        role="alert"
+        role={announceError ? 'alert' : undefined}
         className="flex flex-col items-start gap-2 text-sm text-muted-foreground"
         data-testid="price-sidebar-error"
       >
@@ -998,6 +1005,8 @@ export default function PriceSidebar(props: Props) {
             payDirectly={payDirectly}
             operatorName={operatorName}
             paymentTermsNote={paymentTermsNote}
+            // The open mobile drawer carries the live alert instead.
+            announceError={!mobileOpen}
           />
         </div>
         {/* "Also available" panel of the date step portals in here. The extra

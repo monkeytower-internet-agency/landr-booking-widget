@@ -626,8 +626,6 @@ const SANITIZED_REJECTION_MESSAGE =
  * NOT the customer's mistake, so the message says so explicitly instead of
  * dumping the raw 422 (previously: a silent/opaque failure, bd landr-k9pji.11).
  */
-const DECLARATIONS_SETUP_ERROR_MESSAGE =
-  "This booking can't be completed because of a setup issue on the operator's side — a required step is missing from this product, not something you did wrong. Please contact the operator directly, or try again once they've fixed it."
 
 /**
  * Pretty-print a FastAPI 422 `detail` payload. Pydantic emits an array
@@ -747,18 +745,28 @@ function languageErrorMessage(
     .filter((label): label is string => label !== null)
   const who = named.length > 0 ? named.join(', ') : null
 
+  const locale = browserLocale()
   if (err.code === 'participant_language_invalid') {
     const offeredText =
       err.offered.length > 0
-        ? ` Please go back and pick one of: ${err.offered.map((code) => languageName(code)).join(', ')}.`
-        : ' Please go back and pick another.'
+        ? tr('languageOfferedList', locale).replace(
+            '{offered}',
+            err.offered.map((code) => languageName(code)).join(', '),
+          )
+        : tr('languageOfferedNone', locale)
     return who
-      ? `${who} ${named.length > 1 ? 'were' : 'was'} assigned a language this operator does not offer.${offeredText}`
-      : `Someone was assigned a language this operator does not offer.${offeredText}`
+      ? fmt(tr(named.length > 1 ? 'languageInvalidNamedMany' : 'languageInvalidNamedOne', locale), {
+          who,
+          offered: offeredText,
+        })
+      : fmt(tr('languageInvalidUnnamed', locale), { offered: offeredText })
   }
   return who
-    ? `Assign every participant to a language — ${who} still ${named.length > 1 ? 'need' : 'needs'} one.`
-    : 'Assign every participant to a language.'
+    ? tr(named.length > 1 ? 'languageMissingNamedMany' : 'languageMissingNamedOne', locale).replace(
+        '{who}',
+        who,
+      )
+    : tr('languageMissingUnnamed', locale)
 }
 
 const isCapacityExceeded = (err: HttpError): boolean =>
@@ -958,8 +966,9 @@ const formatHttpError = (
     (err.detail as { error?: unknown }).error === 'companion_contact_required'
   ) {
     const name = (err.detail as { first_name?: unknown }).first_name
-    const who = typeof name === 'string' && name.trim() ? name : 'This companion'
-    return `${who} needs an email or phone number to send them their booking link — please go back and add one.`
+    return typeof name === 'string' && name.trim()
+      ? tr('companionContactRequiredNamed', browserLocale()).replace('{name}', name)
+      : tr('companionContactRequiredUnnamed', browserLocale())
   }
   // landr-jiagg.1/.2: server backstop — a shared double without the booker
   // in the roster. The widget never sends that (no shared-double option, no
@@ -988,10 +997,11 @@ const formatHttpError = (
     if (detail.reason === 'participant_unassigned') {
       const idx = detail.participant_index
       const label = typeof idx === 'number' ? memberLabels[idx] : undefined
-      const who = label && label.trim() ? label : 'Another pilot'
-      return `${who} needs a room: only you share the host's room. Please go back to accommodation and book a room for them, or remove them from the booking.`
+      const who =
+        label && label.trim() ? label : tr('sharedDoubleUnassignedWhoFallback', browserLocale())
+      return tr('sharedDoubleUnassignedTemplate', browserLocale()).replace('{who}', who)
     }
-    return "The extra rooms don't match the people staying in them. Please go back to accommodation and check who sleeps in each room."
+    return tr('sharedDoubleRoomsMismatch', browserLocale())
   }
   // landr-9d82r.4: a custom-form answer was rejected. Per-person items name
   // the right person (participants first, then companions — the same index
@@ -1021,7 +1031,7 @@ const formatHttpError = (
     ((err.detail as { error?: unknown }).error === 'declarations_required' ||
       (err.detail as { error?: unknown }).error === 'form_responses_required')
   ) {
-    return DECLARATIONS_SETUP_ERROR_MESSAGE
+    return tr('declarationsSetupError', browserLocale())
   }
   // landr-f987a.1: a day filled up between selection and Confirm. Localized
   // copy only — never the raw `422 : {"detail":...}` dump.
@@ -2300,9 +2310,7 @@ export function BookingForm({
           // The staff endpoint is operator-path-scoped; without the operator id
           // we cannot route it. Fail loudly rather than silently downgrading to
           // the public path (which would drop the operator powers).
-          setServerError(
-            'Could not determine the operator for this staff booking. Reopen the booking modal and try again.',
-          )
+          setServerError(tr('passStaffNoOperator', locale))
           setSubmitting(false)
           return
         }
@@ -2785,7 +2793,7 @@ export function BookingForm({
               <OperatorOverrideBadge />
             </div>
             <p className="text-amber-900 dark:text-amber-100">
-              {forceBookReasonMessage(forcedReasons, forcedDays.length)}
+              {forceBookReasonMessage(forcedReasons, forcedDays.length, locale)}
             </p>
           </section>
         ) : null}

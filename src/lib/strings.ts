@@ -358,7 +358,6 @@ export type Bundle = {
   trackBookingTitle: string
   accountLinkBodyTemplate: string
   checkYourInboxTemplate: string
-  couldNotSendLinkTemplate: string
   accountLinkOptionalNote: string
   noThanksContinueAsGuest: string
   yesSendMeALink: string
@@ -1143,6 +1142,28 @@ export type Bundle = {
   listAndLast: string
   forcedDaysBadgeOne: string
   forcedDaysBadgeMany: string
+  companionContactRequiredNamed: string
+  companionContactRequiredUnnamed: string
+  declarationsSetupError: string
+  languageInvalidNamedOne: string
+  languageInvalidNamedMany: string
+  languageInvalidUnnamed: string
+  languageOfferedList: string
+  languageOfferedNone: string
+  languageMissingNamedOne: string
+  languageMissingNamedMany: string
+  languageMissingUnnamed: string
+  sharedDoubleUnassignedTemplate: string
+  sharedDoubleUnassignedWhoFallback: string
+  sharedDoubleRoomsMismatch: string
+  forceBookSubjectOne: string
+  forceBookSubjectMany: string
+  forceBookSubjectWindow: string
+  forceBookConsequenceCapacity: string
+  forceBookConsequenceLeadTime: string
+  forceBookConsequenceAccommodationLeadTime: string
+  forceBookConsequenceOffSchedule: string
+  forceBookMessageTemplate: string
   calendarDaySelected: string
   calendarDayAdded: string
   calendarDayRemoved: string
@@ -1565,7 +1586,6 @@ const en: Bundle = {
   accountLinkBodyTemplate:
     'Link {email} to a LANDR account so you can see your booking, get updates, and manage cancellations from your phone.',
   checkYourInboxTemplate: 'Check your inbox — we sent a sign-in link to {email}.',
-  couldNotSendLinkTemplate: "Couldn't send the link: {message}. Your booking is still confirmed.",
   accountLinkOptionalNote: 'Optional — your booking is already confirmed either way.',
   noThanksContinueAsGuest: 'No thanks, continue as guest',
   yesSendMeALink: 'Yes, send me a link',
@@ -2298,6 +2318,28 @@ const en: Bundle = {
   listAndLast: ', and ',
   forcedDaysBadgeOne: '{n} forced day ({reasons})',
   forcedDaysBadgeMany: '{n} forced days ({reasons})',
+  companionContactRequiredNamed: '{name} needs an email or phone number to send them their booking link — please go back and add one.',
+  companionContactRequiredUnnamed: 'This companion needs an email or phone number to send them their booking link — please go back and add one.',
+  declarationsSetupError: 'This booking can\'t be completed because of a setup issue on the operator\'s side — a required step is missing from this product, not something you did wrong. Please contact the operator directly, or try again once they\'ve fixed it.',
+  languageInvalidNamedOne: '{who} was assigned a language this operator does not offer.{offered}',
+  languageInvalidNamedMany: '{who} were assigned a language this operator does not offer.{offered}',
+  languageInvalidUnnamed: 'Someone was assigned a language this operator does not offer.{offered}',
+  languageOfferedList: ' Please go back and pick one of: {offered}.',
+  languageOfferedNone: ' Please go back and pick another.',
+  languageMissingNamedOne: 'Assign every participant to a language — {who} still needs one.',
+  languageMissingNamedMany: 'Assign every participant to a language — {who} still need one.',
+  languageMissingUnnamed: 'Assign every participant to a language.',
+  sharedDoubleUnassignedTemplate: '{who} needs a room: only you share the host\'s room. Please go back to accommodation and book a room for them, or remove them from the booking.',
+  sharedDoubleUnassignedWhoFallback: 'Another pilot',
+  sharedDoubleRoomsMismatch: 'The extra rooms don\'t match the people staying in them. Please go back to accommodation and check who sleeps in each room.',
+  forceBookSubjectOne: '{n} day booked',
+  forceBookSubjectMany: '{n} days booked',
+  forceBookSubjectWindow: 'This window was booked',
+  forceBookConsequenceCapacity: 'capacity will be exceeded',
+  forceBookConsequenceLeadTime: 'the customer will not have the normal preparation time',
+  forceBookConsequenceAccommodationLeadTime: 'the hotel will not have its normal preparation time',
+  forceBookConsequenceOffSchedule: 'nothing is scheduled on that day',
+  forceBookMessageTemplate: '{subject} {clause}. {consequence} for this booking.',
   calendarDaySelected: 'selected',
   calendarDayAdded: 'added',
   calendarDayRemoved: 'removed',
@@ -3167,11 +3209,11 @@ const FORCE_REASON_CLAUSE_KEY: Record<ForceReason, keyof Bundle> = {
   off_schedule: 'forceReasonOffSchedule',
 }
 
-const FORCE_REASON_CONSEQUENCE: Record<ForceReason, string> = {
-  capacity: 'Capacity will be exceeded',
-  lead_time: 'the customer will not have the normal preparation time',
-  accommodation_lead_time: "the hotel will not have its normal preparation time",
-  off_schedule: 'nothing is scheduled on that day',
+const FORCE_REASON_CONSEQUENCE_KEY: Record<ForceReason, keyof Bundle> = {
+  capacity: 'forceBookConsequenceCapacity',
+  lead_time: 'forceBookConsequenceLeadTime',
+  accommodation_lead_time: 'forceBookConsequenceAccommodationLeadTime',
+  off_schedule: 'forceBookConsequenceOffSchedule',
 }
 
 function joinWithAnd(parts: string[], locale?: string): string {
@@ -3220,17 +3262,26 @@ export function forceBookReasonMessage(
   forcedDaysCount: number,
   locale?: string,
 ): string {
-  void locale
   const effective = reasons.length > 0 ? reasons : (['capacity'] as ForceReason[])
   const subject =
     forcedDaysCount > 0
-      ? `${forcedDaysCount} day${forcedDaysCount === 1 ? '' : 's'} booked`
-      : 'This window was booked'
-  const clause = describeForceReasons(effective)
-  const consequence = joinWithAnd(effective.map((r) => FORCE_REASON_CONSEQUENCE[r]))
+      ? tr(forcedDaysCount === 1 ? 'forceBookSubjectOne' : 'forceBookSubjectMany', locale).replace(
+          '{n}',
+          String(forcedDaysCount),
+        )
+      : tr('forceBookSubjectWindow', locale)
+  const clause = describeForceReasons(effective, locale)
+  const consequence = joinWithAnd(
+    effective.map((r) => tr(FORCE_REASON_CONSEQUENCE_KEY[r], locale)),
+    locale,
+  )
   const capitalizedConsequence =
     consequence.charAt(0).toUpperCase() + consequence.slice(1)
-  return `${subject} ${clause}. ${capitalizedConsequence} for this booking.`
+  return fmt(tr('forceBookMessageTemplate', locale), {
+    subject,
+    clause,
+    consequence: capitalizedConsequence,
+  })
 }
 
 // ---------------------------------------------------------------------------
