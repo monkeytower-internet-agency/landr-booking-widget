@@ -1350,6 +1350,13 @@ export function DetailsStep({
   // the form. Closing/cancelling discards the in-progress inquiry (the form
   // remounts fresh each time the dialog opens, keyed below).
   const [inquiryOpen, setInquiryOpen] = useState(false)
+  const [inquiryDirty, setInquiryDirty] = useState(false)
+  const [confirmDiscard, setConfirmDiscard] = useState(false)
+  const closeInquiry = () => {
+    setConfirmDiscard(false)
+    setInquiryDirty(false)
+    setInquiryOpen(false)
+  }
 
   // landr-4uyu: normalize the operator contact email. A blank/whitespace value
   // is treated as absent so we never render an empty `mailto:`. When present we
@@ -1870,7 +1877,19 @@ export function DetailsStep({
                   form. Closing/Cancel discards the in-progress inquiry. The form
                   is keyed on `inquiryOpen` so each open starts fresh (no stale
                   draft, no leftover success/error state). */}
-              <Dialog open={inquiryOpen} onOpenChange={setInquiryOpen}>
+              <Dialog
+                open={inquiryOpen}
+                onOpenChange={(open) => {
+                  if (open) {
+                    setInquiryOpen(true)
+                  } else if (inquiryDirty) {
+                    // Escape / overlay tap / X on a half-filled form: ask first.
+                    setConfirmDiscard(true)
+                  } else {
+                    closeInquiry()
+                  }
+                }}
+              >
                 <DialogContent
                   className="sm:max-w-lg"
                   data-testid="group-inquiry-modal"
@@ -1881,8 +1900,41 @@ export function DetailsStep({
                       {tr('needLargerGroupDialogDescription', locale)}
                     </DialogDescription>
                   </DialogHeader>
+                  {confirmDiscard ? (
+                    <div
+                      role="alertdialog"
+                      aria-label={tr('discardDraftPrompt', locale)}
+                      className="flex flex-col gap-2 rounded-md border bg-muted p-3"
+                      data-testid="group-inquiry-discard-confirm"
+                    >
+                      <p className="text-sm font-medium">
+                        {tr('discardDraftPrompt', locale)}
+                      </p>
+                      <div className="flex gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          autoFocus
+                          onClick={() => setConfirmDiscard(false)}
+                          data-testid="group-inquiry-keep"
+                        >
+                          {tr('keepEditingLabel', locale)}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={closeInquiry}
+                          data-testid="group-inquiry-discard"
+                        >
+                          {tr('discardDraftLabel', locale)}
+                        </Button>
+                      </div>
+                    </div>
+                  ) : null}
                   {inquiryOpen ? (
                     <GroupInquiryForm
+                      onDirtyChange={setInquiryDirty}
                       key={inquiryOpen ? 'open' : 'closed'}
                       operatorToken={operatorToken}
                       productSlug={product.slug}
@@ -1891,7 +1943,7 @@ export function DetailsStep({
                       defaultPhone={booker.phone}
                       contactMailto={contactMailto}
                       contactEmail={trimmedContactEmail}
-                      onCancel={() => setInquiryOpen(false)}
+                      onCancel={closeInquiry}
                     />
                   ) : null}
                 </DialogContent>
