@@ -1206,4 +1206,8 @@ export const it: Bundle = {
   switchToDark: 'Passa alla modalità scura',
   switchToLight: 'Passa alla modalità chiara',
   switchLanguage: 'Scegli la lingua',
+  submitFailedNotMade: 'Non siamo riusciti a completare la prenotazione, quindi non è stata effettuata. I tuoi dati sono stati conservati. Riprova.',
+  submitUnconfirmed: 'Non siamo riusciti a confermare se la prenotazione è andata a buon fine. Controlla la tua e-mail prima di riprovare. I tuoi dati sono stati conservati.',
+  loadFailedMessage: 'Non siamo riusciti a caricare questi dati. Controlla la connessione e riprova.',
+  couldNotSendLink: 'Impossibile inviare il link. La prenotazione resta confermata.',
 }

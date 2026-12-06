@@ -34,6 +34,7 @@ export function Field({
       {error ? (
         <p
           id={htmlFor ? `${htmlFor}-error` : undefined}
+          role="alert"
           className="text-xs text-destructive"
         >
           {error}

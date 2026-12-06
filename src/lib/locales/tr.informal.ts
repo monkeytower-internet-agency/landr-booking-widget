@@ -1104,4 +1104,8 @@ export const trInformal: Bundle = {
   switchToDark: 'Koyu moda geç',
   switchToLight: 'Açık moda geç',
   switchLanguage: 'Dil seçin',
+  submitFailedNotMade: 'Rezervasyonun tamamlanamadı, bu yüzden oluşturulmadı. Bilgilerin korunuyor. Lütfen tekrar dene.',
+  submitUnconfirmed: 'Rezervasyonunun tamamlanıp tamamlanmadığını doğrulayamadık. Tekrar denemeden önce lütfen e-postanı kontrol et. Bilgilerin korunuyor.',
+  loadFailedMessage: 'Şu anda yüklenemedi. Lütfen bağlantını kontrol edip tekrar dene.',
+  couldNotSendLink: 'Bağlantı gönderilemedi. Rezervasyonun yine de onaylandı.',
 }

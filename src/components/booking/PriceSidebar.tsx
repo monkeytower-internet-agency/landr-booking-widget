@@ -40,6 +40,7 @@ import {
 } from '@/components/booking/alternativesSlot'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronUp, RefreshCw } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import type { EstimateLineItem, EstimateSlotFields, Product, VoucherStatus } from '@/api/types'
 import { cn } from '@/lib/utils'
 import { deriveStayWindow, type RoomSelection } from './accommodationCalc'
@@ -234,6 +235,7 @@ function BookingOverviewBody({
   isLoading,
   isStale,
   error,
+  refresh,
   selectedDays,
   members = [],
   companionDays,
@@ -252,9 +254,22 @@ function BookingOverviewBody({
   }
   if (!data && error) {
     return (
-      <p className="text-sm text-muted-foreground">
-        {tr('couldNotFetchPrice', locale)}
-      </p>
+      <div
+        role="alert"
+        className="flex flex-col items-start gap-2 text-sm text-muted-foreground"
+        data-testid="price-sidebar-error"
+      >
+        <p>{tr('couldNotFetchPrice', locale)}</p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={refresh}
+          data-testid="price-sidebar-retry"
+        >
+          {tr('tryAgain', locale)}
+        </Button>
+      </div>
     )
   }
   if (!data) {

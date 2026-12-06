@@ -298,7 +298,7 @@ describe('BookingForm — per-participant language (landr-r6e5x.4)', () => {
     await confirm()
 
     await waitFor(() =>
-      expect(screen.getByText(/Booking rejected \(422\)/i)).toBeInTheDocument(),
+      expect(screen.getByTestId('review-error')).toHaveTextContent(/was not made/i),
     )
     expect(
       screen.queryByText(/Assign every participant to a language/i),

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { explainFetchError, listProducts } from '@/api/client'
+import { listProducts } from '@/api/client'
+import { logCustomerError } from '@/lib/customerError'
+import { LoadFailed } from './LoadFailed'
 import type { Product } from '@/api/types'
 import {
   Card,
@@ -74,8 +76,9 @@ export function ProductList({
   onLoaded,
 }: Props) {
   const [products, setProducts] = useState<Product[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  useReportLoaded(products !== null || error !== null, onLoaded)
+  const [error, setError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  useReportLoaded(products !== null || error, onLoaded)
   const [view, setView] = useViewMode()
   const locale = browserLocale()
   const showDateModel = showDateModelDetail()
@@ -106,7 +109,10 @@ export function ProductList({
         }
       } catch (err) {
         if (cancelled) return
-        setError(explainFetchError(err))
+        {
+          logCustomerError('product list failed to load', err)
+          setError(true)
+        }
       }
     })()
     return () => {
@@ -119,6 +125,7 @@ export function ProductList({
     preselectSlug,
     onSelect,
     onPreselectSoldOut,
+    attempt,
   ])
 
   if (error) {
@@ -126,7 +133,16 @@ export function ProductList({
       <Card>
         <CardHeader>
           <CardTitle>{tr('couldNotLoadProducts', locale)}</CardTitle>
-          <CardDescription>{error}</CardDescription>
+          <CardDescription>
+            <LoadFailed
+              data-testid="products-load-failed"
+              onRetry={() => {
+                setError(false)
+                setProducts(null)
+                setAttempt((n) => n + 1)
+              }}
+            />
+          </CardDescription>
         </CardHeader>
       </Card>
     )

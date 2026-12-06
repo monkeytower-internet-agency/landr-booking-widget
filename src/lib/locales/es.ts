@@ -1185,4 +1185,8 @@ export const es: Bundle = {
   switchToDark: 'Cambiar al modo oscuro',
   switchToLight: 'Cambiar al modo claro',
   switchLanguage: 'Elegir idioma',
+  submitFailedNotMade: 'No hemos podido completar tu reserva, por lo que no se ha realizado. Tus datos se conservan. Inténtalo de nuevo.',
+  submitUnconfirmed: 'No hemos podido confirmar si tu reserva se ha realizado. Revisa tu correo electrónico antes de volver a intentarlo. Tus datos se conservan.',
+  loadFailedMessage: 'No hemos podido cargar esto ahora. Comprueba tu conexión e inténtalo de nuevo.',
+  couldNotSendLink: 'No hemos podido enviar el enlace. Tu reserva sigue confirmada.',
 }

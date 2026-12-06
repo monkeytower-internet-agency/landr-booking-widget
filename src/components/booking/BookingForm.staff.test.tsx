@@ -426,6 +426,23 @@ describe('BookingForm — staff mode', () => {
         expect(onConfirmed).toHaveBeenCalled()
       })
 
+      it('Try again after a failed "Book & build offer" replays buildOffer', async () => {
+        const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+        const onConfirmed = vi.fn()
+        vi.mocked(submitStaffBooking).mockRejectedValueOnce(new TypeError('Failed to fetch'))
+        renderForm(DAYS, true, onConfirmed)
+        await act(async () => {
+          fireEvent.click(screen.getByTestId('review-build-offer-btn'))
+        })
+        await act(async () => {
+          fireEvent.click(await screen.findByTestId('review-retry'))
+        })
+        await waitFor(() => expect(submitStaffBooking).toHaveBeenCalledTimes(2))
+        await waitFor(() => expect(postMessage).toHaveBeenCalledTimes(1))
+        expect(postMessage.mock.calls[0]![0]).toMatchObject({ open_tab: 'offer' })
+        consoleSpy.mockRestore()
+      })
+
       it('the primary submit posts NO open_tab key', async () => {
         renderForm(DAYS, true)
         await act(async () => {
