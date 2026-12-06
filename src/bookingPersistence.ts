@@ -69,6 +69,9 @@ import {
  * is tab-scoped and a tab runs one bundle at a time, so the only cross-version
  * read is new-reads-old, which is exactly what the normalizer covers.
  */
+/** Step-history entry names (no personal data); see lib/stepHistory.ts. */
+export const STEP_HISTORY_STORAGE_KEY = 'landr-widget-step-history.v1'
+
 export const BOOKING_PROGRESS_STORAGE_KEY = 'landr-widget-progress.v2'
 
 /**
@@ -105,6 +108,35 @@ export function storedDraftMatchesLink(
   }
   if (link.group && progress.group !== link.group) return false
   return true
+}
+
+function filled(o: unknown, keys: readonly string[]): boolean {
+  if (!o || typeof o !== 'object') return false
+  const r = o as Record<string, unknown>
+  return keys.some((k) => typeof r[k] === 'string' && (r[k] as string).trim() !== '')
+}
+const PERSON_KEYS = ['first_name', 'last_name', 'email', 'phone'] as const
+
+/**
+ * True once the guest has typed personal details (booker, guests or
+ * companions) on the details step or later: the only case worth a leave
+ * warning. Browsing, picking dates and the payment hand-off never qualify.
+ */
+export function hasTypedEntries(
+  step: Step,
+  draft: BookingDraft,
+  live?: { booker?: unknown; participants?: unknown[]; companions?: unknown[] } | null,
+): boolean {
+  if (!hasUnsentEntries(step) || step.name === 'product-detail' || step.name === 'fully-booked') {
+    return false
+  }
+  const sources = [step as unknown as Record<string, unknown>, draft as unknown as Record<string, unknown>, live ?? {}]
+  return sources.some((c) => {
+    if (filled(c.booker, PERSON_KEYS)) return true
+    return [c.participants, c.companions].some(
+      (list) => Array.isArray(list) && list.some((p) => filled(p, PERSON_KEYS)),
+    )
+  })
 }
 
 /**
@@ -410,6 +442,7 @@ export function writeStoredProgress(progress: BookingProgress): void {
 export function clearStoredProgress(): void {
   try {
     window.sessionStorage.removeItem(BOOKING_PROGRESS_STORAGE_KEY)
+    window.sessionStorage.removeItem(STEP_HISTORY_STORAGE_KEY)
   } catch {
     // ignore — blocked storage. Nothing was persisted, nothing to clear.
   }

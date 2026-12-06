@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { allowUnload } from '@/lib/stepHistory'
 
 import { clearStoredProgress } from '@/bookingPersistence'
 import { browserLocale } from '@/lib/locale'
@@ -62,10 +63,11 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     console.error('[landr] widget render failed', error, info.componentStack)
   }
 
-  private reload = () => window.location.reload()
+  private reload = () => { allowUnload(); window.location.reload() }
 
   private startOver = () => {
     clearStoredProgress()
+    allowUnload()
     window.location.reload()
   }
 

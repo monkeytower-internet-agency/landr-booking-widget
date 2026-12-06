@@ -14,6 +14,7 @@ import {
   BOOKING_PROGRESS_STORAGE_KEY,
   clearStoredProgress,
   consumeFreshStartParam,
+  hasTypedEntries,
   hasUnsentEntries,
   readStoredProgress,
   storedDraftMatchesLink,
@@ -640,5 +641,22 @@ describe('deep-link restore (landr-qhv5k.11)', () => {
     expect(hasUnsentEntries({ name: 'pick-product' } as Step)).toBe(false)
     expect(hasUnsentEntries(step(makeProduct()))).toBe(true)
     expect(hasUnsentEntries({ name: 'confirmed' } as unknown as Step)).toBe(false)
+  })
+})
+
+describe('hasTypedEntries (leave guard condition)', () => {
+  const booker = (first_name: string) => ({ first_name, last_name: '', email: '', phone: '' })
+  it('is quiet while browsing and before anything is typed', () => {
+    expect(hasTypedEntries({ name: 'product-detail', product: makeProduct() } as Step, {})).toBe(false)
+    expect(hasTypedEntries({ name: 'details', product: makeProduct() } as Step, {})).toBe(false)
+  })
+  it('arms once a detail is typed on the details step or later', () => {
+    const typed = { name: 'details', product: makeProduct(), booker: booker('Ada') } as unknown as Step
+    expect(hasTypedEntries(typed, {})).toBe(true)
+    const later = { name: 'billing-address', product: makeProduct() } as unknown as Step
+    expect(hasTypedEntries(later, { booker: booker('Ada') } as BookingDraft)).toBe(true)
+  })
+  it('is quiet after the booking is confirmed', () => {
+    expect(hasTypedEntries({ name: 'confirmed' } as unknown as Step, { booker: booker('Ada') } as BookingDraft)).toBe(false)
   })
 })

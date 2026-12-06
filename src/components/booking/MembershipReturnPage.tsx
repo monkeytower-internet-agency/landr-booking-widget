@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button'
+import { allowUnload } from '@/lib/stepHistory'
 import {
   Card,
   CardContent,
@@ -73,6 +74,7 @@ export function MembershipReturnPage({ status }: Props) {
             // exact product view the customer was on.
             const url = new URL(window.location.href)
             url.searchParams.delete('member')
+            allowUnload()
             window.location.href = url.toString()
           }}
           data-testid="membership-return-continue-btn"

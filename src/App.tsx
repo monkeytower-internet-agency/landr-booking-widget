@@ -184,7 +184,7 @@ import {
   consumeFreshStartParam,
   readStoredProgress,
   storedDraftMatchesLink,
-  hasUnsentEntries,
+  hasTypedEntries,
   writeStoredProgress,
 } from './bookingPersistence'
 import { resolveAgentToken, sanitizeAgentToken, writeStoredAgentToken } from '@/lib/agentReferral'
@@ -1248,8 +1248,8 @@ function BookingFlowApp() {
     participants: ParticipantDetails[]
     companions: CompanionDetails[]
   } | null>(null)
-  useEffect(() => {
-    const persisted: Step =
+  const persisted = useMemo<Step>(
+    () =>
       step.name === 'details' && liveDetails?.key === `${step.name}:${step.product.product_id}`
         ? {
             ...step,
@@ -1257,13 +1257,16 @@ function BookingFlowApp() {
             participants: liveDetails.participants,
             companions: liveDetails.companions,
           }
-        : step
+        : step,
+    [step, liveDetails],
+  )
+  useEffect(() => {
     writeStoredProgress({ step: persisted, bookingDraft, group })
-  }, [step, bookingDraft, liveDetails, group])
+  }, [persisted, bookingDraft, group])
   // One browser-history entry per step, so Back goes one step back; and a
-  // leave warning while the booking holds entries that were never sent.
-  useStepHistory(step, setStep)
-  useLeaveGuard(hasUnsentEntries(step))
+  // leave warning once the guest has typed details that were never sent.
+  useStepHistory(step, setStep, persisted)
+  useLeaveGuard(hasTypedEntries(persisted, bookingDraft))
 
   // Operator-level flags (landr-e10.9). Defaults to the safe value
   // (expose_seats_to_customer=false) until the fetch resolves so the

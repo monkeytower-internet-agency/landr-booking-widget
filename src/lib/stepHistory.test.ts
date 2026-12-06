@@ -1,60 +1,154 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { renderHook } from '@testing-library/react'
 import type { Step } from '@/appStepMachine'
-import { initialHistory, recordStep, snapshotAt } from './stepHistory'
+import {
+  STEP_HISTORY_STORAGE_KEY,
+  clearStoredProgress,
+  consumeFreshStartParam,
+  writeStoredProgress,
+} from '@/bookingPersistence'
+import {
+  allowUnload,
+  initialHistory,
+  recordStep,
+  refreshCurrent,
+  resolvePop,
+  useLeaveGuard,
+  type StepHistory,
+} from './stepHistory'
 
 const s = (name: string, extra: Record<string, unknown> = {}) => ({ name, ...extra }) as unknown as Step
+const hist = (steps: Step[], idx = steps.length - 1): StepHistory => ({
+  entries: steps.map((step) => ({ name: step.name, step })),
+  idx,
+})
+
+afterEach(() => window.sessionStorage.clear())
 
 describe('recordStep', () => {
   it('pushes one entry per forward step', () => {
     let h = initialHistory(s('pick-product'))
-    const steps = [s('product-detail'), s('pick-selection'), s('details')]
-    for (const step of steps) {
+    for (const step of [s('product-detail'), s('pick-selection'), s('details')]) {
       const r = recordStep(h, step)
       expect(r.action).toBe('push')
       h = r.history
     }
     expect(h.idx).toBe(3)
-    expect(h.stack.map((x) => x.name)).toEqual(['pick-product', 'product-detail', 'pick-selection', 'details'])
+    expect(h.entries.map((x) => x.name)).toEqual(['pick-product', 'product-detail', 'pick-selection', 'details'])
   })
 
   it('does nothing for the step already on top (popstate restore)', () => {
     const top = s('details')
-    const h = { stack: [s('pick-product'), top], idx: 1 }
-    expect(recordStep(h, top).action).toBe('none')
+    expect(recordStep(hist([s('pick-product'), top]), top).action).toBe('none')
   })
 
   it('updates in place when the same step changes content', () => {
-    const h = initialHistory(s('pick-selection', { v: 1 }))
     const next = s('pick-selection', { v: 2 })
-    const r = recordStep(h, next)
+    const r = recordStep(initialHistory(s('pick-selection', { v: 1 })), next)
     expect(r.action).toBe('replace')
-    expect(r.history.stack).toHaveLength(1)
-    expect(r.history.stack[0]).toBe(next)
+    expect(r.history.entries).toHaveLength(1)
+    expect(r.history.entries[0].step).toBe(next)
   })
 
   it('drops forward entries when moving on after a Back', () => {
-    const h = { stack: [s('pick-product'), s('product-detail'), s('details')], idx: 1 }
-    const r = recordStep(h, s('pick-selection'))
+    const r = recordStep(hist([s('pick-product'), s('product-detail'), s('details')], 1), s('pick-selection'))
     expect(r.action).toBe('push')
-    expect(r.history.stack.map((x) => x.name)).toEqual(['pick-product', 'product-detail', 'pick-selection'])
+    expect(r.history.entries.map((x) => x.name)).toEqual(['pick-product', 'product-detail', 'pick-selection'])
     expect(r.history.idx).toBe(2)
   })
 
-  it('confirmed is terminal: earlier steps are unreachable', () => {
-    const h = { stack: [s('pick-product'), s('details'), s('fill-form')], idx: 2 }
-    const r = recordStep(h, s('confirmed'))
+  it('confirmed is terminal: earlier steps are dropped', () => {
+    const r = recordStep(hist([s('pick-product'), s('details'), s('fill-form')]), s('confirmed'))
     expect(r.action).toBe('replace')
-    expect(r.history.stack).toHaveLength(1)
-    expect(snapshotAt(r.history, 1)).toBeNull()
+    expect(r.history.entries).toHaveLength(1)
   })
 })
 
-describe('snapshotAt', () => {
-  it('resolves known indexes and rejects the rest', () => {
-    const h = { stack: [s('a'), s('b')], idx: 1 }
-    expect(snapshotAt(h, 0)?.name).toBe('a')
-    expect(snapshotAt(h, 5)).toBeNull()
-    expect(snapshotAt(h, undefined)).toBeNull()
-    expect(snapshotAt(h, '1')).toBeNull()
+describe('resolvePop', () => {
+  it('resolves known entries and ignores junk targets', () => {
+    const h = hist([s('a'), s('b')])
+    expect(resolvePop(h, 0)).toMatchObject({ kind: 'step', idx: 0 })
+    expect(resolvePop(h, undefined)).toEqual({ kind: 'ignore' })
+    expect(resolvePop(h, '1')).toEqual({ kind: 'ignore' })
+  })
+
+  it('on the confirmation screen an unknown entry keeps the guest there', () => {
+    const h = initialHistory(s('confirmed'))
+    expect(resolvePop(h, 3)).toEqual({ kind: 'stay' })
+    expect(resolvePop(h, 0)).toMatchObject({ kind: 'step' })
+  })
+
+  it('falls back to the nearest known step below, else pick-product', () => {
+    const known = s('details')
+    const h: StepHistory = {
+      entries: [
+        { name: 'pick-product', step: null },
+        { name: 'pick-selection', step: null },
+        { name: 'details', step: known },
+        { name: 'billing-address', step: null },
+      ],
+      idx: 3,
+    }
+    expect(resolvePop(h, 3)).toMatchObject({ kind: 'step', step: known, idx: 2 })
+    expect(resolvePop(h, 1)).toMatchObject({ kind: 'step', step: { name: 'pick-product' }, idx: 0 })
+    expect(resolvePop(h, 9)).toMatchObject({ kind: 'step', step: known, idx: 2 })
+  })
+})
+
+describe('refreshCurrent', () => {
+  it('Back then Forward keeps what was typed since the push', () => {
+    const pushed = s('details', { booker: undefined })
+    const typed = s('details', { booker: { first_name: 'Ada' } })
+    const h = refreshCurrent(hist([s('pick-selection'), pushed]), typed)
+    expect(resolvePop(h, 1)).toMatchObject({ step: typed })
+  })
+
+  it('ignores a different step', () => {
+    const h = hist([s('details')])
+    expect(refreshCurrent(h, s('billing-address'))).toBe(h)
+  })
+})
+
+describe('leave guard', () => {
+  const fire = () => {
+    const e = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(e)
+    return e.defaultPrevented
+  }
+
+  it('prompts while armed and not after allowUnload (checkout redirect)', () => {
+    const { unmount } = renderHook(() => useLeaveGuard(true))
+    expect(fire()).toBe(true)
+    allowUnload()
+    expect(fire()).toBe(false)
+    unmount()
+  })
+
+  it('stays quiet when not armed', () => {
+    renderHook(() => useLeaveGuard(false))
+    expect(fire()).toBe(false)
+  })
+})
+
+describe('history key leaves no trace on a clean start', () => {
+  const seed = () => window.sessionStorage.setItem(STEP_HISTORY_STORAGE_KEY, '{"names":["a"],"idx":0}')
+
+  it('start over (clearStoredProgress) removes it', () => {
+    seed()
+    clearStoredProgress()
+    expect(window.sessionStorage.getItem(STEP_HISTORY_STORAGE_KEY)).toBeNull()
+  })
+
+  it('a non-restorable step write removes it', () => {
+    seed()
+    writeStoredProgress({ step: s('pick-product'), bookingDraft: {} })
+    expect(window.sessionStorage.getItem(STEP_HISTORY_STORAGE_KEY)).toBeNull()
+  })
+
+  it('?fresh=1 removes it', () => {
+    seed()
+    window.history.replaceState({}, '', '/?w=t&fresh=1')
+    expect(consumeFreshStartParam()).toBe(true)
+    expect(window.sessionStorage.getItem(STEP_HISTORY_STORAGE_KEY)).toBeNull()
   })
 })

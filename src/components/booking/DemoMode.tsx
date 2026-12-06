@@ -1,4 +1,5 @@
 import { Moon, PartyPopper, Sun } from "lucide-react";
+import { allowUnload } from '@/lib/stepHistory'
 import { Confirmation } from "@/components/booking/Confirmation";
 import type { SubmitBookingResponse } from "@/api/types";
 import { TopBanner } from "@/components/booking/TopBanner";
@@ -22,6 +23,7 @@ function DemoControls() {
   const changeLang = (lang: string) => {
     const url = new URL(window.location.href);
     url.searchParams.set("lang", lang);
+    allowUnload()
     window.location.assign(url.toString());
   };
   return (
