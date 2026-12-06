@@ -355,6 +355,13 @@ function CalendarDayButton({
     ariaLabel = ariaLabel ? `${ariaLabel}, ${hint}` : hint
   }
 
+  // WCAG 2.5.3 (label in name): the accessible name starts with the visible
+  // day number so speech-input users can say what they see.
+  const visibleDay = typeof children === "string" || typeof children === "number" ? String(children) : null
+  if (ariaLabel && visibleDay && !ariaLabel.startsWith(visibleDay)) {
+    ariaLabel = `${visibleDay}, ${ariaLabel}`
+  }
+
   return (
     <Button
       ref={ref}
