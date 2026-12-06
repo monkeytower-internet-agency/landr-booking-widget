@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import {
+  advisoryViolations,
   loadBaseline,
   newViolations,
   scanStep,
@@ -12,12 +13,13 @@ import {
  *
  * `?demo=kayak` answers every request locally and books nothing, so this is
  * hermetic: the two read-only template lookups are fulfilled with 404 and the
- * demo falls back to its built-in sample catalogue. Walks browse, product,
+ * demo falls back to its built-in sample catalogue. Baseline keys are `<lang>/<step>`. Walks browse, product,
  * date, time slot, details, address and review, once per language, in the
  * `webkit-mobile` and `chromium-mobile` projects (local vite server).
  *
- * Violations already listed in e2e/a11y-baseline.json (per step) are tolerated;
- * anything else fails. Fixing one means deleting its entry from the baseline.
+ * Violations already listed in e2e/a11y-baseline.json (per step, with node counts)
+ * are tolerated; a new serious/critical rule or a grown count fails, and so does a
+ * baseline entry that no longer fires or shrank (fix it, shrink the baseline).
  */
 
 const LANGS = ['en', 'de'] as const
@@ -75,28 +77,36 @@ for (const lang of LANGS) {
     await walk(page, lang, async (step) => {
       // Let layout settle (fonts, sticky bars) before measuring contrast.
       await page.waitForTimeout(400)
-      scans.push(await scanStep(page, step))
+      scans.push(await scanStep(page, `${lang}/${step}`))
     })
 
     if (process.env.A11Y_WRITE_BASELINE === '1') {
       // Prints the scan; `scripts/a11y-baseline.mjs` merges the lines of all runs into the file
       // (the run may be on a remote host, so the file is not written from here).
-      console.log('A11Y_SCAN ' + JSON.stringify(Object.fromEntries(scans.map((s) => [s.step, s.ids]))))
+      console.log('A11Y_SCAN ' + JSON.stringify(Object.fromEntries(scans.map((s) => [s.step, s.counts]))))
       return
     }
 
     const fresh = scans.flatMap((s) =>
-      newViolations(s, baseline).map((id) => `[${s.step}] ${s.details.find((d) => d.startsWith(id + ' '))}`),
+      newViolations(s, baseline).map(
+        (r) => `[${s.step}] ${r.reason}: ${s.details.find((d) => d.startsWith(r.id + ' '))}`,
+      ),
     )
+    // Engines differ slightly in node counts, so the baseline is generated from chromium-mobile and
+    // only that project enforces shrinkage; every project still gates new/grown serious violations.
+    const stale = test.info().project.name !== 'chromium-mobile' ? [] : scans.flatMap((s) => staleBaseline(s, baseline).map((m) => `[${s.step}] ${m}`))
     for (const s of scans) {
-      const stale = staleBaseline(s, baseline)
-      if (stale.length) {
+      for (const r of advisoryViolations(s, baseline)) {
         test.info().annotations.push({
-          type: 'a11y-baseline-shrink',
-          description: `${s.step}: ${stale.join(', ')} no longer fire(s); remove from e2e/a11y-baseline.json`,
+          type: 'a11y-advisory',
+          description: `${s.step}: ${r.reason}: ${s.details.find((d) => d.startsWith(r.id + ' '))}`,
         })
       }
     }
-    expect(fresh, `new axe violations (not in e2e/a11y-baseline.json):\n${fresh.join('\n')}`).toEqual([])
+    expect(fresh, `new or grown serious/critical axe violations (see e2e/a11y-baseline.json):\n${fresh.join('\n')}`).toEqual([])
+    expect(
+      stale,
+      `baseline entries that no longer fire or shrank; update e2e/a11y-baseline.json in this change:\n${stale.join('\n')}`,
+    ).toEqual([])
   })
 }

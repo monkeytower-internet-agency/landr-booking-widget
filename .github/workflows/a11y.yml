@@ -1,0 +1,46 @@
+name: Accessibility ratchet (widget)
+
+# Token-free gate: axe-core over the hermetic ?demo=kayak flow on a local vite
+# server (WebKit + Chromium mobile). A new serious/critical violation, a grown
+# node count, or a baseline entry that was fixed but not removed turns the PR red.
+# Needs no secrets, so it also runs for fork PRs. Making it a required check is a
+# repository setting (branch protection), not part of this file.
+on:
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  a11y-ratchet:
+    # Same lane as e2e-smoke.yml: no self-hosted runner is registered for this repo.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+
+      - name: Run axe ratchet (WebKit + Chromium mobile, local vite demo)
+        run: npm run test:a11y
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: widget-a11y-report
+          path: playwright-report/
+          retention-days: 7

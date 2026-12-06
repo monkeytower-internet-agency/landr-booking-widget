@@ -1,32 +1,46 @@
 {
-  "browse": [
-    "color-contrast",
-    "region"
-  ],
-  "product": [
-    "color-contrast",
-    "region"
-  ],
-  "date": [
-    "color-contrast",
-    "label-content-name-mismatch",
-    "region"
-  ],
-  "time": [
-    "color-contrast",
-    "label-content-name-mismatch",
-    "region"
-  ],
-  "details": [
-    "color-contrast",
-    "region"
-  ],
-  "address": [
-    "color-contrast",
-    "region"
-  ],
-  "review": [
-    "color-contrast",
-    "region"
-  ]
+  "en/browse": {
+    "region": 2
+  },
+  "en/product": {
+    "region": 2
+  },
+  "en/date": {
+    "label-content-name-mismatch": 35,
+    "region": 2
+  },
+  "en/time": {
+    "label-content-name-mismatch": 35,
+    "region": 2
+  },
+  "en/details": {
+    "region": 2
+  },
+  "en/address": {
+    "region": 2
+  },
+  "en/review": {
+    "region": 2
+  },
+  "de/browse": {
+    "region": 2
+  },
+  "de/product": {
+    "region": 2
+  },
+  "de/date": {
+    "region": 2
+  },
+  "de/time": {
+    "region": 2
+  },
+  "de/details": {
+    "region": 2
+  },
+  "de/address": {
+    "region": 2
+  },
+  "de/review": {
+    "region": 2
+  }
 }
