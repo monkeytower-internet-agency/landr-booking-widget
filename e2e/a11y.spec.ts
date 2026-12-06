@@ -13,9 +13,11 @@ import {
  *
  * `?demo=kayak` answers every request locally and books nothing, so this is
  * hermetic: the two read-only template lookups are fulfilled with 404 and the
- * demo falls back to its built-in sample catalogue. Baseline keys are `<lang>/<step>`. Walks browse, product,
+ * demo falls back to its built-in sample catalogue. Walks browse, product,
  * date, time slot, details, address and review, once per language, in the
- * `webkit-mobile` and `chromium-mobile` projects (local vite server).
+ * `webkit-mobile` and `chromium-mobile` projects (local vite server). The clock is
+ * pinned so the demo calendar (built from new Date()) has the same cells every run.
+ * Baseline keys are `<lang>/<step>`.
  *
  * Violations already listed in e2e/a11y-baseline.json (per step, with node counts)
  * are tolerated; a new serious/critical rule or a grown count fails, and so does a
@@ -28,6 +30,7 @@ async function walk(page: Page, lang: string, onStep: (step: string) => Promise<
   await page.route('**/api/public/templates/**', (route) =>
     route.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' }),
   )
+  await page.clock.setFixedTime(new Date('2026-12-07T08:00:00Z')) // 09:00 Europe/Berlin
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(`/?demo=kayak&lang=${lang}`)
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Rebuilds e2e/a11y-baseline.json from a scan run (rule -> max node count per <lang>/<step>):
-// Keys are <lang>/<step>; generate from chromium-mobile (the project that enforces shrinkage).
-//   A11Y_WRITE_BASELINE=1 npx playwright test e2e/a11y.spec.ts --project=webkit-mobile --project=chromium-mobile --workers=1 | node scripts/a11y-baseline.mjs
+// Keys are <lang>/<step>. Generate from chromium-mobile ONLY (the project that enforces shrinkage);
+// webkit counts above the baseline then fail as growth, as intended. Merging is max per rule.
+//   A11Y_WRITE_BASELINE=1 npx playwright test e2e/a11y.spec.ts --project=chromium-mobile --workers=1 | node scripts/a11y-baseline.mjs
 // Rule ids and counts only ever leave the file by being fixed: review the diff before committing.
 import { readFileSync, writeFileSync } from 'node:fs'
 
