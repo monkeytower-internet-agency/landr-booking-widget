@@ -1112,6 +1112,7 @@ export const fr: Bundle = {
   forceBookConsequenceAccommodationLeadTime: 'l’hôtel n’aura pas son temps de préparation habituel',
   forceBookConsequenceOffSchedule: 'rien n’est prévu ce jour-là',
   forceBookMessageTemplate: '{subject} {clause}. Pour cette réservation : {consequence}.',
+  sanitizedRejection: 'Cette réservation n’a pas pu être confirmée, car l’une de vos sélections vient de changer (par exemple, un créneau n’est plus disponible). Veuillez revenir en arrière, vérifier vos choix et réessayer.',
   calendarDaySelected: 'sélectionné',
   calendarDayAdded: 'ajouté',
   calendarDayRemoved: 'retiré',

@@ -604,30 +604,6 @@ const UUID_PATTERN =
   /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
 
 /**
- * Customer-facing stand-in for a detail string that leaked internal
- * UUIDs (see UUID_PATTERN above). Deliberately generic — the underlying
- * cause varies by which RPC branch raised it — but actionable: go back,
- * re-check the selection, try again.
- */
-const SANITIZED_REJECTION_MESSAGE =
-  'This booking could not be confirmed because one of your selections just changed (for example, a time slot became unavailable). Please go back, double-check your choices, and try again.'
-
-/**
- * landr-k9pji.11: the submit endpoint 422s `declarations_required` /
- * `form_responses_required` when the operator requires eligibility
- * declarations (or a product's flow names a required custom form) but the
- * widget sent no way to satisfy it — normally because the product's booking
- * flow is missing the declarations step entirely (an operator-setup gap:
- * see app/services/booking_submit.py::validate_legacy_declarations and
- * ::assert_required_forms_satisfied_when_absent). Both raw server messages
- * ("All eligibility declarations must be confirmed…" /  "…form_responses
- * must be submitted…") tell the customer to go back and do something the UI
- * never offered them — there was no declarations step to fill in. This is
- * NOT the customer's mistake, so the message says so explicitly instead of
- * dumping the raw 422 (previously: a silent/opaque failure, bd landr-k9pji.11).
- */
-
-/**
  * Pretty-print a FastAPI 422 `detail` payload. Pydantic emits an array
  * of {loc, msg, type} entries — we surface up to the first few as
  * "field: message" lines so the user sees the actual contract issue
@@ -1074,7 +1050,7 @@ const formatHttpError = (
         '[booking-widget] sanitized a raw backend error before display:',
         err.detail,
       )
-      return SANITIZED_REJECTION_MESSAGE
+      return tr('sanitizedRejection', browserLocale())
     }
     console.error(`[booking-widget] booking rejected (${err.status}):`, err.detail)
     return tr('submitFailedNotMade', browserLocale())
@@ -1086,7 +1062,7 @@ const formatHttpError = (
       console.error('[booking-widget] unmapped booking rejection:', msg)
       return tr('submitFailedNotMade', browserLocale())
     }
-    return SANITIZED_REJECTION_MESSAGE
+    return tr('sanitizedRejection', browserLocale())
   }
   // Anything else (a 5xx with an HTML or empty body, a bare 4xx): the raw
   // `${status} ${statusText}: ${body}` stays in the console.

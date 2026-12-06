@@ -1164,6 +1164,7 @@ export type Bundle = {
   forceBookConsequenceAccommodationLeadTime: string
   forceBookConsequenceOffSchedule: string
   forceBookMessageTemplate: string
+  sanitizedRejection: string
   calendarDaySelected: string
   calendarDayAdded: string
   calendarDayRemoved: string
@@ -2340,6 +2341,7 @@ const en: Bundle = {
   forceBookConsequenceAccommodationLeadTime: 'the hotel will not have its normal preparation time',
   forceBookConsequenceOffSchedule: 'nothing is scheduled on that day',
   forceBookMessageTemplate: '{subject} {clause}. {consequence} for this booking.',
+  sanitizedRejection: 'This booking could not be confirmed because one of your selections just changed (for example, a time slot became unavailable). Please go back, double-check your choices, and try again.',
   calendarDaySelected: 'selected',
   calendarDayAdded: 'added',
   calendarDayRemoved: 'removed',
@@ -3275,12 +3277,16 @@ export function forceBookReasonMessage(
     effective.map((r) => tr(FORCE_REASON_CONSEQUENCE_KEY[r], locale)),
     locale,
   )
-  const capitalizedConsequence =
-    consequence.charAt(0).toUpperCase() + consequence.slice(1)
-  return fmt(tr('forceBookMessageTemplate', locale), {
+  const template = tr('forceBookMessageTemplate', locale)
+  // Capitalise only where the template puts the consequence at the start of a
+  // sentence (English); after a colon it stays lowercase.
+  const startsSentence = /(^|[.!?]\s+)\{consequence\}/.test(template)
+  return fmt(template, {
     subject,
     clause,
-    consequence: capitalizedConsequence,
+    consequence: startsSentence
+      ? consequence.charAt(0).toUpperCase() + consequence.slice(1)
+      : consequence,
   })
 }
 

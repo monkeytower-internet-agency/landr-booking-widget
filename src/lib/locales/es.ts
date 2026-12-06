@@ -1121,6 +1121,7 @@ export const es: Bundle = {
   forceBookConsequenceAccommodationLeadTime: 'el hotel no tendrá su tiempo de preparación habitual',
   forceBookConsequenceOffSchedule: 'no hay nada programado ese día',
   forceBookMessageTemplate: '{subject} {clause}. Para esta reserva: {consequence}.',
+  sanitizedRejection: 'No se pudo confirmar esta reserva porque una de tus selecciones acaba de cambiar (por ejemplo, un horario dejó de estar disponible). Vuelve atrás, revisa tus opciones e inténtalo de nuevo.',
   calendarDaySelected: 'seleccionado',
   calendarDayAdded: 'añadido',
   calendarDayRemoved: 'quitado',

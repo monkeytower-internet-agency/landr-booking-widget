@@ -1040,6 +1040,7 @@ export const tr: Bundle = {
   forceBookConsequenceAccommodationLeadTime: 'otelin olağan hazırlık süresi olmayacak',
   forceBookConsequenceOffSchedule: 'o gün için hiçbir şey planlanmamış',
   forceBookMessageTemplate: '{subject} {clause}. Bu rezervasyon için: {consequence}.',
+  sanitizedRejection: 'Seçimlerinizden biri az önce değiştiği için bu rezervasyon onaylanamadı (örneğin bir saat dilimi artık uygun değil). Lütfen geri dönüp seçimlerinizi kontrol edin ve tekrar deneyin.',
   calendarDaySelected: 'seçili',
   calendarDayAdded: 'eklendi',
   calendarDayRemoved: 'kaldırıldı',
