@@ -6,11 +6,9 @@
     "region": 2
   },
   "en/date": {
-    "label-content-name-mismatch": 35,
     "region": 2
   },
   "en/time": {
-    "label-content-name-mismatch": 35,
     "region": 2
   },
   "en/details": {
@@ -29,11 +27,9 @@
     "region": 2
   },
   "dark/en/date": {
-    "label-content-name-mismatch": 35,
     "region": 2
   },
   "dark/en/time": {
-    "label-content-name-mismatch": 35,
     "region": 2
   },
   "dark/en/details": {

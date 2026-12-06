@@ -162,4 +162,11 @@ describe('Calendar diff-state aria labels', () => {
         : undefined
     expect(label?.endsWith(`, ${pickBundle(lang).calendarDaySelected}`)).toBe(true)
   })
+
+  it('starts every day label with the visible day number (WCAG 2.5.3)', () => {
+    const { container } = render(<Calendar mode="single" month={month} />)
+    const btn = dayButton(container, 10)
+    expect(btn.getAttribute('aria-label')).toMatch(/^10, /)
+  })
 })
+
