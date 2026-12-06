@@ -17,7 +17,7 @@
  * Pre-fills name + email (and, when available, phone) from the booker fields so
  * the customer doesn't type the same data twice.
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -52,6 +52,11 @@ export interface GroupInquiryFormProps {
    * step's stepper value when nothing fits the group. Absent → empty.
    */
   defaultPartySize?: number
+  /**
+   * Reports whether the customer has typed something beyond the prefill, so the
+   * host dialog can confirm before Escape / an overlay tap discards the draft.
+   */
+  onDirtyChange?: (dirty: boolean) => void
 }
 
 type SubmitState = 'idle' | 'loading' | 'success' | 'error'
@@ -66,6 +71,7 @@ export function GroupInquiryForm({
   contactEmail,
   onCancel,
   defaultPartySize,
+  onDirtyChange,
 }: GroupInquiryFormProps) {
   const [name, setName] = useState(defaultName)
   const [email, setEmail] = useState(defaultEmail)
@@ -76,6 +82,19 @@ export function GroupInquiryForm({
   const [message, setMessage] = useState('')
   const [submitState, setSubmitState] = useState<SubmitState>('idle')
   const locale = browserLocale()
+
+  const initialPartySize =
+    defaultPartySize !== undefined ? String(defaultPartySize) : ''
+  const dirty =
+    submitState !== 'success' &&
+    (name !== defaultName ||
+      email !== defaultEmail ||
+      phone !== defaultPhone ||
+      partySize !== initialPartySize ||
+      message !== '')
+  useEffect(() => {
+    onDirtyChange?.(dirty)
+  }, [dirty, onDirtyChange])
 
   // Field-level touched tracking (same pattern as DetailsStep).
   const [touched, setTouched] = useState<ReadonlySet<string>>(() => new Set())

@@ -343,6 +343,9 @@ export type Bundle = {
   addYourNameAndEmailCue: string
   yourNameLabel: string
   cancelLabel: string
+  discardDraftPrompt: string
+  keepEditingLabel: string
+  discardDraftLabel: string
   thanksWellBeInTouch: string
   couldNotSendMessage: string
   orEmailUs: string
@@ -1527,6 +1530,9 @@ const en: Bundle = {
   addYourNameAndEmailCue: 'add your name and email',
   yourNameLabel: 'Your name',
   cancelLabel: 'Cancel',
+  discardDraftPrompt: 'Discard your message?',
+  keepEditingLabel: 'Keep editing',
+  discardDraftLabel: 'Discard',
   thanksWellBeInTouch: "Thanks — we'll be in touch!",
   couldNotSendMessage: "Couldn't send your message. Please get in touch",
   orEmailUs: 'Or email us',

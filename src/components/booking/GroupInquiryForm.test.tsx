@@ -136,6 +136,52 @@ describe('GroupInquiry — "Request more" opens an overlay modal (landr-amg6)', 
     expect(screen.getByTestId('group-inquiry-form')).toBeInTheDocument()
   })
 
+  it('Escape on a dirty form asks to keep or discard and keeps the typed values', () => {
+    render(
+      <DetailsStep
+        product={makeProduct()}
+        selection={DAYS_SELECTION}
+        contactEmail="ops@para42.example"
+        operatorToken="test-token"
+        onBack={vi.fn()}
+        onConfirm={vi.fn()}
+      />,
+    )
+    reachParticipantMax()
+    openInquiryModal()
+    fireEvent.change(document.getElementById('inquiry-message') as HTMLTextAreaElement, {
+      target: { value: 'Twelve of us in July' },
+    })
+    fireEvent.keyDown(screen.getByTestId('group-inquiry-modal'), { key: 'Escape' })
+    expect(screen.getByTestId('group-inquiry-discard-confirm')).toBeInTheDocument()
+    expect((document.getElementById('inquiry-message') as HTMLTextAreaElement)).toHaveValue('Twelve of us in July')
+    // Keep editing returns to the form with the draft intact.
+    fireEvent.click(screen.getByTestId('group-inquiry-keep'))
+    expect(screen.queryByTestId('group-inquiry-discard-confirm')).not.toBeInTheDocument()
+    expect((document.getElementById('inquiry-message') as HTMLTextAreaElement)).toHaveValue('Twelve of us in July')
+    // Escape again then Discard closes the modal.
+    fireEvent.keyDown(screen.getByTestId('group-inquiry-modal'), { key: 'Escape' })
+    fireEvent.click(screen.getByTestId('group-inquiry-discard'))
+    expect(screen.queryByTestId('group-inquiry-modal')).not.toBeInTheDocument()
+  })
+
+  it('Escape on an untouched form closes the modal without asking', () => {
+    render(
+      <DetailsStep
+        product={makeProduct()}
+        selection={DAYS_SELECTION}
+        contactEmail="ops@para42.example"
+        operatorToken="test-token"
+        onBack={vi.fn()}
+        onConfirm={vi.fn()}
+      />,
+    )
+    reachParticipantMax()
+    openInquiryModal()
+    fireEvent.keyDown(screen.getByTestId('group-inquiry-modal'), { key: 'Escape' })
+    expect(screen.queryByTestId('group-inquiry-modal')).not.toBeInTheDocument()
+  })
+
   it('does NOT show the "Request more" button before the participant max is reached', () => {
     render(
       <DetailsStep
