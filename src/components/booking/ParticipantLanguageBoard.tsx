@@ -376,7 +376,7 @@ function UnassignedTray({
                   if (v === '') return
                   onAssign(idx, v)
                 }}
-                className="min-h-[1.5rem] rounded-md border border-border bg-background px-1 py-0.5 text-xs"
+                className="min-h-[1.5rem] rounded-md border border-border bg-background px-1 py-0.5 text-base md:text-xs"
               >
                 <option value="">{tr('languageDropdownPlaceholder', locale)}</option>
                 {offeredLanguages.map((code) => (
@@ -704,7 +704,7 @@ export function ParticipantLanguageBoard({
                     const v = e.target.value
                     onAssign(idx, v === '' ? null : v)
                   }}
-                  className="rounded-md border border-border bg-background px-2 py-1 text-sm"
+                  className="rounded-md border border-border bg-background px-2 py-1 text-base md:text-sm"
                 >
                   <option value="">{tr('unassignedOption', locale)}</option>
                   {/* Every OFFERED language, not just the open columns: this

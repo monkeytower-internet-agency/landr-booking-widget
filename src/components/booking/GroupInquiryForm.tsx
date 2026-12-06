@@ -277,7 +277,7 @@ export function GroupInquiryForm({
           rows={3}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="border-input bg-surface-page shadow-well ring-offset-background focus-visible:ring-ring flex w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
+          className="border-input bg-surface-page shadow-well ring-offset-background focus-visible:ring-ring flex w-full rounded-md border px-3 py-2 text-base md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
           placeholder={tr('groupInquiryPlaceholder', locale)}
         />
       </div>

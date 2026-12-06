@@ -1959,7 +1959,7 @@ export function AccommodationStep({
               value={refInput}
               onChange={(e) => changeRefInput(e.target.value)}
               placeholder={tr('sharedDoubleRefPlaceholder', locale)}
-              className="w-full max-w-[12rem] rounded-md border border-input bg-surface-page px-3 py-2 font-mono text-sm uppercase tracking-wider shadow-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="w-full max-w-[12rem] rounded-md border border-input bg-surface-page px-3 py-2 font-mono text-base md:text-sm uppercase tracking-wider shadow-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               data-testid="shared-double-reference-input"
             />
             {/* landr-otml0.3: gated on refInput.length === 8 (not just the

@@ -66,7 +66,7 @@ export function PersonTickList({
               <select
                 aria-label={fmt(tr('offerOptionForTemplate', locale), { name: m.name })}
                 data-testid={`offer-option-${offerId}-${m.ref}`}
-                className="rounded border border-border px-2 py-0.5 text-sm"
+                className="rounded border border-border px-2 py-0.5 text-base md:text-sm"
                 value={picked[m.key] ?? ''}
                 disabled={optionsDisabled}
                 onChange={(e) => (optionalOption || e.target.value) && onOption(m.key, e.target.value)}

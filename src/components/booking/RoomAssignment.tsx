@@ -292,7 +292,7 @@ function OccupantAgeControl({
           const next = e.target.value as OccupantAgeBand
           onAgeBandChange(memberIndex, next, next === 'adult' ? null : age)
         }}
-        className="min-h-[1.5rem] rounded border border-border bg-surface-page px-1 py-0.5 text-xs"
+        className="min-h-[1.5rem] rounded border border-border bg-surface-page px-1 py-0.5 text-base md:text-xs"
       >
         <option value="adult">{tr('adultOption', locale)}</option>
         <option value="child">{tr('childOption', locale)}</option>
@@ -312,7 +312,7 @@ function OccupantAgeControl({
             onAgeBandChange(memberIndex, 'child', isNaN(parsed as number) ? null : parsed)
           }}
           className={[
-            'min-h-[1.5rem] w-14 rounded border px-1 py-0.5 text-xs',
+            'min-h-[1.5rem] w-14 rounded border px-1 py-0.5 text-base md:text-xs',
             age === null ? 'border-destructive' : 'border-border',
             'bg-background',
           ].join(' ')}
@@ -929,7 +929,7 @@ export function RoomAssignment({
                       const u = unitByKey.get(v) ?? null
                       onAssign(pIdx, u)
                     }}
-                    className="rounded-md border border-border bg-background px-2 py-1 text-sm"
+                    className="rounded-md border border-border bg-background px-2 py-1 text-base md:text-sm"
                   >
                     <option value="">{tr('unassignedOption', locale)}</option>
                     {units.map((u) => {
@@ -1068,7 +1068,7 @@ function UnassignedTray({
                   const u = unitByKey.get(v) ?? null
                   if (u) onAssign(pIdx, u)
                 }}
-                className="min-h-[1.5rem] rounded-md border border-border bg-background px-1 py-0.5 text-xs"
+                className="min-h-[1.5rem] rounded-md border border-border bg-background px-1 py-0.5 text-base md:text-xs"
               >
                 <option value="">{tr('unassignedOption', browserLocale())}</option>
                 {units.map((u) => {

@@ -28,7 +28,7 @@ function DemoControls() {
     <div className="flex items-center justify-end gap-2" data-testid="demo-controls">
       <select
         aria-label={copy.language}
-        className="border-border bg-card text-foreground h-9 rounded-md border px-2 text-sm"
+        className="border-border bg-card text-foreground h-9 rounded-md border px-2 text-base md:text-sm"
         data-testid="demo-lang"
         value={demoLang()}
         onChange={(e) => changeLang(e.target.value)}
