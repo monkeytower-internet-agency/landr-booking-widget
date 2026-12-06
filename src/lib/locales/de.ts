@@ -1098,4 +1098,8 @@ export const de: Bundle = {
   switchToDark: 'Zum dunklen Modus wechseln',
   switchToLight: 'Zum hellen Modus wechseln',
   switchLanguage: 'Sprache wählen',
+  submitFailedNotMade: 'Ihre Buchung konnte nicht abgeschlossen werden und wurde nicht angelegt. Ihre Angaben bleiben erhalten. Bitte versuchen Sie es erneut.',
+  submitUnconfirmed: 'Wir konnten nicht bestätigen, ob Ihre Buchung eingegangen ist. Bitte prüfen Sie Ihr E-Mail-Postfach, bevor Sie es erneut versuchen. Ihre Angaben bleiben erhalten.',
+  loadFailedMessage: 'Das konnte gerade nicht geladen werden. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
+  couldNotSendLink: 'Der Link konnte nicht gesendet werden. Ihre Buchung ist trotzdem bestätigt.',
 }

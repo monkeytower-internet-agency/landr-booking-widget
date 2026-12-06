@@ -355,9 +355,8 @@ describe('BookingForm submit body — matches /api/public/bookings PublicSubmitB
     })
 
     const errBox = await screen.findByTestId('review-error')
-    expect(errBox.textContent).toMatch(/422/)
-    expect(errBox.textContent).toMatch(/customer_email/)
-    expect(errBox.textContent).toMatch(/cancellation_deadline/)
+    expect(errBox.textContent).toMatch(/was not made/i)
+    expect(errBox.textContent).not.toMatch(/422|customer_email/)
   })
 
   // landr-otml0.3 review fix (MINOR 6): companion_contact_required fires

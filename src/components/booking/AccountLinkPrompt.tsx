@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { browserLocale } from '@/lib/locale'
+import { logCustomerError } from '@/lib/customerError'
 import { splitOnPlaceholder, tr } from '@/lib/strings'
 
 interface Props {
@@ -20,7 +21,7 @@ type PromptState =
   | { kind: 'idle' }
   | { kind: 'sending' }
   | { kind: 'sent' }
-  | { kind: 'error'; message: string }
+  | { kind: 'error' }
   | { kind: 'dismissed' }
 
 /**
@@ -70,10 +71,10 @@ export function AccountLinkPrompt({ operatorToken, email }: Props) {
       await requestMagicLink({ operatorToken, email })
       setState({ kind: 'sent' })
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err)
-      // Soft-fail: log + surface inline, but the booking stays confirmed.
-      console.error('Magic-link request failed', err)
-      setState({ kind: 'error', message })
+      // Soft-fail: log (raw text stays in the console) + surface inline,
+      // but the booking stays confirmed.
+      logCustomerError('magic-link request failed', err)
+      setState({ kind: 'error' })
     }
   }
 
@@ -129,9 +130,7 @@ export function AccountLinkPrompt({ operatorToken, email }: Props) {
               </div>
               {state.kind === 'error' ? (
                 <p className="text-sm text-destructive" role="alert">
-                  {splitOnPlaceholder(tr('couldNotSendLinkTemplate', locale), 'message')[0]}
-                  {state.message}
-                  {splitOnPlaceholder(tr('couldNotSendLinkTemplate', locale), 'message')[1]}
+                  {tr('couldNotSendLink', locale)}
                 </p>
               ) : null}
             </>

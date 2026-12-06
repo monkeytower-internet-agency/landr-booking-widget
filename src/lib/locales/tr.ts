@@ -1104,4 +1104,8 @@ export const tr: Bundle = {
   switchToDark: 'Koyu moda geç',
   switchToLight: 'Açık moda geç',
   switchLanguage: 'Dil seçin',
+  submitFailedNotMade: 'Rezervasyonunuz tamamlanamadı, bu nedenle oluşturulmadı. Bilgileriniz korunuyor. Lütfen tekrar deneyin.',
+  submitUnconfirmed: 'Rezervasyonunuzun tamamlanıp tamamlanmadığını doğrulayamadık. Tekrar denemeden önce lütfen e-postanızı kontrol edin. Bilgileriniz korunuyor.',
+  loadFailedMessage: 'Şu anda yüklenemedi. Lütfen bağlantınızı kontrol edip tekrar deneyin.',
+  couldNotSendLink: 'Bağlantı gönderilemedi. Rezervasyonunuz yine de onaylandı.',
 }

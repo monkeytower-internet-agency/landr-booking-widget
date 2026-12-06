@@ -1098,4 +1098,8 @@ export const deInformal: Bundle = {
   switchToDark: 'Zum dunklen Modus wechseln',
   switchToLight: 'Zum hellen Modus wechseln',
   switchLanguage: 'Sprache wählen',
+  submitFailedNotMade: 'Deine Buchung konnte nicht abgeschlossen werden und wurde nicht angelegt. Deine Angaben bleiben erhalten. Bitte versuche es erneut.',
+  submitUnconfirmed: 'Wir konnten nicht bestätigen, ob deine Buchung eingegangen ist. Bitte prüfe dein E-Mail-Postfach, bevor du es erneut versuchst. Deine Angaben bleiben erhalten.',
+  loadFailedMessage: 'Das konnte gerade nicht geladen werden. Bitte prüfe deine Verbindung und versuche es erneut.',
+  couldNotSendLink: 'Der Link konnte nicht gesendet werden. Deine Buchung ist trotzdem bestätigt.',
 }

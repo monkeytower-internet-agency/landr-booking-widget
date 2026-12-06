@@ -194,7 +194,7 @@ export function GroupInquiryForm({
             aria-describedby={nameErr ? 'inquiry-name-error' : undefined}
           />
           {nameErr ? (
-            <p id="inquiry-name-error" className="text-xs text-destructive">
+            <p id="inquiry-name-error" role="alert" className="text-xs text-destructive">
               {nameErr}
             </p>
           ) : null}
@@ -218,7 +218,7 @@ export function GroupInquiryForm({
             aria-describedby={emailErr ? 'inquiry-email-error' : undefined}
           />
           {emailErr ? (
-            <p id="inquiry-email-error" className="text-xs text-destructive">
+            <p id="inquiry-email-error" role="alert" className="text-xs text-destructive">
               {emailErr}
             </p>
           ) : null}
@@ -259,7 +259,7 @@ export function GroupInquiryForm({
             aria-describedby={partySizeErr ? 'inquiry-party-size-error' : undefined}
           />
           {partySizeErr ? (
-            <p id="inquiry-party-size-error" className="text-xs text-destructive">
+            <p id="inquiry-party-size-error" role="alert" className="text-xs text-destructive">
               {partySizeErr}
             </p>
           ) : null}
@@ -286,7 +286,8 @@ export function GroupInquiryForm({
           so the customer can retry or switch to email (landr-amg6). */}
       {submitState === 'error' ? (
         <p
-          className="text-xs text-muted-foreground"
+          role="alert"
+          className="text-xs text-destructive"
           data-testid="group-inquiry-error"
         >
           {tr('couldNotSendMessage', locale)}

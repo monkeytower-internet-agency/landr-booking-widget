@@ -179,6 +179,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { browserLocale, browserTimezone } from '@/lib/locale'
 import { StepBackButton } from './StepBackButton'
+import { isRetryableStatus, logCustomerError } from '@/lib/customerError'
 import { alignFormResponses, parseFormResponseErrors } from './formScopes'
 import type { FormResponseEntry, ProductFlowResponse } from '@/api/flowTypes'
 import { findFlowField, localizeFieldError } from './formErrorText'
@@ -1050,7 +1051,8 @@ const formatHttpError = (
         }
         return String(entry)
       })
-    return `Booking rejected (422): ${lines.join('; ')}`
+    console.error('[booking-widget] booking rejected (422):', lines.join('; '))
+    return tr('submitFailedNotMade', browserLocale())
   }
   if (err.status >= 400 && err.detail && typeof err.detail === 'string') {
     if (UUID_PATTERN.test(err.detail)) {
@@ -1063,7 +1065,8 @@ const formatHttpError = (
       )
       return SANITIZED_REJECTION_MESSAGE
     }
-    return `Booking rejected (${err.status}): ${err.detail}`
+    console.error(`[booking-widget] booking rejected (${err.status}):`, err.detail)
+    return tr('submitFailedNotMade', browserLocale())
   }
   // Object detail with no dedicated mapping: never show the raw JSON body.
   if (err.detail && typeof err.detail === 'object' && !Array.isArray(err.detail)) {
@@ -1071,7 +1074,10 @@ const formatHttpError = (
     if (typeof msg === 'string' && msg.trim() && !UUID_PATTERN.test(msg)) return msg
     return SANITIZED_REJECTION_MESSAGE
   }
-  return err.message
+  // Anything else (a 5xx with an HTML or empty body, a bare 4xx): the raw
+  // `${status} ${statusText}: ${body}` stays in the console.
+  logCustomerError('booking submit failed', err)
+  return tr('submitFailedNotMade', browserLocale())
 }
 
 /**
@@ -1237,6 +1243,9 @@ export function BookingForm({
   const bookerJoining = bookerJoins(booker)
   const isSharedDouble = isSharedDoubleProp && bookerJoining
   const [serverError, setServerError] = useState<string | null>(null)
+  // A failed Confirm worth retrying (no response, 5xx, throttled): shows Try again.
+  const [submitRetry, setSubmitRetry] = useState(false)
+  const serverErrorRef = useRef<HTMLDivElement>(null)
   const [capacityExceeded, setCapacityExceeded] = useState(false)
   const [windowAmbiguous, setWindowAmbiguous] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -1788,6 +1797,7 @@ export function BookingForm({
     queuedConfirm.current = null
     const buildOffer = opts.buildOffer === true && staff.active
     setServerError(null)
+    setSubmitRetry(false)
     setCapacityExceeded(false)
     setWindowAmbiguous(false)
     // landr-zenj.1: belt-and-braces — the Confirm button below is already
@@ -2328,6 +2338,7 @@ export function BookingForm({
     } catch (err) {
       if (err instanceof HttpError) {
         const timedSlot = selection.kind === 'slot' && !!selection.slot.start_time
+        setSubmitRetry(isRetryableStatus(err))
         // The Personal plan's monthly cap refused this staff-typed booking: tell
         // the embedding dashboard (explicit origin, staff mode only) so it can
         // offer the plan switch, and say so here instead of a generic error.
@@ -2396,7 +2407,12 @@ export function BookingForm({
           onFormResponsesRequired?.(missingFormKeys)
         }
       } else {
-        setServerError(err instanceof Error ? err.message : String(err))
+        // No HTTP response (network drop, timeout, CORS): the server may have
+        // processed the booking, so never claim it was not made. Raw browser
+        // text ("Failed to fetch") goes to the console only.
+        logCustomerError('booking submit got no response', err)
+        setServerError(tr('submitUnconfirmed', locale))
+        setSubmitRetry(true)
       }
     } finally {
       setSubmitting(false)
@@ -2406,6 +2422,12 @@ export function BookingForm({
   useEffect(() => {
     onConfirmRef.current = onConfirm
   })
+
+  // A failed Confirm disables then re-enables the focused button, dropping
+  // focus to <body>: put it on the (announced) error beside the button.
+  useEffect(() => {
+    if (serverError) serverErrorRef.current?.focus({ preventScroll: false })
+  }, [serverError])
 
   const reviewPaymentTerms = checkoutPaymentTermsNote(
     paymentTerms,
@@ -2814,37 +2836,6 @@ export function BookingForm({
           </div>
         ) : null}
 
-        {serverError ? (
-          <div className="flex flex-col items-start gap-2">
-            <p className="text-sm text-destructive" data-testid="review-error">
-              {serverError}
-            </p>
-            {capacityExceeded ? (
-              // landr-f987a.1: back to the dates step, which re-fetches
-              // availability on mount, so the full day shows as unavailable.
-              <Button
-                type="button"
-                variant="outline"
-                onClick={onChangeDates ?? onBack}
-                data-testid="review-change-dates"
-              >
-                {tr('changeDates', locale)}
-              </Button>
-            ) : null}
-            {windowAmbiguous ? (
-              // landr-my6fc.11: back to the course picker to name the course.
-              <Button
-                type="button"
-                variant="outline"
-                onClick={onChangeDates ?? onBack}
-                data-testid="review-pick-course"
-              >
-                {tr('pickCourse', locale)}
-              </Button>
-            ) : null}
-          </div>
-        ) : null}
-
         {mainIneligible && mainVerdict ? (
           <MainIneligible verdict={mainVerdict} locale={locale} onAnswerQuestions={onBack} />
         ) : null}
@@ -3085,6 +3076,54 @@ export function BookingForm({
             ) : null
           }
         />
+
+        {serverError ? (
+          <div
+            ref={serverErrorRef}
+            tabIndex={-1}
+            role="alert"
+            className="flex flex-col items-start gap-2 outline-none"
+            data-testid="review-error-box"
+          >
+            <p className="text-sm text-destructive" data-testid="review-error">
+              {serverError}
+            </p>
+            {submitRetry ? (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void onConfirm()}
+                disabled={submitting}
+                data-testid="review-retry"
+              >
+                {tr('tryAgain', locale)}
+              </Button>
+            ) : null}
+            {capacityExceeded ? (
+              // landr-f987a.1: back to the dates step, which re-fetches
+              // availability on mount, so the full day shows as unavailable.
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onChangeDates ?? onBack}
+                data-testid="review-change-dates"
+              >
+                {tr('changeDates', locale)}
+              </Button>
+            ) : null}
+            {windowAmbiguous ? (
+              // landr-my6fc.11: back to the course picker to name the course.
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onChangeDates ?? onBack}
+                data-testid="review-pick-course"
+              >
+                {tr('pickCourse', locale)}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
 
       </CardContent>
     </Card>

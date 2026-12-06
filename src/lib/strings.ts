@@ -102,6 +102,10 @@ export type Bundle = {
   checkBackLater: string
   priceOnRequest: string
   tryAgain: string
+  submitFailedNotMade: string
+  submitUnconfirmed: string
+  loadFailedMessage: string
+  couldNotSendLink: string
   backLabel: string
   bookingStepsAriaLabel: string
   crumbOverview: string
@@ -1299,6 +1303,10 @@ const en: Bundle = {
   checkBackLater: 'Please check back later.',
   priceOnRequest: 'Price on request',
   tryAgain: 'Try again',
+  submitFailedNotMade: "We couldn't complete your booking, so it was not made. Your entries are kept. Please try again.",
+  submitUnconfirmed: 'We could not confirm whether your booking went through. Please check your email before trying again. Your entries are kept.',
+  loadFailedMessage: "We couldn't load this right now. Please check your connection and try again.",
+  couldNotSendLink: "We couldn't send the link. Your booking is still confirmed.",
   backLabel: 'Back',
   bookingStepsAriaLabel: 'Booking steps',
   crumbOverview: 'Overview',

@@ -1150,9 +1150,7 @@ beforeEach(() => {
     expect(body.participants[2]!.phone).toBeNull()
   })
 
-  it('surfaces a server error message and re-enables the Confirm button', async () => {
-    const submitMock = vi.mocked(submitBooking)
-    submitMock.mockRejectedValue(new Error('boom'))
+  const renderFailingForm = () =>
     render(
       <BookingForm
         widgetToken="para42"
@@ -1165,14 +1163,50 @@ beforeEach(() => {
         onConfirmed={vi.fn()}
       />,
     )
+
+  it('a rejected fetch says the outcome is unknown, announces it, and offers retry', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const submitMock = vi.mocked(submitBooking)
+    submitMock.mockRejectedValue(new TypeError('Failed to fetch'))
+    renderFailingForm()
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /Confirm booking/i }))
     })
-    await waitFor(() =>
-      expect(screen.getByTestId('review-error')).toHaveTextContent('boom'),
+    const box = await screen.findByTestId('review-error-box')
+    expect(box).toHaveAttribute('role', 'alert')
+    const text = screen.getByTestId('review-error').textContent ?? ''
+    expect(text).toMatch(/could not confirm whether your booking went through/i)
+    expect(text).toMatch(/check your email/i)
+    expect(text).not.toMatch(/Failed to fetch/i)
+    expect(box).toHaveFocus()
+    expect(consoleSpy).toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: /Confirm booking/i })).not.toBeDisabled()
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('review-retry'))
+    })
+    await waitFor(() => expect(submitMock).toHaveBeenCalledTimes(2))
+    consoleSpy.mockRestore()
+  })
+
+  it('a 500 says the booking was not made, hides the raw body, and offers retry', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const submitMock = vi.mocked(submitBooking)
+    submitMock.mockRejectedValue(
+      new HttpError(500, 'Internal Server Error', '{"detail":"kaboom"}'),
     )
-    const btn = screen.getByRole('button', { name: /Confirm booking/i })
-    expect(btn).not.toBeDisabled()
+    renderFailingForm()
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Confirm booking/i }))
+    })
+    const box = await screen.findByTestId('review-error-box')
+    expect(box).toHaveAttribute('role', 'alert')
+    const text = screen.getByTestId('review-error').textContent ?? ''
+    expect(text).toMatch(/was not made/i)
+    expect(text).toMatch(/entries are kept/i)
+    expect(text).not.toMatch(/500|Internal Server Error|detail|kaboom|\{/)
+    expect(screen.getByTestId('review-retry')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Confirm booking/i })).not.toBeDisabled()
+    consoleSpy.mockRestore()
   })
 
   it('maps a 422 capacity_exceeded to localized text with a Change dates action (landr-f987a.1)', async () => {
