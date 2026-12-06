@@ -30,7 +30,7 @@ export interface StepHistory {
   idx: number
 }
 
-export type HistoryAction = 'push' | 'replace' | 'none'
+export type HistoryAction = 'push' | 'replace' | 'pop' | 'none'
 
 export function initialHistory(step: Step): StepHistory {
   return { entries: [{ name: step.name, step }], idx: 0 }
@@ -41,6 +41,9 @@ export function initialHistory(step: Step): StepHistory {
  * move (new entry, forward entries dropped); the same name with new content
  * updates the current entry in place. `confirmed` is terminal: the booking is
  * sent, so it replaces the stack and Back can never re-enter an earlier step.
+ * Moving to the step of the entry just below is the widget's own Back button:
+ * a `pop` (the browser goes back too) instead of a push, so the next browser
+ * Back does not reopen the step the guest just left.
  */
 export function recordStep(
   h: StepHistory,
@@ -55,6 +58,12 @@ export function recordStep(
     const entries = h.entries.slice()
     entries[h.idx] = { name: step.name, step }
     return { history: { entries, idx: h.idx }, action: 'replace' }
+  }
+  const below = h.idx > 0 ? h.entries[h.idx - 1] : undefined
+  if (below && step.name === below.name) {
+    const entries = h.entries.slice()
+    entries[h.idx - 1] = { name: step.name, step }
+    return { history: { entries, idx: h.idx - 1 }, action: 'pop' }
   }
   const entries = [...h.entries.slice(0, h.idx + 1), { name: step.name, step }]
   return { history: { entries, idx: entries.length - 1 }, action: 'push' }
@@ -133,6 +142,23 @@ function saveHistory(h: StepHistory): void {
   }
 }
 
+/**
+ * Entry indexes we are about to land on via our own history.back() (several
+ * can be in flight when Back is pressed quickly); their popstates must not
+ * re-apply a step. Module-level so it survives a remount, and it expires in
+ * case the browser never fires the events (e.g. no entry below).
+ */
+let selfPops: number[] = []
+let selfPopTimer: ReturnType<typeof setTimeout> | undefined
+
+function expectSelfPop(idx: number): void {
+  selfPops.push(idx)
+  clearTimeout(selfPopTimer)
+  selfPopTimer = setTimeout(() => {
+    selfPops = []
+  }, 1000)
+}
+
 function currentEntryIdx(): number | null {
   const state = window.history.state as Record<string, unknown> | null
   const v = state?.[STATE_KEY]
@@ -193,7 +219,10 @@ export function useStepHistory(
     historyRef.current = next
     try {
       if (action === 'push') window.history.pushState(withIdx(next.idx), '')
-      else window.history.replaceState(withIdx(next.idx), '')
+      else if (action === 'pop') {
+        expectSelfPop(next.idx)
+        window.history.back()
+      } else window.history.replaceState(withIdx(next.idx), '')
     } catch {
       // ignore
     }
@@ -212,6 +241,11 @@ export function useStepHistory(
       const h = historyRef.current
       if (!h) return
       const state = e.state as Record<string, unknown> | null
+      if (selfPops.length > 0) {
+        const expected = selfPops.shift()
+        if (state?.[STATE_KEY] === expected) return
+        selfPops = []
+      }
       const res = resolvePop(h, state?.[STATE_KEY])
       if (res.kind === 'ignore') return
       if (res.kind === 'stay') {

@@ -57,6 +57,18 @@ describe('recordStep', () => {
     expect(r.history.idx).toBe(2)
   })
 
+  it('in-app Back to the step below pops instead of pushing', () => {
+    const back = s('pick-selection', { v: 2 })
+    const h = hist([s('pick-product'), s('product-detail'), s('pick-selection', { v: 1 }), s('details')])
+    const r = recordStep(h, back)
+    expect(r.action).toBe('pop')
+    expect(r.history.idx).toBe(2)
+    expect(r.history.entries).toHaveLength(4)
+    expect(r.history.entries[2].step).toBe(back)
+    // the popstate restore of that entry is then a no-op
+    expect(recordStep(r.history, back).action).toBe('none')
+  })
+
   it('confirmed is terminal: earlier steps are dropped', () => {
     const r = recordStep(hist([s('pick-product'), s('details'), s('fill-form')]), s('confirmed'))
     expect(r.action).toBe('replace')
