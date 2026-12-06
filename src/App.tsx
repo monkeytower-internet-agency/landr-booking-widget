@@ -387,7 +387,9 @@ function App() {
               pull-to-refresh, which would reload the iframe. */}
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
-              <CancelPage token={route.token} />
+              <main>
+                <CancelPage token={route.token} />
+              </main>
               <LegalFooter />
             </div>
           </div>
@@ -403,7 +405,9 @@ function App() {
           <TierBadge />
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
-              <OfferPage token={route.token} />
+              <main>
+                <OfferPage token={route.token} />
+              </main>
               <LegalFooter />
             </div>
           </div>
@@ -420,7 +424,9 @@ function App() {
           <TierBadge />
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
-              <OfferPage token={route.token} mode="pay" />
+              <main>
+                <OfferPage token={route.token} mode="pay" />
+              </main>
               <LegalFooter />
             </div>
           </div>
@@ -437,7 +443,9 @@ function App() {
           <TierBadge />
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
-              <DetailsPage token={route.token} />
+              <main>
+                <DetailsPage token={route.token} />
+              </main>
               <LegalFooter />
             </div>
           </div>
@@ -456,7 +464,9 @@ function App() {
           <TierBadge />
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
-              <ApprovalReplyPage token={route.token} intent={route.intent} />
+              <main>
+                <ApprovalReplyPage token={route.token} intent={route.intent} />
+              </main>
               <LegalFooter />
             </div>
           </div>
@@ -479,9 +489,11 @@ function App() {
           <TierBadge />
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
-              <MembershipReturnPage
+              <main>
+                <MembershipReturnPage
                 status={memberParam === '1' ? 'success' : 'cancelled'}
               />
+              </main>
               <LegalFooter />
             </div>
           </div>
@@ -2580,9 +2592,21 @@ function BookingFlowApp() {
           // uploaded, without touching the headline/description gates.
           const showLogo =
             !!operatorSettings.logo_url && operatorSettings.widget_show_logo !== false
-          if (!showLogo && !showHeadline && !showDescription) return null
+          if (!showLogo && !showHeadline && !showDescription) {
+            // landr-qhv5k.2: every page keeps one h1 for assistive tech.
+            return (
+              <h1 className="sr-only">
+                {operatorSettings.name ?? operatorSettings.slug}
+              </h1>
+            )
+          }
           return (
             <header className="flex flex-col gap-2">
+              {!showHeadline ? (
+                <h1 className="sr-only">
+                  {operatorSettings.name ?? operatorSettings.slug}
+                </h1>
+              ) : null}
               {showLogo ? (
                 <img
                   src={operatorSettings.logo_url ?? undefined}

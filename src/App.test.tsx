@@ -382,7 +382,9 @@ describe('App', () => {
       })
       // No logo and no operator-written headline/description → the brand
       // header is absent and the name is never shown as a text fallback.
-      expect(screen.queryByText('Para42')).not.toBeInTheDocument()
+      // landr-qhv5k.2: the name only exists as a screen-reader-only h1.
+      const names = screen.queryAllByText('Para42')
+      names.forEach((el) => expect(el).toHaveClass('sr-only'))
       expect(screen.queryByAltText('Para42')).not.toBeInTheDocument()
     })
 

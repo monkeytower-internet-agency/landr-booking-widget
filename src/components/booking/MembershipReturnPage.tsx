@@ -40,7 +40,7 @@ export function MembershipReturnPage({ status }: Props) {
     return (
       <Card data-testid="membership-return-success">
         <CardHeader>
-          <CardTitle>{tr('onYourWayToMembershipTitle', locale)}</CardTitle>
+          <CardTitle as="h1">{tr('onYourWayToMembershipTitle', locale)}</CardTitle>
           <CardDescription>
             {tr('membershipBeingActivated', locale)}
           </CardDescription>
@@ -57,7 +57,7 @@ export function MembershipReturnPage({ status }: Props) {
   return (
     <Card data-testid="membership-return-cancelled">
       <CardHeader>
-        <CardTitle>{tr('checkoutCancelledTitle', locale)}</CardTitle>
+        <CardTitle as="h1">{tr('checkoutCancelledTitle', locale)}</CardTitle>
         <CardDescription>{tr('membershipNotCharged', locale)}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
