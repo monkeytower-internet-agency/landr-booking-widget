@@ -101,7 +101,7 @@ import { StepBackButton } from './StepBackButton'
  * elapsed hours) so a booking made at 23:58 and looked up at 00:02 reads as
  * "yesterday", not "moments ago".
  */
-function formatRelativeDate(iso: string): string {
+function formatRelativeDate(iso: string, locale: string): string {
   const then = new Date(iso)
   if (Number.isNaN(then.getTime())) return ''
   const startOfDay = (d: Date) =>
@@ -110,10 +110,13 @@ function formatRelativeDate(iso: string): string {
     (startOfDay(new Date()).getTime() - startOfDay(then).getTime()) /
       86_400_000,
   )
-  if (dayDiff <= 0) return 'today'
-  if (dayDiff === 1) return 'yesterday'
-  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
-  return rtf.format(-dayDiff, 'day')
+  let rtf: Intl.RelativeTimeFormat
+  try {
+    rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+  } catch {
+    rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
+  }
+  return rtf.format(-Math.max(dayDiff, 0), 'day')
 }
 
 /**
@@ -1987,7 +1990,7 @@ export function AccommodationStep({
                 <p className="text-sm">
                   {sharedDoubleReferenceFoundLabel(
                     refLookup.result.masked_name,
-                    formatRelativeDate(refLookup.result.created_at),
+                    formatRelativeDate(refLookup.result.created_at, locale),
                     locale,
                   )}
                 </p>

@@ -114,14 +114,6 @@ const ALLOWED_LITERALS: Record<string, string[]> = {
   // Nothing here is a literal any more (the banner's text is entirely
   // function-generated), kept as documentation of why this section is
   // exempt rather than an active entry.
-  'MultiDayPicker.tsx': [
-    // landr-aoak.2: the operator-override "N forced day(s) (reasons)"
-    // badge line is staff-only (forcedDays is only non-empty when staff
-    // force-booked past a gate) — same precedent as forceBookReasonMessage.
-    'forced',
-    'day',
-    'days',
-  ],
   // Staff-only "operator override" indicator (force-book past capacity /
   // lead time) — never shown to a normal customer.
   'OperatorOverrideBadge.tsx': ['Operator override'],
@@ -129,7 +121,6 @@ const ALLOWED_LITERALS: Record<string, string[]> = {
   // normal customer never reaches this branch (see the surrounding
   // `staff.active ? (...) : ...` in Confirmation.tsx).
   'Confirmation.tsx': [
-    'Booking created on behalf of the customer. It is currently',
     // Provider/brand names, never translated.
     'WhatsApp',
     'Google Calendar',

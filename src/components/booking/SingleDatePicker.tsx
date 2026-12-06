@@ -28,7 +28,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { StepBackButton } from '@/components/booking/StepBackButton'
-import { dateFromIso, isoDate } from '@/components/booking/dateUtils'
+import { dateFromIso, formatDisplayDate, isoDate } from '@/components/booking/dateUtils'
 import {
   availabilityWindow,
   startOfToday,
@@ -429,7 +429,7 @@ export function SingleDatePicker({
                 className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-foreground"
                 data-testid="single-date-selected"
               >
-                {tr('selectedDateTemplate', locale).replace('{date}', isoDate(selected))}
+                {tr('selectedDateTemplate', locale).replace('{date}', formatDisplayDate(selected, locale))}
               </p>
               {selectedForceReasons.length > 0 ? <OperatorOverrideBadge /> : null}
             </div>

@@ -1122,6 +1122,23 @@ export type Bundle = {
   factKindSubscription: string
   factKindHotelRoom: string
   factKindAddon: string
+  phoneCountryCodeError: string
+  factKindService: string
+  factShapeTimeSlot: string
+  factShapeSingleDate: string
+  factShapeFixedWindow: string
+  factShapeMultiDay: string
+  staffBookingCreatedTemplate: string
+  overrideDayLegend: string
+  forceWindowConfirm: string
+  forceReasonCapacity: string
+  forceReasonLeadTime: string
+  forceReasonAccommodationLeadTime: string
+  forceReasonOffSchedule: string
+  listAndPair: string
+  listAndLast: string
+  forcedDaysBadgeOne: string
+  forcedDaysBadgeMany: string
   calendarDaySelected: string
   calendarDayAdded: string
   calendarDayRemoved: string
@@ -2257,6 +2274,23 @@ const en: Bundle = {
   factKindSubscription: 'Subscription',
   factKindHotelRoom: 'Hotel room',
   factKindAddon: 'Add-on',
+  phoneCountryCodeError: 'Add your country code, e.g. +34 600 123 456',
+  factKindService: 'Service',
+  factShapeTimeSlot: 'Time slot',
+  factShapeSingleDate: 'Single date',
+  factShapeFixedWindow: 'Fixed window',
+  factShapeMultiDay: 'Multi-day',
+  staffBookingCreatedTemplate: 'Booking created on behalf of the customer. It is currently {state}.',
+  overrideDayLegend: 'Not regularly bookable — you can still book (override)',
+  forceWindowConfirm: 'Force-book this full / blocked course window on behalf of the customer?',
+  forceReasonCapacity: 'past capacity',
+  forceReasonLeadTime: 'inside the lead-time window',
+  forceReasonAccommodationLeadTime: "with the hotel stay past the hotel's own lead time",
+  forceReasonOffSchedule: 'outside the schedule',
+  listAndPair: ' and ',
+  listAndLast: ', and ',
+  forcedDaysBadgeOne: '{n} forced day ({reasons})',
+  forcedDaysBadgeMany: '{n} forced days ({reasons})',
   calendarDaySelected: 'selected',
   calendarDayAdded: 'added',
   calendarDayRemoved: 'removed',
@@ -3119,14 +3153,11 @@ export type ForceReason =
  */
 export const OUTSIDE_SCHEDULE_CONFIRM = 'Outside your schedule — book anyway?'
 
-/** Legend for the dotted-underline days an operator can force-book (staff mode only). */
-export const OVERRIDE_DAY_LEGEND = 'Not regularly bookable — you can still book (override)'
-
-const FORCE_REASON_CLAUSE: Record<ForceReason, string> = {
-  capacity: 'past capacity',
-  lead_time: 'inside the lead-time window',
-  accommodation_lead_time: "with the hotel stay past the hotel's own lead time",
-  off_schedule: 'outside the schedule',
+const FORCE_REASON_CLAUSE_KEY: Record<ForceReason, keyof Bundle> = {
+  capacity: 'forceReasonCapacity',
+  lead_time: 'forceReasonLeadTime',
+  accommodation_lead_time: 'forceReasonAccommodationLeadTime',
+  off_schedule: 'forceReasonOffSchedule',
 }
 
 const FORCE_REASON_CONSEQUENCE: Record<ForceReason, string> = {
@@ -3136,10 +3167,11 @@ const FORCE_REASON_CONSEQUENCE: Record<ForceReason, string> = {
   off_schedule: 'nothing is scheduled on that day',
 }
 
-function joinWithAnd(parts: string[]): string {
+function joinWithAnd(parts: string[], locale?: string): string {
   if (parts.length <= 1) return parts[0] ?? ''
-  if (parts.length === 2) return `${parts[0]} and ${parts[1]}`
-  return `${parts.slice(0, -1).join(', ')}, and ${parts[parts.length - 1]}`
+  const t = pickBundle(locale)
+  if (parts.length === 2) return `${parts[0]}${t.listAndPair}${parts[1]}`
+  return `${parts.slice(0, -1).join(', ')}${t.listAndLast}${parts[parts.length - 1]}`
 }
 
 /**
@@ -3150,9 +3182,16 @@ function joinWithAnd(parts: string[]): string {
  * by MultiDayPicker's own inline forced-days badge, so the two surfaces
  * never drift into contradicting each other about why a day was forced.
  */
-export function describeForceReasons(reasons: ForceReason[]): string {
+export function describeForceReasons(reasons: ForceReason[], locale?: string): string {
   const effective = reasons.length > 0 ? reasons : (['capacity'] as ForceReason[])
-  return joinWithAnd(effective.map((r) => FORCE_REASON_CLAUSE[r]))
+  return joinWithAnd(effective.map((r) => tr(FORCE_REASON_CLAUSE_KEY[r], locale)), locale)
+}
+
+/** MultiDayPicker's staff-only "N forced day(s) (reasons)" badge line. */
+export function forcedDaysBadge(count: number, reasons: ForceReason[], locale?: string): string {
+  return tr(count === 1 ? 'forcedDaysBadgeOne' : 'forcedDaysBadgeMany', locale)
+    .replace('{n}', String(count))
+    .replace('{reasons}', describeForceReasons(reasons, locale))
 }
 
 /**

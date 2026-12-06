@@ -31,7 +31,6 @@ import {
 import {
   availabilityGate,
   availableDaysForLabel,
-  OVERRIDE_DAY_LEGEND,
   seatsCountLabel,
   seatsLeftLabel,
   slotSeatsShortLabel,
@@ -507,7 +506,7 @@ export function AvailabilityPicker({
           {overrideDates.length > 0 ? (
             <p className="text-xs text-muted-foreground" data-testid="override-day-legend">
               <span className="underline decoration-dotted underline-offset-4">11</span>{' '}
-              {OVERRIDE_DAY_LEGEND}
+              {tr('overrideDayLegend', locale)}
             </p>
           ) : null}
           {nothingBefore ? (

@@ -1315,8 +1315,18 @@ export function Confirmation({
           // behalf, so "you will receive an email" / "operator confirms" copy is
           // dropped. The reference + state are what the operator needs.
           <p className="text-sm">
-            Booking created on behalf of the customer. It is currently{' '}
-            <span className="font-medium">{response.semantic_state}</span>.
+            {tr('staffBookingCreatedTemplate', locale)
+              .split('{state}')
+              .flatMap((part, i) =>
+                i === 0
+                  ? [part]
+                  : [
+                      <span key="state" className="font-medium">
+                        {response.semantic_state}
+                      </span>,
+                      part,
+                    ],
+              )}
             {response.customer_details_pending ? (
               // landr-kcxx5.10: the customer owes custom-form answers and has
               // been sent the link (customer_completes_forms).
