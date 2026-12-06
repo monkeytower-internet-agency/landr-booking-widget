@@ -34,6 +34,11 @@ export const keyboardCodes: NonNullable<KeyboardSensorOptions['keyboardCodes']> 
 /** Fill `{placeholders}` in a translated template. */
 export function dndText(key: keyof Bundle, vars: Record<string, string | number> = {}): string {
   let out: string = tr(key, browserLocale())
-  for (const [k, v] of Object.entries(vars)) out = out.replace(`{${k}}`, String(v))
+  // Single pass: String.replace treats $&, $' etc. in a replacement string as
+  // special patterns, and a value containing a later `{placeholder}` would be
+  // substituted again by the next iteration. A callback replacer does neither.
+  out = out.replace(/\{(\w+)\}/g, (match, k: string) =>
+    Object.hasOwn(vars, k) ? String(vars[k]) : match,
+  )
   return out
 }
