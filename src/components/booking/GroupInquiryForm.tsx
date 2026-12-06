@@ -114,7 +114,12 @@ export function GroupInquiryForm({
     e.preventDefault()
     // Mark the gating fields touched so any gaps show validation errors.
     setTouched(new Set(['name', 'email']))
-    if (!isValid) return
+    if (!isValid) {
+      // Send stays tappable: say what is missing and focus the first blank one.
+      const firstId = !name.trim() ? 'inquiry-name' : 'inquiry-email'
+      document.getElementById(firstId)?.focus()
+      return
+    }
 
     setSubmitState('loading')
     const trimmedPartySize = partySize.trim()
@@ -184,6 +189,7 @@ export function GroupInquiryForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
             onBlur={() => markTouched('name')}
+            aria-required="true"
             aria-invalid={nameErr ? true : undefined}
             aria-describedby={nameErr ? 'inquiry-name-error' : undefined}
           />
@@ -207,6 +213,7 @@ export function GroupInquiryForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             onBlur={() => markTouched('email')}
+            aria-required="true"
             aria-invalid={emailErr ? true : undefined}
             aria-describedby={emailErr ? 'inquiry-email-error' : undefined}
           />
@@ -315,7 +322,7 @@ export function GroupInquiryForm({
           <Button
             type="submit"
             size="sm"
-            disabled={!isValid || submitState === 'loading'}
+            disabled={submitState === 'loading'}
             data-testid="group-inquiry-submit"
           >
             {submitState === 'loading' ? tr('sendingEllipsis', locale) : tr('sendEnquiry', locale)}

@@ -85,6 +85,7 @@ export function InlineGuestAges({ labels, value, onChange, locale, ageBands, exa
               <span className="min-w-24">{label}</span>
               {i === 0 ? null : (
                 <GuestAgeSelect
+                  guestLabel={label}
                   testId={`inline-age-band-${i}`}
                   adults={[{ key: 'adult', label: tr('adultOption', locale) }]}
                   locale={locale}
@@ -117,6 +118,7 @@ export function InlineGuestAges({ labels, value, onChange, locale, ageBands, exa
           <li key={i} className="flex flex-wrap items-center gap-2 text-sm">
             <span className="min-w-24">{label}</span>
             <GuestAgeSelect
+              guestLabel={label}
               testId={`inline-age-band-${i}`}
               adults={adultOptions}
               adultOnly={i === 0}

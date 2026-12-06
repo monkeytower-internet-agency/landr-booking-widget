@@ -403,6 +403,7 @@ export type Bundle = {
   childYearOption: string
   childYearsOption: string
   ageBandAria: string
+  ageBandForAria: string
   childAgeAria: string
   occupancyIncludedOne: string
   occupancyIncludedMany: string
@@ -1579,6 +1580,7 @@ const en: Bundle = {
   childYearOption: 'Child, 1 year old',
   childYearsOption: 'Child, {n} years old',
   ageBandAria: 'Age band',
+  ageBandForAria: 'Age band for {name}',
   childAgeAria: 'Child age',
   occupancyIncludedOne: 'incl. 1 adult',
   occupancyIncludedMany: 'incl. {count} adults',

@@ -211,6 +211,7 @@ export function CustomerDetailsForm({
         companions={roster.companions}
         initialAnswers={confirmed[step.form.key]?.raw ?? initialAnswersFor(details, step.form.key)}
         hideCustomerComment
+        submitting={saving}
         {...(at > 0
           ? {
               onBack: () => {

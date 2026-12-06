@@ -337,6 +337,7 @@ export const tr: Bundle = {
   childYearOption: 'Çocuk, 1 yaşında',
   childYearsOption: 'Çocuk, {n} yaşında',
   ageBandAria: 'Yaş grubu',
+  ageBandForAria: '{name} için yaş grubu',
   childAgeAria: 'Çocuğun yaşı',
   occupancyIncludedOne: '1 yetişkin dahil',
   occupancyIncludedMany: '{count} yetişkin dahil',
