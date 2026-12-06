@@ -110,7 +110,7 @@ const ALLOWED_LITERALS: Record<string, string[]> = {
   // landr-aoak.2 [S3]: staff force-book summary — only rendered when the
   // staff selection includes a force-booked day (past a gate a normal
   // customer's picker never lets them cross); forceBookReasonMessage()
-  // itself stays English by decision (see its doc in src/lib/strings.ts).
+  // is localized through the strings bundle (all UI languages).
   // Nothing here is a literal any more (the banner's text is entirely
   // function-generated), kept as documentation of why this section is
   // exempt rather than an active entry.
