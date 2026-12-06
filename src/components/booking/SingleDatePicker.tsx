@@ -372,6 +372,15 @@ export function SingleDatePicker({
             until a date is picked, then ContinueAction (active by default)
             takes over. */}
         <NextAction active={selected === null} cue={tr('singleDatePickerCue', locale)}>
+          {slots === null && !error ? (
+            <p
+              role="status"
+              className="text-muted-foreground animate-pulse text-center text-sm"
+              data-testid="availability-loading"
+            >
+              {tr('loadingAvailabilityEllipsis', locale)}
+            </p>
+          ) : null}
           <CalendarDayHintContext.Provider value={dayHint}>
           <CalendarPartyContext.Provider value={need}>
             <Calendar

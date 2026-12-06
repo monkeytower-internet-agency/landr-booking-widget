@@ -305,6 +305,24 @@ function CalendarDayButton({
     )
   }
 
+  // Touch has no hover: show the seat count in the cell itself (the full
+  // phrase stays in the aria-label and tooltip).
+  const seatCount = short && hint ? /\d+/.exec(hint)?.[0] : undefined
+  if (seatCount) {
+    content = (
+      <>
+        {content}
+        <span
+          aria-hidden="true"
+          data-testid="day-seat-count"
+          className="absolute bottom-0.5 right-1 text-[0.6em] leading-none font-semibold text-amber-700 dark:text-amber-400"
+        >
+          {seatCount}
+        </span>
+      </>
+    )
+  }
+
   if (altOnly || linkedFree) {
     const base =
       typeof ariaLabelProp === "string"

@@ -1308,7 +1308,7 @@ describe('PriceSidebar mobile drawer (landr-v94dz)', () => {
       expect(bar.nextElementSibling).toHaveClass('h-20', 'embedded:hidden')
       fireEvent.click(toggle)
       expect(screen.getByTestId('price-sidebar-mobile-panel')).toHaveClass(
-        'max-h-[60vh]',
+        'max-h-[60dvh]',
         'embedded:max-h-[480px]',
       )
       expect(document.body.style.overflow).toBe('')

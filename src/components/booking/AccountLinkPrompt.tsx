@@ -38,16 +38,12 @@ export function AccountLinkPrompt({ operatorToken, email }: Props) {
   const [inboxBefore, inboxAfter] = splitOnPlaceholder(tr('checkYourInboxTemplate', locale), 'email')
   const [state, setState] = useState<PromptState>({ kind: 'idle' })
   const dialogRef = useRef<HTMLDivElement>(null)
-  const acceptButtonRef = useRef<HTMLButtonElement>(null)
   const titleId = useId()
   const descriptionId = useId()
 
-  // Focus the primary action on mount so keyboard users land on "Yes".
-  useEffect(() => {
-    if (state.kind === 'idle') {
-      acceptButtonRef.current?.focus()
-    }
-  }, [state.kind])
+  // No autofocus on mount: this prompt appears under "Booking confirmed" and
+  // pulling focus here would skip past the confirmation for keyboard and
+  // screen-reader users. It stays reachable in normal tab order.
 
   // Esc dismisses the prompt without sending a magic link.
   useEffect(() => {
@@ -95,14 +91,14 @@ export function AccountLinkPrompt({ operatorToken, email }: Props) {
         <CardHeader>
           <CardTitle id={titleId}>{tr('trackBookingTitle', locale)}</CardTitle>
           <CardDescription id={descriptionId}>
-            {bodyBefore}<span className="font-mono">{email}</span>{bodyAfter}
+            {bodyBefore}<span className="font-mono break-all">{email}</span>{bodyAfter}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           {state.kind === 'sent' ? (
             <p className="text-sm">
               {inboxBefore}
-              <span className="font-mono">{email}</span>
+              <span className="font-mono break-all">{email}</span>
               {inboxAfter}
             </p>
           ) : (
@@ -120,7 +116,6 @@ export function AccountLinkPrompt({ operatorToken, email }: Props) {
                   {tr('noThanksContinueAsGuest', locale)}
                 </Button>
                 <Button
-                  ref={acceptButtonRef}
                   type="button"
                   onClick={onAccept}
                   disabled={state.kind === 'sending'}

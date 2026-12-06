@@ -229,6 +229,15 @@ export function StayRangePicker({
           </p>
         ) : null}
         <NextAction active={!complete} cue={tr('stayPickerCue', locale)}>
+          {slots === null && !error ? (
+            <p
+              role="status"
+              className="text-muted-foreground animate-pulse text-center text-sm"
+              data-testid="availability-loading"
+            >
+              {tr('loadingAvailabilityEllipsis', locale)}
+            </p>
+          ) : null}
           <Calendar
             today={startOfToday(operatorTimezone)}
             mode="range"

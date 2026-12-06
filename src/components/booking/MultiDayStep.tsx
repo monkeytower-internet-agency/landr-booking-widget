@@ -449,6 +449,15 @@ export function MultiDayStep({
             until at least one day is picked, then ContinueAction (active by
             default) takes over. */}
         <NextAction active={selectedDays.length === 0} cue={tr('multiDayPickerCue', locale)}>
+          {slots === null && !error ? (
+            <p
+              role="status"
+              className="text-muted-foreground animate-pulse text-center text-sm"
+              data-testid="availability-loading"
+            >
+              {tr('loadingAvailabilityEllipsis', locale)}
+            </p>
+          ) : null}
           <MultiDayPicker
             // initialDroppedCount is read once on mount; a late drop (availability
             // arrived after "Change dates") remounts so the notice shows.
