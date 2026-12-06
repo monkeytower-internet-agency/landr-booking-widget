@@ -5,9 +5,8 @@
  * Ready → solid accent button inside an ACTIVE NextAction ("Next: continue"),
  * because once the step is satisfied, Continue IS the next action. Not ready
  * → muted (secondary) disabled button with a one-line reason beside it. The
- * reason is a role="status" live region and the disabled button points at it
- * via aria-describedby, so focusing Continue reads out why it cannot be
- * pressed. Pass `active={false}` when another NextAction on the screen still
+ * reason is a role="status" live region and the button always points at it
+ * via aria-describedby, so focusing Continue reads out the gate reason. Pass `active={false}` when another NextAction on the screen still
  * owns the ring (never two at once).
  *
  *   <ContinueAction
@@ -36,6 +35,12 @@ export interface ContinueActionProps {
   onContinue: () => void
   /** Defaults to `ready`. */
   active?: boolean
+  /**
+   * Keep the button muted (secondary) although it is tappable. For steps whose
+   * Continue is always pressable (a tap on an incomplete form reveals what is
+   * missing): pass `soft={!complete}` so it only looks primary once complete.
+   */
+  soft?: boolean
   label?: ReactNode
   /** Replaces the box's "Next: continue" label (see NextAction's `label`). */
   cueLabel?: string
@@ -55,6 +60,7 @@ export function ContinueAction({
   reasonClassName,
   onContinue,
   active = ready,
+  soft = false,
   label = tr('continueLabel', browserLocale()),
   cueLabel,
   above,
@@ -81,10 +87,10 @@ export function ContinueAction({
         </p>
         <Button
           type="button"
-          variant={ready ? 'default' : 'secondary'}
+          variant={ready && !soft ? 'default' : 'secondary'}
           onClick={onContinue}
           disabled={!ready}
-          aria-describedby={ready ? undefined : reasonId}
+          aria-describedby={reasonId}
           data-testid={testId}
         >
           {label}

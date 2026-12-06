@@ -127,6 +127,7 @@ export function AddressStep({
         <ContinueAction
           ready
           active={complete}
+          soft={!complete}
           reason={
             complete
               ? tr('readyToContinue', locale)

@@ -493,7 +493,7 @@ function FieldRenderer({
                     data-testid={`${idPrefix}-checkbox-${field.key}-${opt.value}`}
                     aria-required={field.required ? true : undefined}
                     aria-invalid={error ? true : undefined}
-                        className="mt-0.5"
+                    className="mt-0.5"
                   />
                   <Label
                     htmlFor={`${idPrefix}-${field.key}-${opt.value}`}
@@ -810,10 +810,11 @@ export function CustomFormStep({
 
   // Continue is always tappable (the DetailsStep pattern): a tap on an
   // incomplete form reveals each wrong question's message and focuses the
-  // first one. This flag only drives the gate line and the next-action cue —
-  // every VISIBLE field passing validation: required-when-visible (e.g. all declaration checkboxes ticked,
-  // ≥1 language picked) plus type/option/format rules. Optional fields left
-  // blank produce no error, so they don't block. Derived (no setState) so it
+  // first one. This flag only drives the gate line, the Continue styling and
+  // the next-action cue. It is true when every VISIBLE field passes
+  // validation: required-when-visible (e.g. all declaration checkboxes ticked,
+  // at least one language picked) plus type/option/format rules. Optional
+  // fields left blank produce no error, so they don't block. Derived (no setState) so it
   // updates live as the customer fills the form. landr-9d82r.4: includes every
   // person's fields, so a newly added person with a required answer missing
   // blocks Next.
@@ -850,7 +851,6 @@ export function CustomFormStep({
   // per-field errors on each change. A full re-pass runs via handleSubmit only
   // (no useEffect with setState, which would cause cascading renders).
 
-  // landr-9d82r.4: only people with at least one visible field get a section.
   useEffect(() => {
     if (focusRequest === 0) return
     const target = contentRef.current?.querySelector<HTMLElement>('[data-cf-invalid="true"]')
@@ -864,6 +864,7 @@ export function CustomFormStep({
     }
   }, [focusRequest])
 
+  // landr-9d82r.4: only people with at least one visible field get a section.
   const personSections = people
     .map((person) => {
       const evalAnswers = personEvalAnswers(person)
@@ -1037,6 +1038,7 @@ export function CustomFormStep({
           <ContinueAction
             ready={!loading && !fetchError && !submitting}
             active={!loading && !fetchError && !submitting && isFormComplete}
+            soft={!isFormComplete}
             reasonClassName={
               Object.keys(fieldErrors).length > 0 || Object.keys(personErrors).length > 0
                 ? 'text-destructive'
