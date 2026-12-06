@@ -229,6 +229,25 @@ export type Bundle = {
   guestBadgeLabel: string
   unassignedCountTemplate: string
   dropNamesHere: string
+  dndInstructions: string
+  dndInstructionsRanked: string
+  dndPickedUp: string
+  dndPickedUpBreakfast: string
+  dndOver: string
+  dndOverBreakfast: string
+  dndDropped: string
+  dndDroppedBreakfast: string
+  dndAssigned: string
+  dndMovedBreakfast: string
+  dndCancelled: string
+  dndMovedToPosition: string
+  dndNoTarget: string
+  dndUnassignedTray: string
+  dndDropTarget: string
+  dndAddLanguage: string
+  dndSomeone: string
+  moveLanguageUpTemplate: string
+  moveLanguageDownTemplate: string
   assignWithDropdownsInstead: string
   languageDropdownPlaceholder: string
   assignToLanguageAriaTemplate: string
@@ -1393,6 +1412,25 @@ const en: Bundle = {
   guestBadgeLabel: 'guest',
   unassignedCountTemplate: 'Unassigned ({n})',
   dropNamesHere: 'Drop names here',
+  dndInstructions: 'Press Space to pick up a name. Use the arrow keys to move it, Space to drop it and Escape to cancel. Press Enter to select a name, then choose where it goes.',
+  dndInstructionsRanked: 'Press Space to pick up a language. Use the up and down arrow keys to move it, Space to drop it and Escape to cancel. Or use the Move up and Move down buttons.',
+  dndPickedUp: 'Picked up {name}.',
+  dndPickedUpBreakfast: 'Picked up {name}\'s breakfast.',
+  dndOver: '{name} is over {target}.',
+  dndOverBreakfast: '{name}\'s breakfast is over {target}.',
+  dndDropped: '{name} was dropped.',
+  dndDroppedBreakfast: '{name}\'s breakfast was dropped.',
+  dndAssigned: 'Assigned {name} to {target}.',
+  dndMovedBreakfast: 'Moved {name}\'s breakfast to {target}.',
+  dndCancelled: 'Cancelled. {name} returned to its place.',
+  dndMovedToPosition: 'Moved {name} to position {n}.',
+  dndNoTarget: 'no drop target',
+  dndUnassignedTray: 'the unassigned tray',
+  dndDropTarget: 'a drop target',
+  dndAddLanguage: 'Add {language}',
+  dndSomeone: 'someone',
+  moveLanguageUpTemplate: 'Move {language} up',
+  moveLanguageDownTemplate: 'Move {language} down',
   assignWithDropdownsInstead: 'Assign with dropdowns instead',
   languageDropdownPlaceholder: '→ language…',
   assignToLanguageAriaTemplate: 'Assign {name} to a language',
@@ -3425,6 +3463,14 @@ export function removeLanguageAriaLabel(languageDisplayName: string, locale?: st
 /** RankedLanguagePicker's drag-handle aria-label: "Reorder {language}". */
 export function reorderLanguageAriaLabel(languageDisplayName: string, locale?: string): string {
   return tr('reorderLanguageTemplate', locale).replace('{language}', languageDisplayName)
+}
+
+/** RankedLanguagePicker move-up / move-down button aria-labels. */
+export function moveLanguageUpAriaLabel(languageDisplayName: string, locale?: string): string {
+  return tr('moveLanguageUpTemplate', locale).replace('{language}', languageDisplayName)
+}
+export function moveLanguageDownAriaLabel(languageDisplayName: string, locale?: string): string {
+  return tr('moveLanguageDownTemplate', locale).replace('{language}', languageDisplayName)
 }
 
 /** DetailsStep's per-row remove-participant button aria-label: "Remove participant {n}". */

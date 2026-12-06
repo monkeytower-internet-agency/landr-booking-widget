@@ -25,6 +25,7 @@ import {
   closestCenter,
   useSensor,
   useSensors,
+  type Announcements,
   type DragEndEvent,
 } from '@dnd-kit/core'
 import {
@@ -39,7 +40,13 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { useVariant } from '@/lib/variant'
 import { browserLocale } from '@/lib/locale'
-import { reorderLanguageAriaLabel, tr } from '@/lib/strings'
+import {
+  moveLanguageDownAriaLabel,
+  moveLanguageUpAriaLabel,
+  reorderLanguageAriaLabel,
+  tr,
+} from '@/lib/strings'
+import { dndText } from './dndA11y'
 import { cn } from '@/lib/utils'
 import { pickLocalized } from '@/lib/locale'
 import type { FlowFieldDef } from '@/api/flowTypes'
@@ -74,6 +81,9 @@ function LanguageRow({
   optionCardRadius,
   optionSelected,
   onToggle,
+  onMove,
+  isFirst,
+  isLast,
 }: {
   field: FlowFieldDef
   code: string
@@ -82,6 +92,10 @@ function LanguageRow({
   optionCardRadius: string
   optionSelected: string
   onToggle: (code: string) => void
+  /** Move this row one place up (-1) or down (+1) — the non-drag alternative. */
+  onMove: (code: string, delta: -1 | 1) => void
+  isFirst: boolean
+  isLast: boolean
 }) {
   const {
     attributes,
@@ -126,7 +140,7 @@ function LanguageRow({
         {...listeners}
         data-testid={`cf-lang-handle-${code}`}
         aria-label={reorderLanguageAriaLabel(label, browserLocale())}
-        className="cursor-grab touch-none select-none text-muted-foreground hover:text-foreground"
+        className="flex min-h-[1.5rem] min-w-[1.5rem] cursor-grab touch-none select-none items-center justify-center text-muted-foreground hover:text-foreground"
       >
         <span aria-hidden>≡</span>
       </button>
@@ -142,6 +156,40 @@ function LanguageRow({
       >
         {label}
       </Label>
+      {/* Single-pointer alternative to dragging (WCAG 2.5.7). aria-disabled,
+          not disabled, so keyboard focus is not lost when a row hits an end. */}
+      <span className="ml-auto flex items-center gap-1">
+        <button
+          type="button"
+          data-testid={`cf-lang-up-${code}`}
+          aria-label={moveLanguageUpAriaLabel(label, browserLocale())}
+          aria-disabled={isFirst}
+          onClick={() => {
+            if (!isFirst) onMove(code, -1)
+          }}
+          className={cn(
+            'flex min-h-[1.5rem] min-w-[1.5rem] items-center justify-center rounded-md border border-border text-xs text-muted-foreground hover:bg-muted',
+            isFirst ? 'opacity-40' : '',
+          )}
+        >
+          <span aria-hidden>▲</span>
+        </button>
+        <button
+          type="button"
+          data-testid={`cf-lang-down-${code}`}
+          aria-label={moveLanguageDownAriaLabel(label, browserLocale())}
+          aria-disabled={isLast}
+          onClick={() => {
+            if (!isLast) onMove(code, 1)
+          }}
+          className={cn(
+            'flex min-h-[1.5rem] min-w-[1.5rem] items-center justify-center rounded-md border border-border text-xs text-muted-foreground hover:bg-muted',
+            isLast ? 'opacity-40' : '',
+          )}
+        >
+          <span aria-hidden>▼</span>
+        </button>
+      </span>
     </div>
   )
 }
@@ -214,6 +262,37 @@ export function RankedLanguagePicker({
     })
   }
 
+  function moveRow(code: string, delta: -1 | 1) {
+    const oldIndex = order.indexOf(code)
+    const newIndex = oldIndex + delta
+    if (oldIndex < 0 || newIndex < 0 || newIndex >= order.length) return
+    const next = arrayMove(order, oldIndex, newIndex)
+    setOrder(next)
+    emit(next, selected)
+  }
+
+  const labelOf = (id: string | number | undefined): string =>
+    labelByCode.get(String(id)) ?? String(id ?? '')
+  // Without these dnd-kit announces the raw option code ("draggable item de").
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => dndText('dndPickedUp', { name: labelOf(active.id) }),
+    onDragOver: ({ active, over }) =>
+      over
+        ? dndText('dndMovedToPosition', {
+            name: labelOf(active.id),
+            n: order.indexOf(String(over.id)) + 1,
+          })
+        : undefined,
+    onDragEnd: ({ active, over }) =>
+      over
+        ? dndText('dndMovedToPosition', {
+            name: labelOf(active.id),
+            n: order.indexOf(String(over.id)) + 1,
+          })
+        : dndText('dndDropped', { name: labelOf(active.id) }),
+    onDragCancel: ({ active }) => dndText('dndCancelled', { name: labelOf(active.id) }),
+  }
+
   return (
     <div className="flex flex-col gap-2" data-testid={`cf-field-${field.key}`}>
       <p className="text-xs text-muted-foreground">
@@ -222,11 +301,15 @@ export function RankedLanguagePicker({
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
+        accessibility={{
+          announcements,
+          screenReaderInstructions: { draggable: dndText('dndInstructionsRanked') },
+        }}
         onDragEnd={handleDragEnd}
       >
         <SortableContext items={order} strategy={verticalListSortingStrategy}>
           <div className="flex flex-col gap-2">
-            {order.map((code) => (
+            {order.map((code, i) => (
               <LanguageRow
                 key={code}
                 field={field}
@@ -236,6 +319,9 @@ export function RankedLanguagePicker({
                 optionCardRadius={tokens.optionCardRadius}
                 optionSelected={tokens.optionSelected}
                 onToggle={toggle}
+                onMove={moveRow}
+                isFirst={i === 0}
+                isLast={i === order.length - 1}
               />
             ))}
           </div>
