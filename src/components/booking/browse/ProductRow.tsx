@@ -2,7 +2,7 @@
  * landr-d8rg.6: list-view catalogue row for a single BOOKABLE product. Same
  * data as the grid card, denser: a small 16:10 thumb on the left, the text
  * block in the middle, the price on the right. The WHOLE row is the click
- * target (keyboard-activatable) and routes to the product detail page.
+ * target (stretched-link pattern: the title button inside the h2 covers the card, so the heading stays in the accessibility tree) and routes to the product detail page.
  *
  * Sold-out products are NOT rendered here — ProductList delegates those to
  * FullyBookedNotice (preserving the landr-7jgo "Fully booked" contract).
@@ -67,22 +67,13 @@ export function ProductRow({ product, locale, showDateModel, party, onSelect }: 
 
   return (
     <div
-      role="button"
-      tabIndex={0}
-      aria-disabled={false}
       data-testid={`product-row-${product.slug}`}
       onClick={activate}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          activate()
-        }
-      }}
       className={cn(
-        'group flex cursor-pointer items-center gap-4 border border-border bg-card p-3 text-left transition-all',
+        'group relative flex cursor-pointer items-center gap-4 border border-border bg-card p-3 text-left transition-all',
         // landr-d8rg.8: shared focus-ring token (was an ad-hoc ring-[2px]/50).
         'hover:shadow-md',
-        tokens.focusRing,
+        'outline-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background',
         tokens.cardRadius,
         tokens.cardShadow,
         tooSmall && 'opacity-60',
@@ -109,8 +100,10 @@ export function ProductRow({ product, locale, showDateModel, party, onSelect }: 
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-center gap-2">
-          <h2 className={cn('truncate leading-snug', tokens.typeAccent)}>
-            {name}
+          <h2 className={cn('min-w-0 truncate leading-snug', tokens.typeAccent)}>
+            <button type="button" className="max-w-full truncate text-left focus-visible:outline-none after:absolute after:inset-0 after:content-['']">
+              {name}
+            </button>
           </h2>
           {isDraft ? (
             <span
