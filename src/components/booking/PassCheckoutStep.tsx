@@ -35,6 +35,7 @@ import { formatDayLabel } from './dateLabel'
 import { formatMoney } from './priceSidebarHelpers'
 import { StepBackButton } from './StepBackButton'
 import { augmentStaffSubmit, isStaffSubmitBody } from './staffSubmitAdapter'
+import { normalizePhone } from './detailsTypes'
 import { VerificationFields } from './VerificationFields'
 import {
   dailyCapMessage,
@@ -266,7 +267,7 @@ export function PassCheckoutStep({
         last_name: name.last,
         email: i === 0 ? email.trim() : null,
         // Passes have no per-guest contact step: the booker's phone covers the party.
-        phone: phone.trim(),
+        phone: normalizePhone(phone),
         service_role_code: role,
       }
     })
@@ -275,7 +276,7 @@ export function PassCheckoutStep({
       customer_first_name: bookerName.first,
       customer_last_name: bookerName.last,
       customer_email: email.trim(),
-      customer_phone: phone.trim(),
+      customer_phone: normalizePhone(phone),
       customer_billing: {
         address_line1: street.trim(),
         postal_code: postal.trim(),

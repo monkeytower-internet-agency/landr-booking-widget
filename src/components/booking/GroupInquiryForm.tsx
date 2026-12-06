@@ -25,6 +25,7 @@ import { submitGroupInquiry } from '@/api/client'
 import { browserLocale } from '@/lib/locale'
 import { tr } from '@/lib/strings'
 import { NextAction } from './NextAction'
+import { phoneForSubmit } from './detailsTypes'
 
 export interface GroupInquiryFormProps {
   /** Opaque widget token — used as the {operator} path segment. */
@@ -150,7 +151,7 @@ export function GroupInquiryForm({
       await submitGroupInquiry(operatorToken, {
         name: name.trim(),
         email: email.trim(),
-        phone: phone.trim() || null,
+        phone: phoneForSubmit(phone),
         party_size: partySizeValue,
         message: message.trim() || null,
         product_slug: productSlug,

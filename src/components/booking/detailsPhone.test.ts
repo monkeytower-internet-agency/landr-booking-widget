@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isValidPhoneFormat, normalizePhone } from './detailsTypes'
+import { isValidPhoneFormat, normalizePhone, phoneForSubmit } from './detailsTypes'
 
 describe('phone normalisation', () => {
   it.each([
@@ -21,5 +21,15 @@ describe('phone normalisation', () => {
 
   it('treats an empty value as valid (required-ness is checked elsewhere)', () => {
     expect(isValidPhoneFormat('  ')).toBe(true)
+  })
+})
+
+describe('phoneForSubmit', () => {
+  it.each(['+49 (0)170 1234567', '0049 170 1234567'])('sends %s as E.164', (input) => {
+    expect(phoneForSubmit(input)).toBe('+491701234567')
+  })
+  it('sends blank as null', () => {
+    expect(phoneForSubmit('  ')).toBeNull()
+    expect(phoneForSubmit(null)).toBeNull()
   })
 })

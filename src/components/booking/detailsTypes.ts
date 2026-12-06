@@ -204,6 +204,12 @@ export function normalizePhone(phone: string): string {
   return value
 }
 
+/** Submit-time phone: E.164-normalised, or null when blank. */
+export function phoneForSubmit(phone: string | null | undefined): string | null {
+  const value = normalizePhone(phone ?? '')
+  return value || null
+}
+
 export function isValidPhoneFormat(phone: string): boolean {
   const trimmed = phone.trim()
   if (!trimmed) return true
