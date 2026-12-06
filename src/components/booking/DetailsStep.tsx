@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { AnimationEvent } from 'react'
 import { Copy } from 'lucide-react'
 import { demoCompanion, demoCustomer, isDemoMode } from '@/lib/demo'
@@ -1352,6 +1352,7 @@ export function DetailsStep({
   const [inquiryOpen, setInquiryOpen] = useState(false)
   const [inquiryDirty, setInquiryDirty] = useState(false)
   const [confirmDiscard, setConfirmDiscard] = useState(false)
+  const discardPromptId = useId()
   const closeInquiry = () => {
     setConfirmDiscard(false)
     setInquiryDirty(false)
@@ -1882,6 +1883,10 @@ export function DetailsStep({
                 onOpenChange={(open) => {
                   if (open) {
                     setInquiryOpen(true)
+                  } else if (confirmDiscard) {
+                    // A second Escape / overlay tap / X while the prompt is
+                    // open means "keep editing".
+                    setConfirmDiscard(false)
                   } else if (inquiryDirty) {
                     // Escape / overlay tap / X on a half-filled form: ask first.
                     setConfirmDiscard(true)
@@ -1903,11 +1908,12 @@ export function DetailsStep({
                   {confirmDiscard ? (
                     <div
                       role="alertdialog"
+                      aria-describedby={discardPromptId}
                       aria-label={tr('discardDraftPrompt', locale)}
                       className="flex flex-col gap-2 rounded-md border bg-muted p-3"
                       data-testid="group-inquiry-discard-confirm"
                     >
-                      <p className="text-sm font-medium">
+                      <p id={discardPromptId} className="text-sm font-medium">
                         {tr('discardDraftPrompt', locale)}
                       </p>
                       <div className="flex gap-2">
@@ -1933,6 +1939,7 @@ export function DetailsStep({
                     </div>
                   ) : null}
                   {inquiryOpen ? (
+                    <div inert={confirmDiscard} aria-hidden={confirmDiscard || undefined}>
                     <GroupInquiryForm
                       onDirtyChange={setInquiryDirty}
                       key={inquiryOpen ? 'open' : 'closed'}
@@ -1945,6 +1952,7 @@ export function DetailsStep({
                       contactEmail={trimmedContactEmail}
                       onCancel={closeInquiry}
                     />
+                    </div>
                   ) : null}
                 </DialogContent>
               </Dialog>

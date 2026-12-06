@@ -165,6 +165,69 @@ describe('GroupInquiry — "Request more" opens an overlay modal (landr-amg6)', 
     expect(screen.queryByTestId('group-inquiry-modal')).not.toBeInTheDocument()
   })
 
+  it('makes the form inert, focuses Keep, and a second Escape keeps editing', () => {
+    render(
+      <DetailsStep
+        product={makeProduct()}
+        selection={DAYS_SELECTION}
+        contactEmail="ops@para42.example"
+        operatorToken="test-token"
+        onBack={vi.fn()}
+        onConfirm={vi.fn()}
+      />,
+    )
+    reachParticipantMax()
+    openInquiryModal()
+    fireEvent.change(document.getElementById('inquiry-message') as HTMLTextAreaElement, {
+      target: { value: 'Twelve of us in July' },
+    })
+    const modal = screen.getByTestId('group-inquiry-modal')
+    fireEvent.keyDown(modal, { key: 'Escape' })
+    const prompt = screen.getByTestId('group-inquiry-discard-confirm')
+    const form = screen.getByTestId('group-inquiry-form')
+    expect(form.parentElement).toHaveAttribute('inert')
+    expect(form.parentElement).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByTestId('group-inquiry-keep')).toHaveFocus()
+    const describedBy = prompt.getAttribute('aria-describedby') as string
+    expect(document.getElementById(describedBy)).toHaveTextContent(/discard/i)
+    // Second Escape = Keep.
+    fireEvent.keyDown(modal, { key: 'Escape' })
+    expect(screen.queryByTestId('group-inquiry-discard-confirm')).not.toBeInTheDocument()
+    expect(screen.getByTestId('group-inquiry-modal')).toBeInTheDocument()
+    expect(screen.getByTestId('group-inquiry-form').parentElement).not.toHaveAttribute('inert')
+  })
+
+  it('overlay click and the X button on a dirty form raise the prompt', async () => {
+    render(
+      <DetailsStep
+        product={makeProduct()}
+        selection={DAYS_SELECTION}
+        contactEmail="ops@para42.example"
+        operatorToken="test-token"
+        onBack={vi.fn()}
+        onConfirm={vi.fn()}
+      />,
+    )
+    reachParticipantMax()
+    openInquiryModal()
+    fireEvent.change(document.getElementById('inquiry-message') as HTMLTextAreaElement, {
+      target: { value: 'Twelve of us in July' },
+    })
+    // X (radix close button)
+    fireEvent.click(screen.getByRole('button', { name: /close/i }))
+    expect(screen.getByTestId('group-inquiry-discard-confirm')).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('group-inquiry-keep'))
+    // Overlay click (outside pointer down)
+    const overlay = document.querySelector('[data-slot="dialog-overlay"], [data-state="open"].fixed.inset-0') as HTMLElement
+    // Radix registers its outside-pointer listener on the next tick.
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    fireEvent.pointerDown(overlay)
+    fireEvent.click(overlay)
+    await waitFor(() =>
+      expect(screen.getByTestId('group-inquiry-discard-confirm')).toBeInTheDocument(),
+    )
+  })
+
   it('Escape on an untouched form closes the modal without asking', () => {
     render(
       <DetailsStep
@@ -368,6 +431,39 @@ describe('GroupInquiryForm — successful submit (landr-amg6)', () => {
     expect(screen.getByTestId('group-inquiry-success')).toHaveTextContent(
       /thanks.*in touch/i,
     )
+  })
+
+  it('closes with Escape and no discard prompt after a successful submit', async () => {
+    vi.spyOn(client, 'submitGroupInquiry').mockResolvedValue({ ok: true })
+    render(
+      <DetailsStep
+        product={makeProduct()}
+        selection={DAYS_SELECTION}
+        contactEmail="ops@para42.example"
+        operatorToken="test-token"
+        onBack={vi.fn()}
+        onConfirm={vi.fn()}
+      />,
+    )
+    reachParticipantMax()
+    openInquiryModal()
+    fireEvent.change(document.getElementById('inquiry-message') as HTMLTextAreaElement, {
+      target: { value: 'Twelve of us in July' },
+    })
+    fireEvent.change(document.getElementById('inquiry-name') as HTMLInputElement, {
+      target: { value: 'Ada Lovelace' },
+    })
+    fireEvent.change(document.getElementById('inquiry-email') as HTMLInputElement, {
+      target: { value: 'ada@example.com' },
+    })
+    fireEvent.click(screen.getByTestId('group-inquiry-submit'))
+    await waitFor(() => {
+      expect(screen.getByTestId('group-inquiry-success')).toBeInTheDocument()
+    })
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    fireEvent.keyDown(screen.getByTestId('group-inquiry-modal'), { key: 'Escape' })
+    expect(screen.queryByTestId('group-inquiry-discard-confirm')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('group-inquiry-modal')).not.toBeInTheDocument()
   })
 
   it('calls submitGroupInquiry with the correct body (phone + optionals)', async () => {
