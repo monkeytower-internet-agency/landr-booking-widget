@@ -504,7 +504,7 @@ export function ApprovalReplyPage({ token, intent }: Props) {
               commentRequired ? t.commentPlaceholderChanges : t.commentPlaceholderDefault
             }
             rows={3}
-            className="w-full min-w-0 rounded-md border border-input bg-surface-page px-3 py-2 text-base shadow-well outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+            className="w-full min-w-0 rounded-md border border-input bg-surface-page px-3 py-2 text-base shadow-well outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
           />
           {commentRequired && (
             <p className="text-xs text-muted-foreground">{t.commentRequiredHint}</p>

@@ -42,7 +42,7 @@ import type { OperatorSettings, WidgetTheme } from '@/api/types'
  * --primary (widgetThemeStyle returns {} for them, so the stylesheet default
  * stands). Exported so the parity test can pin index.css to it.
  */
-export const DEFAULT_ACCENT = '#2563eb'
+export const DEFAULT_ACCENT = '#1d4ed8'
 
 type CSSVarStyle = CSSProperties & Record<`--${string}`, string>
 

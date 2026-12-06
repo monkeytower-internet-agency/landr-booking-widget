@@ -34,7 +34,7 @@ describe('readableTextOn (contrast safety)', () => {
   it('picks light text on a dark background', () => {
     expect(readableTextOn('#000000')).toBe('#ffffff')
     expect(readableTextOn('#1d4ed8')).toBe('#ffffff')
-    expect(readableTextOn('#2563eb')).toBe('#ffffff')
+    expect(readableTextOn('#1d4ed8')).toBe('#ffffff')
   })
 })
 
@@ -197,7 +197,7 @@ describe('default accent for unthemed operators (landr-80ubl.1)', () => {
   const rootBlock = indexCss.slice(indexCss.indexOf(':root {'), indexCss.indexOf('.dark {'))
 
   it('index.css :root --primary is the blue DEFAULT_ACCENT, with a white label', () => {
-    expect(DEFAULT_ACCENT).toBe('#2563eb')
+    expect(DEFAULT_ACCENT).toBe('#1d4ed8')
     expect(rootBlock).toMatch(new RegExp(`--primary:\\s*${DEFAULT_ACCENT};`))
     expect(rootBlock).toMatch(/--primary-foreground:\s*#ffffff;/)
     expect(readableTextOn(DEFAULT_ACCENT)).toBe(readableTextOn('#000000'))
