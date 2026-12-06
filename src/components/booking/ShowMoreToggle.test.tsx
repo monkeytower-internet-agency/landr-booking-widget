@@ -2,10 +2,12 @@
  * "Show more" for clamped descriptions on product rows and category tiles/rows.
  * jsdom has no layout, so overflow is simulated via scrollHeight/clientHeight.
  */
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { Product, ProductGroup } from '@/api/types'
+import { VariantProvider } from '@/lib/variant.tsx'
+import { ProductCard } from './browse/ProductCard'
 import { ProductRow } from './browse/ProductRow'
 import { CategoryTile } from './category/CategoryTile'
 import { CategoryTileRow } from './category/CategoryTileRow'
@@ -143,4 +145,115 @@ describe('CategoryTileRow show more', () => {
     render(<CategoryTileRow group={group} locale="en" onPick={vi.fn()} />)
     expect(screen.queryByTestId('show-more-toggle')).not.toBeInTheDocument()
   })
+})
+
+describe('ProductCard show more', () => {
+  it('toggles with aria wiring, a contextual label, 44px class, and does not select the card', () => {
+    mockLayout(true)
+    const onSelect = vi.fn()
+    render(<ProductCard product={product} locale="en" showDateModel={false} onSelect={onSelect} />)
+    const toggle = screen.getByTestId('show-more-toggle')
+    const text = screen.getByText('A very long description.')
+    expect(toggle).toHaveTextContent('Show more')
+    expect(toggle).toHaveAttribute('aria-label', 'Show more, Sunset Tour')
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle).toHaveAttribute('aria-controls', text.id)
+    expect(toggle.className).toContain('min-h-11')
+    expect(text.className).toContain('line-clamp-2')
+
+    fireEvent.click(toggle)
+    expect(toggle).toHaveTextContent('Show less')
+    expect(toggle).toHaveAttribute('aria-label', 'Show less, Sunset Tour')
+    expect(text.className).not.toContain('line-clamp-2')
+    expect(onSelect).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByTestId('product-card-sunset'))
+    expect(onSelect).toHaveBeenCalledWith(product)
+  })
+
+  it('has no toggle when the text fits and translates the label', () => {
+    mockLayout(false)
+    const { unmount } = render(
+      <ProductCard product={product} locale="en" showDateModel={false} onSelect={vi.fn()} />,
+    )
+    expect(screen.queryByTestId('show-more-toggle')).not.toBeInTheDocument()
+    unmount()
+    mockLayout(true)
+    render(<ProductCard product={product} locale="de" showDateModel={false} onSelect={vi.fn()} />)
+    expect(screen.getByTestId('show-more-toggle')).toHaveAttribute(
+      'aria-label',
+      'Mehr anzeigen, Sunset Tour',
+    )
+  })
+})
+
+describe('overflow re-measure', () => {
+  it('hides the toggle and the 44px spacer when the text stops overflowing', () => {
+    let observe: () => void = () => {}
+    class FakeObserver {
+      constructor(cb: () => void) {
+        observe = cb
+      }
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('ResizeObserver', FakeObserver)
+    const scroll = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(120)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(40)
+    const { container } = render(<CategoryTile group={group} locale="en" onPick={vi.fn()} />)
+    expect(screen.getByTestId('show-more-toggle')).toBeInTheDocument()
+    expect(container.querySelector('span[aria-hidden="true"].h-11')).not.toBeNull()
+
+    scroll.mockReturnValue(40)
+    act(() => observe())
+    expect(screen.queryByTestId('show-more-toggle')).not.toBeInTheDocument()
+    expect(container.querySelector('span[aria-hidden="true"].h-11')).toBeNull()
+
+    scroll.mockReturnValue(120)
+    act(() => observe())
+    expect(screen.getByTestId('show-more-toggle')).toBeInTheDocument()
+    vi.unstubAllGlobals()
+  })
+
+  it('keeps Show less while expanded even though the unclamped text no longer overflows', () => {
+    let observe: () => void = () => {}
+    class FakeObserver {
+      constructor(cb: () => void) {
+        observe = cb
+      }
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('ResizeObserver', FakeObserver)
+    const scroll = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(120)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(40)
+    render(<ProductCard product={product} locale="en" showDateModel={false} onSelect={vi.fn()} />)
+    fireEvent.click(screen.getByTestId('show-more-toggle'))
+    scroll.mockReturnValue(40)
+    act(() => observe())
+    expect(screen.getByTestId('show-more-toggle')).toHaveTextContent('Show less')
+    vi.unstubAllGlobals()
+  })
+})
+
+describe('CategoryTile show more across variants', () => {
+  for (const variant of ['aurora', 'summit', 'alpine'] as const) {
+    it(`${variant}: toggle is a sibling of the tile, labelled, and never picks it`, () => {
+      mockLayout(true)
+      const onPick = vi.fn()
+      render(
+        <VariantProvider value={variant}>
+          <CategoryTile group={group} locale="en" onPick={onPick} />
+        </VariantProvider>,
+      )
+      const tile = screen.getByTestId('category-btn-tandem')
+      const toggle = screen.getByTestId('show-more-toggle')
+      expect(tile.contains(toggle)).toBe(false)
+      expect(toggle).toHaveAttribute('aria-label', 'Show more, Tandem Flights')
+      expect(toggle.className).toContain('min-h-11')
+      fireEvent.click(toggle)
+      expect(toggle).toHaveTextContent('Show less')
+      expect(onPick).not.toHaveBeenCalled()
+    })
+  }
 })

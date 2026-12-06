@@ -132,6 +132,7 @@ export function ProductRow({ product, locale, showDateModel, party, onSelect }: 
             locale={locale}
             expanded={expanded}
             controls={textId}
+            label={name}
             onToggle={toggle}
             className="relative z-10 text-muted-foreground"
           />

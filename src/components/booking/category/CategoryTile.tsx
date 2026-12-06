@@ -251,6 +251,7 @@ export function CategoryTile({
           locale={locale}
           expanded={expanded}
           controls={textId}
+          label={name}
           onToggle={toggle}
           className={cn('absolute', toggleClass)}
         />
