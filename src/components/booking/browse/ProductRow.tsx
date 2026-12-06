@@ -14,6 +14,8 @@ import { tr } from '@/lib/strings'
 import { cn } from '@/lib/utils'
 import { useVariant } from '@/lib/variant'
 import { ProductArt } from '@/components/booking/art/ProductArt'
+import { ShowMoreToggle } from '@/components/booking/ShowMoreToggle'
+import { useClampToggle } from '@/components/booking/useClampToggle'
 import {
   hasThumb,
   productKindBadge,
@@ -64,6 +66,7 @@ export function ProductRow({ product, locale, showDateModel, party, onSelect }: 
   const isDraft = product.is_publicly_listed === false
 
   const activate = () => onSelect(product)
+  const { textId, measureRef, expanded, overflows, toggle } = useClampToggle()
 
   return (
     <div
@@ -116,9 +119,22 @@ export function ProductRow({ product, locale, showDateModel, party, onSelect }: 
         </div>
 
         {description ? (
-          <p className="line-clamp-2 text-sm text-muted-foreground">
+          <p
+            id={textId}
+            ref={measureRef}
+            className={cn('text-sm text-muted-foreground', !expanded && 'line-clamp-2')}
+          >
             {description}
           </p>
+        ) : null}
+        {description && overflows ? (
+          <ShowMoreToggle
+            locale={locale}
+            expanded={expanded}
+            controls={textId}
+            onToggle={toggle}
+            className="relative z-10 text-muted-foreground"
+          />
         ) : null}
 
         {meta || kind || languages || maxGuests !== null ? (

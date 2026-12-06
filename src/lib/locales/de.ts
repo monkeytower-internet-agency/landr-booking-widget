@@ -14,6 +14,8 @@ export const de: Bundle = {
   customerCommentAdd: 'Notiz für uns',
   dismissLabel: 'Schließen',
   closeLabel: 'Schließen',
+  showMore: 'Mehr anzeigen',
+  showLess: 'Weniger anzeigen',
   pageTitle: 'Buchen — LANDR',
   resolvingInvite: 'Deine Einladung wird geprüft…',
   checkingBookingRequirements: 'Deine Buchungsanforderungen werden geprüft…',

@@ -17,6 +17,8 @@ export const tr: Bundle = {
   customerCommentAdd: 'Bize bir not',
   dismissLabel: 'Kapat',
   closeLabel: 'Kapat',
+  showMore: 'Daha fazla göster',
+  showLess: 'Daha az göster',
   pageTitle: 'Rezervasyon — LANDR',
   resolvingInvite: 'Davetiyeniz kontrol ediliyor…',
   checkingBookingRequirements: 'Rezervasyon gereksinimleriniz kontrol ediliyor…',
