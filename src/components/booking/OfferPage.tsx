@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from 'react'
+import { allowUnload } from '@/lib/stepHistory'
 
 import {
   acceptOffer,
@@ -510,6 +511,7 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
       // render here. Same navigation pattern the 'cancelled' status button
       // a few lines below uses inline, which the compiler does not flag.
       if (typeof window !== 'undefined') {
+        allowUnload()
         // eslint-disable-next-line react-hooks/immutability -- click-handler navigation, not render; the compiler rule over-flags it
         window.location.href = resp.checkout_url
       }
@@ -566,6 +568,7 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
   const onContinueToStripe = () => {
     if (!depositPreview) return
     if (typeof window !== 'undefined') {
+      allowUnload()
       window.location.href = depositPreview.checkoutUrl
     }
   }
@@ -661,6 +664,7 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
             onClick={() => {
               // Reload to the clean /offer/{token} URL (without ?paid=…).
               if (typeof window !== 'undefined') {
+                allowUnload()
                 window.location.href = _returnBase()
               }
             }}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { allowUnload } from '@/lib/stepHistory'
 import { getAvailability, getLinkedAlternatives } from '@/api/client'
 import type { AvailabilitySlot, LinkedAlternative, Product } from '@/api/types'
 import { Calendar } from '@/components/ui/calendar'
@@ -72,6 +73,7 @@ interface Props {
 const EMPTY_LINKED: LinkedAlternative[] = []
 
 function leaveTo(url: string) {
+  allowUnload()
   window.location.assign(url)
 }
 

@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
+import { useLeaveGuard } from '@/lib/stepHistory'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { HttpError } from '@/api/client'
@@ -136,6 +137,7 @@ describe('MembershipCheckoutStep', () => {
   it('submits the form and redirects to checkout_url on success', async () => {
     mocks.initiateSubscriptionCheckout.mockResolvedValue(CHECKOUT_RESP)
     const nav = captureNavigation()
+    const guard = renderHook(() => useLeaveGuard(true))
 
     render(
       <MembershipCheckoutStep
@@ -178,6 +180,11 @@ describe('MembershipCheckoutStep', () => {
     expect(call.cancel_url).toContain('member=cancelled')
     expect(call.cancel_url).toContain(`w=${WIDGET_TOKEN}`)
     expect(nav.get()).toBe(CHECKOUT_RESP.checkout_url)
+    // The hand-off to the payment page must not raise 'Leave site?'.
+    const unload = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(unload)
+    expect(unload.defaultPrevented).toBe(false)
+    guard.unmount()
   })
 
   it('trims the email and treats a blank optional name as null', async () => {

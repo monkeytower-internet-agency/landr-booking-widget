@@ -183,6 +183,8 @@ import {
   clearStoredProgress,
   consumeFreshStartParam,
   readStoredProgress,
+  storedDraftMatchesLink,
+  hasTypedEntries,
   writeStoredProgress,
 } from './bookingPersistence'
 import { resolveAgentToken, sanitizeAgentToken, writeStoredAgentToken } from '@/lib/agentReferral'
@@ -225,6 +227,7 @@ import { widgetThemeStyle } from '@/lib/widgetTheme'
 import { setOperatorColorMode, useIsDark } from '@/lib/colorMode'
 import { ColorModeSwitch } from '@/components/booking/ColorModeSwitch'
 import { LanguageSwitch } from '@/components/booking/LanguageSwitch'
+import { useLeaveGuard, useStepHistory } from '@/lib/stepHistory'
 import { StepTransition } from '@/components/booking/StepTransition'
 import { applyBootLogo, dismissBootSplash, isBootReady } from '@/lib/bootSplash'
 
@@ -594,7 +597,13 @@ function BookingFlowApp() {
   const restoredProgress = useMemo(() => {
     const fresh = consumeFreshStartParam()
     if (fresh) return null
-    return token && !product && !group && !invite ? readStoredProgress() : null
+    if (!token || invite) return null
+    const stored = readStoredProgress()
+    if (!stored) return null
+    // A product / group deep link restores only its own draft (same product
+    // and group as the link); a draft left by another link starts clean.
+    if (!product && !group) return stored
+    return storedDraftMatchesLink(stored, { product, group }) ? stored : null
   }, [token, product, group, invite])
   const [step, setStep] = useState<Step>(
     () => restoredProgress?.step ?? { name: 'pick-product' },
@@ -1230,9 +1239,34 @@ function BookingFlowApp() {
   // (goToProductStep sets step → pick-product, which triggers this effect's
   // clear). PII (names/emails) lives only in same-origin, tab-scoped
   // sessionStorage here — never in the URL.
+  // The details typed on the Details step ride along on every edit, not just
+  // on Continue, so a reload there keeps them (tagged with the step they
+  // belong to so a stale set never leaks into another product's step).
+  const [liveDetails, setLiveDetails] = useState<{
+    key: string
+    booker: BookerDetails
+    participants: ParticipantDetails[]
+    companions: CompanionDetails[]
+  } | null>(null)
+  const persisted = useMemo<Step>(
+    () =>
+      step.name === 'details' && liveDetails?.key === `${step.name}:${step.product.product_id}`
+        ? {
+            ...step,
+            booker: liveDetails.booker,
+            participants: liveDetails.participants,
+            companions: liveDetails.companions,
+          }
+        : step,
+    [step, liveDetails],
+  )
   useEffect(() => {
-    writeStoredProgress({ step, bookingDraft })
-  }, [step, bookingDraft])
+    writeStoredProgress({ step: persisted, bookingDraft, group })
+  }, [persisted, bookingDraft, group])
+  // One browser-history entry per step, so Back goes one step back; and a
+  // leave warning once the guest has typed details that were never sent.
+  useStepHistory(step, setStep, persisted)
+  useLeaveGuard(hasTypedEntries(persisted, bookingDraft))
 
   // Operator-level flags (landr-e10.9). Defaults to the safe value
   // (expose_seats_to_customer=false) until the fetch resolves so the
@@ -3413,6 +3447,14 @@ function BookingFlowApp() {
             // (participants_count) and aren't needed for any live sidebar
             // state on this step (the committed companions land in step state
             // on Continue), so we intentionally ignore the third arg here.
+            onLiveDetailsChange={(booker, participants, companions) =>
+              setLiveDetails({
+                key: `${step.name}:${step.product.product_id}`,
+                booker,
+                participants,
+                companions,
+              })
+            }
             onLiveParticipantsChange={(count, names, _companions, childAges) => {
               setLiveParticipantCount(count)
               setLiveParticipantNames(names)

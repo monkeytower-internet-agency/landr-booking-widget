@@ -259,6 +259,16 @@ interface Props {
    * customer is still on DetailsStep. The guiding price uses only `count`
    * (participants) — companions never change participants_count.
    */
+  /**
+   * Fires with the full typed details on every edit (alongside
+   * onLiveParticipantsChange), so the host can persist them before Continue
+   * and a reload on this step keeps what was typed.
+   */
+  onLiveDetailsChange?: (
+    booker: BookerDetails,
+    participants: ParticipantDetails[],
+    companions: CompanionDetails[],
+  ) => void
   onLiveParticipantsChange?: (
     count: number,
     names: string[],
@@ -415,6 +425,7 @@ export function DetailsStep({
   onBack,
   onConfirm,
   onLiveParticipantsChange,
+  onLiveDetailsChange,
   collectGuestAges = false,
   ageNeeded = false,
   ageBands,
@@ -693,6 +704,7 @@ export function DetailsStep({
     nextCompanions: CompanionDetails[],
     nextJoins: boolean = joins,
   ) => {
+    onLiveDetailsChange?.(nextBooker, nextAdditional, nextCompanions)
     if (!onLiveParticipantsChange) return
     const count = (nextJoins ? 1 : 0) + nextAdditional.length
     const names = [

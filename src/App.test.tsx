@@ -6112,18 +6112,18 @@ describe('App', () => {
       )
     })
 
-    it('does NOT restore a persisted snapshot when a ?product= deep link is present', async () => {
+    it('does NOT restore a snapshot of another product when a ?product= deep link is present', async () => {
       window.history.replaceState({}, '', `/?w=${MOCK_TOKEN}&product=tandem`)
       mocks.listProducts.mockResolvedValue([
         makeProduct({ product_id: 'p-1', slug: 'tandem', name: 'Tandem' }),
       ])
-      // A stale details snapshot in storage must lose to the deep link.
+      // A snapshot of ANOTHER product must lose to the deep link.
       window.sessionStorage.setItem(
         BOOKING_PROGRESS_STORAGE_KEY,
         JSON.stringify({
           step: {
             name: 'details',
-            product: makeProduct({ product_id: 'p-1', slug: 'tandem' }),
+            product: makeProduct({ product_id: 'p-2', slug: 'other' }),
             selection: { kind: 'days', selectedDays: ['2026-07-01'] },
           },
           bookingDraft: {},
@@ -6138,6 +6138,30 @@ describe('App', () => {
       expect(
         document.querySelector('input[name="booker_first_name"]'),
       ).not.toBeInTheDocument()
+    })
+
+    it('restores the draft of the SAME product on a ?product= deep link (landr-qhv5k.11)', async () => {
+      window.history.replaceState({}, '', `/?w=${MOCK_TOKEN}&product=tandem`)
+      mocks.listProducts.mockResolvedValue([
+        makeProduct({ product_id: 'p-1', slug: 'tandem', name: 'Tandem' }),
+      ])
+      window.sessionStorage.setItem(
+        BOOKING_PROGRESS_STORAGE_KEY,
+        JSON.stringify({
+          step: {
+            name: 'details',
+            product: makeProduct({ product_id: 'p-1', slug: 'tandem' }),
+            selection: { kind: 'days', selectedDays: ['2026-07-01'] },
+          },
+          bookingDraft: {},
+        }),
+      )
+      render(<App />)
+      await waitFor(() => {
+        expect(
+          document.querySelector('input[name="booker_first_name"]'),
+        ).toBeInTheDocument()
+      })
     })
   })
 
