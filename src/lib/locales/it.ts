@@ -18,6 +18,13 @@ export const it: Bundle = {
   continueLabel: 'Continua',
   customerCommentAdd: 'una nota per noi',
   dismissLabel: 'Chiudi',
+  closeLabel: 'Chiudi',
+  pageTitle: 'Prenota — LANDR',
+  resolvingInvite: 'Verifica dell\'invito in corso…',
+  checkingBookingRequirements: 'Verifica dei requisiti di prenotazione…',
+  backToAllCategories: '← Tutte le categorie',
+  unPriceableMessage: 'Il prezzo per questa selezione non è al momento disponibile — contattaci.',
+  bootLoadingLabel: 'Caricamento',
   sharedDoubleRefPlaceholder: 'ad es. A1B2C3D4',
   languageStepWhy:
     'Dicci chi parla quale lingua, così la guida può spiegare tutto ' +
@@ -275,7 +282,6 @@ export const it: Bundle = {
   messageLabel: 'Messaggio',
   addYourNameAndEmailCue: 'aggiungi nome ed e-mail',
   yourNameLabel: 'Il tuo nome',
-  closeLabel: 'Chiudi',
   cancelLabel: 'Annulla',
   thanksWellBeInTouch: 'Grazie! Ti ricontatteremo presto.',
   couldNotSendMessage: 'Non siamo riusciti a inviare il messaggio. Contattaci',
