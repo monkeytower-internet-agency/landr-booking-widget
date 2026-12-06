@@ -122,6 +122,33 @@ export function surfaceTintMix(accent: string): string | undefined {
   return `${Math.round(Math.min(22, 8 + 20 * relativeLuminance(rgb)))}%`
 }
 
+/**
+ * landr-pxaqw: the accent as TEXT. A light accent (golden yellow) is a fine
+ * button fill but unreadable as text, so keep hue + saturation and step the
+ * lightness (down on a light canvas, up on a dark one) until it reaches 4.5:1
+ * on the accent-tinted canvas. Returns undefined when the accent already
+ * passes or a colour can't be parsed, so --primary stays in charge.
+ */
+export function readableAccentText(accent: string, canvas: string): string | undefined {
+  const a = parseHex(accent)
+  const c = parseHex(canvas)
+  if (!a || !c) return undefined
+  const mix = parseInt(surfaceTintMix(accent)!, 10) / 100
+  const surface = relativeLuminance([0, 1, 2].map((i) => a[i]! * mix + c[i]! * (1 - mix)) as [number, number, number])
+  const passes = (rgb: [number, number, number]): boolean => {
+    const l = relativeLuminance(rgb)
+    return (Math.max(l, surface) + 0.05) / (Math.min(l, surface) + 0.05) >= 4.5
+  }
+  if (passes(a)) return undefined
+  const [h, s, l] = rgbToHsl(a)
+  const step = relativeLuminance(c) > 0.18 ? -0.01 : 0.01
+  for (let next = l + step; next >= 0 && next <= 1; next += step) {
+    const hex = hslToHex(h, s, next)
+    if (passes(parseHex(hex)!)) return hex
+  }
+  return undefined
+}
+
 /** Convert [r,g,b] (0–255) to HSL with h in [0,360), s/l in [0,1]. */
 export function rgbToHsl([r, g, b]: [number, number, number]): [number, number, number] {
   const rn = r / 255
@@ -239,6 +266,15 @@ export function widgetThemeStyle(
     }
     const mix = surfaceTintMix(theme.accent)
     if (mix) style['--surface-tint-mix'] = mix
+    const text = readableAccentText(theme.accent, theme.background)
+    // landr-vdv8e: with a brand colour that reads, accent-coloured text uses it
+    // (la-mia-casa: black and gold) and --accent-mark puts an accent bar beside
+    // the next-action cue, so the accent still marks it.
+    if (text) {
+      const brandReads = parseHex(theme.brand) && !readableAccentText(theme.brand, theme.background)
+      style['--primary-text'] = brandReads ? theme.brand : text
+      style['--accent-mark'] = '4px'
+    }
     return style
   }
   if (settings.primary_color) {
@@ -252,6 +288,8 @@ export function widgetThemeStyle(
     }
     const mix = surfaceTintMix(settings.primary_color)
     if (mix) style['--surface-tint-mix'] = mix
+    const text = readableAccentText(settings.primary_color, dark ? NEAR_BLACK : NEAR_WHITE)
+    if (text) style['--primary-text'] = text
     return style
   }
   return {}

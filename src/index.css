@@ -49,6 +49,9 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  /* landr-pxaqw: text-primary only. widgetThemeStyle sets --primary-text when
+   * the accent is too light (or dark) to read as text; fills keep --primary. */
+  --text-color-primary: var(--primary-text, var(--primary));
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);

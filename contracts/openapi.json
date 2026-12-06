@@ -2788,6 +2788,35 @@
         "title": "AvailabilitySlot",
         "type": "object"
       },
+      "BadgeOut": {
+        "properties": {
+          "earned_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earned At"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "scope"
+        ],
+        "title": "BadgeOut",
+        "type": "object"
+      },
       "BalanceIn": {
         "properties": {
           "code": {
@@ -2955,6 +2984,23 @@
           "created_at"
         ],
         "title": "BdIntentOut",
+        "type": "object"
+      },
+      "BilledViaIn": {
+        "properties": {
+          "billed_via_operator_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Billed Via Operator Id"
+          }
+        },
+        "title": "BilledViaIn",
         "type": "object"
       },
       "BillingAddressIn": {
@@ -3240,6 +3286,22 @@
             "minLength": 2,
             "title": "Country",
             "type": "string"
+          },
+          "invoice_detail_mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "appendix",
+                  "separate",
+                  "none"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Detail Mode"
           },
           "invoice_email": {
             "maxLength": 254,
@@ -5649,6 +5711,137 @@
           "keys"
         ],
         "title": "BriefingPushSubscription",
+        "type": "object"
+      },
+      "BugContextIn": {
+        "additionalProperties": false,
+        "description": "What the dashboard attaches to a bug report (landr-xf9lr.7): the browser-scrubbed last\nerrors (newest first) and the environment, exactly as the person saw them in the preview.",
+        "properties": {
+          "environment": {
+            "$ref": "#/components/schemas/BugEnvironmentIn"
+          },
+          "recent_errors": {
+            "items": {
+              "$ref": "#/components/schemas/BugErrorIn"
+            },
+            "maxItems": 20,
+            "title": "Recent Errors",
+            "type": "array"
+          }
+        },
+        "title": "BugContextIn",
+        "type": "object"
+      },
+      "BugEnvironmentIn": {
+        "additionalProperties": false,
+        "properties": {
+          "browser": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Browser"
+          },
+          "device": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          },
+          "viewport": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Viewport"
+          }
+        },
+        "title": "BugEnvironmentIn",
+        "type": "object"
+      },
+      "BugErrorIn": {
+        "additionalProperties": false,
+        "properties": {
+          "context": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "message": {
+            "maxLength": 500,
+            "title": "Message",
+            "type": "string"
+          },
+          "ts": {
+            "maxLength": 40,
+            "title": "Ts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ts",
+          "message"
+        ],
+        "title": "BugErrorIn",
         "type": "object"
       },
       "BuildResultIn": {
@@ -13403,6 +13596,24 @@
         "title": "DomainEligibility",
         "type": "object"
       },
+      "DraftIn": {
+        "properties": {
+          "hint": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hint"
+          }
+        },
+        "title": "DraftIn",
+        "type": "object"
+      },
       "DriverIn": {
         "properties": {
           "driver_provider_id": {
@@ -14034,6 +14245,74 @@
           "environment"
         ],
         "title": "EnvironmentOut",
+        "type": "object"
+      },
+      "EscalateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "app_version": {
+            "anyOf": [
+              {
+                "pattern": "^[\\w.+-]{1,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "escalation_id": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalation Id"
+          },
+          "page_url": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "pattern": "^/\\S{0,299}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route"
+          },
+          "ui_locale": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ui Locale"
+          }
+        },
+        "title": "EscalateIn",
         "type": "object"
       },
       "EstimateAddonLineIn": {
@@ -17166,6 +17445,71 @@
         "title": "GroupInquiryRequest",
         "type": "object"
       },
+      "GroupNumbers": {
+        "properties": {
+          "answered_by_ai": {
+            "title": "Answered By Ai",
+            "type": "integer"
+          },
+          "best_month_count": {
+            "default": 0,
+            "title": "Best Month Count",
+            "type": "integer"
+          },
+          "best_month_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Month Start"
+          },
+          "best_week_count": {
+            "default": 0,
+            "title": "Best Week Count",
+            "type": "integer"
+          },
+          "best_week_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Week Start"
+          },
+          "hugs": {
+            "title": "Hugs",
+            "type": "integer"
+          },
+          "ideas_sent": {
+            "title": "Ideas Sent",
+            "type": "integer"
+          },
+          "operator_count": {
+            "title": "Operator Count",
+            "type": "integer"
+          },
+          "questions_asked": {
+            "title": "Questions Asked",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "questions_asked",
+          "answered_by_ai",
+          "ideas_sent",
+          "hugs",
+          "operator_count"
+        ],
+        "title": "GroupNumbers",
+        "type": "object"
+      },
       "GuestAttributeDefinition": {
         "description": "A guest_attribute_definitions row as the API returns it.",
         "properties": {
@@ -17832,6 +18176,199 @@
           "seat_hold_expires_at"
         ],
         "title": "HeldSeatRow",
+        "type": "object"
+      },
+      "HelpSessionOffer": {
+        "properties": {
+          "label_key": {
+            "maxLength": 32,
+            "title": "Label Key",
+            "type": "string"
+          },
+          "minutes": {
+            "maximum": 1440.0,
+            "minimum": 1.0,
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "product_slug": {
+            "maxLength": 63,
+            "title": "Product Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_slug",
+          "label_key",
+          "minutes"
+        ],
+        "title": "HelpSessionOffer",
+        "type": "object"
+      },
+      "HelpSessionOfferPublic": {
+        "description": "An offer with its price shown net: the product's gross price with the operator's\n``default_tax_rate`` carved out (the widget checkout itself quotes the gross).",
+        "properties": {
+          "currency": {
+            "default": "EUR",
+            "title": "Currency",
+            "type": "string"
+          },
+          "label_key": {
+            "maxLength": 32,
+            "title": "Label Key",
+            "type": "string"
+          },
+          "minutes": {
+            "maximum": 1440.0,
+            "minimum": 1.0,
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "net_amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Net Amount"
+          },
+          "product_slug": {
+            "maxLength": 63,
+            "title": "Product Slug",
+            "type": "string"
+          },
+          "tax_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Rate"
+          }
+        },
+        "required": [
+          "product_slug",
+          "label_key",
+          "minutes"
+        ],
+        "title": "HelpSessionOfferPublic",
+        "type": "object"
+      },
+      "HelpSessionsConfig": {
+        "properties": {
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/HelpSessionOffer"
+            },
+            "maxItems": 10,
+            "title": "Offers",
+            "type": "array"
+          },
+          "operator_slug": {
+            "default": "",
+            "maxLength": 63,
+            "title": "Operator Slug",
+            "type": "string"
+          }
+        },
+        "title": "HelpSessionsConfig",
+        "type": "object"
+      },
+      "HelpSessionsProvision": {
+        "properties": {
+          "operator_slug": {
+            "maxLength": 63,
+            "title": "Operator Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operator_slug"
+        ],
+        "title": "HelpSessionsProvision",
+        "type": "object"
+      },
+      "HelpSessionsPublic": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/HelpSessionOfferPublic"
+            },
+            "title": "Offers",
+            "type": "array"
+          },
+          "widget_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Widget Token"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "HelpSessionsPublic",
+        "type": "object"
+      },
+      "HelpStatsOut": {
+        "properties": {
+          "badges": {
+            "items": {
+              "$ref": "#/components/schemas/BadgeOut"
+            },
+            "title": "Badges",
+            "type": "array"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GroupNumbers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "team": {
+            "$ref": "#/components/schemas/Numbers"
+          }
+        },
+        "required": [
+          "team",
+          "badges"
+        ],
+        "title": "HelpStatsOut",
+        "type": "object"
+      },
+      "HelpStatsOverviewOut": {
+        "properties": {
+          "operators": {
+            "items": {
+              "$ref": "#/components/schemas/OperatorStatsOut"
+            },
+            "title": "Operators",
+            "type": "array"
+          }
+        },
+        "required": [
+          "operators"
+        ],
+        "title": "HelpStatsOverviewOut",
         "type": "object"
       },
       "HeroOut": {
@@ -18911,6 +19448,64 @@
         "title": "HotfixRepoPreview",
         "type": "object"
       },
+      "HugIn": {
+        "additionalProperties": false,
+        "properties": {
+          "variant": {
+            "enum": [
+              "heart",
+              "wing",
+              "face",
+              "people"
+            ],
+            "title": "Variant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variant"
+        ],
+        "title": "HugIn",
+        "type": "object"
+      },
+      "HugOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "new_badges": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "New Badges",
+            "type": "array"
+          },
+          "variant": {
+            "enum": [
+              "heart",
+              "wing",
+              "face",
+              "people"
+            ],
+            "title": "Variant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "variant",
+          "created_at"
+        ],
+        "title": "HugOut",
+        "type": "object"
+      },
       "ImpactPreviewIn": {
         "description": "``POST .../impact-preview`` \u2014 \"what would this change break?\"\n\n``change`` is either the literal ``\"not_in_fleet\"`` (the unit leaves the\nfleet entirely, every day) or an ``out_of_service`` window. Both are\nHYPOTHETICAL: this endpoint writes nothing and the unit is untouched\nwhatever the answer.\n\nThe two shapes are one field rather than two endpoints because the\ndashboard asks the same question from the same dialog \u2014 \"show me the days\nthis hurts\" \u2014 and the only difference is which days the unit disappears\non.",
         "properties": {
@@ -19269,6 +19864,82 @@
           "stripe_connect"
         ],
         "title": "IntegrationCredentialsListOut",
+        "type": "object"
+      },
+      "InterviewIn": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "default": "idea",
+            "enum": [
+              "idea",
+              "bug"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "enum": [
+                  "de",
+                  "en"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          }
+        },
+        "title": "InterviewIn",
+        "type": "object"
+      },
+      "InterviewMessageIn": {
+        "additionalProperties": false,
+        "properties": {
+          "attached_error": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attached Error"
+          },
+          "attached_screenshot": {
+            "anyOf": [
+              {
+                "maxLength": 1400000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attached Screenshot"
+          },
+          "finish": {
+            "default": false,
+            "title": "Finish",
+            "type": "boolean"
+          },
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "InterviewMessageIn",
         "type": "object"
       },
       "InvitePrefillOut": {
@@ -19776,6 +20447,25 @@
           "rows"
         ],
         "title": "InvoicesResponse",
+        "type": "object"
+      },
+      "IssueIn": {
+        "description": "Optional body of the issue call. ``issue_date`` back-dates the invoice (landr-nw2kb).",
+        "properties": {
+          "issue_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue Date"
+          }
+        },
+        "title": "IssueIn",
         "type": "object"
       },
       "JoinIn": {
@@ -23256,6 +23946,24 @@
         "title": "NoShowOut",
         "type": "object"
       },
+      "NotWorkingIn": {
+        "properties": {
+          "message": {
+            "anyOf": [
+              {
+                "maxLength": 5000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "title": "NotWorkingIn",
+        "type": "object"
+      },
       "NoteIn": {
         "properties": {
           "note": {
@@ -23426,6 +24134,66 @@
           }
         },
         "title": "NumberingSeriesListResult",
+        "type": "object"
+      },
+      "Numbers": {
+        "properties": {
+          "answered_by_ai": {
+            "title": "Answered By Ai",
+            "type": "integer"
+          },
+          "best_month_count": {
+            "default": 0,
+            "title": "Best Month Count",
+            "type": "integer"
+          },
+          "best_month_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Month Start"
+          },
+          "best_week_count": {
+            "default": 0,
+            "title": "Best Week Count",
+            "type": "integer"
+          },
+          "best_week_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Week Start"
+          },
+          "hugs": {
+            "title": "Hugs",
+            "type": "integer"
+          },
+          "ideas_sent": {
+            "title": "Ideas Sent",
+            "type": "integer"
+          },
+          "questions_asked": {
+            "title": "Questions Asked",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "questions_asked",
+          "answered_by_ai",
+          "ideas_sent",
+          "hugs"
+        ],
+        "title": "Numbers",
         "type": "object"
       },
       "OccupancyChildBand": {
@@ -27279,6 +28047,17 @@
             ],
             "title": "Widget Language Switcher"
           },
+          "widget_show_full_dates": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Widget Show Full Dates"
+          },
           "widget_show_logo": {
             "anyOf": [
               {
@@ -27373,6 +28152,29 @@
               }
             ],
             "title": "Widget Variant"
+          },
+          "widget_waitlist_email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Widget Waitlist Email"
+          },
+          "widget_waitlist_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Widget Waitlist Enabled"
           },
           "work_hours_end": {
             "anyOf": [
@@ -28118,6 +28920,17 @@
             ],
             "title": "Timezone"
           },
+          "waitlist_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waitlist Email"
+          },
           "widget_catalog_layout": {
             "anyOf": [
               {
@@ -28208,6 +29021,11 @@
             "title": "Widget Language Switcher",
             "type": "boolean"
           },
+          "widget_show_full_dates": {
+            "default": true,
+            "title": "Widget Show Full Dates",
+            "type": "boolean"
+          },
           "widget_show_logo": {
             "default": true,
             "title": "Widget Show Logo",
@@ -28289,12 +29107,111 @@
               }
             ],
             "title": "Widget Variant"
+          },
+          "widget_waitlist_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Widget Waitlist Email"
+          },
+          "widget_waitlist_enabled": {
+            "default": false,
+            "title": "Widget Waitlist Enabled",
+            "type": "boolean"
           }
         },
         "required": [
           "slug"
         ],
         "title": "OperatorSettings",
+        "type": "object"
+      },
+      "OperatorStatsOut": {
+        "properties": {
+          "answered_by_ai": {
+            "title": "Answered By Ai",
+            "type": "integer"
+          },
+          "badges": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Badges",
+            "type": "array"
+          },
+          "best_month_count": {
+            "default": 0,
+            "title": "Best Month Count",
+            "type": "integer"
+          },
+          "best_month_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Month Start"
+          },
+          "best_week_count": {
+            "default": 0,
+            "title": "Best Week Count",
+            "type": "integer"
+          },
+          "best_week_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Week Start"
+          },
+          "hugs": {
+            "title": "Hugs",
+            "type": "integer"
+          },
+          "ideas_sent": {
+            "title": "Ideas Sent",
+            "type": "integer"
+          },
+          "operator_id": {
+            "title": "Operator Id",
+            "type": "string"
+          },
+          "operator_name": {
+            "title": "Operator Name",
+            "type": "string"
+          },
+          "operator_slug": {
+            "title": "Operator Slug",
+            "type": "string"
+          },
+          "questions_asked": {
+            "title": "Questions Asked",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "questions_asked",
+          "answered_by_ai",
+          "ideas_sent",
+          "hugs",
+          "operator_id",
+          "operator_name",
+          "operator_slug",
+          "badges"
+        ],
+        "title": "OperatorStatsOut",
         "type": "object"
       },
       "OperatorTemplateOut": {
@@ -38851,6 +39768,27 @@
         "title": "PushSubscriptionKeys",
         "type": "object"
       },
+      "QuestionSessionIn": {
+        "properties": {
+          "locale": {
+            "anyOf": [
+              {
+                "enum": [
+                  "de",
+                  "en"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          }
+        },
+        "title": "QuestionSessionIn",
+        "type": "object"
+      },
       "QuickCreateIn": {
         "properties": {
           "customer_email": {
@@ -43562,6 +44500,11 @@
       },
       "RunIn": {
         "properties": {
+          "in_advance": {
+            "default": false,
+            "title": "In Advance",
+            "type": "boolean"
+          },
           "operator_id": {
             "anyOf": [
               {
@@ -44280,6 +45223,80 @@
           }
         },
         "title": "SendConfirmationBody",
+        "type": "object"
+      },
+      "SendIn": {
+        "additionalProperties": false,
+        "properties": {
+          "app_version": {
+            "anyOf": [
+              {
+                "pattern": "^[\\w.+-]{1,64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "bug_context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BugContextIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page_url": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          },
+          "report_id": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Report Id",
+            "type": "string"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "pattern": "^/\\S{0,499}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route"
+          },
+          "ui_locale": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ui Locale"
+          }
+        },
+        "required": [
+          "report_id"
+        ],
+        "title": "SendIn",
         "type": "object"
       },
       "SendMessageRequest": {
@@ -46176,6 +47193,27 @@
         "title": "SlotTime",
         "type": "object"
       },
+      "SnippetIn": {
+        "properties": {
+          "body": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "locale": {
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
+            "title": "Locale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body",
+          "locale"
+        ],
+        "title": "SnippetIn",
+        "type": "object"
+      },
       "SosEventResponse": {
         "properties": {
           "broadcast_radius_km": {
@@ -47468,6 +48506,50 @@
           "picks"
         ],
         "title": "StagingHotfixPreviewIn",
+        "type": "object"
+      },
+      "StatusLineIn": {
+        "additionalProperties": false,
+        "properties": {
+          "line": {
+            "anyOf": [
+              {
+                "maxLength": 480,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line"
+          }
+        },
+        "title": "StatusLineIn",
+        "type": "object"
+      },
+      "StatusLineOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "public_status_line": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Public Status Line"
+          }
+        },
+        "required": [
+          "id",
+          "public_status_line"
+        ],
+        "title": "StatusLineOut",
         "type": "object"
       },
       "StatusOut": {
@@ -52140,6 +53222,21 @@
         "title": "YearBreakdown",
         "type": "object"
       },
+      "app__routers__help_requests__ReplyIn": {
+        "properties": {
+          "body": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "ReplyIn",
+        "type": "object"
+      },
       "app__routers__landr_staff_promotions__ApproveIn": {
         "properties": {
           "backup": {
@@ -52411,6 +53508,27 @@
           "updated_at"
         ],
         "title": "QuestionnaireOut",
+        "type": "object"
+      },
+      "app__routers__landr_staff_ticket_replies__ReplyIn": {
+        "properties": {
+          "body": {
+            "maxLength": 10000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "body"
+        ],
+        "title": "ReplyIn",
         "type": "object"
       },
       "app__routers__public_setup_questionnaires__QuestionnaireOut": {
@@ -56021,6 +57139,51 @@
         ]
       }
     },
+    "/api/landr-staff/billing/invoices/{invoice_id}/booking-details": {
+      "get": {
+        "operationId": "staff_invoice_booking_details",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "title": "Invoice Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Staff Invoice Booking Details",
+        "tags": [
+          "landr-staff-billing"
+        ]
+      }
+    },
     "/api/landr-staff/billing/invoices/{invoice_id}/credit-note": {
       "post": {
         "operationId": "create_credit_note",
@@ -56287,6 +57450,112 @@
           }
         ],
         "summary": "Staff Invoice Pdf",
+        "tags": [
+          "landr-staff-billing"
+        ]
+      }
+    },
+    "/api/landr-staff/billing/operators/{operator_id}/billed-via": {
+      "get": {
+        "operationId": "get_billed_via",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Billed Via",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Billed Via",
+        "tags": [
+          "landr-staff-billing"
+        ]
+      },
+      "put": {
+        "operationId": "put_billed_via",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BilledViaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Billed Via",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Billed Via",
         "tags": [
           "landr-staff-billing"
         ]
@@ -56774,6 +58043,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/IssueIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {
@@ -57033,6 +58319,32 @@
         "summary": "Create Customer",
         "tags": [
           "landr-staff-customers"
+        ]
+      }
+    },
+    "/api/landr-staff/help/stats": {
+      "get": {
+        "operationId": "get_help_stats_overview",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpStatsOverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Help Stats Overview",
+        "tags": [
+          "help-hub"
         ]
       }
     },
@@ -58055,6 +59367,123 @@
         "summary": "Put Package Price",
         "tags": [
           "landr-staff-plan-terms"
+        ]
+      }
+    },
+    "/api/landr-staff/platform-settings/help-sessions": {
+      "get": {
+        "operationId": "get_help_sessions_config",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpSessionsConfig"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Help Sessions Config",
+        "tags": [
+          "landr-staff-platform-settings"
+        ]
+      },
+      "put": {
+        "operationId": "put_help_sessions_config",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpSessionsConfig"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpSessionsConfig"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Help Sessions Config",
+        "tags": [
+          "landr-staff-platform-settings"
+        ]
+      }
+    },
+    "/api/landr-staff/platform-settings/help-sessions/provision": {
+      "post": {
+        "description": "Create the three session products for the named operator (idempotent SQL function\nfrom the landr-xf9lr.10 migration) and point ``help_sessions`` at them.",
+        "operationId": "provision_help_sessions",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpSessionsProvision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpSessionsConfig"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Provision Help Sessions",
+        "tags": [
+          "landr-staff-platform-settings"
         ]
       }
     },
@@ -61826,6 +63255,103 @@
         ]
       }
     },
+    "/api/landr-staff/ticket-comments/{comment_id}/public-snippet": {
+      "delete": {
+        "operationId": "delete_public_snippet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "comment_id",
+            "required": true,
+            "schema": {
+              "title": "Comment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Public Snippet",
+        "tags": [
+          "landr-staff-ticket-replies"
+        ]
+      },
+      "put": {
+        "operationId": "put_public_snippet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "comment_id",
+            "required": true,
+            "schema": {
+              "title": "Comment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SnippetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Public Snippet",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Public Snippet",
+        "tags": [
+          "landr-staff-ticket-replies"
+        ]
+      }
+    },
     "/api/landr-staff/tickets/{ticket_id}/bd-intent": {
       "post": {
         "description": "Insert a bd_intent row (status=pending) for the given ticket.\n\nThe Trillian-side bd_intent_drain worker picks this up on its next poll,\nruns ``bd create``, and writes back ``bd_intent.bd_id``,\n``bd_intent.status=done``, and ``tickets.linked_bd_id``. If the drain\nworker is offline (Trillian down), the row stays pending and settles\nwhen the drain comes back online.\n\nAuth:\n    Returns 403 for any caller without is_landr_staff = true.\n\nReturns:\n    201 with the newly created bd_intent row.",
@@ -61997,6 +63523,226 @@
         "summary": "Set promotion_prompt + promotion_requested_at on a ticket (landr-staff only).",
         "tags": [
           "landr-staff-tickets-gateway"
+        ]
+      }
+    },
+    "/api/landr-staff/tickets/{ticket_id}/public-status-line": {
+      "patch": {
+        "operationId": "patch_public_status_line",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusLineIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusLineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch Public Status Line",
+        "tags": [
+          "landr-staff-tickets-status-line"
+        ]
+      }
+    },
+    "/api/landr-staff/tickets/{ticket_id}/replies": {
+      "post": {
+        "operationId": "send_reply",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__routers__landr_staff_ticket_replies__ReplyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Reply",
+        "tags": [
+          "landr-staff-ticket-replies"
+        ]
+      }
+    },
+    "/api/landr-staff/tickets/{ticket_id}/reply-context": {
+      "get": {
+        "operationId": "reply_context",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Reply Context",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reply Context",
+        "tags": [
+          "landr-staff-ticket-replies"
+        ]
+      }
+    },
+    "/api/landr-staff/tickets/{ticket_id}/reply-draft": {
+      "post": {
+        "operationId": "reply_draft",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Reply Draft",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reply Draft",
+        "tags": [
+          "landr-staff-ticket-replies"
         ]
       }
     },
@@ -64928,6 +66674,54 @@
         "summary": "Put Product Suggestions",
         "tags": [
           "staff-product-suggestions"
+        ]
+      }
+    },
+    "/api/platform-settings/help-sessions": {
+      "get": {
+        "description": "The Help hub's \"Book a 1:1 session\" offers. ``require_help_hub`` resolves the caller's\nmembership of ``?operator_id=`` first and answers 404 while ``help_hub`` is off for it.",
+        "operationId": "get_help_sessions",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpSessionsPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Help Sessions",
+        "tags": [
+          "platform-settings"
         ]
       }
     },
@@ -75799,6 +77593,60 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/billing-invoices/{invoice_id}/booking-details": {
+      "get": {
+        "operationId": "my_invoice_booking_details",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "title": "Invoice Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Invoice Booking Details",
+        "tags": [
+          "billing-statements"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/billing-invoices/{invoice_id}/pdf": {
       "get": {
         "operationId": "my_invoice_pdf",
@@ -76061,6 +77909,56 @@
           }
         ],
         "summary": "Get My Statement",
+        "tags": [
+          "billing-statements"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/billing-via": {
+      "get": {
+        "description": "Who pays this account's invoices (shown as \"Your invoices are combined into\n<payer>'s invoice\") and which accounts this one pays for.",
+        "operationId": "my_billing_via",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response My Billing Via",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Billing Via",
         "tags": [
           "billing-statements"
         ]
@@ -84691,6 +86589,992 @@
         "summary": "Preview Template",
         "tags": [
           "staff-email-templates"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/hugs": {
+      "post": {
+        "operationId": "record_hug",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HugIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HugOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Hug",
+        "tags": [
+          "help-hub"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/interviews": {
+      "post": {
+        "operationId": "start_interview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Start Interview",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Interview",
+        "tags": [
+          "help-interviews"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/interviews/{session_id}": {
+      "get": {
+        "operationId": "get_interview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Interview",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Interview",
+        "tags": [
+          "help-interviews"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/interviews/{session_id}/close": {
+      "post": {
+        "description": "'Start over': the interview closes unsent (reason abandoned).",
+        "operationId": "close_interview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Close Interview",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Interview",
+        "tags": [
+          "help-interviews"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/interviews/{session_id}/messages": {
+      "post": {
+        "operationId": "post_interview_message",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterviewMessageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Interview Message",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Interview Message",
+        "tags": [
+          "help-interviews"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/interviews/{session_id}/send": {
+      "post": {
+        "description": "'Send to support' for the report the person just read. Idempotent per\ninterview: a repeat press answers the same ticket with ``created: false``.",
+        "operationId": "send_interview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Send Interview",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Interview",
+        "tags": [
+          "help-interviews"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/question/sessions": {
+      "post": {
+        "operationId": "create_or_resume_question",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionSessionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Or Resume Question",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Or Resume Question",
+        "tags": [
+          "help-question"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/question/sessions/{session_id}/escalate": {
+      "post": {
+        "description": "'Send to support'. Idempotent per conversation: a repeat press answers the\nsame ticket with ``created: false`` and never counts against the daily limit.",
+        "operationId": "escalate_question",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EscalateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Escalate Question",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Escalate Question",
+        "tags": [
+          "help-question"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/question/sessions/{session_id}/messages": {
+      "post": {
+        "operationId": "post_question_message",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Question Message",
+        "tags": [
+          "help-question"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/requests": {
+      "get": {
+        "operationId": "list_requests",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Requests",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Requests",
+        "tags": [
+          "help-requests"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/requests/{ticket_id}": {
+      "get": {
+        "operationId": "get_request",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Request",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Request",
+        "tags": [
+          "help-requests"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/requests/{ticket_id}/attachments": {
+      "post": {
+        "operationId": "attach_to_request",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Filename",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Attach To Request",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Attach To Request",
+        "tags": [
+          "help-requests"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/requests/{ticket_id}/comments": {
+      "post": {
+        "operationId": "reply_to_request",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__routers__help_requests__ReplyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Reply To Request",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reply To Request",
+        "tags": [
+          "help-requests"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/requests/{ticket_id}/not-working": {
+      "post": {
+        "operationId": "mark_request_not_working",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/NotWorkingIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Mark Request Not Working",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mark Request Not Working",
+        "tags": [
+          "help-requests"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/requests/{ticket_id}/solved": {
+      "post": {
+        "operationId": "mark_request_solved",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Mark Request Solved",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mark Request Solved",
+        "tags": [
+          "help-requests"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/stats": {
+      "get": {
+        "operationId": "get_help_stats",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpStatsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Help Stats",
+        "tags": [
+          "help-hub"
         ]
       }
     },
