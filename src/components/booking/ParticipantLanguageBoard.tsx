@@ -36,14 +36,11 @@ import {
   KeyboardSensor,
   PointerSensor,
   TouchSensor,
-  closestCenter,
-  pointerWithin,
   useDraggable,
   useDroppable,
   useSensor,
   useSensors,
   type Announcements,
-  type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core'
@@ -73,21 +70,7 @@ import {
   tr,
 } from '@/lib/strings'
 
-/**
- * `pointerWithin` alone is wrong here even though the room board uses it:
- * a KEYBOARD drag has no pointer, so the detector returns no collisions and
- * Space-arrow-Space silently drops the chip back where it started — the whole
- * keyboard path, which KeyboardSensor exists to provide, never lands.
- *
- * The dnd-kit composition pattern: try the pointer detector first (it is the
- * one that correctly resolves a chip released inside a column rather than a
- * rect-overlapping neighbour), and fall back to `closestCenter` when it yields
- * nothing — which is exactly the keyboard case.
- */
-const pointerThenClosestCenter: CollisionDetection = (args) => {
-  const byPointer = pointerWithin(args)
-  return byPointer.length > 0 ? byPointer : closestCenter(args)
-}
+import { dndText, keyboardCodes, pointerThenClosestCenter } from './dndA11y'
 
 interface Props {
   /** ISO 639-1 codes the operator offers, in the operator's own order. */
@@ -264,7 +247,7 @@ function LanguageColumn({
               onClick={() => onCloseLanguage(code)}
               data-testid={`lang-remove-${code}`}
               aria-label={removeLanguageAriaLabel(languageName(code, browserLocale()), browserLocale())}
-              className="rounded-md border border-border px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-muted"
+              className="min-h-[1.5rem] min-w-[1.5rem] rounded-md border border-border px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-muted"
             >
               ✕
             </button>
@@ -393,7 +376,7 @@ function UnassignedTray({
                   if (v === '') return
                   onAssign(idx, v)
                 }}
-                className="rounded-md border border-border bg-background px-1 py-0.5 text-xs"
+                className="min-h-[1.5rem] rounded-md border border-border bg-background px-1 py-0.5 text-xs"
               >
                 <option value="">{tr('languageDropdownPlaceholder', locale)}</option>
                 {offeredLanguages.map((code) => (
@@ -499,7 +482,7 @@ export function ParticipantLanguageBoard({
     useSensor(TouchSensor, {
       activationConstraint: { delay: 150, tolerance: 8 },
     }),
-    useSensor(KeyboardSensor),
+    useSensor(KeyboardSensor, { keyboardCodes }),
   )
 
   const partyCount = participantNames.length
@@ -565,31 +548,35 @@ export function ParticipantLanguageBoard({
   const overLabel = (
     over: { id: string | number; data: { current?: unknown } } | null,
   ): string => {
-    if (!over) return 'no drop target'
+    if (!over) return dndText('dndNoTarget')
     const data = over.data.current as { code?: string; closed?: boolean } | undefined
     if (data?.code) {
       // A CLOSED flag chip doesn't have a column yet — "Add Spanish" tells a
       // screen-reader user what dropping here will DO, rather than naming a
       // column that does not exist on screen yet.
-      return data.closed ? `Add ${languageName(data.code)}` : languageName(data.code)
+      const name = languageName(data.code, browserLocale())
+      return data.closed ? dndText('dndAddLanguage', { language: name }) : name
     }
-    if (over.id === UNASSIGNED_DROP_ID) return 'the unassigned tray'
-    return 'a drop target'
+    if (over.id === UNASSIGNED_DROP_ID) return dndText('dndUnassignedTray')
+    return dndText('dndDropTarget')
   }
   const announcements: Announcements = {
     onDragStart({ active }) {
-      return `Picked up ${nameOf(active.id) ?? 'person'}.`
+      return dndText('dndPickedUp', { name: nameOf(active.id) ?? dndText('dndSomeone') })
     },
     onDragOver({ active, over }) {
-      return `${nameOf(active.id) ?? 'Person'} is over ${overLabel(over)}.`
+      return dndText('dndOver', {
+        name: nameOf(active.id) ?? dndText('dndSomeone'),
+        target: overLabel(over),
+      })
     },
     onDragEnd({ active, over }) {
-      const who = nameOf(active.id) ?? 'Person'
-      if (!over) return `${who} was dropped.`
-      return `Assigned ${who} to ${overLabel(over)}.`
+      const name = nameOf(active.id) ?? dndText('dndSomeone')
+      if (!over) return dndText('dndDropped', { name })
+      return dndText('dndAssigned', { name, target: overLabel(over) })
     },
     onDragCancel({ active }) {
-      return `Cancelled. ${nameOf(active.id) ?? 'Person'} returned to its place.`
+      return dndText('dndCancelled', { name: nameOf(active.id) ?? dndText('dndSomeone') })
     },
   }
 
@@ -600,7 +587,10 @@ export function ParticipantLanguageBoard({
       // column resolves to that column, closestCenter fallback so a KEYBOARD
       // drag (which has no pointer, hence no pointerWithin collisions) lands.
       collisionDetection={pointerThenClosestCenter}
-      accessibility={{ announcements }}
+      accessibility={{
+        announcements,
+        screenReaderInstructions: { draggable: dndText('dndInstructions') },
+      }}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
