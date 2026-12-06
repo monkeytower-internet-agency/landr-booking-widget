@@ -1209,6 +1209,21 @@ beforeEach(() => {
     consoleSpy.mockRestore()
   })
 
+  it('an unmapped 4xx object message is hidden and replaced by the translated copy', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.mocked(submitBooking).mockRejectedValue(
+      new HttpError(400, 'Bad Request', JSON.stringify({ detail: { message: 'Raw backend sentence xyz' } })),
+    )
+    renderFailingForm()
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Confirm booking/i }))
+    })
+    const text = (await screen.findByTestId('review-error')).textContent ?? ''
+    expect(text).toMatch(/was not made/i)
+    expect(text).not.toMatch(/xyz/)
+    consoleSpy.mockRestore()
+  })
+
   it('maps a 422 capacity_exceeded to localized text with a Change dates action (landr-f987a.1)', async () => {
     const submitMock = vi.mocked(submitBooking)
     submitMock.mockRejectedValue(

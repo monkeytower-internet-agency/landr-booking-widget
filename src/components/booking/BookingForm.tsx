@@ -1071,7 +1071,10 @@ const formatHttpError = (
   // Object detail with no dedicated mapping: never show the raw JSON body.
   if (err.detail && typeof err.detail === 'object' && !Array.isArray(err.detail)) {
     const msg = (err.detail as { message?: unknown }).message
-    if (typeof msg === 'string' && msg.trim() && !UUID_PATTERN.test(msg)) return msg
+    if (typeof msg === 'string' && msg.trim() && !UUID_PATTERN.test(msg)) {
+      console.error('[booking-widget] unmapped booking rejection:', msg)
+      return tr('submitFailedNotMade', browserLocale())
+    }
     return SANITIZED_REJECTION_MESSAGE
   }
   // Anything else (a 5xx with an HTML or empty body, a bare 4xx): the raw
@@ -1246,6 +1249,8 @@ export function BookingForm({
   // A failed Confirm worth retrying (no response, 5xx, throttled): shows Try again.
   const [submitRetry, setSubmitRetry] = useState(false)
   const serverErrorRef = useRef<HTMLDivElement>(null)
+  // Options of the last submit, replayed by Try again (e.g. staff buildOffer).
+  const lastConfirmOpts = useRef<{ buildOffer?: boolean }>({})
   const [capacityExceeded, setCapacityExceeded] = useState(false)
   const [windowAmbiguous, setWindowAmbiguous] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -1795,6 +1800,7 @@ export function BookingForm({
   // message asks the dashboard to land on the Offer tab (open_tab:'offer').
   const onConfirm = async (opts: { buildOffer?: boolean } = {}) => {
     queuedConfirm.current = null
+    lastConfirmOpts.current = opts
     const buildOffer = opts.buildOffer === true && staff.active
     setServerError(null)
     setSubmitRetry(false)
@@ -3092,7 +3098,7 @@ export function BookingForm({
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => void onConfirm()}
+                onClick={() => void onConfirm(lastConfirmOpts.current)}
                 disabled={submitting}
                 data-testid="review-retry"
               >
