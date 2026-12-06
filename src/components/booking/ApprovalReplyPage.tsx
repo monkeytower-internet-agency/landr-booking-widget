@@ -639,7 +639,7 @@ function LanguageSwitcher({
             type="button"
             onClick={() => onSwitch(lang)}
             aria-current={active === lang}
-            className={active === lang ? 'font-semibold underline' : 'hover:underline'}
+            className={`inline-flex min-h-6 min-w-6 items-center justify-center ${active === lang ? 'font-semibold underline' : 'hover:underline'}`}
           >
             {lang.toUpperCase()}
           </button>
