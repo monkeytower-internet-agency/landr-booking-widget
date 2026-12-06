@@ -4073,7 +4073,7 @@ describe('App', () => {
           .find((b): b is HTMLButtonElement => !!b && !b.disabled)
         expect(openDay).toBeDefined()
         fireEvent.click(openDay!)
-        expect(screen.getByTestId('single-date-selected')).toHaveTextContent(iso)
+        expect(screen.getByTestId('single-date-selected')).toHaveAttribute('data-date', iso)
       }, SLOW_FLOW)
       fireEvent.click(
         await screen.findByRole('button', { name: /continue/i }, SLOW_FLOW),
@@ -4096,7 +4096,7 @@ describe('App', () => {
         () => expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
         SLOW_FLOW,
       )
-      expect(screen.getByTestId('single-date-selected')).toHaveTextContent(iso)
+      expect(screen.getByTestId('single-date-selected')).toHaveAttribute('data-date', iso)
       expect(screen.queryByTestId('step-back-button')).not.toBeInTheDocument()
       expect(screen.queryByTestId('product-detail-step')).not.toBeInTheDocument()
     })
@@ -4190,7 +4190,7 @@ describe('App', () => {
         .map((cell) => cell.querySelector('button'))
         .filter((b): b is HTMLButtonElement => !!b && !b.disabled)
       fireEvent.click(dayButtons[0]!)
-      expect(screen.getByTestId('single-date-selected')).toHaveTextContent(iso)
+      expect(screen.getByTestId('single-date-selected')).toHaveAttribute('data-date', iso)
       fireEvent.click(await screen.findByRole('button', { name: /continue/i }))
 
       // DetailsStep → the breadcrumb is now visible with both prior steps.
@@ -4210,7 +4210,7 @@ describe('App', () => {
       await waitFor(() =>
         expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
       )
-      expect(screen.getByTestId('single-date-selected')).toHaveTextContent(iso)
+      expect(screen.getByTestId('single-date-selected')).toHaveAttribute('data-date', iso)
       expect(
         screen.getByRole('button', { name: /continue/i }),
       ).not.toBeDisabled()
@@ -4297,7 +4297,7 @@ describe('App', () => {
         .map((c) => c.querySelector('button'))
         .filter((b): b is HTMLButtonElement => !!b && !b.disabled)
       fireEvent.click(enabledDay1[0]!)
-      expect(screen.getByTestId('single-date-selected')).toHaveTextContent(iso1)
+      expect(screen.getByTestId('single-date-selected')).toHaveAttribute('data-date', iso1)
       fireEvent.click(await screen.findByRole('button', { name: /continue/i }))
 
       // Your details → fill booker + add one participant → Continue.
@@ -4326,14 +4326,14 @@ describe('App', () => {
       await waitFor(() =>
         expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
       )
-      expect(screen.getByTestId('single-date-selected')).toHaveTextContent(iso1)
+      expect(screen.getByTestId('single-date-selected')).toHaveAttribute('data-date', iso1)
       const allDays = screen
         .getAllByRole('gridcell')
         .map((c) => c.querySelector('button'))
         .filter((b): b is HTMLButtonElement => !!b && !b.disabled)
       // Click the OTHER enabled day (day 2).
       fireEvent.click(allDays[allDays.length - 1]!)
-      expect(screen.getByTestId('single-date-selected')).toHaveTextContent(iso2)
+      expect(screen.getByTestId('single-date-selected')).toHaveAttribute('data-date', iso2)
       fireEvent.click(await screen.findByRole('button', { name: /continue/i }))
 
       // CRITICAL ASSERTION 1: the DetailsStep re-mounts with the booker AND the
