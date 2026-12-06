@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { BOOKING_PROGRESS_STORAGE_KEY } from '@/bookingPersistence'
+import * as locale from '@/lib/locale'
 import { ErrorBoundary } from './ErrorBoundary'
 
 function Boom(): never {
@@ -53,5 +54,22 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>,
     )
     expect(screen.getByText('fine')).toBeTruthy()
+  })
+
+  it.each([
+    ['it-IT', 'Ricarica', 'Ricomincia'],
+    ['fr_FR', 'Recharger', 'Recommencer'],
+    ['de-AT', 'Neu laden', 'Neu starten'],
+    ['pt-BR', 'Reload', 'Start over'],
+  ])('localises the fallback for %s', (tag, reloadLabel, startOverLabel) => {
+    const spy = vi.spyOn(locale, 'browserLocale').mockReturnValue(tag)
+    render(
+      <ErrorBoundary>
+        <Boom />
+      </ErrorBoundary>,
+    )
+    expect(screen.getByRole('button', { name: reloadLabel })).toBeTruthy()
+    expect(screen.getByRole('button', { name: startOverLabel })).toBeTruthy()
+    spy.mockRestore()
   })
 })

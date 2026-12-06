@@ -3,6 +3,7 @@ import { allowUnload } from '@/lib/stepHistory'
 
 import { clearStoredProgress } from '@/bookingPersistence'
 import { browserLocale } from '@/lib/locale'
+import { resolveUiLanguage } from '@/lib/strings'
 
 interface Strings {
   title: string
@@ -36,12 +37,24 @@ const STRINGS: Record<string, Strings> = {
     reload: 'Yenile',
     startOver: 'Baştan başla',
   },
+  it: {
+    title: 'Qualcosa è andato storto',
+    body: 'Il modulo di prenotazione ha riscontrato un errore imprevisto. Ricarica per continuare da dove eri rimasto, oppure ricomincia.',
+    reload: 'Ricarica',
+    startOver: 'Ricomincia',
+  },
+  fr: {
+    title: 'Une erreur est survenue',
+    body: 'Le formulaire de réservation a rencontré une erreur inattendue. Rechargez pour reprendre là où vous en étiez, ou recommencez.',
+    reload: 'Recharger',
+    startOver: 'Recommencer',
+  },
 }
 
 function strings(): Strings {
   let lang = 'en'
   try {
-    lang = browserLocale().split(/[-_]/)[0]?.toLowerCase() ?? 'en'
+    lang = resolveUiLanguage(browserLocale())
   } catch {
     // locale lookup must never take the fallback down with it
   }
