@@ -201,7 +201,7 @@ function CopyButton({
           value={value}
           onFocus={(e) => e.currentTarget.select()}
           data-testid={testId ? `${testId}-manual` : 'copy-manual'}
-          className="h-8 rounded-md border bg-background px-2 font-mono text-xs"
+          className="h-8 rounded-md border bg-background px-2 font-mono text-base md:text-xs"
         />
       </div>
     )

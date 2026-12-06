@@ -32,7 +32,7 @@ interface Props {
   only?: readonly number[]
 }
 
-const SELECT = 'border-input bg-surface-page h-9 rounded-md border px-2 text-sm'
+const SELECT = 'border-input bg-surface-page h-9 rounded-md border px-2 text-base md:text-sm'
 
 export function InlineGuestAges({ labels, value, onChange, locale, ageBands, exact = false, only }: Props) {
   const storeFloor = ageBands !== undefined
