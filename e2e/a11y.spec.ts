@@ -32,7 +32,7 @@ async function walk(page: Page, lang: string, theme: 'light' | 'dark', onStep: (
   )
   await page.clock.setFixedTime(new Date('2026-12-07T08:00:00Z')) // 09:00 Europe/Berlin
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto(`/?demo=kayak&lang=${lang}&theme=${theme}`)
+  await page.goto(`/?demo=kayak&lang=${lang}${theme === 'dark' ? '&theme=dark' : ''}`)
   if (theme === 'dark') await page.locator('html.dark').waitFor({ state: 'attached' })
 
   await page.getByTestId('product-row-rental').waitFor()
