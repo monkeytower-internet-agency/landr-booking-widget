@@ -17,7 +17,7 @@ import {
  * date, time slot, details, address and review, once per language, in the
  * `webkit-mobile` and `chromium-mobile` projects (local vite server). The clock is
  * pinned so the demo calendar (built from new Date()) has the same cells every run.
- * Baseline keys are `<lang>/<step>`.
+ * Baseline keys are `<lang>/<step>` (light) and `dark/<lang>/<step>` (dark mode).
  *
  * Violations already listed in e2e/a11y-baseline.json (per step, with node counts)
  * are tolerated; a new serious/critical rule or a grown count fails, and so does a
@@ -26,13 +26,14 @@ import {
 
 const LANGS = ['en', 'de'] as const
 
-async function walk(page: Page, lang: string, onStep: (step: string) => Promise<void>) {
+async function walk(page: Page, lang: string, theme: 'light' | 'dark', onStep: (step: string) => Promise<void>) {
   await page.route('**/api/public/templates/**', (route) =>
     route.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' }),
   )
   await page.clock.setFixedTime(new Date('2026-12-07T08:00:00Z')) // 09:00 Europe/Berlin
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto(`/?demo=kayak&lang=${lang}`)
+  await page.goto(`/?demo=kayak&lang=${lang}${theme === 'dark' ? '&theme=dark' : ''}`)
+  if (theme === 'dark') await page.locator('html.dark').waitFor({ state: 'attached' })
 
   await page.getByTestId('product-row-rental').waitFor()
   await onStep('browse')
@@ -73,14 +74,18 @@ async function walk(page: Page, lang: string, onStep: (step: string) => Promise<
   await onStep('review')
 }
 
-for (const lang of LANGS) {
-  test(`axe ratchet across the demo flow (${lang})`, async ({ page }) => {
+// Light keys stay `<lang>/<step>`; the dark walk (`?theme=dark`, .dark on <html>) uses `dark/<lang>/<step>`.
+const WALKS = LANGS.flatMap((lang) => (['light', 'dark'] as const).map((theme) => ({ lang, theme })))
+
+for (const { lang, theme } of WALKS) {
+  const key = theme === 'dark' ? `dark/${lang}` : lang
+  test(`axe ratchet across the demo flow (${key})`, async ({ page }) => {
     const baseline = loadBaseline()
     const scans: StepScan[] = []
-    await walk(page, lang, async (step) => {
+    await walk(page, lang, theme, async (step) => {
       // Let layout settle (fonts, sticky bars) before measuring contrast.
       await page.waitForTimeout(400)
-      scans.push(await scanStep(page, `${lang}/${step}`))
+      scans.push(await scanStep(page, `${key}/${step}`))
     })
 
     if (process.env.A11Y_WRITE_BASELINE === '1') {
