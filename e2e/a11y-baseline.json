@@ -1,0 +1,44 @@
+{
+  "browse": [
+    "color-contrast",
+    "landmark-one-main",
+    "page-has-heading-one",
+    "region"
+  ],
+  "product": [
+    "color-contrast",
+    "landmark-one-main",
+    "page-has-heading-one",
+    "region"
+  ],
+  "date": [
+    "color-contrast",
+    "landmark-one-main",
+    "page-has-heading-one",
+    "region"
+  ],
+  "time": [
+    "color-contrast",
+    "landmark-one-main",
+    "page-has-heading-one",
+    "region"
+  ],
+  "details": [
+    "color-contrast",
+    "landmark-one-main",
+    "page-has-heading-one",
+    "region"
+  ],
+  "address": [
+    "color-contrast",
+    "landmark-one-main",
+    "page-has-heading-one",
+    "region"
+  ],
+  "review": [
+    "color-contrast",
+    "landmark-one-main",
+    "page-has-heading-one",
+    "region"
+  ]
+}

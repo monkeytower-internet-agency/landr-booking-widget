@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:a11y": "playwright test e2e/a11y.spec.ts --project=webkit-mobile --project=chromium-mobile",
     "preview": "vite preview",
     "gen:types": "bash scripts/gen-types.sh",
     "gen:api-types": "bash scripts/gen-api-types.sh"
@@ -42,6 +43,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.61.1",
     "@testing-library/jest-dom": "^6.9.1",
