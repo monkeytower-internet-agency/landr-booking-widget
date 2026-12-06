@@ -17,7 +17,20 @@ import {
   languageFlag,
   productDisplayLanguages,
 } from '@/components/booking/participantLanguages'
-import { fmt, tr } from '@/lib/strings'
+import { kindLabel } from '@/components/booking/detail/productFacts'
+import { fmt, tr, type Bundle } from '@/lib/strings'
+
+const SHAPE_LABEL_KEY: Record<string, keyof Bundle> = {
+  time_slot: 'factShapeTimeSlot',
+  single_date: 'factShapeSingleDate',
+  fixed_window: 'factShapeFixedWindow',
+  multi_day: 'factShapeMultiDay',
+}
+
+function shapeLabel(shape: string, locale: string): string {
+  const key = Object.hasOwn(SHAPE_LABEL_KEY, shape) ? SHAPE_LABEL_KEY[shape] : undefined
+  return key ? tr(key, locale) : shape.replace(/_/g, ' ')
+}
 
 /** landr-pv2r1: flags shown on the catalogue chip before collapsing to "+N". */
 export const LANGUAGE_CHIP_MAX_FLAGS = 5
@@ -148,11 +161,11 @@ export function productMetaChip(
   const category = categoryLabel(product, locale)
   if (category) return category
   if (product.product_kind === 'service') {
-    return showDateModel
-      ? (product.service_time_shape ?? 'service').replace('_', ' ')
-      : 'service'
+    return showDateModel && product.service_time_shape
+      ? shapeLabel(product.service_time_shape, locale)
+      : tr('factKindService', locale)
   }
-  return product.product_kind.replace('_', ' ')
+  return kindLabel(product.product_kind, locale)
 }
 
 /**
@@ -172,5 +185,5 @@ export function productKindBadge(product: Product, locale: string): string | nul
   const category = categoryLabel(product, locale)
   if (category) return category
   if (product.product_kind === 'service') return null
-  return product.product_kind.replace('_', ' ')
+  return kindLabel(product.product_kind, locale)
 }

@@ -28,6 +28,21 @@ export const isoDate = (d: Date): string => {
   return `${y}-${m}-${day}`
 }
 
+/** Format a (local) Date for display in the widget language, e.g. "Sun, 6 December 2026". */
+export const formatDisplayDate = (d: Date, locale?: string): string => {
+  const opts: Intl.DateTimeFormatOptions = {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }
+  try {
+    return new Intl.DateTimeFormat(locale, opts).format(d)
+  } catch {
+    return isoDate(d)
+  }
+}
+
 /** Parse a `YYYY-MM-DD` string into a Date at LOCAL midnight. */
 export const dateFromIso = (iso: string): Date => {
   const [y, m, d] = iso.split('-').map(Number)

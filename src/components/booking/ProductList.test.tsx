@@ -240,8 +240,8 @@ describe('ProductList — date-model chip env gate (landr-7jgo)', () => {
     render(<ProductList operatorToken="tok" onSelect={vi.fn()} />)
     await waitFor(() => expect(screen.getByText('Course')).toBeInTheDocument())
     expect(screen.queryByText('days range')).not.toBeInTheDocument()
-    // Falls back to the generic 'service' label instead of the date-model chip.
-    expect(screen.getByText('service')).toBeInTheDocument()
+    // Falls back to the generic 'Service' label instead of the date-model chip.
+    expect(screen.getByText('Service')).toBeInTheDocument()
   })
 })
 

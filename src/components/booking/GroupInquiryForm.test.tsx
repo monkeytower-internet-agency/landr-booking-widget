@@ -493,7 +493,7 @@ describe('GroupInquiryForm — successful submit (landr-amg6)', () => {
       expect(spy).toHaveBeenCalledWith('test-token', {
         name: 'Ada Lovelace',
         email: 'ada@example.com',
-        phone: '+34 600 000 000',
+        phone: '+34600000000',
         party_size: 12,
         message: 'Flight school booking for 12 students',
         product_slug: 'tandem-classic',

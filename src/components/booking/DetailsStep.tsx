@@ -1211,7 +1211,7 @@ export function DetailsStep({
     if (!touched.has(key)) return undefined
     if (!value.trim()) return required ? tr('required', locale) : undefined
     if (!isValidPhoneFormat(value)) {
-      return 'Add your country code, e.g. +34 600 123 456'
+      return tr('phoneCountryCodeError', locale)
     }
     return undefined
   }

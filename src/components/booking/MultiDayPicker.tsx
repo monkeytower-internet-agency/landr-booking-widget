@@ -10,7 +10,7 @@ import { CalendarDayHintContext } from '@/components/ui/calendarDayHints'
 import { Button } from '@/components/ui/button'
 import { forceReasonsFor } from '@/components/booking/bookability'
 import {
-  describeForceReasons,
+  forcedDaysBadge,
   multiDayDiffSummary,
   multiDayResetDroppedNotice,
   multiDayResetToDatesLabel,
@@ -802,9 +802,7 @@ export function MultiDayPicker({
           {/* landr-t869m.5: names the actual reason(s), not a hard-coded
               "(past capacity)" — a range can be forced for lead time alone. */}
           <span className="text-xs text-muted-foreground">
-            {forcedDays.length} forced{' '}
-            {forcedDays.length === 1 ? 'day' : 'days'} (
-            {describeForceReasons(forcedReasons)})
+            {forcedDaysBadge(forcedDays.length, forcedReasons, locale)}
           </span>
         </div>
       ) : null}

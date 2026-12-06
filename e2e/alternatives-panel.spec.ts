@@ -142,14 +142,12 @@ test('tapping a row switches the product and keeps the picked date', async ({ pa
   await page.goto(`/?w=${TOKEN}&product=e2e-alt-a&start=dates`)
   await pickFirstDay(page)
 
-  const picked = (await page.getByTestId('single-date-selected').innerText()).match(
-    /\d{4}-\d{2}-\d{2}/,
-  )?.[0]
+  const picked = await page.getByTestId('single-date-selected').getAttribute('data-date')
   expect(picked).toBeTruthy()
 
   await page.getByTestId('alternatives-panel-mobile').getByTestId(`alternative-row-${ID_B}`).click()
 
   // Now on product B's date step with the same day preselected.
-  await expect(page.getByTestId('single-date-selected')).toContainText(picked as string)
+  await expect(page.getByTestId('single-date-selected')).toHaveAttribute('data-date', picked as string)
   await expect(page.getByText('Demo Flight B').first()).toBeVisible()
 })

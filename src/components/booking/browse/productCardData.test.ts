@@ -96,7 +96,7 @@ describe('productMetaChip', () => {
         false,
         'en',
       ),
-    ).toBe('service')
+    ).toBe('Service')
   })
 
   it('shows the date-model shape in dev/staging (showDateModel=true)', () => {
@@ -116,7 +116,7 @@ describe('productMetaChip', () => {
         false,
         'en',
       ),
-    ).toBe('digital good')
+    ).toBe('Digital good')
   })
 
   it('landr-821d6.7: prefers the localized operator category name, SERVICE kinds included, over the date-model shape / generic kind', () => {
@@ -167,7 +167,7 @@ describe('productKindBadge', () => {
         makeProduct({ product_kind: 'physical_good', duration_minutes: 60 }),
         'en',
       ),
-    ).toBe('physical good')
+    ).toBe('Physical good')
   })
 
   it('landr-821d6.7: shows the localized category for a SERVICE product that has both a duration and a category', () => {

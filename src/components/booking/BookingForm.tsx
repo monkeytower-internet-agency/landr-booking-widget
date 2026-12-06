@@ -61,6 +61,7 @@ import {
   type BookerDetails,
   type CompanionDetails,
   type ParticipantDetails,
+  phoneForSubmit,
 } from './detailsTypes'
 import { ADULT_FROM, DEFAULT_AGE_BANDS, adultAgeWire, adultFloorOf, resolveBands } from './ageBands'
 import { ContinueAction } from './ContinueAction'
@@ -1997,7 +1998,7 @@ export function BookingForm({
         customer_first_name: booker.first_name,
         customer_last_name: booker.last_name,
         customer_email: booker.email,
-        customer_phone: booker.phone || null,
+        customer_phone: phoneForSubmit(booker.phone),
         // landr-uuntm.3: invoice recipient's billing address. The public
         // widget requires it (review-step gate); a staff-entered booking may
         // legitimately leave it out, in which case the key is omitted rather
@@ -2047,7 +2048,7 @@ export function BookingForm({
             // contacts.phone server-side (no longer dropped). Normalised to
             // null when the field is blank so the RPC's COALESCE-update
             // never overwrites an existing phone with an empty string.
-            phone: p.phone || null,
+            phone: phoneForSubmit(p.phone),
             // landr-mg0a: pick the participant's chosen role (set by
             // DetailsStep). Falls back to the legacy hardcoded 'participant'
             // code in the rare race where DetailsStep submitted before the
@@ -2124,7 +2125,7 @@ export function BookingForm({
                   first_name: c.first_name,
                   last_name: c.last_name || null,
                   email: c.email || null,
-                  phone: c.phone || null,
+                  phone: phoneForSubmit(c.phone),
                   room_product_id: assigned ? assigned.roomProductId : null,
                   room_unit_index: assigned ? assigned.unitIndex : null,
                   // landr-doam.1 wire fields (PINNED contract — landr-doam.2):

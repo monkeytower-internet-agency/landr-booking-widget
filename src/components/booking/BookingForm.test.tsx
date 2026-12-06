@@ -733,7 +733,7 @@ beforeEach(() => {
     expect(body.customer_first_name).toBe('Ada')
     expect(body.customer_last_name).toBe('Lovelace')
     expect(body.customer_email).toBe('ada@example.com')
-    expect(body.customer_phone).toBe('+34 600 000 000')
+    expect(body.customer_phone).toBe('+34600000000')
     expect(body.products).toEqual([
       expect.objectContaining({ product_id: 'service-1', quantity: 1 }),
       expect.objectContaining({ product_id: 'room-1', quantity: 1, line_id: 'r-room-1' }),
@@ -1141,10 +1141,10 @@ beforeEach(() => {
     const body = submitMock.mock.calls[0]![0]
     // Booker's phone always rides on the body's customer_phone AND on
     // participants[0].phone (booker is auto-mirrored into participants[0]).
-    expect(body.customer_phone).toBe('+34 600 000 000')
-    expect(body.participants[0]!.phone).toBe('+34 600 000 000')
+    expect(body.customer_phone).toBe('+34600000000')
+    expect(body.participants[0]!.phone).toBe('+34600000000')
     // Participant 2 supplied a phone → forwarded verbatim.
-    expect(body.participants[1]!.phone).toBe('+34 600 111 222')
+    expect(body.participants[1]!.phone).toBe('+34600111222')
     // Participant 3 left phone blank → normalised to null so the RPC's
     // COALESCE-update never wipes a phone already on file.
     expect(body.participants[2]!.phone).toBeNull()

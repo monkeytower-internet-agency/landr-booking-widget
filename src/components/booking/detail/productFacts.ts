@@ -47,11 +47,16 @@ export interface ProductFact {
  * more: hours with up to one decimal, "2 h" / "1.5 h" (trailing ".0"
  * stripped so a clean 120 min reads "2 h", not "2.0 h").
  */
-export function formatDuration(minutes: number): string {
+export function formatDuration(minutes: number, locale?: string): string {
   if (minutes < 60) return `${minutes} min`
   const hours = minutes / 60
   const rounded = Math.round(hours * 10) / 10
-  const text = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)
+  let text: string
+  try {
+    text = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(rounded)
+  } catch {
+    text = String(rounded)
+  }
   return `${text} h`
 }
 
@@ -77,9 +82,10 @@ const KIND_LABEL_KEY: Record<string, keyof Bundle> = {
   subscription: 'factKindSubscription',
   hotel_room: 'factKindHotelRoom',
   addon: 'factKindAddon',
+  service: 'factKindService',
 }
 
-function kindLabel(kind: string, locale: string): string {
+export function kindLabel(kind: string, locale: string): string {
   const key = Object.hasOwn(KIND_LABEL_KEY, kind) ? KIND_LABEL_KEY[kind] : undefined
   return key ? tr(key, locale) : humaniseKind(kind)
 }
@@ -90,7 +96,7 @@ export function deriveProductFacts(product: Product, locale: string): ProductFac
   if (product.duration_minutes != null && product.duration_minutes > 0) {
     facts.push({
       icon: 'duration',
-      label: formatDuration(product.duration_minutes),
+      label: formatDuration(product.duration_minutes, locale),
     })
   }
 

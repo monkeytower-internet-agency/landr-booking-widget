@@ -46,6 +46,10 @@ describe('formatDuration', () => {
   it('renders fractional hours with one decimal', () => {
     expect(formatDuration(90)).toBe('1.5 h')
   })
+
+  it('uses the widget language decimal separator', () => {
+    expect(formatDuration(90, 'de')).toBe('1,5 h')
+  })
 })
 
 describe('deriveProductFacts', () => {
