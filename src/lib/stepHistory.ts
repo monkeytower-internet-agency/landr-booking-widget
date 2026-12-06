@@ -142,6 +142,23 @@ function saveHistory(h: StepHistory): void {
   }
 }
 
+/**
+ * Entry indexes we are about to land on via our own history.back() (several
+ * can be in flight when Back is pressed quickly); their popstates must not
+ * re-apply a step. Module-level so it survives a remount, and it expires in
+ * case the browser never fires the events (e.g. no entry below).
+ */
+let selfPops: number[] = []
+let selfPopTimer: ReturnType<typeof setTimeout> | undefined
+
+function expectSelfPop(idx: number): void {
+  selfPops.push(idx)
+  clearTimeout(selfPopTimer)
+  selfPopTimer = setTimeout(() => {
+    selfPops = []
+  }, 1000)
+}
+
 function currentEntryIdx(): number | null {
   const state = window.history.state as Record<string, unknown> | null
   const v = state?.[STATE_KEY]
@@ -164,9 +181,6 @@ export function useStepHistory(
   latest: Step = step,
 ): void {
   const historyRef = useRef<StepHistory | null>(null)
-  // Entry index we are about to land on via our own history.back(); its
-  // popstate must not re-apply a step.
-  const selfPopRef = useRef<number | null>(null)
 
   // Adopt the saved entry names after a reload when they still line up with
   // the entry the browser restored us to; otherwise start fresh. Runs before
@@ -206,7 +220,7 @@ export function useStepHistory(
     try {
       if (action === 'push') window.history.pushState(withIdx(next.idx), '')
       else if (action === 'pop') {
-        selfPopRef.current = next.idx
+        expectSelfPop(next.idx)
         window.history.back()
       } else window.history.replaceState(withIdx(next.idx), '')
     } catch {
@@ -227,10 +241,10 @@ export function useStepHistory(
       const h = historyRef.current
       if (!h) return
       const state = e.state as Record<string, unknown> | null
-      if (selfPopRef.current !== null) {
-        const expected = selfPopRef.current
-        selfPopRef.current = null
+      if (selfPops.length > 0) {
+        const expected = selfPops.shift()
         if (state?.[STATE_KEY] === expected) return
+        selfPops = []
       }
       const res = resolvePop(h, state?.[STATE_KEY])
       if (res.kind === 'ignore') return
