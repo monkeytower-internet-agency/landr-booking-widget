@@ -121,7 +121,6 @@ describe('DetailsPage', () => {
     await ready()
     fireEvent.change(input('cf-participant-0-field-weight_kg'), { target: { value: '80' } })
     // Ben's required weight is still empty
-    expect(screen.getByTestId('cf-submit')).toBeDisabled()
     fireEvent.click(screen.getByTestId('cf-submit'))
     expect(mocks.putBookingDetails).not.toHaveBeenCalled()
   })
@@ -275,7 +274,6 @@ describe('DetailsPage', () => {
     expect(input('cf-participant-0-field-weight_kg').value).toBe('')
     expect(input('cf-participant-1-field-weight_kg').value).toBe('')
     expect(input('cf-companion-0-field-diet').value).toBe('')
-    expect(screen.getByTestId('cf-submit')).toBeDisabled()
   })
 
   it('answers missing altogether is also no prefill', async () => {

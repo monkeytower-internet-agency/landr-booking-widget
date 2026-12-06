@@ -375,6 +375,7 @@ export const fr: Bundle = {
   childYearOption: 'Enfant, 1 an',
   childYearsOption: 'Enfant, {n} ans',
   ageBandAria: 'Tranche d’âge',
+  ageBandForAria: 'Tranche d’âge de {name}',
   childAgeAria: 'Âge de l’enfant',
   occupancyIncludedOne: 'dont 1 adulte inclus',
   occupancyIncludedMany: 'dont {count} adultes inclus',

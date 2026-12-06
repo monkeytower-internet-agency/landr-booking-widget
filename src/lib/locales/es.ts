@@ -369,6 +369,7 @@ export const es: Bundle = {
   childYearOption: 'Niño, 1 año',
   childYearsOption: 'Niño, {n} años',
   ageBandAria: 'Grupo de edad',
+  ageBandForAria: 'Grupo de edad de {name}',
   childAgeAria: 'Edad del niño',
   occupancyIncludedOne: 'incl. 1 adulto',
   occupancyIncludedMany: 'incl. {count} adultos',

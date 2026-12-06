@@ -238,7 +238,8 @@ describe('GroupInquiry — "Request more" opens an overlay modal (landr-amg6)', 
 // ---------------------------------------------------------------------------
 
 describe('GroupInquiryForm — Send gating (landr-amg6)', () => {
-  it('disables Send until Name + a valid Email are present', () => {
+  it('keeps Send tappable; a tap without Name + a valid Email shows the errors and does not send', () => {
+    const spy = vi.spyOn(client, 'submitGroupInquiry').mockResolvedValue({ ok: true })
     render(
       <GroupInquiryForm
         operatorToken="test-token"
@@ -246,20 +247,27 @@ describe('GroupInquiryForm — Send gating (landr-amg6)', () => {
       />,
     )
     const submit = screen.getByTestId('group-inquiry-submit')
-    // Empty → disabled.
-    expect(submit).toBeDisabled()
+    // Empty → enabled, but a tap flags both and focuses the name.
+    expect(submit).not.toBeDisabled()
+    fireEvent.click(submit)
+    expect(document.getElementById('inquiry-name-error')).toBeTruthy()
+    expect(document.getElementById('inquiry-email-error')).toBeTruthy()
+    expect(document.activeElement).toBe(document.getElementById('inquiry-name'))
+    expect(spy).not.toHaveBeenCalled()
 
-    // Name only → still disabled.
+    // Name only → the email is still flagged.
     fireEvent.change(document.querySelector('[name="inquiry_name"]')!, {
       target: { value: 'Ada Lovelace' },
     })
-    expect(submit).toBeDisabled()
+    fireEvent.click(submit)
+    expect(document.activeElement).toBe(document.getElementById('inquiry-email'))
 
-    // Name + invalid email (no '@') → still disabled.
+    // Name + invalid email (no '@') → still blocked.
     fireEvent.change(document.querySelector('[name="inquiry_email"]')!, {
       target: { value: 'not-an-email' },
     })
-    expect(submit).toBeDisabled()
+    fireEvent.click(submit)
+    expect(spy).not.toHaveBeenCalled()
 
     // Name + valid email → enabled (phone / group size / message all blank).
     fireEvent.change(document.querySelector('[name="inquiry_email"]')!, {

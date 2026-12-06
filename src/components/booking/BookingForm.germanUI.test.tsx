@@ -205,7 +205,7 @@ describe('Address step — German UI (landr-uuntm.3 / landr-rw8i2)', () => {
     expect(document.getElementById('address-step-gate')).toHaveTextContent(
       'Tragen Sie Straße, PLZ, Ort und Land ein, um fortzufahren.',
     )
-    expect(screen.getByTestId('address-step-submit')).toBeDisabled()
+    expect(screen.getByTestId('address-step-submit')).toBeEnabled()
     expect(screen.getByTestId('address-step-submit')).toHaveTextContent('Weiter')
   })
 

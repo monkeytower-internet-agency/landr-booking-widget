@@ -99,7 +99,9 @@ describe('CustomFormStep — staff mode', () => {
     fireEvent.click(screen.getByTestId('cf-fill-in-now'))
     await waitFor(() => expect(screen.getByTestId('cf-field-full_name')).toBeTruthy())
     expect(screen.queryByTestId('cf-customer-completes')).toBeNull()
-    expect(screen.getByTestId('cf-submit')).toBeDisabled()
+    // An empty required answer does not advance; the tap shows the error.
+    fireEvent.click(screen.getByTestId('cf-submit'))
+    expect(onConfirm).not.toHaveBeenCalled()
     fireEvent.change(screen.getByTestId('cf-field-full_name'), {
       target: { value: 'Ada' },
     })
@@ -138,7 +140,7 @@ describe('CustomFormStep — no staff session (public widget unchanged)', () => 
     expect(screen.queryByTestId('cf-fill-in-now')).toBeNull()
     expect(screen.queryByTestId('cf-let-customer-complete')).toBeNull()
     expect(screen.getByTestId('cf-field-full_name')).toBeTruthy()
-    expect(screen.getByTestId('cf-submit')).toBeDisabled()
+    expect(screen.getByTestId('cf-submit')).toBeEnabled()
   })
 
   it('staff session without the handler also renders the normal form', () => {

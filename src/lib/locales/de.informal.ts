@@ -334,6 +334,7 @@ export const deInformal: Bundle = {
   childYearOption: 'Kind, 1 Jahr alt',
   childYearsOption: 'Kind, {n} Jahre alt',
   ageBandAria: 'Altersgruppe',
+  ageBandForAria: 'Altersgruppe für {name}',
   childAgeAria: 'Alter des Kindes',
   occupancyIncludedOne: '1 Erwachsener inklusive',
   occupancyIncludedMany: '{count} Erwachsene inklusive',

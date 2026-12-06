@@ -5282,11 +5282,11 @@ describe('App', () => {
         .getAllByRole('listitem')
         .map((li) => li.textContent)
       expect(crumbs.slice(-3)).toEqual(['Participants', 'Language', 'Address'])
-      expect(next).toBeDisabled()
+      expect(next).toBeEnabled()
       expect(document.getElementById('address-step-gate')).toHaveTextContent(
         'Fill in street, postal code, city and country to continue.',
       )
-      // Required fields one by one: still greyed out until the last one. The
+      // Required fields one by one: a tap does not advance until the last one. The
       // country is set explicitly first: its async guess would otherwise race
       // the assertions below.
       fireEvent.change(document.querySelector('[name="booker_billing_country"]')!, {
@@ -5294,7 +5294,8 @@ describe('App', () => {
       })
       setInput('booker_billing_address_line1', 'Calle Mayor 1')
       setInput('booker_billing_postal_code', '28013')
-      expect(next).toBeDisabled()
+      fireEvent.click(next)
+      expect(screen.queryByText(/review your booking/i)).not.toBeInTheDocument()
       setInput('booker_billing_city', 'Madrid')
       expect(next).toBeEnabled()
       fireEvent.click(next)
@@ -6927,7 +6928,10 @@ describe('App', () => {
       await waitFor(() =>
         expect(screen.getByTestId('guest-attributes-step')).toBeInTheDocument(),
       )
-      expect(screen.getByTestId('guest-attrs-submit')).toBeDisabled()
+      expect(screen.getByTestId('guest-attrs-submit')).toBeEnabled()
+      fireEvent.click(screen.getByTestId('guest-attrs-submit'))
+      expect(mocks.submitBooking).not.toHaveBeenCalled()
+      expect(screen.getByTestId('guest-attributes-step')).toBeInTheDocument()
       fireEvent.change(screen.getByTestId('guest-attr-0-weight_kg'), {
         target: { value: '70' },
       })
