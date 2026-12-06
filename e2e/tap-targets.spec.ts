@@ -27,6 +27,11 @@ async function undersized(page: Page, min: number, selector: string) {
   )
 }
 
+/** Guards the 44px checks against passing vacuously on an empty match. */
+async function expectMeasured(page: Page, selector: string) {
+  expect(await page.locator(selector).count()).toBeGreaterThan(0)
+}
+
 const CONTROLS =
   'button, [role="button"], a[href], summary, select, [role="switch"], [role="checkbox"], [role="tab"]'
 
@@ -37,6 +42,8 @@ test('date and details steps keep the tap-target floor', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?demo=kayak&lang=en')
   // Catalogue: the grid/list ViewToggle (when shown) meets the 44px floor.
+  await page.getByTestId('view-toggle').waitFor()
+  await expectMeasured(page, '[data-testid^="view-toggle-"]')
   expect(await undersized(page, 44, '[data-testid^="view-toggle-"]')).toEqual([])
   await page.getByTestId('product-row-rental').click()
   // The fixed mobile Book now bar is measured too (not dropped as offsetParent-less).
@@ -53,7 +60,9 @@ test('date and details steps keep the tap-target floor', async ({ page }) => {
   for (const id of ['step-back-button']) {
     expect(await undersized(page, 44, `[data-testid="${id}"]`)).toEqual([])
   }
-  expect(await undersized(page, 44, '[data-testid^="party-size-"]:is(button)')).toEqual([])
+  await page.getByTestId('party-size-stepper').waitFor()
+  await expectMeasured(page, '[data-testid="party-size-decrease"], [data-testid="party-size-increase"]')
+  expect(await undersized(page, 44, '[data-testid="party-size-decrease"], [data-testid="party-size-increase"]')).toEqual([])
 
   await day.click()
   const submit = page.getByTestId('availability-picker-submit')
@@ -72,9 +81,11 @@ test('date and details steps keep the tap-target floor', async ({ page }) => {
   await page.locator('[name="booker_first_name"]').fill('Tap')
   await page.locator('[name="booker_last_name"]').fill('Target')
   await page.locator('[name="booker_email"]').fill('tap@example.com')
+  await page.locator('[name="booker_phone"]').fill('+491701234567')
   await page.getByTestId('details-step-submit').click()
-  const country = page.getByLabel('Country', { exact: true })
-  if (await country.isVisible({ timeout: 3000 }).catch(() => false)) {
-    expect(await undersized(page, 44, 'select')).toEqual([])
-  }
+  const country = page.locator('#booker-billing-country')
+  await country.waitFor()
+  await page.waitForTimeout(400)
+  expect(await undersized(page, 44, '#booker-billing-country')).toEqual([])
+  expect((await country.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44)
 })
