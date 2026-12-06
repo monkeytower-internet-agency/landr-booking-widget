@@ -19,6 +19,40 @@
             .setAttribute('href', '/favicon-' + tier + '.ico')
       })()
     </script>
+    <!-- First-paint language: sets <html lang> and the tab title from ?lang=
+         (then the per-tab hint and the visitor pick the app stores) before the
+         bundle mounts, so the first paint and no-JS-hydration crawls do not
+         announce English. The app re-resolves it with the operator whitelist
+         once mounted (src/lib/documentLanguage.ts). Titles mirror pageTitle in
+         src/lib/locales; src/lib/indexHtmlLang.test.ts keeps them in step. -->
+    <script id="landr-first-paint-lang">
+      ;(function () {
+        var titles = {
+          en: 'Book \u2014 LANDR',
+          de: 'Buchen \u2014 LANDR',
+          es: 'Reservar \u2014 LANDR',
+          tr: 'Rezervasyon \u2014 LANDR',
+          it: 'Prenota \u2014 LANDR',
+          fr: 'R\u00e9server \u2014 LANDR',
+        }
+        function pick(raw) {
+          var m = /^([a-zA-Z]{2,3})([-_][a-zA-Z0-9]{2,8})?$/.exec((raw || '').trim())
+          var base = m && m[1].toLowerCase()
+          return base && titles.hasOwnProperty(base) ? base : null
+        }
+        var lang = null
+        try {
+          lang = pick(new URLSearchParams(location.search).get('lang'))
+          if (!lang) lang = pick(sessionStorage.getItem('landr.langHint'))
+          if (!lang) lang = pick(localStorage.getItem('landr.visitorLang'))
+        } catch (e) {
+          // Storage blocked (sandboxed iframe): the query alone still works.
+        }
+        if (!lang) return
+        document.documentElement.lang = lang
+        document.title = titles[lang]
+      })()
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- landr-em0r.9: the /reply/{token}/{intent} hotel-reply page (and
          /cancel, /offer) must never be indexed, and outbound links from
