@@ -186,7 +186,7 @@ function chipStyle(
  *  and the DragOverlay clone so the floating card matches exactly. */
 function chipClassName(isGuest: boolean): string {
   return [
-    'inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm font-medium select-none',
+    'inline-flex min-h-11 items-center gap-1 rounded-full border px-3 py-1 text-sm font-medium select-none sm:min-h-0',
     isGuest ? 'border-dashed' : '',
   ].join(' ')
 }

@@ -503,7 +503,7 @@ export function AddMoreProducts({
                           aria-label={fmt(tr('addMoreRemoveDay', locale), {
                             date: formatDayLabel(d, locale),
                           })}
-                          className="px-1"
+                          className="inline-flex min-h-6 min-w-6 items-center justify-center px-1"
                           onClick={() =>
                             update(line.key, {
                               days: line.days.filter((x) => x !== d),

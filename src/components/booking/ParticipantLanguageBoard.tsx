@@ -119,7 +119,7 @@ function chipStyle(hue: number, selected: boolean, isGuest: boolean): CSSPropert
 /** Shared chip face classes — reused by the chip and its DragOverlay clone. */
 function chipClassName(isGuest: boolean): string {
   return [
-    'inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm font-medium select-none',
+    'inline-flex min-h-11 items-center gap-1 rounded-full border px-3 py-1 text-sm font-medium select-none sm:min-h-0',
     isGuest ? 'border-dashed' : '',
   ].join(' ')
 }
@@ -440,7 +440,7 @@ function FlagDropChip({
       aria-label={ariaLabel}
       data-testid={`lang-add-${code}`}
       className={[
-        'inline-flex items-center gap-1 rounded-full border bg-card px-3 py-1 text-sm font-medium transition-colors',
+        'inline-flex min-h-11 items-center gap-1 rounded-full border bg-card px-3 py-1 text-sm font-medium transition-colors sm:min-h-0',
         isOver
           ? 'border-primary bg-primary/10 ring-1 ring-primary/30'
           : 'border-primary/60 text-primary hover:border-primary hover:bg-primary/5',

@@ -49,7 +49,7 @@ export function StepBackButton({ onBack, label = tr('backLabel', browserLocale()
           size="sm"
           onClick={nav.detourBack.onBack}
           data-testid="step-back-button"
-          className="-ml-2 h-8 gap-1 px-2 text-muted-foreground hover:text-foreground"
+          className="-ml-2 h-11 sm:h-8 gap-1 px-2 text-muted-foreground hover:text-foreground"
         >
           <ChevronLeftIcon className="size-4" aria-hidden />
           {nav.detourBack.label}
@@ -75,7 +75,7 @@ export function StepBackButton({ onBack, label = tr('backLabel', browserLocale()
         size="sm"
         onClick={onBack}
         data-testid="step-back-button"
-        className="-ml-2 h-8 gap-1 px-2 text-muted-foreground hover:text-foreground"
+        className="-ml-2 h-11 sm:h-8 gap-1 px-2 text-muted-foreground hover:text-foreground"
       >
         <ChevronLeftIcon className="size-4" aria-hidden />
         {label}
@@ -153,7 +153,7 @@ function StepBreadcrumb({
                     ? 'step-back-button'
                     : `breadcrumb-${item.name}`
                 }
-                className="rounded-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex min-h-11 items-center rounded-sm px-1 text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-6"
               >
                 {crumbLabel(item, productKind)}
               </button>

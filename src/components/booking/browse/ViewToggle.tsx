@@ -71,7 +71,7 @@ export function ViewToggle({ value, onChange }: Props) {
               // landr-d8rg.8: shared focus-ring token (was ring-[2px]/50) +
               // a ≥40px tap target (was size-8 / 32px — under the mobile
               // touch-target floor).
-              'inline-flex size-10 items-center justify-center rounded-[inherit] transition-colors',
+              'inline-flex size-11 sm:size-10 items-center justify-center rounded-[inherit] transition-colors',
               tokens.focusRing,
               active
                 ? 'bg-primary text-primary-foreground'
