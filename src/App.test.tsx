@@ -7452,11 +7452,12 @@ describe('App', () => {
       seedProgress({ name: 'product-detail', product: stay() }, { partySize: 3 })
       render(<App />)
       fireEvent.click(await screen.findByTestId('step-back-button'))
+      const cardOf = (b: HTMLElement) => b.closest('[data-testid^="product-"]')
       expect(
-        await screen.findByRole('button', { name: /^Studio/ }),
+        cardOf(await screen.findByRole('button', { name: 'Studio' })),
       ).toHaveClass('opacity-60')
       expect(screen.getAllByTestId('too-small-hint')).toHaveLength(1)
-      expect(screen.getByRole('button', { name: /^Family/ })).not.toHaveClass('opacity-60')
+      expect(cardOf(screen.getByRole('button', { name: 'Family' }))).not.toHaveClass('opacity-60')
     })
 
     it('dims nothing while no party is known yet', async () => {
