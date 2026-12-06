@@ -17,6 +17,8 @@ export const trInformal: Bundle = {
   customerCommentAdd: 'Bize bir not',
   dismissLabel: 'Kapat',
   closeLabel: 'Kapat',
+  showMore: 'Daha fazla göster',
+  showLess: 'Daha az göster',
   pageTitle: 'Rezervasyon — LANDR',
   resolvingInvite: 'Davetiyen kontrol ediliyor…',
   checkingBookingRequirements: 'Rezervasyon gereksinimlerin kontrol ediliyor…',

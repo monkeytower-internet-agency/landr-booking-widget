@@ -42,6 +42,9 @@ export type Bundle = {
   /** aria-label of the dismiss (x) button on the invite notice banner. */
   dismissLabel: string
   closeLabel: string
+  /** Toggle under a line-clamped description. */
+  showMore: string
+  showLess: string
   pageTitle: string
   resolvingInvite: string
   checkingBookingRequirements: string
@@ -1267,6 +1270,8 @@ const en: Bundle = {
   customerCommentAdd: 'a note for us',
   dismissLabel: 'Dismiss',
   closeLabel: 'Close',
+  showMore: 'Show more',
+  showLess: 'Show less',
   pageTitle: 'Book — LANDR',
   resolvingInvite: 'Resolving your invite…',
   checkingBookingRequirements: 'Checking your booking requirements…',
