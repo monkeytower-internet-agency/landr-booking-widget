@@ -668,7 +668,7 @@ export function MultiDayPicker({
             month: 'long',
             year: 'numeric',
           })}
-          className="flex w-full max-w-[22rem] flex-col gap-1 sm:px-3"
+          className="flex w-full max-w-[22rem] flex-col gap-1 [--cell-size:--spacing(11)] sm:px-3 sm:[--cell-size:--spacing(9)]"
           data-testid="calendar-peek"
         >
           <p className="text-sm font-medium select-none">
@@ -703,6 +703,7 @@ export function MultiDayPicker({
                       } as Modifiers
                     }
                     disabled={disabled}
+                    aria-pressed={valueSet.has(iso)}
                     aria-label={[
                       date.toLocaleDateString(locale, {
                         weekday: 'long',
@@ -711,6 +712,7 @@ export function MultiDayPicker({
                         year: 'numeric',
                       }),
                       dayHint(date),
+                      valueSet.has(iso) ? tr('calendarDaySelected', locale) : undefined,
                     ]
                       .filter(Boolean)
                       .join(', ')}

@@ -9,10 +9,12 @@
   ],
   "date": [
     "color-contrast",
+    "label-content-name-mismatch",
     "region"
   ],
   "time": [
     "color-contrast",
+    "label-content-name-mismatch",
     "region"
   ],
   "details": [

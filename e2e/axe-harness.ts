@@ -37,7 +37,11 @@ export function loadBaseline(path = BASELINE_PATH): Baseline {
 }
 
 export async function scanStep(page: Page, step: string): Promise<StepScan> {
-  const { violations } = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(AXE_TAGS)
+    // Experimental in axe, off by default: the visible text must be inside the accessible name.
+    .options({ rules: { 'label-content-name-mismatch': { enabled: true } } })
+    .analyze()
   return {
     step,
     ids: violations.map((v) => v.id).sort(),

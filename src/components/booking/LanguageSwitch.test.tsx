@@ -15,7 +15,7 @@ describe('LanguageSwitch', () => {
     configureCustomerLocale(['en', 'de'], 'en')
     render(<LanguageSwitch />)
     const btn = screen.getByTestId('language-switch')
-    expect(btn).toHaveAccessibleName('Choose language')
+    expect(btn).toHaveAccessibleName('EN, Choose language')
     btn.focus()
     fireEvent.keyDown(btn, { key: 'ArrowDown' })
     const opt = await screen.findByTestId('language-option-de')

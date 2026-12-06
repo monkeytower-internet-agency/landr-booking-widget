@@ -789,7 +789,7 @@ describe('App', () => {
 
     // Helper: navigate to pick-selection (a later step) after rendering.
     async function advancePastFirstStep() {
-      fireEvent.click(screen.getByRole('button', { name: 'Tandem Flight' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Tandem Flight/ }))
       const bookBtn = await screen.findByTestId('product-detail-book-cta')
       fireEvent.click(bookBtn)
       // pick-selection is now active (availability loaded by mock).
@@ -897,7 +897,7 @@ describe('App', () => {
       await waitFor(() => screen.getByText(name))
       // landr-d8rg.6: the whole product card is the click target (role=button
       // labelled by the product name) — the per-card "Select" button is gone.
-      fireEvent.click(screen.getByRole('button', { name }))
+      fireEvent.click(screen.getByRole('button', { name: new RegExp('^' + name) }))
       // landr-d8rg.4: card click now shows ProductDetailStep first.
       // Click the Book CTA to enter the existing picker flow.
       const bookBtn = await screen.findByTestId('product-detail-book-cta')
@@ -1590,7 +1590,7 @@ describe('App', () => {
     async function pickProduct(name: string) {
       await waitFor(() => screen.getByText(name))
       // landr-d8rg.6: whole-card click target (role=button labelled by name).
-      fireEvent.click(screen.getByRole('button', { name }))
+      fireEvent.click(screen.getByRole('button', { name: new RegExp('^' + name) }))
       // landr-d8rg.4: card click now shows ProductDetailStep first.
       const bookBtn = await screen.findByTestId('product-detail-book-cta')
       fireEvent.click(bookBtn)
@@ -2026,7 +2026,7 @@ describe('App', () => {
     async function pickProduct(name: string) {
       await waitFor(() => screen.getByText(name))
       // landr-d8rg.6: whole-card click target (role=button labelled by name).
-      fireEvent.click(screen.getByRole('button', { name }))
+      fireEvent.click(screen.getByRole('button', { name: new RegExp('^' + name) }))
       // landr-d8rg.4: card click now shows ProductDetailStep first.
       const bookBtn = await screen.findByTestId('product-detail-book-cta')
       fireEvent.click(bookBtn)
@@ -2170,7 +2170,7 @@ describe('App', () => {
     async function pickFirstProduct(name: string) {
       await waitFor(() => screen.getByText(name))
       // landr-d8rg.6: whole-card click target (role=button labelled by name).
-      fireEvent.click(screen.getByRole('button', { name }))
+      fireEvent.click(screen.getByRole('button', { name: new RegExp('^' + name) }))
       // landr-d8rg.4: card click now shows ProductDetailStep first.
       const bookBtn = await screen.findByTestId('product-detail-book-cta')
       fireEvent.click(bookBtn)
@@ -2488,7 +2488,7 @@ describe('App', () => {
 
     async function advanceToRoomAssignment() {
       await waitFor(() => screen.getByText('Guided Para Week'))
-      fireEvent.click(screen.getByRole('button', { name: 'Guided Para Week' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Guided Para Week/ }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
 
       await waitFor(() =>
@@ -2706,7 +2706,7 @@ describe('App', () => {
       // labelled by its name); the sold-out one is a non-interactive
       // FullyBookedNotice.
       expect(
-        screen.getByRole('button', { name: 'Bookable Tandem' }),
+        screen.getByRole('button', { name: /^Bookable Tandem/ }),
       ).toBeInTheDocument()
       expect(
         screen.queryByRole('button', { name: 'Sold Out Trip' }),
@@ -3748,7 +3748,7 @@ describe('App', () => {
         expect(screen.getByText('Tandem Classic')).toBeInTheDocument(),
       )
       // landr-d8rg.6: whole-card click target (role=button labelled by name).
-      fireEvent.click(screen.getByRole('button', { name: 'Tandem Classic' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Tandem Classic/ }))
       // Step 3: product-detail.
       await waitFor(() =>
         expect(screen.getByTestId('product-detail-step')).toBeInTheDocument(),
@@ -4118,7 +4118,7 @@ describe('App', () => {
       mockGuidedDay()
       render(<App />)
       await waitFor(() => screen.getByText('Guided Day'))
-      fireEvent.click(screen.getByRole('button', { name: 'Guided Day' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Guided Day/ }))
       await waitFor(() =>
         expect(screen.getByTestId('product-detail-step')).toBeInTheDocument(),
       )
@@ -4131,7 +4131,7 @@ describe('App', () => {
       mockGuidedDay()
       render(<App />)
       await waitFor(() => screen.getByText('Guided Day'))
-      fireEvent.click(screen.getByRole('button', { name: 'Guided Day' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Guided Day/ }))
       await waitFor(() =>
         expect(screen.getByTestId('product-detail-step')).toBeInTheDocument(),
       )
@@ -4147,7 +4147,7 @@ describe('App', () => {
   describe('breadcrumb navigation + date restore (landr)', () => {
     async function pickProduct(name: string) {
       await waitFor(() => screen.getByText(name))
-      fireEvent.click(screen.getByRole('button', { name }))
+      fireEvent.click(screen.getByRole('button', { name: new RegExp('^' + name) }))
       const bookBtn = await screen.findByTestId('product-detail-book-cta')
       fireEvent.click(bookBtn)
     }
@@ -4424,7 +4424,7 @@ describe('App', () => {
 
       render(<App />)
       await waitFor(() => screen.getByText('Group Day'))
-      fireEvent.click(screen.getByRole('button', { name: 'Group Day' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Group Day/ }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
 
       await waitFor(() => expect(screen.getByText(/Pick your dates/i)).toBeInTheDocument())
@@ -4530,7 +4530,7 @@ describe('App', () => {
 
       render(<App />)
       await waitFor(() => screen.getByText('Group Day A'))
-      fireEvent.click(screen.getByRole('button', { name: 'Group Day A' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Group Day A/ }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
       await waitFor(() => expect(screen.getByText(/Pick your dates/i)).toBeInTheDocument())
       fireEvent.click(screen.getByRole('button', { name: 'One person more' }))
@@ -4545,7 +4545,7 @@ describe('App', () => {
       fireEvent.click(screen.getByTestId('step-back-button'))
 
       await waitFor(() => screen.getByText('Group Day B'))
-      fireEvent.click(screen.getByRole('button', { name: 'Group Day B' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Group Day B/ }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
       await waitFor(() => expect(screen.getByText(/Pick your dates/i)).toBeInTheDocument())
       expect(screen.getByTestId('party-size-value')).toHaveTextContent('1')
@@ -4623,7 +4623,7 @@ describe('App', () => {
       ])
       render(<App />)
       await waitFor(() => screen.getByText('Order Day'))
-      fireEvent.click(screen.getByRole('button', { name: 'Order Day' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Order Day/ }))
       // The flow is fetched on the product page, so Book lands on details.
       await waitFor(() => expect(mocks.getProductFlow).toHaveBeenCalled())
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
@@ -4731,7 +4731,7 @@ describe('App', () => {
       ])
       render(<App />)
       await waitFor(() => screen.getByText('Order Day'))
-      fireEvent.click(screen.getByRole('button', { name: 'Order Day' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Order Day/ }))
       await waitFor(() => expect(mocks.getProductFlow).toHaveBeenCalled())
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
 
@@ -4766,7 +4766,7 @@ describe('App', () => {
   describe('remote product-flow → custom-form data path (landr-71kz.10)', () => {
     async function pickProduct(name: string) {
       await waitFor(() => screen.getByText(name))
-      fireEvent.click(screen.getByRole('button', { name }))
+      fireEvent.click(screen.getByRole('button', { name: new RegExp('^' + name) }))
       const bookBtn = await screen.findByTestId('product-detail-book-cta')
       fireEvent.click(bookBtn)
     }
@@ -5056,7 +5056,7 @@ describe('App', () => {
           )
         const rendered = render(<App />)
         await waitFor(() => screen.getByText('Tandem Flight'))
-        fireEvent.click(screen.getByRole('button', { name: 'Tandem Flight' }))
+        fireEvent.click(screen.getByRole('button', { name: /^Tandem Flight/ }))
         fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
         await waitFor(() =>
           expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
@@ -5742,7 +5742,7 @@ describe('App', () => {
   describe('landr-iyyf fix-forward: flow cache + draft product-scoping', () => {
     async function pickProduct(name: string) {
       await waitFor(() => screen.getByText(name))
-      fireEvent.click(screen.getByRole('button', { name }))
+      fireEvent.click(screen.getByRole('button', { name: new RegExp('^' + name) }))
       const bookBtn = await screen.findByTestId('product-detail-book-cta')
       fireEvent.click(bookBtn)
     }
@@ -6206,7 +6206,7 @@ describe('App', () => {
 
     async function pickProduct(name: string) {
       await waitFor(() => screen.getByText(name))
-      fireEvent.click(screen.getByRole('button', { name }))
+      fireEvent.click(screen.getByRole('button', { name: new RegExp('^' + name) }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
     }
 
@@ -6633,7 +6633,7 @@ describe('App', () => {
       render(<App />)
 
       await waitFor(() => screen.getByText('Tandem Flight'))
-      fireEvent.click(screen.getByRole('button', { name: 'Tandem Flight' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Tandem Flight/ }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
 
       await waitFor(() =>
@@ -6807,7 +6807,7 @@ describe('App', () => {
 
       render(<App />)
       await waitFor(() => screen.getByText('Bare Flight'))
-      fireEvent.click(screen.getByRole('button', { name: 'Bare Flight' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Bare Flight/ }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
       await waitFor(() =>
         expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
@@ -6900,7 +6900,7 @@ describe('App', () => {
 
       render(<App />)
       await waitFor(() => screen.getByText('Weighed Flight'))
-      fireEvent.click(screen.getByRole('button', { name: 'Weighed Flight' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Weighed Flight/ }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
       await waitFor(() =>
         expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
@@ -6994,7 +6994,7 @@ describe('App', () => {
 
       render(<App />)
       await waitFor(() => screen.getByText('Later Flight'))
-      fireEvent.click(screen.getByRole('button', { name: 'Later Flight' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Later Flight/ }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
       await waitFor(() => expect(screen.getByText(/Pick a date/i)).toBeInTheDocument())
       const days = screen
@@ -7062,7 +7062,7 @@ describe('App', () => {
       ])
       render(<App />)
       await waitFor(() => screen.getByText('Back Flight'))
-      fireEvent.click(screen.getByRole('button', { name: 'Back Flight' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Back Flight/ }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
       await waitFor(() =>
         expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
@@ -7186,7 +7186,7 @@ describe('App', () => {
 
       render(<App />)
       await waitFor(() => screen.getByText('Companion Flight'))
-      fireEvent.click(screen.getByRole('button', { name: 'Companion Flight' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Companion Flight/ }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
       await waitFor(() =>
         expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
@@ -7296,7 +7296,7 @@ describe('App', () => {
       ])
       render(<App />)
       await waitFor(() => screen.getByText(product.name))
-      fireEvent.click(screen.getByRole('button', { name: product.name }))
+      fireEvent.click(screen.getByRole('button', { name: new RegExp('^' + product.name) }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
       await waitFor(() =>
         expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
@@ -7453,10 +7453,10 @@ describe('App', () => {
       render(<App />)
       fireEvent.click(await screen.findByTestId('step-back-button'))
       expect(
-        await screen.findByRole('button', { name: 'Studio, too small for 3' }),
+        await screen.findByRole('button', { name: /^Studio/ }),
       ).toHaveClass('opacity-60')
       expect(screen.getAllByTestId('too-small-hint')).toHaveLength(1)
-      expect(screen.getByRole('button', { name: 'Family' })).not.toHaveClass('opacity-60')
+      expect(screen.getByRole('button', { name: /^Family/ })).not.toHaveClass('opacity-60')
     })
 
     it('dims nothing while no party is known yet', async () => {
@@ -7467,7 +7467,7 @@ describe('App', () => {
       render(<App />)
       await screen.findByText('Studio')
       expect(screen.queryByTestId('too-small-hint')).not.toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Studio' })).not.toHaveClass('opacity-60')
+      expect(screen.getByRole('button', { name: /^Studio/ })).not.toHaveClass('opacity-60')
     })
 
     it('shows the too-small hint on the detail step of a 2-guest stay for a party of 3', async () => {

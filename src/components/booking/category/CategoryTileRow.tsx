@@ -16,7 +16,7 @@
 import type { ProductGroup } from '@/api/types'
 import { CategoryArt } from '@/components/booking/art/CategoryArt'
 import { isCategoryFullySoldOut } from '@/components/booking/bookability'
-import { FULLY_BOOKED_BLURB } from '@/components/booking/FullyBookedNotice'
+import { tr } from '@/lib/strings'
 import { useVariant } from '@/lib/variant'
 import { pickLocalized } from '@/lib/locale'
 import { cn } from '@/lib/utils'
@@ -54,7 +54,7 @@ export function CategoryTileRow({
   const disabledButtonProps = fullySoldOut
     ? {
         disabled: true as const,
-        'aria-label': `${name} — ${countLabel}. ${FULLY_BOOKED_BLURB}`,
+        'aria-label': `${name} — ${countLabel}. ${tr('fullyBookedBlurb', locale)}`,
       }
     : { onClick: () => onPick(group) }
 

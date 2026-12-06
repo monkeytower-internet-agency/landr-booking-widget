@@ -47,6 +47,23 @@ export function ViewToggle({ value, onChange }: Props) {
             role="radio"
             aria-checked={active}
             aria-label={label}
+            tabIndex={active ? 0 : -1}
+            onKeyDown={(e) => {
+              // Radio-group keyboard model: arrows move AND select.
+              const step =
+                e.key === 'ArrowRight' || e.key === 'ArrowDown'
+                  ? 1
+                  : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+                    ? -1
+                    : 0
+              if (!step) return
+              e.preventDefault()
+              const idx = OPTIONS.findIndex((o) => o.mode === mode)
+              const next = OPTIONS[(idx + step + OPTIONS.length) % OPTIONS.length]
+              onChange(next.mode)
+              const sibs = e.currentTarget.parentElement?.querySelectorAll('button')
+              sibs?.[OPTIONS.indexOf(next)]?.focus()
+            }}
             data-testid={`view-toggle-${mode}`}
             data-active={active ? 'true' : 'false'}
             onClick={() => onChange(mode)}
