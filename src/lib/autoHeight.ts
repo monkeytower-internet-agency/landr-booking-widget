@@ -46,6 +46,20 @@
 
 export const RESIZE_MESSAGE_TYPE = 'landr:resize'
 
+/**
+ * landr-qhv5k.2: sent to the host page on every step change so the embed
+ * loader can scroll the iframe's top into view (a cross-origin parent cannot
+ * be scrolled from inside the frame). Additive; parents that don't listen
+ * ignore it.
+ */
+export const SCROLL_INTO_VIEW_MESSAGE_TYPE = 'landr:scroll-into-view'
+
+/** Ask the host page to bring the top of the iframe into view (no-op unembedded). */
+export function requestHostScrollIntoView(win: Window = window): void {
+  if (!isEmbedded(win)) return
+  win.parent.postMessage({ type: SCROLL_INTO_VIEW_MESSAGE_TYPE }, '*')
+}
+
 /** Marker attribute on <html> while the widget runs embedded. */
 export const EMBEDDED_ATTR = 'data-landr-embedded'
 

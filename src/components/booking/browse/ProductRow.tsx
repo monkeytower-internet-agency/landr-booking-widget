@@ -114,9 +114,9 @@ export function ProductRow({ product, locale, showDateModel, party, onSelect }: 
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-center gap-2">
-          <h3 className={cn('truncate leading-snug', tokens.typeAccent)}>
+          <h2 className={cn('truncate leading-snug', tokens.typeAccent)}>
             {name}
-          </h3>
+          </h2>
           {isDraft ? (
             <span
               className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800"

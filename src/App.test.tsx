@@ -367,6 +367,24 @@ describe('App', () => {
       })
     })
 
+    it('keeps a screen-reader-only h1 when only the logo shows (landr-qhv5k.2)', async () => {
+      mocks.getOperatorSettings.mockResolvedValue({
+        slug: 'para42',
+        expose_seats_to_customer: false,
+        logo_url: 'https://example.com/logo.png',
+        primary_color: null,
+        name: 'Para42',
+      })
+      mocks.listProducts.mockResolvedValue([])
+      render(<App />)
+      await waitFor(() => {
+        expect(screen.getByTestId('widget-logo')).toBeInTheDocument()
+      })
+      expect(screen.getByRole('heading', { level: 1, name: 'Para42' })).toHaveClass(
+        'sr-only',
+      )
+    })
+
     it('does NOT render the operator name when no logo is set (landr-nils — blank, no name fallback)', async () => {
       mocks.getOperatorSettings.mockResolvedValue({
         slug: 'para42',
@@ -382,7 +400,10 @@ describe('App', () => {
       })
       // No logo and no operator-written headline/description → the brand
       // header is absent and the name is never shown as a text fallback.
-      expect(screen.queryByText('Para42')).not.toBeInTheDocument()
+      // landr-qhv5k.2: the name only exists as a screen-reader-only h1.
+      expect(screen.getByRole('heading', { level: 1, name: 'Para42' })).toHaveClass(
+        'sr-only',
+      )
       expect(screen.queryByAltText('Para42')).not.toBeInTheDocument()
     })
 

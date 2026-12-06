@@ -7,13 +7,15 @@
  * prefers-reduced-motion the animation is suppressed in CSS, so the content
  * simply appears — no JS media-query branching needed here.
  *
- * Purely presentational, no variant coupling: the motion is the same across
- * all three directions (consistency of the interaction layer; the *look*
- * differs, the *feel* of moving between steps does not).
+ * landr-qhv5k.2: the wrapper is the page's <main> landmark, and after every
+ * step change (not the first render) focus moves to the new step's heading
+ * (or to the landmark when a step has none), the document scrolls to the top
+ * and, when embedded, the host page is asked to scroll the iframe into view.
  *
  * Component-only file (react-refresh/only-export-components CI gate).
  */
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { requestHostScrollIntoView } from '@/lib/autoHeight'
 
 export function StepTransition({
   stepKey,
@@ -23,9 +25,27 @@ export function StepTransition({
   stepKey: string
   children: ReactNode
 }) {
+  const ref = useRef<HTMLElement>(null)
+  const prevKey = useRef(stepKey)
+  useEffect(() => {
+    if (prevKey.current === stepKey) return
+    prevKey.current = stepKey
+    const main = ref.current
+    if (!main) return
+    const target = main.querySelector<HTMLElement>('h1, h2') ?? main
+    target.setAttribute('tabindex', '-1')
+    target.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+    requestHostScrollIntoView()
+  }, [stepKey])
   return (
-    <div key={stepKey} className="step-enter" data-testid="step-transition">
+    <main
+      key={stepKey}
+      ref={ref}
+      className="step-enter outline-none"
+      data-testid="step-transition"
+    >
       {children}
-    </div>
+    </main>
   )
 }

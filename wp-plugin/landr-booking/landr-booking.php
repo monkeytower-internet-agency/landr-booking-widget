@@ -183,11 +183,15 @@ function landr_booking_resize_listener_script() {
     }
     window.landrBookingResizeListener = true;
     window.addEventListener('message', function (event) {
-        if (!event.data || event.data.type !== 'landr:resize') {
+        if (!event.data) {
+            return;
+        }
+        var type = event.data.type;
+        if (type !== 'landr:resize' && type !== 'landr:scroll-into-view') {
             return;
         }
         var height = event.data.height;
-        if (typeof height !== 'number' || !isFinite(height) || height <= 0) {
+        if (type === 'landr:resize' && (typeof height !== 'number' || !isFinite(height) || height <= 0)) {
             return;
         }
         var frames = document.getElementsByClassName('landr-booking-frame');
@@ -205,7 +209,15 @@ function landr_booking_resize_listener_script() {
             if (event.origin !== frameOrigin) {
                 continue;
             }
-            frame.style.height = height + 'px';
+            if (type === 'landr:scroll-into-view') {
+                // New step: bring the top of the widget into view if it is not.
+                var rect = frame.getBoundingClientRect();
+                if (rect.top < 0 || rect.top > window.innerHeight) {
+                    frame.scrollIntoView({ block: 'start' });
+                }
+            } else {
+                frame.style.height = height + 'px';
+            }
             break;
         }
     });

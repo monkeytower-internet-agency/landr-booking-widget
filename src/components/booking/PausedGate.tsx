@@ -16,14 +16,14 @@ export function PausedGate({ children }: { children: ReactNode }) {
   const { title, body } = pausedCopy(info.resumeOn, browserLocale())
   return (
     <div className="min-h-screen embedded:min-h-0 bg-background text-foreground">
-      <div className="mx-auto flex max-w-md flex-col gap-6 p-6">
+      <main className="mx-auto flex max-w-md flex-col gap-6 p-6">
         <Card role="status" data-testid="paused-screen">
           <CardHeader>
-            <CardTitle>{title}</CardTitle>
+            <CardTitle as="h1">{title}</CardTitle>
             <CardDescription>{body}</CardDescription>
           </CardHeader>
         </Card>
-      </div>
+      </main>
     </div>
   )
 }

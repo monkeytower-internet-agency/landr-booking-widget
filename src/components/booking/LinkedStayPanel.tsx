@@ -24,7 +24,7 @@ export function LinkedStayPanel({ choices, onChoose }: Props) {
   if (choices.length === 0) return null
   return (
     <section className="flex flex-col gap-2" data-testid="linked-stay-panel">
-      <h4 className="text-sm font-semibold">{tr('linkedStayHeading', locale)}</h4>
+      <h3 className="text-sm font-semibold">{tr('linkedStayHeading', locale)}</h3>
       <p className="text-xs text-muted-foreground">{tr('linkedStayHint', locale)}</p>
       <ul className="flex flex-col gap-2">
         {choices.map((alt) => {

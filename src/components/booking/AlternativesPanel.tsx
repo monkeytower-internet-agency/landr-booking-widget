@@ -59,7 +59,7 @@ function PanelRows({
   const locale = browserLocale()
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <h4 className="text-sm font-semibold">{heading}</h4>
+      <h3 className="text-sm font-semibold">{heading}</h3>
       <ul
         className={cn(
           'flex gap-2',

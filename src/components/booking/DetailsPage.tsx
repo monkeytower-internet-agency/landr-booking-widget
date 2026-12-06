@@ -79,7 +79,7 @@ export function DetailsPage({ token }: Props) {
     return (
       <Card data-testid="details-loading">
         <CardHeader>
-          <CardTitle>{t.detailsLoadingTitle}</CardTitle>
+          <CardTitle as="h1">{t.detailsLoadingTitle}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">{t.detailsLoadingBody}</p>
@@ -92,7 +92,7 @@ export function DetailsPage({ token }: Props) {
     return (
       <Card data-testid="details-invalid">
         <CardHeader>
-          <CardTitle>{t.detailsInvalidTitle}</CardTitle>
+          <CardTitle as="h1">{t.detailsInvalidTitle}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm">{t.detailsInvalidBody}</p>
@@ -105,7 +105,7 @@ export function DetailsPage({ token }: Props) {
     return (
       <Card data-testid="details-error">
         <CardHeader>
-          <CardTitle>{t.detailsErrorTitle}</CardTitle>
+          <CardTitle as="h1">{t.detailsErrorTitle}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <p className="text-sm">{t.detailsErrorBody}</p>
@@ -128,7 +128,7 @@ export function DetailsPage({ token }: Props) {
     return (
       <Card data-testid="details-nothing">
         <CardHeader>
-          <CardTitle>{t.detailsNothingTitle}</CardTitle>
+          <CardTitle as="h1">{t.detailsNothingTitle}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm">{op ? fmt(t.detailsNothingBody, op) : t.detailsNothingBodyNoOperator}</p>
@@ -141,7 +141,7 @@ export function DetailsPage({ token }: Props) {
     return (
       <Card data-testid="details-done">
         <CardHeader>
-          <CardTitle>{t.detailsDoneTitle}</CardTitle>
+          <CardTitle as="h1">{t.detailsDoneTitle}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm">{op ? fmt(t.detailsDoneBody, op) : t.detailsDoneBodyNoOperator}</p>
@@ -154,7 +154,7 @@ export function DetailsPage({ token }: Props) {
     <div className="flex flex-col gap-4" data-testid="details-ready">
       <Card>
         <CardHeader>
-          <CardTitle>{t.detailsPageTitle}</CardTitle>
+          <CardTitle as="h1">{t.detailsPageTitle}</CardTitle>
           <CardDescription>{op ? fmt(t.detailsIntro, op) : t.detailsIntroNoOperator}</CardDescription>
         </CardHeader>
       </Card>

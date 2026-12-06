@@ -130,7 +130,7 @@ export function ProductCard({ product, locale, showDateModel, party, onSelect }:
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className={cn('leading-snug', tokens.typeAccent)}>{name}</h3>
+        <h2 className={cn('leading-snug', tokens.typeAccent)}>{name}</h2>
 
         {description ? (
           <p className="line-clamp-2 text-sm text-muted-foreground">

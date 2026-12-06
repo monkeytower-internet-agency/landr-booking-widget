@@ -205,7 +205,7 @@ export function CancelPage({ token }: Props) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{t.loadingTitle}</CardTitle>
+          <CardTitle as="h1">{t.loadingTitle}</CardTitle>
         </CardHeader>
       </Card>
     )
@@ -215,7 +215,7 @@ export function CancelPage({ token }: Props) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{t.invalidTitle}</CardTitle>
+          <CardTitle as="h1">{t.invalidTitle}</CardTitle>
           <CardDescription>{t.invalidBody}</CardDescription>
         </CardHeader>
       </Card>
@@ -237,7 +237,7 @@ export function CancelPage({ token }: Props) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{t.successTitle}</CardTitle>
+          <CardTitle as="h1">{t.successTitle}</CardTitle>
           {header}
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
@@ -252,7 +252,7 @@ export function CancelPage({ token }: Props) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{t.errorTitle}</CardTitle>
+          <CardTitle as="h1">{t.errorTitle}</CardTitle>
           {header}
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
@@ -275,7 +275,7 @@ export function CancelPage({ token }: Props) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{t.alreadyTitle}</CardTitle>
+          <CardTitle as="h1">{t.alreadyTitle}</CardTitle>
           {header}
         </CardHeader>
         {outcome ? (
@@ -291,7 +291,7 @@ export function CancelPage({ token }: Props) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{t.tooLateTitle}</CardTitle>
+          <CardTitle as="h1">{t.tooLateTitle}</CardTitle>
           {header}
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
@@ -317,7 +317,7 @@ export function CancelPage({ token }: Props) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t.title}</CardTitle>
+        <CardTitle as="h1">{t.title}</CardTitle>
         {header}
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
