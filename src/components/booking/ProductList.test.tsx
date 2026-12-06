@@ -14,7 +14,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { Product } from '@/api/types'
+import type { Product, ProductGroup } from '@/api/types'
 import { ProductList } from './ProductList'
 import { VIEW_MODE_STORAGE_KEY } from './browse/useViewMode'
 
@@ -628,5 +628,40 @@ describe('ProductList — max guests chip + dimming (landr-kb7mh)', () => {
     await screen.findByText('Tandem flight')
     expect(mocks.listProducts).toHaveBeenCalledTimes(2)
     consoleSpy.mockRestore()
+  })
+  it('shows the picked group description above the list', async () => {
+    mocks.listProducts.mockResolvedValueOnce([makeProduct({ name: 'Tandem flight' })])
+    const group = {
+      id: 'g1',
+      slug: 'flights',
+      name: 'Flights',
+      name_localized: null,
+      description: 'Everything that flies, from tandems to courses.',
+      description_localized: null,
+      image_url: null,
+      sort_order: 0,
+      parent_id: null,
+      product_count: 1,
+    } as ProductGroup
+    render(<ProductList operatorToken="tok" productGroup="flights" group={group} onSelect={vi.fn()} />)
+    await screen.findByText('Tandem flight')
+    expect(screen.getByTestId('group-description')).toHaveTextContent(
+      'Everything that flies, from tandems to courses.',
+    )
+  })
+
+  it('offers the operator contact email on a sold-out card', async () => {
+    mocks.listProducts.mockResolvedValueOnce([
+      makeProduct({ product_id: 'a', slug: 'a', name: 'Sold out trip', bookable: false }),
+      makeProduct({ product_id: 'b', slug: 'b', name: 'Open trip' }),
+    ])
+    render(
+      <ProductList operatorToken="tok" showSoldOut contactEmail="hi@example.test" onSelect={vi.fn()} />,
+    )
+    await screen.findByText('Sold out trip')
+    expect(screen.getByRole('link', { name: 'hi@example.test' })).toHaveAttribute(
+      'href',
+      'mailto:hi@example.test',
+    )
   })
 })

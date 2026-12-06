@@ -235,7 +235,9 @@ export function MultiDayPicker({
   const dayHint = useCallback(
     (date: Date) => {
       const left = shortSeats.get(isoDate(date))
-      return left === undefined ? undefined : seatsLeftLabel(left, locale)
+      return left === undefined
+        ? undefined
+        : { text: seatsLeftLabel(left, locale), seats: left }
     },
     [shortSeats, locale],
   )
@@ -711,12 +713,12 @@ export function MultiDayPicker({
                         month: 'long',
                         year: 'numeric',
                       }),
-                      dayHint(date),
+                      dayHint(date)?.text,
                       valueSet.has(iso) ? tr('calendarDaySelected', locale) : undefined,
                     ]
                       .filter(Boolean)
                       .join(', ')}
-                    title={dayHint(date)}
+                    title={dayHint(date)?.text}
                     className={disabled ? 'text-muted-foreground opacity-50' : undefined}
                     onClick={(event) => handlePeekClick(date, event)}
                   >

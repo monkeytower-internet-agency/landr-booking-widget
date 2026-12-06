@@ -67,6 +67,7 @@ export const trInformal: Bundle = {
   tryAgain: 'Tekrar dene',
   backLabel: 'Geri',
   bookingStepsAriaLabel: 'Rezervasyon adımları',
+  stepOfTotal: 'Adım {n} / {m}',
   crumbOverview: 'Genel bakış',
   crumbDates: 'Tarihler',
   crumbParticipants: 'Katılımcılar',

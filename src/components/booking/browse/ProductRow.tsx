@@ -116,7 +116,7 @@ export function ProductRow({ product, locale, showDateModel, party, onSelect }: 
         </div>
 
         {description ? (
-          <p className="line-clamp-2 text-sm text-muted-foreground" title={description}>
+          <p className="line-clamp-2 text-sm text-muted-foreground">
             {description}
           </p>
         ) : null}

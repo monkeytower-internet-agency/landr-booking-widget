@@ -67,6 +67,7 @@ export const tr: Bundle = {
   tryAgain: 'Tekrar deneyin',
   backLabel: 'Geri',
   bookingStepsAriaLabel: 'Rezervasyon adımları',
+  stepOfTotal: 'Adım {n} / {m}',
   crumbOverview: 'Genel bakış',
   crumbDates: 'Tarihler',
   crumbParticipants: 'Katılımcılar',

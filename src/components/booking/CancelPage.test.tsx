@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { HttpError, type CancelPreview } from '@/api/client'
 
 import { CancelPage } from './CancelPage'
+import { normalizeCancelLocale, pickCancelBundle } from './cancelStrings'
 
 /**
  * CancelPage (landr-sgnd; token + deadline + refund since landr-5aih0.7).
@@ -252,8 +253,14 @@ describe('CancelPage', () => {
     expect(screen.getByRole('button', { name: 'Ja, Buchung stornieren' })).toBeEnabled()
   })
 
-  it('falls back to English for a locale the page does not ship', async () => {
+  it('speaks French when the booking email was French', async () => {
     await renderLoaded(preview({ locale: 'fr' }))
+    expect(screen.getByText('Annuler votre réservation ?')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Oui, annuler la réservation' })).toBeEnabled()
+  })
+
+  it('falls back to English for a locale the page does not ship', async () => {
+    await renderLoaded(preview({ locale: 'ja' }))
     expect(screen.getByText(/cancel your booking\?/i)).toBeInTheDocument()
   })
 
@@ -321,5 +328,15 @@ describe('CancelPage change-activity hint', () => {
     const no = screen.getByRole('button', { name: /^no/i })
     const hint = screen.getByTestId('cancel-change-activity-hint')
     expect(no.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+})
+
+describe('cancel page French', () => {
+  it('maps fr to its own bundle with every key translated', () => {
+    expect(normalizeCancelLocale('fr-CH')).toBe('fr')
+    const fr = pickCancelBundle('fr')
+    const en = pickCancelBundle('en')
+    expect(Object.keys(fr)).toEqual(Object.keys(en))
+    expect(fr.title).toBe('Annuler votre réservation ?')
   })
 })

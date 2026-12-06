@@ -274,7 +274,11 @@ export function CategoryTile({
           {description ? (
             <p
               className={cn(
-                'line-clamp-2 text-sm',
+                // Touch has no hover title: a disabled (sold-out) tile cannot be
+                // opened, so its description stays unclamped; any other tile
+                // opens a step that shows the full group description.
+                !fullySoldOut && 'line-clamp-2',
+                'text-sm',
                 scrimTitleDark ? 'text-foreground/80' : 'text-white/90',
               )}
             >
@@ -309,7 +313,7 @@ export function CategoryTile({
             {countChip}
           </div>
           {description ? (
-            <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground" title={description}>
+            <p className={cn(!fullySoldOut && 'line-clamp-2', 'text-sm leading-relaxed text-muted-foreground')}>
               {description}
             </p>
           ) : null}
@@ -345,7 +349,7 @@ export function CategoryTile({
           {countChip}
         </div>
         {description ? (
-          <p className="line-clamp-2 text-xs text-muted-foreground" title={description}>{description}</p>
+          <p className={cn(!fullySoldOut && 'line-clamp-2', 'text-xs text-muted-foreground')}>{description}</p>
         ) : null}
         {soldOutNote}
       </div>

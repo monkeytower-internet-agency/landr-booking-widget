@@ -7,6 +7,7 @@ import { configureCustomerLocale } from '@/lib/locale'
 import { pickBundle } from '@/lib/strings'
 
 import { Calendar } from './calendar'
+import { CalendarDayHintContext } from './calendarDayHints'
 
 /**
  * landr-tkgx8.2 — a selected day keeps the operator colour while hovered.
@@ -170,3 +171,33 @@ describe('Calendar diff-state aria labels', () => {
   })
 })
 
+describe('Calendar seat-count badge', () => {
+  const hint = (date: Date) =>
+    date.getDate() === 10 ? { text: 'Hinweis ohne Ziffer', seats: 3 } : undefined
+
+  function renderShort(selected?: Date) {
+    return render(
+      <CalendarDayHintContext.Provider value={hint}>
+        <Calendar
+          mode="single"
+          selected={selected}
+          month={month}
+          modifiers={{ short: [new Date(2026, 5, 10)] }}
+        />
+      </CalendarDayHintContext.Provider>,
+    )
+  }
+
+  it('takes the number from the hint data, not from its text', () => {
+    const { container } = renderShort()
+    expect(dayButton(container, 10).querySelector('[data-testid="day-seat-count"]')).toHaveTextContent('3')
+  })
+
+  it('uses the on-primary colour on a selected day and keeps its own size/opacity', () => {
+    const { container } = renderShort(new Date(2026, 5, 10))
+    const badge = dayButton(container, 10).querySelector('[data-testid="day-seat-count"]')!
+    expect(badge.className).toContain('text-primary-foreground')
+    expect(badge.className).not.toContain('text-amber')
+    expect(badge.className).toContain('opacity-100!')
+  })
+})

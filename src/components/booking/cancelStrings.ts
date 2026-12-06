@@ -1,5 +1,5 @@
 /**
- * Page-scoped de/en/es/it/tr strings for CancelPage (landr-5aih0.7).
+ * Page-scoped de/en/es/fr/it/tr strings for CancelPage (landr-5aih0.7).
  *
  * Same reasoning as approvalReplyStrings.ts: the customer arrives from a
  * booking email that was sent in de/en/es, so the page speaks the email's
@@ -12,7 +12,7 @@
 
 import { getAddressForm } from '@/lib/addressForm'
 
-export type CancelLocale = 'de' | 'en' | 'es' | 'it' | 'tr'
+export type CancelLocale = 'de' | 'en' | 'es' | 'fr' | 'it' | 'tr'
 
 export interface CancelBundle {
   loadingTitle: string
@@ -327,12 +327,51 @@ const trInformal: CancelBundle = {
   tryAgain: 'Tekrar dene',
 }
 
-const BUNDLES: Record<CancelLocale, CancelBundle> = { de, en, es, it, tr }
+const fr: CancelBundle = {
+  loadingTitle: 'Chargement de votre réservation…',
+  invalidTitle: "Ce lien n'est plus valide",
+  invalidBody:
+    "Le lien d'annulation a peut-être expiré ou été remplacé. Contactez l'entreprise auprès de laquelle vous avez réservé.",
+  title: 'Annuler votre réservation ?',
+  bookingRef: 'Réservation {ref}',
+  freeUntil: "Annulation gratuite jusqu'au {deadline}.",
+  refundStripe: 'Vous serez remboursé de {amount} sur votre moyen de paiement initial.',
+  refundManual: '{operator} vous remboursera {amount} directement.',
+  refundNone: "Rien ne vous a été facturé, il n'y a donc rien à rembourser.",
+  depositKept: "L'acompte de {amount} n'est pas remboursable.",
+  confirmBody: 'Votre réservation sera annulée immédiatement. Cette action est irréversible.',
+  yes: 'Oui, annuler la réservation',
+  busy: 'Annulation en cours…',
+  no: 'Non, conserver la réservation',
+  keptTitle: 'Votre réservation reste inchangée',
+  keptBody: "Rien n'a été annulé. Vous pouvez fermer cette page.",
+  tooLateTitle: 'Cette réservation ne peut plus être annulée en ligne',
+  tooLateBody:
+    "L'annulation gratuite était possible jusqu'au {deadline}. Contactez {operator} pour modifier ou annuler votre réservation.",
+  tooLateBodyNoDeadline:
+    'Contactez {operator} pour modifier ou annuler votre réservation.',
+  contactCall: 'Appeler le {phone}',
+  contactEmail: 'Écrire à {email}',
+  changeActivityHint: "Envie d'une autre activité ? Contactez {operator} pour la modifier.",
+  changeActivityHintNoOperator: "Envie d'une autre activité ? Contactez l'organisateur pour la modifier.",
+  alreadyTitle: 'Cette réservation est déjà annulée',
+  successTitle: 'Réservation annulée',
+  successBody:
+    "Votre réservation est annulée. Nous vous avons envoyé un e-mail de confirmation.",
+  successRefunded: 'Votre remboursement est en route vers votre moyen de paiement initial.',
+  successManual: '{operator} vous contactera au sujet de votre remboursement.',
+  errorTitle: "L'annulation a échoué",
+  errorBody:
+    "Nous n'avons pas pu annuler cette réservation. Réessayez ou contactez {operator}.",
+  tryAgain: 'Réessayer',
+}
+
+const BUNDLES: Record<CancelLocale, CancelBundle> = { de, en, es, fr, it, tr }
 
 /** Map any BCP-47-ish code to a supported page locale; English otherwise. */
 export function normalizeCancelLocale(code: string | null | undefined): CancelLocale {
   const base = (code ?? '').split('-')[0].trim().toLowerCase()
-  return base === 'de' || base === 'es' || base === 'it' || base === 'tr' ? base : 'en'
+  return base === 'de' || base === 'es' || base === 'fr' || base === 'it' || base === 'tr' ? base : 'en'
 }
 
 export function pickCancelBundle(locale: CancelLocale): CancelBundle {

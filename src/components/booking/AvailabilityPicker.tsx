@@ -289,7 +289,7 @@ export function AvailabilityPicker({
       const left = shortSeats.get(isoDate(date))
       return left === undefined || !exposeSeatsToCustomer
         ? undefined
-        : seatsLeftLabel(left, locale)
+        : { text: seatsLeftLabel(left, locale), seats: left }
     },
     [shortSeats, locale, exposeSeatsToCustomer],
   )

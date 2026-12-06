@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { listProducts } from '@/api/client'
 import { logCustomerError } from '@/lib/customerError'
 import { LoadFailed } from './LoadFailed'
-import type { Product } from '@/api/types'
+import type { Product, ProductGroup } from '@/api/types'
 import {
   Card,
   CardDescription,
@@ -31,6 +31,14 @@ interface Props {
    */
   previewToken?: string
   productGroup?: string
+  /**
+   * The product group (category) being browsed, when the caller has it: its
+   * description is shown above the list. Absent -> no description (the
+   * productGroup slug alone only scopes the fetch).
+   */
+  group?: ProductGroup | null
+  /** Operator contact email (OperatorSettings.contact_email), offered on sold-out cards. */
+  contactEmail?: string | null
   preselectSlug?: string
   /**
    * landr-wwoap: visible status text while a preselectSlug deep link
@@ -67,6 +75,8 @@ export function ProductList({
   operatorToken,
   previewToken,
   productGroup,
+  group,
+  contactEmail,
   preselectSlug,
   preselectLoadingLabel,
   showSoldOut = false,
@@ -82,6 +92,9 @@ export function ProductList({
   const [view, setView] = useViewMode()
   const locale = browserLocale()
   const showDateModel = showDateModelDetail()
+  const groupDescription = group
+    ? pickLocalized(group.description, group.description_localized, locale)
+    : ''
 
   useEffect(() => {
     let cancelled = false
@@ -202,6 +215,11 @@ export function ProductList({
 
   return (
     <div className="flex flex-col gap-4">
+      {groupDescription ? (
+        <p className="text-sm text-muted-foreground" data-testid="group-description">
+          {groupDescription}
+        </p>
+      ) : null}
       <div className="flex items-center justify-end">
         <ViewToggle value={view} onChange={setView} />
       </div>
@@ -239,6 +257,7 @@ export function ProductList({
                   name={name}
                   description={description}
                   compact
+                  contactEmail={contactEmail}
                 />
               )
             }

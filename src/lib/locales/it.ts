@@ -73,6 +73,7 @@ export const it: Bundle = {
   tryAgain: 'Riprova',
   backLabel: 'Indietro',
   bookingStepsAriaLabel: 'Passaggi della prenotazione',
+  stepOfTotal: 'Passaggio {n} di {m}',
   crumbOverview: 'Panoramica',
   crumbDates: 'Date',
   crumbParticipants: 'Partecipanti',

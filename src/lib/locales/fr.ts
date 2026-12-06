@@ -74,6 +74,7 @@ export const fr: Bundle = {
   tryAgain: 'Réessayer',
   backLabel: 'Retour',
   bookingStepsAriaLabel: 'Étapes de la réservation',
+  stepOfTotal: 'Étape {n} sur {m}',
   crumbOverview: 'Aperçu',
   crumbDates: 'Dates',
   crumbParticipants: 'Participants',
