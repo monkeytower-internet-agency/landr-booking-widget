@@ -34,6 +34,10 @@ async function walk(page: Page, lang: string, theme: 'light' | 'dark', onStep: (
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(`/?demo=kayak&lang=${lang}${theme === 'dark' ? '&theme=dark' : ''}`)
   if (theme === 'dark') await page.locator('html.dark').waitFor({ state: 'attached' })
+  // `prefers-reduced-motion` does not stop the Tailwind colour transitions, and axe reads the
+  // mid-transition colour of a just-clicked button (the pointer still hovers it): a flaky
+  // color-contrast hit on WebKit. Freeze them so every scan sees the final colours.
+  await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' })
 
   await page.getByTestId('product-row-rental').waitFor()
   await onStep('browse')
@@ -85,6 +89,7 @@ for (const { lang, theme } of WALKS) {
     await walk(page, lang, theme, async (step) => {
       // Let layout settle (fonts, sticky bars) before measuring contrast.
       await page.waitForTimeout(400)
+      await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))))
       scans.push(await scanStep(page, `${key}/${step}`))
     })
 
