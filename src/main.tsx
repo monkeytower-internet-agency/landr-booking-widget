@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { startAutoHeight } from './lib/autoHeight'
 import { startColorMode } from './lib/colorMode'
 import { browserLocale } from './lib/locale'
@@ -22,7 +23,9 @@ startColorMode()
 void Promise.all([resolveShortLinkPath(), loadUiCatalog(browserLocale())]).then(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <App />
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
     </StrictMode>,
   )
 })

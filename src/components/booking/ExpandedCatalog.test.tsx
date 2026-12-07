@@ -185,7 +185,7 @@ describe('ExpandedCatalog — grouping (landr-4a5j)', () => {
     await waitFor(() =>
       expect(screen.getByText('Guided paragliding day')).toBeInTheDocument(),
     )
-    screen.getByRole('button', { name: 'Guided paragliding day' }).click()
+    screen.getByRole('button', { name: /^Guided paragliding day/ }).click()
     expect(onSelect).toHaveBeenCalledWith(product)
   })
 })
@@ -302,7 +302,7 @@ describe('ExpandedCatalog — sold-out placement (landr-4a5j)', () => {
     expect(screen.getByTestId('fully-booked-badge')).toBeInTheDocument()
     // Bookable renders a selectable card; sold-out does not.
     expect(
-      screen.getByRole('button', { name: 'Open Product' }),
+      screen.getByRole('button', { name: /^Open Product/ }),
     ).toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Sold Out Product' }),
@@ -472,7 +472,7 @@ describe('ExpandedCatalog — date-window chips (landr-4a5j)', () => {
     expect(chips).toHaveTextContent(/Aug 4, 2026.*Aug 10, 2026/)
     expect(chips).toHaveTextContent('8 seats left')
     expect(chips).toHaveTextContent(/Aug 18, 2026.*Aug 24, 2026/)
-    expect(chips).toHaveTextContent('Full')
+    expect(chips).toHaveTextContent('Fully booked')
   })
 
   it('hides seat counts and just shows Available when exposeSeats is false', async () => {

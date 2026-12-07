@@ -113,7 +113,7 @@ export function FixedDateWindowChips({
               )}
             >
               {isFull
-                ? tr('fullBadge', locale)
+                ? tr('fullyBookedBadge', locale)
                 : leadTimeBlocked
                   ? tr('tooLateToBook', locale)
                   : isShort

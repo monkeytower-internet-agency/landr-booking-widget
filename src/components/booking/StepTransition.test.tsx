@@ -18,7 +18,7 @@
  * and is compiled by `vite build`; asserting (1)+(2) here guarantees the class
  * approach that makes that guard effective.
  */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { StepTransition } from './StepTransition'
 
@@ -65,5 +65,38 @@ describe('StepTransition (landr-d8rg.8)', () => {
     // A key change forces React to unmount + remount → a different DOM node,
     // which is exactly what replays the CSS enter animation.
     expect(second).not.toBe(first)
+  })
+})
+
+describe('StepTransition focus management (landr-qhv5k.2)', () => {
+  it('is a main landmark and focuses the new step heading on change only', () => {
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
+    const { rerender } = render(
+      <StepTransition stepKey="a">
+        <h2>First</h2>
+      </StepTransition>,
+    )
+    expect(screen.getByRole('main')).toBeInTheDocument()
+    expect(document.activeElement).toBe(document.body)
+    rerender(
+      <StepTransition stepKey="b">
+        <h2>Second</h2>
+      </StepTransition>,
+    )
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Second' }))
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0)
+  })
+
+  it('also refocuses when going Back to the first step (a -> b -> a)', () => {
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
+    const view = (k: string, t: string) => (
+      <StepTransition stepKey={k}>
+        <h2>{t}</h2>
+      </StepTransition>
+    )
+    const { rerender } = render(view('a', 'First'))
+    rerender(view('b', 'Second'))
+    rerender(view('a', 'First'))
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'First' }))
   })
 })

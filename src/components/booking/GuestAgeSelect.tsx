@@ -3,7 +3,7 @@
  * options are the adult band(s) ("Adult" by default), then "Child, 0 years" to
  * "Child, 17 years". Every choice is complete, so there is no error state.
  */
-import { tr } from '@/lib/strings'
+import { fmt, tr } from '@/lib/strings'
 
 export type GuestAgeValue = { kind: 'adult'; key: string } | { kind: 'child'; age: number }
 
@@ -20,19 +20,25 @@ interface Props {
   adultOnly?: boolean
   locale: string
   testId: string
+  /** The guest this select belongs to: names the control for screen readers. */
+  guestLabel?: string
 }
 
-const SELECT = 'border-input bg-surface-page h-9 rounded-md border px-2 text-sm'
+const SELECT = 'border-input bg-surface-page h-11 md:h-9 rounded-md border px-2 text-base md:text-sm'
 
 const childYearsLabel = (age: number, locale: string): string =>
   tr(age === 1 ? 'childYearOption' : 'childYearsOption', locale).replace('{n}', String(age))
 
-export function GuestAgeSelect({ adults, value, onChange, adultOnly = false, locale, testId }: Props) {
+export function GuestAgeSelect({ adults, value, onChange, adultOnly = false, locale, testId, guestLabel }: Props) {
   const current = value.kind === 'child' ? `c:${value.age}` : `a:${value.key}`
   return (
     <select
       data-testid={testId}
-      aria-label={tr('ageBandAria', locale)}
+      aria-label={
+        guestLabel
+          ? fmt(tr('ageBandForAria', locale), { name: guestLabel })
+          : tr('ageBandAria', locale)
+      }
       value={current}
       onChange={(e) => {
         const v = e.target.value

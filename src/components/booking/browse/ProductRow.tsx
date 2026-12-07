@@ -2,7 +2,7 @@
  * landr-d8rg.6: list-view catalogue row for a single BOOKABLE product. Same
  * data as the grid card, denser: a small 16:10 thumb on the left, the text
  * block in the middle, the price on the right. The WHOLE row is the click
- * target (keyboard-activatable) and routes to the product detail page.
+ * target (stretched-link pattern: the title button inside the h2 covers the card, so the heading stays in the accessibility tree) and routes to the product detail page.
  *
  * Sold-out products are NOT rendered here — ProductList delegates those to
  * FullyBookedNotice (preserving the landr-7jgo "Fully booked" contract).
@@ -14,6 +14,8 @@ import { tr } from '@/lib/strings'
 import { cn } from '@/lib/utils'
 import { useVariant } from '@/lib/variant'
 import { ProductArt } from '@/components/booking/art/ProductArt'
+import { ShowMoreToggle } from '@/components/booking/ShowMoreToggle'
+import { useClampToggle } from '@/components/booking/useClampToggle'
 import {
   hasThumb,
   productKindBadge,
@@ -64,30 +66,17 @@ export function ProductRow({ product, locale, showDateModel, party, onSelect }: 
   const isDraft = product.is_publicly_listed === false
 
   const activate = () => onSelect(product)
+  const { textId, measureRef, expanded, overflows, toggle } = useClampToggle()
 
   return (
     <div
-      role="button"
-      tabIndex={0}
-      aria-label={
-        tooSmall
-          ? `${name}, ${tr('tooSmallForParty', locale).replace('{n}', String(party))}`
-          : name
-      }
-      aria-disabled={false}
       data-testid={`product-row-${product.slug}`}
       onClick={activate}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          activate()
-        }
-      }}
       className={cn(
-        'group flex cursor-pointer items-center gap-4 border border-border bg-card p-3 text-left transition-all',
+        'group relative flex cursor-pointer items-center gap-4 border border-border bg-card p-3 text-left transition-all',
         // landr-d8rg.8: shared focus-ring token (was an ad-hoc ring-[2px]/50).
         'hover:shadow-md',
-        tokens.focusRing,
+        'outline-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background',
         tokens.cardRadius,
         tokens.cardShadow,
         tooSmall && 'opacity-60',
@@ -114,9 +103,11 @@ export function ProductRow({ product, locale, showDateModel, party, onSelect }: 
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-center gap-2">
-          <h3 className={cn('truncate leading-snug', tokens.typeAccent)}>
-            {name}
-          </h3>
+          <h2 className={cn('min-w-0 break-words leading-snug', tokens.typeAccent)}>
+            <button type="button" className="max-w-full break-words text-left focus-visible:outline-none after:absolute after:inset-0 after:content-['']">
+              {name}
+            </button>
+          </h2>
           {isDraft ? (
             <span
               className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800"
@@ -128,9 +119,23 @@ export function ProductRow({ product, locale, showDateModel, party, onSelect }: 
         </div>
 
         {description ? (
-          <p className="line-clamp-1 text-sm text-muted-foreground">
+          <p
+            id={textId}
+            ref={measureRef}
+            className={cn('text-sm text-muted-foreground', !expanded && 'line-clamp-2')}
+          >
             {description}
           </p>
+        ) : null}
+        {description && overflows ? (
+          <ShowMoreToggle
+            locale={locale}
+            expanded={expanded}
+            controls={textId}
+            label={name}
+            onToggle={toggle}
+            className="relative z-10 text-muted-foreground"
+          />
         ) : null}
 
         {meta || kind || languages || maxGuests !== null ? (

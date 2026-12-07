@@ -654,7 +654,7 @@ describe('BookingForm — review-only screen (landr-8c03)', () => {
 describe('BookingForm — submit payload (landr-8c03 + landr-cip6 + landr-vyaz)', () => {
   // landr-kcxx5.10: the resolved product flow App hands BookingForm (labels for 422 form errors).
 const INTAKE_FLOW: ProductFlowResponse = {
-  modules: [
+  steps: [
     {
       kind: 'custom_form',
       position: 0,
@@ -733,7 +733,7 @@ beforeEach(() => {
     expect(body.customer_first_name).toBe('Ada')
     expect(body.customer_last_name).toBe('Lovelace')
     expect(body.customer_email).toBe('ada@example.com')
-    expect(body.customer_phone).toBe('+34 600 000 000')
+    expect(body.customer_phone).toBe('+34600000000')
     expect(body.products).toEqual([
       expect.objectContaining({ product_id: 'service-1', quantity: 1 }),
       expect.objectContaining({ product_id: 'room-1', quantity: 1, line_id: 'r-room-1' }),
@@ -1141,18 +1141,16 @@ beforeEach(() => {
     const body = submitMock.mock.calls[0]![0]
     // Booker's phone always rides on the body's customer_phone AND on
     // participants[0].phone (booker is auto-mirrored into participants[0]).
-    expect(body.customer_phone).toBe('+34 600 000 000')
-    expect(body.participants[0]!.phone).toBe('+34 600 000 000')
+    expect(body.customer_phone).toBe('+34600000000')
+    expect(body.participants[0]!.phone).toBe('+34600000000')
     // Participant 2 supplied a phone → forwarded verbatim.
-    expect(body.participants[1]!.phone).toBe('+34 600 111 222')
+    expect(body.participants[1]!.phone).toBe('+34600111222')
     // Participant 3 left phone blank → normalised to null so the RPC's
     // COALESCE-update never wipes a phone already on file.
     expect(body.participants[2]!.phone).toBeNull()
   })
 
-  it('surfaces a server error message and re-enables the Confirm button', async () => {
-    const submitMock = vi.mocked(submitBooking)
-    submitMock.mockRejectedValue(new Error('boom'))
+  const renderFailingForm = () =>
     render(
       <BookingForm
         widgetToken="para42"
@@ -1165,14 +1163,65 @@ beforeEach(() => {
         onConfirmed={vi.fn()}
       />,
     )
+
+  it('a rejected fetch says the outcome is unknown, announces it, and offers retry', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const submitMock = vi.mocked(submitBooking)
+    submitMock.mockRejectedValue(new TypeError('Failed to fetch'))
+    renderFailingForm()
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /Confirm booking/i }))
     })
-    await waitFor(() =>
-      expect(screen.getByTestId('review-error')).toHaveTextContent('boom'),
+    const box = await screen.findByTestId('review-error-box')
+    expect(box).toHaveAttribute('role', 'alert')
+    const text = screen.getByTestId('review-error').textContent ?? ''
+    expect(text).toMatch(/could not confirm whether your booking went through/i)
+    expect(text).toMatch(/check your email/i)
+    expect(text).not.toMatch(/Failed to fetch/i)
+    expect(box).toHaveFocus()
+    expect(consoleSpy).toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: /Confirm booking/i })).not.toBeDisabled()
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('review-retry'))
+    })
+    await waitFor(() => expect(submitMock).toHaveBeenCalledTimes(2))
+    consoleSpy.mockRestore()
+  })
+
+  it('a 500 says the booking was not made, hides the raw body, and offers retry', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const submitMock = vi.mocked(submitBooking)
+    submitMock.mockRejectedValue(
+      new HttpError(500, 'Internal Server Error', '{"detail":"kaboom"}'),
     )
-    const btn = screen.getByRole('button', { name: /Confirm booking/i })
-    expect(btn).not.toBeDisabled()
+    renderFailingForm()
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Confirm booking/i }))
+    })
+    const box = await screen.findByTestId('review-error-box')
+    expect(box).toHaveAttribute('role', 'alert')
+    const text = screen.getByTestId('review-error').textContent ?? ''
+    expect(text).toMatch(/was not made/i)
+    expect(text).toMatch(/entries are kept/i)
+    expect(text).not.toMatch(/500|Internal Server Error|detail|kaboom|\{/)
+    expect(screen.getByTestId('review-retry')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Confirm booking/i })).not.toBeDisabled()
+    consoleSpy.mockRestore()
+  })
+
+  it('an unmapped 4xx object message is hidden and replaced by the translated copy', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.mocked(submitBooking).mockRejectedValue(
+      new HttpError(400, 'Bad Request', JSON.stringify({ detail: { message: 'Raw backend sentence xyz' } })),
+    )
+    renderFailingForm()
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Confirm booking/i }))
+    })
+    const text = (await screen.findByTestId('review-error')).textContent ?? ''
+    expect(text).toMatch(/was not made/i)
+    expect(text).not.toMatch(/xyz/)
+    consoleSpy.mockRestore()
   })
 
   it('maps a 422 capacity_exceeded to localized text with a Change dates action (landr-f987a.1)', async () => {

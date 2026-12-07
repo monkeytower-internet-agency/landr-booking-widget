@@ -151,6 +151,7 @@ export function CancelPage({ token }: Props) {
   const [preview, setPreview] = useState<CancelPreview | null>(null)
   // Set when the POST answers 409: the window closed while the page was open.
   const [closedMeanwhile, setClosedMeanwhile] = useState(false)
+  const [kept, setKept] = useState(false)
   const [result, setResult] = useState<CancelBookingResponse | null>(null)
 
   // Read-only, exactly once per token (see the prefetcher note above).
@@ -196,16 +197,29 @@ export function CancelPage({ token }: Props) {
   const onNo = () => {
     if (typeof window !== 'undefined' && window.history.length > 1) {
       window.history.back()
+      return
     }
-    // Else: leave the page as-is. Closing the tab is the natural "abandon"
-    // gesture; we don't know which page (a webmail tab?) sent the user here.
+    // Opened straight from an email: nothing to go back to, so confirm that
+    // the booking is untouched instead of doing nothing.
+    setKept(true)
+  }
+
+  if (kept) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle as="h1">{t.keptTitle}</CardTitle>
+          <CardDescription>{t.keptBody}</CardDescription>
+        </CardHeader>
+      </Card>
+    )
   }
 
   if (status === 'loading') {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{t.loadingTitle}</CardTitle>
+          <CardTitle as="h1">{t.loadingTitle}</CardTitle>
         </CardHeader>
       </Card>
     )
@@ -215,7 +229,7 @@ export function CancelPage({ token }: Props) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{t.invalidTitle}</CardTitle>
+          <CardTitle as="h1">{t.invalidTitle}</CardTitle>
           <CardDescription>{t.invalidBody}</CardDescription>
         </CardHeader>
       </Card>
@@ -237,7 +251,7 @@ export function CancelPage({ token }: Props) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{t.successTitle}</CardTitle>
+          <CardTitle as="h1">{t.successTitle}</CardTitle>
           {header}
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
@@ -252,7 +266,7 @@ export function CancelPage({ token }: Props) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{t.errorTitle}</CardTitle>
+          <CardTitle as="h1">{t.errorTitle}</CardTitle>
           {header}
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
@@ -275,7 +289,7 @@ export function CancelPage({ token }: Props) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{t.alreadyTitle}</CardTitle>
+          <CardTitle as="h1">{t.alreadyTitle}</CardTitle>
           {header}
         </CardHeader>
         {outcome ? (
@@ -291,7 +305,7 @@ export function CancelPage({ token }: Props) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{t.tooLateTitle}</CardTitle>
+          <CardTitle as="h1">{t.tooLateTitle}</CardTitle>
           {header}
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
@@ -317,7 +331,7 @@ export function CancelPage({ token }: Props) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t.title}</CardTitle>
+        <CardTitle as="h1">{t.title}</CardTitle>
         {header}
       </CardHeader>
       <CardContent className="flex flex-col gap-3">

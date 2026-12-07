@@ -172,7 +172,7 @@ describe('BookingForm submit body — matches /api/public/bookings PublicSubmitB
     expect(body.customer_first_name).toBe('Ada')
     expect(body.customer_last_name).toBe('Lovelace')
     expect(body.customer_email).toBe('ada@example.com')
-    expect(body.customer_phone).toBe('+34 600 111 222')
+    expect(body.customer_phone).toBe('+34600111222')
     expect(typeof body.customer_preferred_locale).toBe('string')
     expect(body.booking_channel).toBe('public_website')
 
@@ -355,9 +355,8 @@ describe('BookingForm submit body — matches /api/public/bookings PublicSubmitB
     })
 
     const errBox = await screen.findByTestId('review-error')
-    expect(errBox.textContent).toMatch(/422/)
-    expect(errBox.textContent).toMatch(/customer_email/)
-    expect(errBox.textContent).toMatch(/cancellation_deadline/)
+    expect(errBox.textContent).toMatch(/was not made/i)
+    expect(errBox.textContent).not.toMatch(/422|customer_email/)
   })
 
   // landr-otml0.3 review fix (MINOR 6): companion_contact_required fires
@@ -771,7 +770,7 @@ describe('BookingForm submit body — matches /api/public/bookings PublicSubmitB
       first_name: 'Leo',
       last_name: null,
       email: null,
-      phone: '+34 600 999',
+      phone: '+34600999',
       room_product_id: 'room-double',
       room_unit_index: 1,
     })
@@ -1298,12 +1297,12 @@ describe('BookingForm submit body — booker not taking part (landr-jiagg.2)', (
     expect(participants[0]).toMatchObject({
       first_name: 'Max',
       email: 'ada@example.com',
-      phone: '+34 600 111 222',
+      phone: '+34600111222',
     })
     expect(participants[1]).toMatchObject({
       first_name: 'Grace',
       email: null,
-      phone: '+34 600 999 888',
+      phone: '+34600999888',
     })
   })
 

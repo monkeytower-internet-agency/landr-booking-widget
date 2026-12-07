@@ -38,7 +38,8 @@ export function LanguageSwitch() {
         <Button
           variant="ghost"
           size="sm"
-          aria-label={label}
+          // The visible "EN" must be part of the accessible name.
+          aria-label={`${current.toUpperCase()}, ${label}`}
           title={label}
           data-testid="language-switch"
         >
@@ -53,17 +54,20 @@ export function LanguageSwitch() {
           sideOffset={4}
           className="z-50 min-w-36 rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
         >
+          <DropdownMenu.RadioGroup value={current}>
           {options.map((code) => (
-            <DropdownMenu.Item
+            <DropdownMenu.RadioItem
               key={code}
               data-testid={`language-option-${code}`}
+              value={code}
               onSelect={() => choose(code)}
               className="flex cursor-pointer items-center justify-between gap-3 rounded-sm px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground"
             >
               <span>{NATIVE_NAMES[code] ?? code}</span>
-              {code === current ? <Check className="size-4" /> : null}
-            </DropdownMenu.Item>
+              {code === current ? <Check className="size-4" aria-hidden="true" /> : null}
+            </DropdownMenu.RadioItem>
           ))}
+          </DropdownMenu.RadioGroup>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>

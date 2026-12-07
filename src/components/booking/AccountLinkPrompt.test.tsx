@@ -64,7 +64,7 @@ describe('AccountLinkPrompt', () => {
     fireEvent.click(screen.getByRole('button', { name: /yes, send me a link/i }))
 
     const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent(/rate limited/i)
+    expect(alert).not.toHaveTextContent(/rate limited/i)
     expect(alert).toHaveTextContent(/booking is still confirmed/i)
 
     // The dialog (and its buttons) remain mounted so the user can retry / dismiss.

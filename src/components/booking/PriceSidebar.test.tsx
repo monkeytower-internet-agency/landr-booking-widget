@@ -204,6 +204,27 @@ describe('PriceSidebar (landr-qez0)', () => {
       ).toBeGreaterThan(0)
     })
   })
+
+  it('exposes the price error as ONE live alert, also with the mobile drawer open', async () => {
+    vi.spyOn(client, 'estimateBookingPrice').mockRejectedValue(new Error('500 boom'))
+    render(
+      <PriceSidebar
+        operatorToken="para42"
+        product={makeProduct()}
+        selectedDays={['2026-05-23']}
+        participantCount={1}
+        accommodationRooms={[]}
+        offerPicks={[]}
+        debounceMs={0}
+      />,
+    )
+    await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(1))
+    fireEvent.click(screen.getByTestId('price-sidebar-mobile-toggle'))
+    await waitFor(() =>
+      expect(screen.getAllByTestId('price-sidebar-error')).toHaveLength(2),
+    )
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
+  })
 })
 
 describe('PriceSidebar — day chips + hotel span + names (landr-2wyi)', () => {
@@ -1305,10 +1326,10 @@ describe('PriceSidebar mobile drawer (landr-v94dz)', () => {
     try {
       const { bar, toggle } = await renderLoaded()
       expect(bar).toHaveClass('embedded:static', 'embedded:flex-col')
-      expect(bar.nextElementSibling).toHaveClass('h-20', 'embedded:hidden')
+      expect(bar.nextElementSibling).toHaveClass('embedded:hidden')
       fireEvent.click(toggle)
       expect(screen.getByTestId('price-sidebar-mobile-panel')).toHaveClass(
-        'max-h-[60vh]',
+        'max-h-[60dvh]',
         'embedded:max-h-[480px]',
       )
       expect(document.body.style.overflow).toBe('')

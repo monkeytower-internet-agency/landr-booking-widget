@@ -61,6 +61,7 @@ import {
   type BookerDetails,
   type CompanionDetails,
   type ParticipantDetails,
+  phoneForSubmit,
 } from './detailsTypes'
 import { ADULT_FROM, DEFAULT_AGE_BANDS, adultAgeWire, adultFloorOf, resolveBands } from './ageBands'
 import { ContinueAction } from './ContinueAction'
@@ -83,7 +84,7 @@ import {
   type InlineModuleState,
   childAgesFromEntries,
 } from './crossSell'
-import { UN_PRICEABLE_MESSAGE } from './priceSidebarHelpers'
+import { unPriceableMessage } from './priceSidebarHelpers'
 import {
   additionalAccommodationHeading,
   fmt,
@@ -179,6 +180,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { browserLocale, browserTimezone } from '@/lib/locale'
 import { StepBackButton } from './StepBackButton'
+import { isRetryableStatus, logCustomerError } from '@/lib/customerError'
 import { alignFormResponses, parseFormResponseErrors } from './formScopes'
 import type { FormResponseEntry, ProductFlowResponse } from '@/api/flowTypes'
 import { findFlowField, localizeFieldError } from './formErrorText'
@@ -515,7 +517,7 @@ interface Props {
    * onUnPriceableChange doc — both components are fed the same inputs on
    * this step, so this mirrors what a live estimate for this exact
    * submission would say). Disables the Confirm CTA and shows
-   * UN_PRICEABLE_MESSAGE instead of letting the customer attempt a submit
+   * unPriceableMessage instead of letting the customer attempt a submit
    * the API would 422 anyway. Defaults false so existing callers/tests
    * are unaffected.
    */
@@ -600,32 +602,6 @@ const cancellationDeadline = (slotDateIso: string) => {
  */
 const UUID_PATTERN =
   /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
-
-/**
- * Customer-facing stand-in for a detail string that leaked internal
- * UUIDs (see UUID_PATTERN above). Deliberately generic — the underlying
- * cause varies by which RPC branch raised it — but actionable: go back,
- * re-check the selection, try again.
- */
-const SANITIZED_REJECTION_MESSAGE =
-  'This booking could not be confirmed because one of your selections just changed (for example, a time slot became unavailable). Please go back, double-check your choices, and try again.'
-
-/**
- * landr-k9pji.11: the submit endpoint 422s `declarations_required` /
- * `form_responses_required` when the operator requires eligibility
- * declarations (or a product's flow names a required custom form) but the
- * widget sent no way to satisfy it — normally because the product's booking
- * flow is missing the declarations step entirely (an operator-setup gap:
- * see app/services/booking_submit.py::validate_legacy_declarations and
- * ::assert_required_forms_satisfied_when_absent). Both raw server messages
- * ("All eligibility declarations must be confirmed…" /  "…form_responses
- * must be submitted…") tell the customer to go back and do something the UI
- * never offered them — there was no declarations step to fill in. This is
- * NOT the customer's mistake, so the message says so explicitly instead of
- * dumping the raw 422 (previously: a silent/opaque failure, bd landr-k9pji.11).
- */
-const DECLARATIONS_SETUP_ERROR_MESSAGE =
-  "This booking can't be completed because of a setup issue on the operator's side — a required step is missing from this product, not something you did wrong. Please contact the operator directly, or try again once they've fixed it."
 
 /**
  * Pretty-print a FastAPI 422 `detail` payload. Pydantic emits an array
@@ -745,18 +721,28 @@ function languageErrorMessage(
     .filter((label): label is string => label !== null)
   const who = named.length > 0 ? named.join(', ') : null
 
+  const locale = browserLocale()
   if (err.code === 'participant_language_invalid') {
     const offeredText =
       err.offered.length > 0
-        ? ` Please go back and pick one of: ${err.offered.map((code) => languageName(code)).join(', ')}.`
-        : ' Please go back and pick another.'
+        ? tr('languageOfferedList', locale).replace(
+            '{offered}',
+            err.offered.map((code) => languageName(code)).join(', '),
+          )
+        : tr('languageOfferedNone', locale)
     return who
-      ? `${who} ${named.length > 1 ? 'were' : 'was'} assigned a language this operator does not offer.${offeredText}`
-      : `Someone was assigned a language this operator does not offer.${offeredText}`
+      ? fmt(tr(named.length > 1 ? 'languageInvalidNamedMany' : 'languageInvalidNamedOne', locale), {
+          who,
+          offered: offeredText,
+        })
+      : fmt(tr('languageInvalidUnnamed', locale), { offered: offeredText })
   }
   return who
-    ? `Assign every participant to a language — ${who} still ${named.length > 1 ? 'need' : 'needs'} one.`
-    : 'Assign every participant to a language.'
+    ? tr(named.length > 1 ? 'languageMissingNamedMany' : 'languageMissingNamedOne', locale).replace(
+        '{who}',
+        who,
+      )
+    : tr('languageMissingUnnamed', locale)
 }
 
 const isCapacityExceeded = (err: HttpError): boolean =>
@@ -942,7 +928,7 @@ const formatHttpError = (
     typeof err.detail === 'object' &&
     (err.detail as { error?: unknown }).error === 'un_priceable'
   ) {
-    return UN_PRICEABLE_MESSAGE
+    return unPriceableMessage()
   }
   // landr-otml0.3 D11: server-side backstop for the same rule DetailsStep
   // already enforces client-side (detailsAreComplete) — should be
@@ -956,8 +942,9 @@ const formatHttpError = (
     (err.detail as { error?: unknown }).error === 'companion_contact_required'
   ) {
     const name = (err.detail as { first_name?: unknown }).first_name
-    const who = typeof name === 'string' && name.trim() ? name : 'This companion'
-    return `${who} needs an email or phone number to send them their booking link — please go back and add one.`
+    return typeof name === 'string' && name.trim()
+      ? tr('companionContactRequiredNamed', browserLocale()).replace('{name}', name)
+      : tr('companionContactRequiredUnnamed', browserLocale())
   }
   // landr-jiagg.1/.2: server backstop — a shared double without the booker
   // in the roster. The widget never sends that (no shared-double option, no
@@ -986,10 +973,11 @@ const formatHttpError = (
     if (detail.reason === 'participant_unassigned') {
       const idx = detail.participant_index
       const label = typeof idx === 'number' ? memberLabels[idx] : undefined
-      const who = label && label.trim() ? label : 'Another pilot'
-      return `${who} needs a room: only you share the host's room. Please go back to accommodation and book a room for them, or remove them from the booking.`
+      const who =
+        label && label.trim() ? label : tr('sharedDoubleUnassignedWhoFallback', browserLocale())
+      return tr('sharedDoubleUnassignedTemplate', browserLocale()).replace('{who}', who)
     }
-    return "The extra rooms don't match the people staying in them. Please go back to accommodation and check who sleeps in each room."
+    return tr('sharedDoubleRoomsMismatch', browserLocale())
   }
   // landr-9d82r.4: a custom-form answer was rejected. Per-person items name
   // the right person (participants first, then companions — the same index
@@ -1019,7 +1007,7 @@ const formatHttpError = (
     ((err.detail as { error?: unknown }).error === 'declarations_required' ||
       (err.detail as { error?: unknown }).error === 'form_responses_required')
   ) {
-    return DECLARATIONS_SETUP_ERROR_MESSAGE
+    return tr('declarationsSetupError', browserLocale())
   }
   // landr-f987a.1: a day filled up between selection and Confirm. Localized
   // copy only — never the raw `422 : {"detail":...}` dump.
@@ -1050,7 +1038,8 @@ const formatHttpError = (
         }
         return String(entry)
       })
-    return `Booking rejected (422): ${lines.join('; ')}`
+    console.error('[booking-widget] booking rejected (422):', lines.join('; '))
+    return tr('submitFailedNotMade', browserLocale())
   }
   if (err.status >= 400 && err.detail && typeof err.detail === 'string') {
     if (UUID_PATTERN.test(err.detail)) {
@@ -1061,17 +1050,24 @@ const formatHttpError = (
         '[booking-widget] sanitized a raw backend error before display:',
         err.detail,
       )
-      return SANITIZED_REJECTION_MESSAGE
+      return tr('sanitizedRejection', browserLocale())
     }
-    return `Booking rejected (${err.status}): ${err.detail}`
+    console.error(`[booking-widget] booking rejected (${err.status}):`, err.detail)
+    return tr('submitFailedNotMade', browserLocale())
   }
   // Object detail with no dedicated mapping: never show the raw JSON body.
   if (err.detail && typeof err.detail === 'object' && !Array.isArray(err.detail)) {
     const msg = (err.detail as { message?: unknown }).message
-    if (typeof msg === 'string' && msg.trim() && !UUID_PATTERN.test(msg)) return msg
-    return SANITIZED_REJECTION_MESSAGE
+    if (typeof msg === 'string' && msg.trim() && !UUID_PATTERN.test(msg)) {
+      console.error('[booking-widget] unmapped booking rejection:', msg)
+      return tr('submitFailedNotMade', browserLocale())
+    }
+    return tr('sanitizedRejection', browserLocale())
   }
-  return err.message
+  // Anything else (a 5xx with an HTML or empty body, a bare 4xx): the raw
+  // `${status} ${statusText}: ${body}` stays in the console.
+  logCustomerError('booking submit failed', err)
+  return tr('submitFailedNotMade', browserLocale())
 }
 
 /**
@@ -1237,6 +1233,11 @@ export function BookingForm({
   const bookerJoining = bookerJoins(booker)
   const isSharedDouble = isSharedDoubleProp && bookerJoining
   const [serverError, setServerError] = useState<string | null>(null)
+  // A failed Confirm worth retrying (no response, 5xx, throttled): shows Try again.
+  const [submitRetry, setSubmitRetry] = useState(false)
+  const serverErrorRef = useRef<HTMLDivElement>(null)
+  // Options of the last submit, replayed by Try again (e.g. staff buildOffer).
+  const lastConfirmOpts = useRef<{ buildOffer?: boolean }>({})
   const [capacityExceeded, setCapacityExceeded] = useState(false)
   const [windowAmbiguous, setWindowAmbiguous] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -1786,15 +1787,17 @@ export function BookingForm({
   // message asks the dashboard to land on the Offer tab (open_tab:'offer').
   const onConfirm = async (opts: { buildOffer?: boolean } = {}) => {
     queuedConfirm.current = null
+    lastConfirmOpts.current = opts
     const buildOffer = opts.buildOffer === true && staff.active
     setServerError(null)
+    setSubmitRetry(false)
     setCapacityExceeded(false)
     setWindowAmbiguous(false)
     // landr-zenj.1: belt-and-braces — the Confirm button below is already
     // disabled while unPriceable, but a disabled control shouldn't be the
     // ONLY thing standing between the customer and a doomed submit.
     if (unPriceable) {
-      setServerError(UN_PRICEABLE_MESSAGE)
+      setServerError(unPriceableMessage())
       return
     }
     if (voucherBlocked) {
@@ -1981,7 +1984,7 @@ export function BookingForm({
         customer_first_name: booker.first_name,
         customer_last_name: booker.last_name,
         customer_email: booker.email,
-        customer_phone: booker.phone || null,
+        customer_phone: phoneForSubmit(booker.phone),
         // landr-uuntm.3: invoice recipient's billing address. The public
         // widget requires it (review-step gate); a staff-entered booking may
         // legitimately leave it out, in which case the key is omitted rather
@@ -2031,7 +2034,7 @@ export function BookingForm({
             // contacts.phone server-side (no longer dropped). Normalised to
             // null when the field is blank so the RPC's COALESCE-update
             // never overwrites an existing phone with an empty string.
-            phone: p.phone || null,
+            phone: phoneForSubmit(p.phone),
             // landr-mg0a: pick the participant's chosen role (set by
             // DetailsStep). Falls back to the legacy hardcoded 'participant'
             // code in the rare race where DetailsStep submitted before the
@@ -2108,7 +2111,7 @@ export function BookingForm({
                   first_name: c.first_name,
                   last_name: c.last_name || null,
                   email: c.email || null,
-                  phone: c.phone || null,
+                  phone: phoneForSubmit(c.phone),
                   room_product_id: assigned ? assigned.roomProductId : null,
                   room_unit_index: assigned ? assigned.unitIndex : null,
                   // landr-doam.1 wire fields (PINNED contract — landr-doam.2):
@@ -2283,9 +2286,7 @@ export function BookingForm({
           // The staff endpoint is operator-path-scoped; without the operator id
           // we cannot route it. Fail loudly rather than silently downgrading to
           // the public path (which would drop the operator powers).
-          setServerError(
-            'Could not determine the operator for this staff booking. Reopen the booking modal and try again.',
-          )
+          setServerError(tr('passStaffNoOperator', locale))
           setSubmitting(false)
           return
         }
@@ -2328,6 +2329,7 @@ export function BookingForm({
     } catch (err) {
       if (err instanceof HttpError) {
         const timedSlot = selection.kind === 'slot' && !!selection.slot.start_time
+        setSubmitRetry(isRetryableStatus(err))
         // The Personal plan's monthly cap refused this staff-typed booking: tell
         // the embedding dashboard (explicit origin, staff mode only) so it can
         // offer the plan switch, and say so here instead of a generic error.
@@ -2396,7 +2398,12 @@ export function BookingForm({
           onFormResponsesRequired?.(missingFormKeys)
         }
       } else {
-        setServerError(err instanceof Error ? err.message : String(err))
+        // No HTTP response (network drop, timeout, CORS): the server may have
+        // processed the booking, so never claim it was not made. Raw browser
+        // text ("Failed to fetch") goes to the console only.
+        logCustomerError('booking submit got no response', err)
+        setServerError(tr('submitUnconfirmed', locale))
+        setSubmitRetry(true)
       }
     } finally {
       setSubmitting(false)
@@ -2406,6 +2413,12 @@ export function BookingForm({
   useEffect(() => {
     onConfirmRef.current = onConfirm
   })
+
+  // A failed Confirm disables then re-enables the focused button, dropping
+  // focus to <body>: put it on the (announced) error beside the button.
+  useEffect(() => {
+    if (serverError) serverErrorRef.current?.focus({ preventScroll: false })
+  }, [serverError])
 
   const reviewPaymentTerms = checkoutPaymentTermsNote(
     paymentTerms,
@@ -2756,7 +2769,7 @@ export function BookingForm({
               <OperatorOverrideBadge />
             </div>
             <p className="text-amber-900 dark:text-amber-100">
-              {forceBookReasonMessage(forcedReasons, forcedDays.length)}
+              {forceBookReasonMessage(forcedReasons, forcedDays.length, locale)}
             </p>
           </section>
         ) : null}
@@ -2809,39 +2822,8 @@ export function BookingForm({
             data-testid="review-unpriceable"
           >
             <p className="text-amber-900 dark:text-amber-100">
-              {UN_PRICEABLE_MESSAGE}
+              {unPriceableMessage()}
             </p>
-          </div>
-        ) : null}
-
-        {serverError ? (
-          <div className="flex flex-col items-start gap-2">
-            <p className="text-sm text-destructive" data-testid="review-error">
-              {serverError}
-            </p>
-            {capacityExceeded ? (
-              // landr-f987a.1: back to the dates step, which re-fetches
-              // availability on mount, so the full day shows as unavailable.
-              <Button
-                type="button"
-                variant="outline"
-                onClick={onChangeDates ?? onBack}
-                data-testid="review-change-dates"
-              >
-                {tr('changeDates', locale)}
-              </Button>
-            ) : null}
-            {windowAmbiguous ? (
-              // landr-my6fc.11: back to the course picker to name the course.
-              <Button
-                type="button"
-                variant="outline"
-                onClick={onChangeDates ?? onBack}
-                data-testid="review-pick-course"
-              >
-                {tr('pickCourse', locale)}
-              </Button>
-            ) : null}
           </div>
         ) : null}
 
@@ -2940,7 +2922,7 @@ export function BookingForm({
               : submitting && offers.isPending
               ? tr('offerChecking', locale)
               : unPriceable
-              ? UN_PRICEABLE_MESSAGE
+              ? unPriceableMessage()
               : voucherBlocked
               ? tr('voucherFixBeforeConfirm', locale)
               : extrasBlocked
@@ -3085,6 +3067,54 @@ export function BookingForm({
             ) : null
           }
         />
+
+        {serverError ? (
+          <div
+            ref={serverErrorRef}
+            tabIndex={-1}
+            role="alert"
+            className="flex flex-col items-start gap-2 outline-none"
+            data-testid="review-error-box"
+          >
+            <p className="text-sm text-destructive" data-testid="review-error">
+              {serverError}
+            </p>
+            {submitRetry ? (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void onConfirm(lastConfirmOpts.current)}
+                disabled={submitting}
+                data-testid="review-retry"
+              >
+                {tr('tryAgain', locale)}
+              </Button>
+            ) : null}
+            {capacityExceeded ? (
+              // landr-f987a.1: back to the dates step, which re-fetches
+              // availability on mount, so the full day shows as unavailable.
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onChangeDates ?? onBack}
+                data-testid="review-change-dates"
+              >
+                {tr('changeDates', locale)}
+              </Button>
+            ) : null}
+            {windowAmbiguous ? (
+              // landr-my6fc.11: back to the course picker to name the course.
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onChangeDates ?? onBack}
+                data-testid="review-pick-course"
+              >
+                {tr('pickCourse', locale)}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
 
       </CardContent>
     </Card>

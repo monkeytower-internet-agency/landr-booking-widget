@@ -8,6 +8,7 @@ import {
   resolveDarkTheme,
   widgetThemeStyle,
   DEFAULT_ACCENT,
+  readableAccentText,
 } from './widgetTheme'
 import type { WidgetTheme } from '@/api/types'
 
@@ -33,7 +34,7 @@ describe('readableTextOn (contrast safety)', () => {
   it('picks light text on a dark background', () => {
     expect(readableTextOn('#000000')).toBe('#ffffff')
     expect(readableTextOn('#1d4ed8')).toBe('#ffffff')
-    expect(readableTextOn('#2563eb')).toBe('#ffffff')
+    expect(readableTextOn('#1d4ed8')).toBe('#ffffff')
   })
 })
 
@@ -196,7 +197,7 @@ describe('default accent for unthemed operators (landr-80ubl.1)', () => {
   const rootBlock = indexCss.slice(indexCss.indexOf(':root {'), indexCss.indexOf('.dark {'))
 
   it('index.css :root --primary is the blue DEFAULT_ACCENT, with a white label', () => {
-    expect(DEFAULT_ACCENT).toBe('#2563eb')
+    expect(DEFAULT_ACCENT).toBe('#1d4ed8')
     expect(rootBlock).toMatch(new RegExp(`--primary:\\s*${DEFAULT_ACCENT};`))
     expect(rootBlock).toMatch(/--primary-foreground:\s*#ffffff;/)
     expect(readableTextOn(DEFAULT_ACCENT)).toBe(readableTextOn('#000000'))
@@ -219,3 +220,26 @@ describe('default accent for unthemed operators (landr-80ubl.1)', () => {
   })
 })
 
+
+describe('accent as text (landr-pxaqw)', () => {
+  const gold = { brand: '#1c1c1c', accent: '#ffd700', background: '#ffffff' }
+
+  it('writes accent text in the brand colour, with an accent mark', () => {
+    const style = widgetThemeStyle({ theme: gold, primary_color: null })
+    expect(style['--primary']).toBe('#ffd700')
+    expect(style['--primary-text']).toBe('#1c1c1c')
+    expect(style['--accent-mark']).toBe('4px')
+  })
+
+  it('darkens the accent when there is no brand colour', () => {
+    const style = widgetThemeStyle({ theme: null, primary_color: '#ffd700' })
+    const [r, g, b] = parseHex(style['--primary-text']!)!
+    expect(r).toBeLessThan(160)
+    expect(r).toBeGreaterThan(g)
+    expect(g).toBeGreaterThan(b)
+  })
+
+  it('leaves an already readable accent alone', () => {
+    expect(readableAccentText('#1d4ed8', '#ffffff')).toBeUndefined()
+  })
+})

@@ -43,7 +43,16 @@ describe('GuestAttributesStep', () => {
   it('blocks Continue until every guest has every answer, then confirms', () => {
     const { onConfirm } = renderStep()
     const submit = screen.getByTestId('guest-attrs-submit') as HTMLButtonElement
-    expect(submit.disabled).toBe(true)
+    expect(submit.disabled).toBe(false)
+    // An incomplete tap does not advance; it flags the blanks and focuses the first.
+    fireEvent.click(submit)
+    expect(onConfirm).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(screen.getByTestId('guest-attr-0-age'))
+    expect(screen.getByTestId('guest-attr-0-age').getAttribute('aria-invalid')).toBe('true')
+    expect(screen.getByTestId('guest-attr-0-age').getAttribute('aria-describedby')).toBe(
+      'guest-attr-0-age-error',
+    )
+    expect(document.getElementById('guest-attr-0-age-error')?.textContent).toBe('Required')
     fireEvent.change(screen.getByTestId('guest-attr-0-age'), { target: { value: '34' } })
     fireEvent.change(screen.getByTestId('guest-attr-2-age'), { target: { value: '40' } })
     for (const i of [0, 1, 2]) {
@@ -61,10 +70,16 @@ describe('GuestAttributesStep', () => {
   })
 
   it('refuses an out-of-range value and says so', () => {
-    renderStep()
-    fireEvent.change(screen.getByTestId('guest-attr-0-age'), { target: { value: '200' } })
+    const { onConfirm } = renderStep()
+    const age = screen.getByTestId('guest-attr-0-age')
+    fireEvent.change(age, { target: { value: '200' } })
+    // Typing alone never flags: the message waits for blur.
+    expect(screen.queryByRole('alert')).toBeNull()
+    fireEvent.blur(age)
     expect(screen.getByRole('alert').textContent).toContain('0-120')
-    expect((screen.getByTestId('guest-attrs-submit') as HTMLButtonElement).disabled).toBe(true)
+    expect(age.getAttribute('aria-describedby')).toBe(screen.getByRole('alert').id)
+    fireEvent.click(screen.getByTestId('guest-attrs-submit'))
+    expect(onConfirm).not.toHaveBeenCalled()
   })
 
   it('renders a select of the flow ranges and confirms the floor with _inexact (landr-zcb24.7)', () => {
@@ -100,9 +115,9 @@ describe('GuestAttributesStep', () => {
       '80+ kg',
     ])
     const submit = screen.getByTestId('guest-attrs-submit') as HTMLButtonElement
-    expect(submit.disabled).toBe(true)
+    fireEvent.click(submit)
+    expect(onConfirm).not.toHaveBeenCalled()
     fireEvent.change(select, { target: { value: '45' } })
-    expect(submit.disabled).toBe(false)
     fireEvent.click(submit)
     expect(onConfirm.mock.calls[0]![0][0].guest_attributes).toEqual({ weight_kg: 45, _inexact: ['weight_kg'] })
   })
@@ -136,9 +151,9 @@ describe('GuestAttributesStep', () => {
     it('Continue waits only for the required-now attribute and confirms without the deferred one', () => {
       const onConfirm = renderLater()
       const submit = screen.getByTestId('guest-attrs-submit') as HTMLButtonElement
-      expect(submit.disabled).toBe(true)
+      fireEvent.click(submit)
+      expect(onConfirm).not.toHaveBeenCalled()
       fireEvent.change(screen.getByTestId('guest-attr-0-age'), { target: { value: '30' } })
-      expect(submit.disabled).toBe(false)
       fireEvent.click(submit)
       expect(onConfirm.mock.calls[0]![0][0].guest_attributes).toEqual({ age: 30 })
     })
@@ -155,6 +170,7 @@ describe('GuestAttributesStep', () => {
       const onConfirm = renderLater()
       fireEvent.change(screen.getByTestId('guest-attr-0-age'), { target: { value: '30' } })
       fireEvent.change(screen.getByTestId('guest-attr-0-shoe_size_eu'), { target: { value: '999' } })
+      fireEvent.blur(screen.getByTestId('guest-attr-0-shoe_size_eu'))
       expect(screen.getByRole('alert')).toBeTruthy()
       const submit = screen.getByTestId('guest-attrs-submit') as HTMLButtonElement
       expect(submit.disabled).toBe(false)

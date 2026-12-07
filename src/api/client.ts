@@ -23,6 +23,7 @@ import type {
   AddonDayStock,
   OfferEvaluateRequest,
   OfferEvaluateResponse,
+  LinkedAlternative,
   ProductAlternative,
   ProductHint,
   ProductGroup,
@@ -75,37 +76,6 @@ const apiBase = (): string =>
  * the underlying contract mismatch is visible instead of the opaque
  * native fetch "Failed to fetch" string. Filed under landr-piyv.
  */
-/**
- * Human-readable explanation for a failed widget API call (landr-brge
- * follow-up, user report 2026-06-05: the bare native "Failed to fetch"
- * gave operators nothing to act on). Distinguishes the three failure
- * classes a browser can produce and names the API host involved:
- *   - HttpError 404      → the widget link/token is wrong or outdated
- *   - HttpError other    → service responded with an error status
- *   - TypeError (native) → network unreachable OR the embedding site is
- *     not in the API's CORS allowlist — the two are indistinguishable
- *     from JS, so both are named.
- */
-export function explainFetchError(err: unknown): string {
-  let host = 'the booking service'
-  try {
-    const base = apiBase()
-    if (base) host = new URL(base).host
-  } catch {
-    /* keep generic label */
-  }
-  if (err instanceof HttpError) {
-    if (err.status === 404) {
-      return `The booking service at ${host} did not recognise this booking link (404). The widget token may be wrong or outdated.`
-    }
-    return `The booking service at ${host} responded with an error (${err.status} ${err.statusText}).`
-  }
-  if (err instanceof TypeError) {
-    return `Could not reach the booking service at ${host}. This usually means a network problem — or the site embedding this widget is not on the booking service's allowed-origins (CORS) list.`
-  }
-  return err instanceof Error ? err.message : String(err)
-}
-
 export class HttpError extends Error {
   status: number
   statusText: string
@@ -549,6 +519,28 @@ export async function getProductAlternatives(
   })
   return http<ProductAlternative[]>(
     `/api/public/products/${encodeURIComponent(productId)}/alternatives?${qs}`,
+  )
+}
+
+/**
+ * landr-08ckd: stays of LINKED accounts with their free nights in
+ * [from, to] (GET /api/public/products/{id}/linked-alternatives). Empty for
+ * every account without the feature, so callers need no gate of their own.
+ */
+export async function getLinkedAlternatives(
+  productId: string,
+  fromIso: string,
+  toIso: string,
+  party = 1,
+): Promise<LinkedAlternative[]> {
+  if (mocksEnabled() || isDemoMode()) return []
+  const qs = new URLSearchParams({
+    from: fromIso,
+    to: toIso,
+    party: String(Math.max(1, party)),
+  })
+  return http<LinkedAlternative[]>(
+    `/api/public/products/${encodeURIComponent(productId)}/linked-alternatives?${qs}`,
   )
 }
 
@@ -1022,7 +1014,8 @@ export async function estimateBookingPrice(
 /**
  * landr-71kz.4: fetch the product's operator-configured booking flow.
  * GET /api/public/operators/{token}/products/{productId}/flow
- * Returns {modules: [...]} or {modules: null} (legacy/no-flow path).
+ * Returns {steps: [...]} or {steps: null} (legacy/no-flow path); an API that
+ * still names the list `modules` (before landr-rqzoa.1) is mapped to `steps`.
  * A network/404 error is NOT thrown — the caller receives null, which
  * the buildFlowPlan() legacy fallback handles. NEVER throws (widget has no
  * error boundary — bd memory landr-9ut4).
@@ -1031,11 +1024,15 @@ export async function getProductFlow(
   operatorToken: string,
   productId: string,
 ): Promise<ProductFlowResponse | null> {
-  if (mocksEnabled()) return { modules: null }
+  if (mocksEnabled()) return { steps: null }
   try {
-    return await http<ProductFlowResponse>(
+    const flow = await http<ProductFlowResponse>(
       `/api/public/operators/${encodeURIComponent(operatorToken)}/products/${encodeURIComponent(productId)}/flow`,
     )
+    // landr-rqzoa.1: an API deployed before the rename sends only `modules`.
+    return flow && flow.steps === undefined && flow.modules !== undefined
+      ? { ...flow, steps: flow.modules }
+      : flow
   } catch {
     // Network error / 404 / malformed response → null → legacy plan.
     return null
@@ -1415,9 +1412,14 @@ export async function getBookingByToken(
 export async function getBookingDetails(
   token: string,
 ): Promise<CustomerDetails> {
-  return http<CustomerDetails>(
+  const details = await http<CustomerDetails>(
     `/api/public/bookings/${encodeURIComponent(token)}/details`,
   )
+  // landr-rqzoa.1: an API deployed before the rename names each product's list `modules`.
+  return {
+    ...details,
+    forms: (details.forms ?? []).map((f) => ({ ...f, steps: f.steps ?? f.modules ?? [] })),
+  }
 }
 
 /**

@@ -20,7 +20,7 @@
  * VISIBILITY-RULE CONTRACT: see src/components/booking/fieldVisibility.ts and the
  * pinned spec in the landr-71kz.2 handoff §VISIBILITY-RULE CONTRACT.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Card,
   CardContent,
@@ -37,7 +37,13 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { pickLocalized, browserLocale } from '@/lib/locale'
 import type { ProductKind } from '@/api/types'
-import { partyTr, productFormSubtitle, tr, unsupportedFieldTypeLabel } from '@/lib/strings'
+import {
+  partyTr,
+  pickBundle,
+  productFormSubtitle,
+  tr,
+  unsupportedFieldTypeLabel,
+} from '@/lib/strings'
 import { getProductFlow } from '@/api/client'
 import type {
   FlowFieldDef,
@@ -131,6 +137,8 @@ export interface CustomFormStepProps {
    */
   submitLabel?: string
   hideCustomerComment?: boolean
+  /** The answers are being saved: Continue is disabled and reads "Saving…" (landr-kcxx5.4 details page). */
+  submitting?: boolean
   /**
    * Staff mode only. When supplied AND a staff session is active, the step
    * defaults to a compact "Customer completes this via their booking link"
@@ -159,11 +167,11 @@ function findFormInFlow(
   formKey: string,
   uiLocale?: string,
 ): { form: FlowFormDef | null; error: string | null } {
-  if (!flow || !flow.modules) {
+  if (!flow || !flow.steps) {
     return { form: null, error: tr('noFormConfigForProduct', uiLocale) }
   }
   let found: FlowFormDef | null = null
-  for (const mod of flow.modules) {
+  for (const mod of flow.steps) {
     if (mod.kind === 'custom_form' && mod.form && mod.form.key === formKey) {
       found = mod.form
       break
@@ -234,8 +242,23 @@ function FieldRenderer({
   const label = pickLocalized(field.label, field.label_localized, locale) || field.key
   const helpText = pickLocalized(field.help_text, field.help_text_localized, locale)
 
+  // Accessible wiring shared by every control of this question: the question's
+  // help text and error message are linked by aria-describedby, an error sets
+  // aria-invalid, and `required` is exposed beyond the visual asterisk.
+  const baseId = `${idPrefix}-${field.key}`
+  const helpId = `${baseId}-help`
+  const errorId = `${baseId}-error`
+  const describedBy =
+    [helpText ? helpId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined
+  const controlA11y = {
+    'aria-required': field.required ? true : undefined,
+    'aria-invalid': error ? true : undefined,
+    'aria-describedby': describedBy,
+    'data-cf-invalid': error ? 'true' : undefined,
+  } as const
+
   const inputClassName =
-    'border-input bg-surface-page shadow-well ring-offset-background focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
+    'border-input bg-surface-page shadow-well ring-offset-background focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-base md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
 
   // Single-select clickable chips — shared by `radio` and `language` fields.
   // The whole chip is a click target (the container onClick); the radio input
@@ -290,6 +313,7 @@ function FieldRenderer({
         return (
           <input
             id={`${idPrefix}-${field.key}`}
+            {...controlA11y}
             type="text"
             value={val}
             onChange={(e) => onChange(field.key, e.target.value)}
@@ -304,11 +328,12 @@ function FieldRenderer({
         return (
           <textarea
             id={`${idPrefix}-${field.key}`}
+            {...controlA11y}
             value={val}
             rows={3}
             onChange={(e) => onChange(field.key, e.target.value)}
             data-testid={`${idPrefix}-field-${field.key}`}
-            className="border-input bg-surface-page shadow-well ring-offset-background focus-visible:ring-ring flex min-h-[80px] w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="border-input bg-surface-page shadow-well ring-offset-background focus-visible:ring-ring flex min-h-[80px] w-full rounded-md border px-3 py-2 text-base md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           />
         )
       }
@@ -323,6 +348,7 @@ function FieldRenderer({
         const input = (
           <input
             id={`${idPrefix}-${field.key}`}
+            {...controlA11y}
             type="number"
             value={val}
             min={typeof v?.min === 'number' ? v.min : undefined}
@@ -353,6 +379,7 @@ function FieldRenderer({
         return (
           <input
             id={`${idPrefix}-${field.key}`}
+            {...controlA11y}
             type="date"
             value={val}
             onChange={(e) => onChange(field.key, e.target.value)}
@@ -367,10 +394,11 @@ function FieldRenderer({
         return (
           <select
             id={`${idPrefix}-${field.key}`}
+            {...controlA11y}
             value={val}
             onChange={(e) => onChange(field.key, e.target.value)}
             data-testid={`${idPrefix}-field-${field.key}`}
-            className={inputClassName}
+            className={inputClassName.replace(' h-10 ', ' h-11 md:h-10 ')}
           >
             <option value="">{tr('selectPlaceholder', browserLocale())}</option>
             {(field.options ?? []).map((opt) => (
@@ -415,6 +443,7 @@ function FieldRenderer({
         return (
           <input
             id={`${idPrefix}-${field.key}`}
+            {...controlA11y}
             type="text"
             value={val}
             onChange={(e) => onChange(field.key, e.target.value)}
@@ -462,6 +491,8 @@ function FieldRenderer({
                     checked={isChecked}
                     onCheckedChange={() => toggle(opt.value)}
                     data-testid={`${idPrefix}-checkbox-${field.key}-${opt.value}`}
+                    aria-required={field.required ? true : undefined}
+                    aria-invalid={error ? true : undefined}
                     className="mt-0.5"
                   />
                   <Label
@@ -486,21 +517,66 @@ function FieldRenderer({
     }
   }
 
+  // A question answered by a GROUP of controls (radio chips, a checkbox list,
+  // the ranked language picker) is a fieldset named by its legend: the options
+  // carry their own labels, so without the group a screen reader announces
+  // "Yes" / "I agree" without the question.
+  const isGroup =
+    field.field_type === 'radio' ||
+    field.field_type === 'checkbox' ||
+    field.field_type === 'multiselect' ||
+    (field.field_type === 'language' && (field.options?.length ?? 0) > 0)
+  const requiredMark = field.required ? (
+    <span className="ml-0.5 text-destructive" aria-hidden="true">
+      *
+    </span>
+  ) : null
+  const helpNode = helpText ? (
+    <p id={helpId} className="text-xs text-muted-foreground">
+      {helpText}
+    </p>
+  ) : null
+  const errorNode = error ? (
+    <p id={errorId} className="text-xs text-destructive" data-testid={`${idPrefix}-error-${field.key}`}>
+      {error}
+    </p>
+  ) : null
+
+  if (isGroup) {
+    return (
+      <fieldset
+        className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0"
+        data-testid={`${idPrefix}-group-${field.key}`}
+        {...(field.field_type === 'radio'
+          ? {
+              role: 'radiogroup',
+              'aria-required': field.required ? true : undefined,
+              'aria-invalid': error ? true : undefined,
+            }
+          : {})}
+        aria-describedby={describedBy}
+        data-cf-invalid={error ? 'true' : undefined}
+      >
+        <legend className="p-0 text-sm font-medium">
+          {label}
+          {requiredMark}
+        </legend>
+        {helpNode}
+        {renderInput()}
+        {errorNode}
+      </fieldset>
+    )
+  }
+
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={`${idPrefix}-${field.key}`} className="text-sm font-medium">
+      <Label htmlFor={baseId} className="text-sm font-medium">
         {label}
-        {field.required && <span className="ml-0.5 text-destructive">*</span>}
+        {requiredMark}
       </Label>
-      {helpText ? (
-        <p className="text-xs text-muted-foreground">{helpText}</p>
-      ) : null}
+      {helpNode}
       {renderInput()}
-      {error ? (
-        <p className="text-xs text-destructive" data-testid={`${idPrefix}-error-${field.key}`}>
-          {error}
-        </p>
-      ) : null}
+      {errorNode}
     </div>
   )
 }
@@ -531,6 +607,7 @@ export function CustomFormStep({
   onBack,
   submitLabel,
   hideCustomerComment = false,
+  submitting = false,
   onCustomerCompletes,
   onConfirm,
 }: CustomFormStepProps) {
@@ -611,6 +688,10 @@ export function CustomFormStep({
     normaliseInitial(initialAnswers),
   )
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  // Bumped by a failed Continue tap; the effect below then focuses the first
+  // question marked invalid once the errors have rendered.
+  const [focusRequest, setFocusRequest] = useState(0)
+  const contentRef = useRef<HTMLDivElement>(null)
 
   // landr-9d82r.4: per-person answers (participant- and guest-scope fields),
   // keyed by the person's stable identity (FormPerson.key), so a roster edit
@@ -705,6 +786,7 @@ export function CustomFormStep({
       Object.keys(errors).length > 0 ||
       Object.keys(nextPersonErrors).length > 0
     ) {
+      setFocusRequest((n) => n + 1)
       return
     }
 
@@ -726,10 +808,13 @@ export function CustomFormStep({
     onConfirm(entry, rawForDraft)
   }
 
-  // landr — the Continue button stays disabled until every VISIBLE field passes
+  // Continue is always tappable (the DetailsStep pattern): a tap on an
+  // incomplete form reveals each wrong question's message and focuses the
+  // first one. This flag only drives the gate line, the Continue styling and
+  // the next-action cue. It is true when every VISIBLE field passes
   // validation: required-when-visible (e.g. all declaration checkboxes ticked,
-  // ≥1 language picked) plus type/option/format rules. Optional fields left
-  // blank produce no error, so they don't block. Derived (no setState) so it
+  // at least one language picked) plus type/option/format rules. Optional
+  // fields left blank produce no error, so they don't block. Derived (no setState) so it
   // updates live as the customer fills the form. landr-9d82r.4: includes every
   // person's fields, so a newly added person with a required answer missing
   // blocks Next.
@@ -766,6 +851,19 @@ export function CustomFormStep({
   // per-field errors on each change. A full re-pass runs via handleSubmit only
   // (no useEffect with setState, which would cause cascading renders).
 
+  useEffect(() => {
+    if (focusRequest === 0) return
+    const target = contentRef.current?.querySelector<HTMLElement>('[data-cf-invalid="true"]')
+    if (!target) return
+    const focusable = target.matches('input, select, textarea, button')
+      ? target
+      : target.querySelector<HTMLElement>('input, select, textarea, button')
+    ;(focusable ?? target).focus()
+    if (typeof target.scrollIntoView === 'function') {
+      target.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    }
+  }, [focusRequest])
+
   // landr-9d82r.4: only people with at least one visible field get a section.
   const personSections = people
     .map((person) => {
@@ -793,7 +891,7 @@ export function CustomFormStep({
         <CardTitle>{formTitle}</CardTitle>
         <CardDescription>{productFormSubtitle(productName, uiLocale)}</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-5">
+      <CardContent className="flex flex-col gap-5" ref={contentRef}>
         {showCustomerCard ? (
           <div
             className="flex flex-col gap-3 rounded-md border border-border bg-surface-raised p-4"
@@ -938,7 +1036,14 @@ export function CustomFormStep({
           />
         ) : (
           <ContinueAction
-            ready={!loading && !fetchError && isFormComplete}
+            ready={!loading && !fetchError && !submitting}
+            active={!loading && !fetchError && !submitting && isFormComplete}
+            soft={!isFormComplete}
+            reasonClassName={
+              Object.keys(fieldErrors).length > 0 || Object.keys(personErrors).length > 0
+                ? 'text-destructive'
+                : undefined
+            }
             reason={
               isFormComplete
                 ? tr('readyToContinue', uiLocale)
@@ -946,7 +1051,11 @@ export function CustomFormStep({
             }
             reasonId="cf-step-gate"
             onContinue={handleSubmit}
-            {...(submitLabel ? { label: submitLabel } : {})}
+            {...(submitting
+              ? { label: pickBundle(uiLocale).detailsSaving }
+              : submitLabel
+                ? { label: submitLabel }
+                : {})}
             data-testid="cf-submit"
           />
         )}

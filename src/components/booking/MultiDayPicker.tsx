@@ -10,7 +10,7 @@ import { CalendarDayHintContext } from '@/components/ui/calendarDayHints'
 import { Button } from '@/components/ui/button'
 import { forceReasonsFor } from '@/components/booking/bookability'
 import {
-  describeForceReasons,
+  forcedDaysBadge,
   multiDayDiffSummary,
   multiDayResetDroppedNotice,
   multiDayResetToDatesLabel,
@@ -235,7 +235,9 @@ export function MultiDayPicker({
   const dayHint = useCallback(
     (date: Date) => {
       const left = shortSeats.get(isoDate(date))
-      return left === undefined ? undefined : seatsLeftLabel(left, locale)
+      return left === undefined
+        ? undefined
+        : { text: seatsLeftLabel(left, locale), seats: left }
     },
     [shortSeats, locale],
   )
@@ -668,7 +670,7 @@ export function MultiDayPicker({
             month: 'long',
             year: 'numeric',
           })}
-          className="flex w-full max-w-[22rem] flex-col gap-1 sm:px-3"
+          className="flex w-full max-w-[22rem] flex-col gap-1 [--cell-size:--spacing(11)] sm:px-3 sm:[--cell-size:--spacing(9)]"
           data-testid="calendar-peek"
         >
           <p className="text-sm font-medium select-none">
@@ -703,6 +705,7 @@ export function MultiDayPicker({
                       } as Modifiers
                     }
                     disabled={disabled}
+                    aria-pressed={valueSet.has(iso)}
                     aria-label={[
                       date.toLocaleDateString(locale, {
                         weekday: 'long',
@@ -710,11 +713,12 @@ export function MultiDayPicker({
                         month: 'long',
                         year: 'numeric',
                       }),
-                      dayHint(date),
+                      dayHint(date)?.text,
+                      valueSet.has(iso) ? tr('calendarDaySelected', locale) : undefined,
                     ]
                       .filter(Boolean)
                       .join(', ')}
-                    title={dayHint(date)}
+                    title={dayHint(date)?.text}
                     className={disabled ? 'text-muted-foreground opacity-50' : undefined}
                     onClick={(event) => handlePeekClick(date, event)}
                   >
@@ -800,9 +804,7 @@ export function MultiDayPicker({
           {/* landr-t869m.5: names the actual reason(s), not a hard-coded
               "(past capacity)" — a range can be forced for lead time alone. */}
           <span className="text-xs text-muted-foreground">
-            {forcedDays.length} forced{' '}
-            {forcedDays.length === 1 ? 'day' : 'days'} (
-            {describeForceReasons(forcedReasons)})
+            {forcedDaysBadge(forcedDays.length, forcedReasons, locale)}
           </span>
         </div>
       ) : null}

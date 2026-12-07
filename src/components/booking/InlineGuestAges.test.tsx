@@ -28,6 +28,12 @@ function Harness({ onChange, ageBands }: { onChange: (v: Record<number, GuestAge
 }
 
 describe('InlineGuestAges bands (landr-zcb24.2)', () => {
+  it('names each age select after its guest', () => {
+    render(<Harness onChange={vi.fn()} ageBands={BANDS} />)
+    expect(screen.getByRole('combobox', { name: 'Age band for Ada' })).toBe(screen.getByTestId('inline-age-band-0'))
+    expect(screen.getByRole('combobox', { name: 'Age band for Tim' })).toBe(screen.getByTestId('inline-age-band-1'))
+  })
+
   it('without bands it is the old Adult / Child pair and skips the first guest', () => {
     render(<Harness onChange={vi.fn()} />)
     expect(screen.queryByTestId('inline-age-band-0')).not.toBeInTheDocument()

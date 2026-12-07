@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import type { BreadcrumbItem } from '@/appStepMachine'
 import { browserLocale } from '@/lib/locale'
 import type { ProductKind } from '@/api/types'
-import { isPartyKey, partyTr, tr, type Bundle } from '@/lib/strings'
+import { fmt, isPartyKey, partyTr, tr, type Bundle } from '@/lib/strings'
 import { useBreadcrumbNav } from './breadcrumbNav'
 
 interface Props {
@@ -49,7 +49,7 @@ export function StepBackButton({ onBack, label = tr('backLabel', browserLocale()
           size="sm"
           onClick={nav.detourBack.onBack}
           data-testid="step-back-button"
-          className="-ml-2 h-8 gap-1 px-2 text-muted-foreground hover:text-foreground"
+          className="-ml-2 h-11 sm:h-8 gap-1 px-2 text-muted-foreground hover:text-foreground"
         >
           <ChevronLeftIcon className="size-4" aria-hidden />
           {nav.detourBack.label}
@@ -61,6 +61,7 @@ export function StepBackButton({ onBack, label = tr('backLabel', browserLocale()
     return (
       <StepBreadcrumb
         items={nav.items}
+        progress={nav.progress}
         onNavigate={nav.onNavigate}
         productKind={nav.productKind}
       />
@@ -75,7 +76,7 @@ export function StepBackButton({ onBack, label = tr('backLabel', browserLocale()
         size="sm"
         onClick={onBack}
         data-testid="step-back-button"
-        className="-ml-2 h-8 gap-1 px-2 text-muted-foreground hover:text-foreground"
+        className="-ml-2 h-11 sm:h-8 gap-1 px-2 text-muted-foreground hover:text-foreground"
       >
         <ChevronLeftIcon className="size-4" aria-hidden />
         {label}
@@ -113,10 +114,12 @@ function crumbLabel(item: BreadcrumbItem, productKind?: ProductKind | null): str
 
 function StepBreadcrumb({
   items,
+  progress,
   onNavigate,
   productKind,
 }: {
   items: BreadcrumbItem[]
+  progress?: { step: number; total: number } | null
   onNavigate: (target: NonNullable<BreadcrumbItem['target']>) => void
   productKind?: ProductKind | null
 }) {
@@ -128,6 +131,14 @@ function StepBreadcrumb({
       data-testid="step-breadcrumb"
       className="mb-2 px-6 pt-2"
     >
+      {progress && progress.total > 1 ? (
+        <p className="sr-only" data-testid="step-progress">
+          {fmt(tr('stepOfTotal', browserLocale()), {
+            n: progress.step,
+            m: progress.total,
+          })}
+        </p>
+      ) : null}
       <ol className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-sm">
         {items.map((item, i) => (
           <li key={`${item.name}-${i}`} className="flex items-center gap-1">
@@ -153,7 +164,7 @@ function StepBreadcrumb({
                     ? 'step-back-button'
                     : `breadcrumb-${item.name}`
                 }
-                className="rounded-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex min-h-11 items-center rounded-sm px-1 text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-6"
               >
                 {crumbLabel(item, productKind)}
               </button>

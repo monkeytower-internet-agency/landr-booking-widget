@@ -3,8 +3,8 @@
  *
  * The invoice address as its OWN step right before Review. Review is a
  * read-only summary of finished data; everything the customer still has to
- * type lives on a step before it. Next stays greyed out until street, postal
- * code, city and country are filled in (staff-entered bookings may not have
+ * type lives on a step before it. Next is always tappable; while street, postal
+ * code, city or country is blank a tap shows what is missing (staff-entered bookings may not have
  * the customer's address to hand: optional there, required publicly).
  *
  * The address is edited on `booker.billing`: this step holds it locally (so it
@@ -29,6 +29,7 @@ import { ContinueAction } from './ContinueAction'
 import { CustomerCommentField } from './CustomerCommentField'
 import { NextAction } from './NextAction'
 import {
+  BILLING_REQUIRED_FIELDS,
   firstMissingBillingField,
   withBilling,
   type BillingDetails,
@@ -77,6 +78,21 @@ export function AddressStep({
   const touch = (key: string) =>
     setTouched((prev) => (prev.has(key) ? prev : new Set(prev).add(key)))
 
+  // Continue is always tappable: an incomplete tap arms every required field's
+  // message and focuses the first blank one (the DetailsStep pattern).
+  const handleContinue = () => {
+    if (missing !== undefined) {
+      setTouched(new Set(BILLING_REQUIRED_FIELDS.map((f) => f.key)))
+      const el = document.getElementById(missing.id)
+      el?.focus()
+      if (typeof el?.scrollIntoView === 'function') {
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      }
+      return
+    }
+    onConfirm()
+  }
+
   return (
     <Card>
       <StepBackButton onBack={onBack} />
@@ -109,7 +125,9 @@ export function AddressStep({
         />
 
         <ContinueAction
-          ready={complete}
+          ready
+          active={complete}
+          soft={!complete}
           reason={
             complete
               ? tr('readyToContinue', locale)
@@ -117,7 +135,7 @@ export function AddressStep({
           }
           reasonId="address-step-gate"
           reasonTestId="address-step-gate"
-          onContinue={onConfirm}
+          onContinue={handleContinue}
           data-testid="address-step-submit"
         />
       </CardContent>

@@ -1,0 +1,86 @@
+{
+  "en/browse": {
+    "region": 2
+  },
+  "en/product": {
+    "region": 2
+  },
+  "en/date": {
+    "region": 2
+  },
+  "en/time": {
+    "region": 2
+  },
+  "en/details": {
+    "region": 2
+  },
+  "en/address": {
+    "region": 2
+  },
+  "en/review": {
+    "region": 2
+  },
+  "dark/en/browse": {
+    "region": 2
+  },
+  "dark/en/product": {
+    "region": 2
+  },
+  "dark/en/date": {
+    "region": 2
+  },
+  "dark/en/time": {
+    "region": 2
+  },
+  "dark/en/details": {
+    "region": 2
+  },
+  "dark/en/address": {
+    "region": 2
+  },
+  "dark/en/review": {
+    "region": 2
+  },
+  "de/browse": {
+    "region": 2
+  },
+  "de/product": {
+    "region": 2
+  },
+  "de/date": {
+    "region": 2
+  },
+  "de/time": {
+    "region": 2
+  },
+  "de/details": {
+    "region": 2
+  },
+  "de/address": {
+    "region": 2
+  },
+  "de/review": {
+    "region": 2
+  },
+  "dark/de/browse": {
+    "region": 2
+  },
+  "dark/de/product": {
+    "region": 2
+  },
+  "dark/de/date": {
+    "region": 2
+  },
+  "dark/de/time": {
+    "region": 2
+  },
+  "dark/de/details": {
+    "region": 2
+  },
+  "dark/de/address": {
+    "region": 2
+  },
+  "dark/de/review": {
+    "region": 2
+  }
+}

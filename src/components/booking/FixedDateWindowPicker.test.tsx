@@ -65,7 +65,7 @@ describe('FixedDateWindowPicker', () => {
       expect(screen.getByText(/Aug 4, 2027/)).toBeInTheDocument()
     })
     expect(screen.getByText('8 seats left')).toBeInTheDocument()
-    expect(screen.getByText('Full')).toBeInTheDocument()
+    expect(screen.getByText('Fully booked')).toBeInTheDocument()
   })
 
   it('hides seat counts when exposeSeats is false', async () => {
@@ -262,7 +262,7 @@ describe('FixedDateWindowPicker', () => {
     ])
     const onConfirm = vi.fn()
     render(<FixedDateWindowPicker product={makeProduct()} onBack={() => {}} onConfirm={onConfirm} />)
-    await waitFor(() => expect(screen.getByText('Full')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText('Fully booked')).toBeInTheDocument())
     const cards = screen.getAllByRole('button', { pressed: false })
     expect(cards[0]).toBeDisabled()
     expect(cards[1]).toBeEnabled()
@@ -376,7 +376,7 @@ describe('FixedDateWindowPicker seat-aware windows (landr-rmcsu.7)', () => {
     expect(windowButton(/Jul 7, 2027/)).toBeDisabled()
     expect(screen.getByText('Only 2 left (you need 3)')).toBeInTheDocument()
     expect(windowButton(/Aug 4, 2027/)).not.toBeDisabled()
-    expect(screen.getByText('Full')).toBeInTheDocument()
+    expect(screen.getByText('Fully booked')).toBeInTheDocument()
     expect(screen.getByTestId('seat-fit-count')).toHaveTextContent('1 course date fits 3 people')
   })
 
@@ -454,5 +454,46 @@ describe('FixedDateWindowPicker seat-aware windows (landr-rmcsu.7)', () => {
     expect(windowButton(/Jul 7, 2027/)).not.toBeDisabled()
     expect(screen.queryByText(/you need/)).not.toBeInTheDocument()
     expect(screen.queryByTestId('seat-fit-count')).not.toBeInTheDocument()
+  })
+
+  describe('fully booked window + waiting list (landr-qiizn)', () => {
+    const full = [
+      { id: 'w-1', start_date: '2027-07-07', end_date: '2027-07-13', capacity: 8, capacity_reserved: 0 },
+      { id: 'w-2', start_date: '2027-08-04', end_date: '2027-08-10', capacity: 8, capacity_reserved: 8 },
+    ]
+
+    it('keeps the full window listed, disabled, in order, with the chip', async () => {
+      mocks.getFixedDateWindows.mockResolvedValue(full)
+      render(<FixedDateWindowPicker product={makeProduct()} onConfirm={() => {}} />)
+      await waitFor(() => expect(screen.getByText('Fully booked')).toBeInTheDocument())
+      const buttons = screen.getAllByRole('button', { pressed: false })
+      const fullBtn = buttons.find((b) => /Aug 4, 2027/.test(b.textContent ?? ''))
+      expect(fullBtn).toBeDisabled()
+    })
+
+    it('shows a mailto waiting-list link only when waitlistEmail is set', async () => {
+      mocks.getFixedDateWindows.mockResolvedValue(full)
+      render(
+        <FixedDateWindowPicker
+          product={makeProduct()}
+          onConfirm={() => {}}
+          waitlistEmail="wait@example.test"
+        />,
+      )
+      const link = await screen.findByRole('link', { name: 'Join the waiting list' })
+      expect(screen.getAllByRole('link')).toHaveLength(1)
+      const href = link.getAttribute('href') ?? ''
+      expect(href.startsWith('mailto:wait@example.test?subject=')).toBe(true)
+      const subject = decodeURIComponent(href.split('subject=')[1])
+      expect(subject).toContain('SIV Course')
+      expect(subject).toMatch(/Aug 4/)
+    })
+
+    it('renders no link without waitlistEmail (old behaviour)', async () => {
+      mocks.getFixedDateWindows.mockResolvedValue(full)
+      render(<FixedDateWindowPicker product={makeProduct()} onConfirm={() => {}} waitlistEmail={null} />)
+      await waitFor(() => expect(screen.getByText('Fully booked')).toBeInTheDocument())
+      expect(screen.queryByRole('link')).toBeNull()
+    })
   })
 })

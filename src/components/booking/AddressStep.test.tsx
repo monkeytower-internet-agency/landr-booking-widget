@@ -100,14 +100,21 @@ describe('AddressStep — billing address', () => {
     )
   })
 
-  it('keeps Continue disabled with a helper line until all four required fields are filled', () => {
+  it('keeps Continue tappable but does not advance until all four required fields are filled', () => {
     const { onConfirm } = renderAddress()
-    expect(next()).toBeDisabled()
+    expect(next()).toBeEnabled()
     expect(document.getElementById('address-step-gate')).toHaveTextContent(
       'Fill in street, postal code, city and country to continue.',
     )
     fireEvent.click(next())
     expect(onConfirm).not.toHaveBeenCalled()
+    // The failed tap flags every blank required field and focuses the first.
+    expect(document.activeElement).toBe(byName('booker_billing_address_line1'))
+    expect(byName('booker_billing_address_line1')).toHaveAttribute('aria-invalid', 'true')
+    expect(byName('booker_billing_address_line1').getAttribute('aria-describedby')).toBe(
+      'booker-billing-line1-error',
+    )
+    expect(document.getElementById('booker-billing-line1-error')).toBeTruthy()
     const steps = [
       ['booker_billing_address_line1', 'Calle Mayor 1'],
       ['booker_billing_postal_code', '28013'],
@@ -115,7 +122,8 @@ describe('AddressStep — billing address', () => {
     ] as const
     for (const [name, value] of steps) {
       fireEvent.change(byName(name), { target: { value } })
-      expect(next()).toBeDisabled()
+      fireEvent.click(next())
+      expect(onConfirm).not.toHaveBeenCalled()
     }
     fireEvent.change(byName('booker_billing_country'), { target: { value: 'ES' } })
     expect(next()).toBeEnabled()
@@ -125,18 +133,20 @@ describe('AddressStep — billing address', () => {
   })
 
   it('does not count the optional fields toward the gate', () => {
-    renderAddress()
+    const { onConfirm } = renderAddress()
     fireEvent.change(byName('booker_billing_address_line2'), { target: { value: '3B' } })
     fireEvent.change(screen.getByLabelText('Invoice name (optional)'), {
       target: { value: 'Grace Hopper' },
     })
-    expect(next()).toBeDisabled()
+    fireEvent.click(next())
+    expect(onConfirm).not.toHaveBeenCalled()
   })
 
   it('treats a whitespace-only required field as still empty', () => {
-    renderAddress()
+    const { onConfirm } = renderAddress()
     fillBillingFields({ booker_billing_city: '   ' })
-    expect(next()).toBeDisabled()
+    fireEvent.click(next())
+    expect(onConfirm).not.toHaveBeenCalled()
   })
 
   it('flags a single required field on blur and clears it once filled', () => {
@@ -247,9 +257,10 @@ describe('AddressStep — billing address', () => {
       email: 'ada@example.com',
       phone: '+34600000000',
     } as unknown as BookerDetails
-    renderAddress({ booker: legacy })
+    const { onConfirm } = renderAddress({ booker: legacy })
     expect(byName('booker_billing_city')).toHaveValue('')
-    expect(next()).toBeDisabled()
+    fireEvent.click(next())
+    expect(onConfirm).not.toHaveBeenCalled()
   })
 
   it('puts the note for us last, directly above Continue', () => {

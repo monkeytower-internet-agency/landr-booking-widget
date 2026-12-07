@@ -1075,7 +1075,7 @@ describe('Confirmation — landr-nva1a.4 success-screen summary', () => {
     render(<Confirmation response={response} onRestart={vi.fn()} />)
 
     const item = screen.getByTestId('confirmation-post-booking-item')
-    expect(item.querySelector('h4')).toHaveTextContent('Video Package')
+    expect(item.querySelector('h3')).toHaveTextContent('Video Package')
   })
 
   it('omits the heading (not a fallback string) when product_id has no match, even with multiple products', () => {

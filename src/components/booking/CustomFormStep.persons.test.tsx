@@ -40,7 +40,7 @@ function field(
 
 function flowOf(fields: FlowFieldDef[]): ProductFlowResponse {
   return {
-    modules: [
+    steps: [
       {
         kind: 'custom_form',
         position: 0,
@@ -167,14 +167,18 @@ describe('CustomFormStep — per-person rendering counts', () => {
 })
 
 describe('CustomFormStep — required per person blocks Next', () => {
-  it('stays disabled until every person has answered the required field', () => {
-    renderStep()
+  it('does not advance until every person has answered the required field', () => {
+    const { onConfirm } = renderStep()
     const submit = screen.getByTestId('cf-submit') as HTMLButtonElement
-    expect(submit.disabled).toBe(true)
-    fireEvent.change(input('cf-participant-0-field-weight_kg'), { target: { value: '70' } })
-    expect(submit.disabled).toBe(true)
-    fireEvent.change(input('cf-participant-1-field-weight_kg'), { target: { value: '82' } })
     expect(submit.disabled).toBe(false)
+    fireEvent.click(submit)
+    expect(onConfirm).not.toHaveBeenCalled()
+    fireEvent.change(input('cf-participant-0-field-weight_kg'), { target: { value: '70' } })
+    fireEvent.click(submit)
+    expect(onConfirm).not.toHaveBeenCalled()
+    fireEvent.change(input('cf-participant-1-field-weight_kg'), { target: { value: '82' } })
+    fireEvent.click(submit)
+    expect(onConfirm).toHaveBeenCalledTimes(1)
   })
 
   it('a person added in Details (no answers yet) blocks Next again', () => {
@@ -183,6 +187,7 @@ describe('CustomFormStep — required per person blocks Next', () => {
     fireEvent.change(input('cf-participant-1-field-weight_kg'), { target: { value: '82' } })
     const submit = screen.getByTestId('cf-submit') as HTMLButtonElement
     expect(submit.disabled).toBe(false)
+    const onConfirm = vi.fn()
     rerender(
       <CustomFormStep
         operatorToken="tok"
@@ -193,10 +198,11 @@ describe('CustomFormStep — required per person blocks Next', () => {
         participants={[ann, ben, { id: 'pd', first_name: 'Dan', last_name: '' }]}
         companions={[cleo]}
         onBack={vi.fn()}
-        onConfirm={vi.fn()}
+        onConfirm={onConfirm}
       />,
     )
-    expect((screen.getByTestId('cf-submit') as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(screen.getByTestId('cf-submit'))
+    expect(onConfirm).not.toHaveBeenCalled()
     expect(screen.getByTestId('cf-participant-2-field-weight_kg')).toBeTruthy()
   })
 
@@ -204,7 +210,8 @@ describe('CustomFormStep — required per person blocks Next', () => {
     renderStep()
     fireEvent.change(input('cf-participant-0-field-weight_kg'), { target: { value: '5' } })
     fireEvent.change(input('cf-participant-1-field-weight_kg'), { target: { value: '82' } })
-    expect((screen.getByTestId('cf-submit') as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(screen.getByTestId('cf-submit'))
+    expect(await screen.findByTestId('cf-participant-0-error-weight_kg')).toBeTruthy()
   })
 })
 

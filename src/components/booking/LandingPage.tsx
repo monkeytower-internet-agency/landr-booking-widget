@@ -15,7 +15,7 @@ import { tr } from '@/lib/strings'
 export function LandingPage() {
   const locale = browserLocale()
   return (
-    <div className="flex min-h-screen embedded:min-h-0 flex-col items-center justify-center gap-4 p-8 text-center">
+    <main className="flex min-h-screen embedded:min-h-0 flex-col items-center justify-center gap-4 p-8 text-center">
       <h1 className="text-2xl font-semibold">{tr('landingPageTitle', locale)}</h1>
       <a
         href="https://www.landr.de"
@@ -23,6 +23,6 @@ export function LandingPage() {
       >
         www.landr.de
       </a>
-    </div>
+    </main>
   )
 }

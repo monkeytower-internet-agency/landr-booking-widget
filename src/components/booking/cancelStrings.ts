@@ -1,5 +1,5 @@
 /**
- * Page-scoped de/en/es/it/tr strings for CancelPage (landr-5aih0.7).
+ * Page-scoped de/en/es/fr/it/tr strings for CancelPage (landr-5aih0.7).
  *
  * Same reasoning as approvalReplyStrings.ts: the customer arrives from a
  * booking email that was sent in de/en/es, so the page speaks the email's
@@ -12,7 +12,7 @@
 
 import { getAddressForm } from '@/lib/addressForm'
 
-export type CancelLocale = 'de' | 'en' | 'es' | 'it' | 'tr'
+export type CancelLocale = 'de' | 'en' | 'es' | 'fr' | 'it' | 'tr'
 
 export interface CancelBundle {
   loadingTitle: string
@@ -29,6 +29,8 @@ export interface CancelBundle {
   yes: string
   busy: string
   no: string
+  keptTitle: string
+  keptBody: string
   tooLateTitle: string
   tooLateBody: string
   tooLateBodyNoDeadline: string
@@ -62,6 +64,8 @@ const en: CancelBundle = {
   yes: 'Yes, cancel booking',
   busy: 'Cancelling…',
   no: 'No, keep booking',
+  keptTitle: 'Your booking stays as it is',
+  keptBody: 'Nothing was cancelled. You can close this page.',
   tooLateTitle: 'This booking can no longer be cancelled online',
   tooLateBody:
     'Free cancellation was available until {deadline}. Contact {operator} to change or cancel your booking.',
@@ -101,6 +105,8 @@ const de: CancelBundle = {
   yes: 'Ja, Buchung stornieren',
   busy: 'Wird storniert …',
   no: 'Nein, Buchung behalten',
+  keptTitle: 'Ihre Buchung bleibt bestehen',
+  keptBody: 'Es wurde nichts storniert. Sie können diese Seite schließen.',
   tooLateTitle: 'Diese Buchung kann nicht mehr online storniert werden',
   tooLateBody:
     'Eine kostenlose Stornierung war bis {deadline} möglich. Wenden Sie sich an {operator}, um Ihre Buchung zu ändern oder zu stornieren.',
@@ -141,6 +147,8 @@ const deInformal: CancelBundle = {
   yes: 'Ja, Buchung stornieren',
   busy: 'Wird storniert …',
   no: 'Nein, Buchung behalten',
+  keptTitle: 'Deine Buchung bleibt bestehen',
+  keptBody: 'Es wurde nichts storniert. Du kannst diese Seite schließen.',
   tooLateTitle: 'Diese Buchung kann nicht mehr online storniert werden',
   tooLateBody:
     'Eine kostenlose Stornierung war bis {deadline} möglich. Wende dich an {operator}, um deine Buchung zu ändern oder zu stornieren.',
@@ -179,6 +187,8 @@ const it: CancelBundle = {
   yes: 'Sì, cancella la prenotazione',
   busy: 'Cancellazione in corso…',
   no: 'No, mantieni la prenotazione',
+  keptTitle: 'La tua prenotazione resta invariata',
+  keptBody: 'Non è stato annullato nulla. Puoi chiudere questa pagina.',
   tooLateTitle: 'Questa prenotazione non si può più cancellare online',
   tooLateBody:
     'La cancellazione gratuita era possibile fino al {deadline}. Contatta {operator} per modificare o cancellare la prenotazione.',
@@ -216,6 +226,8 @@ const es: CancelBundle = {
   yes: 'Sí, cancelar la reserva',
   busy: 'Cancelando…',
   no: 'No, mantener la reserva',
+  keptTitle: 'Tu reserva se queda como está',
+  keptBody: 'No se ha cancelado nada. Puedes cerrar esta página.',
   tooLateTitle: 'Esta reserva ya no se puede cancelar en línea',
   tooLateBody:
     'La cancelación gratuita era posible hasta el {deadline}. Contacta con {operator} para cambiar o cancelar tu reserva.',
@@ -253,6 +265,8 @@ const tr: CancelBundle = {
   yes: 'Evet, rezervasyonu iptal et',
   busy: 'İptal ediliyor…',
   no: 'Hayır, rezervasyonu koru',
+  keptTitle: 'Rezervasyonunuz olduğu gibi kalıyor',
+  keptBody: 'Hiçbir şey iptal edilmedi. Bu sayfayı kapatabilirsiniz.',
   tooLateTitle: 'Bu rezervasyon artık çevrimiçi iptal edilemez',
   tooLateBody:
     'Ücretsiz iptal {deadline} tarihine kadar mümkündü. Rezervasyonunuzu değiştirmek veya iptal etmek için {operator} ile iletişime geçin.',
@@ -290,6 +304,8 @@ const trInformal: CancelBundle = {
   yes: 'Evet, rezervasyonu iptal et',
   busy: 'İptal ediliyor…',
   no: 'Hayır, rezervasyonu koru',
+  keptTitle: 'Rezervasyonun olduğu gibi kalıyor',
+  keptBody: 'Hiçbir şey iptal edilmedi. Bu sayfayı kapatabilirsin.',
   tooLateTitle: 'Bu rezervasyon artık çevrimiçi iptal edilemez',
   tooLateBody:
     'Ücretsiz iptal {deadline} tarihine kadar mümkündü. Rezervasyonunu değiştirmek veya iptal etmek için {operator} ile iletişime geç.',
@@ -311,12 +327,51 @@ const trInformal: CancelBundle = {
   tryAgain: 'Tekrar dene',
 }
 
-const BUNDLES: Record<CancelLocale, CancelBundle> = { de, en, es, it, tr }
+const fr: CancelBundle = {
+  loadingTitle: 'Chargement de votre réservation…',
+  invalidTitle: "Ce lien n'est plus valide",
+  invalidBody:
+    "Le lien d'annulation a peut-être expiré ou été remplacé. Contactez l'entreprise auprès de laquelle vous avez réservé.",
+  title: 'Annuler votre réservation ?',
+  bookingRef: 'Réservation {ref}',
+  freeUntil: "Annulation gratuite jusqu'au {deadline}.",
+  refundStripe: 'Vous serez remboursé de {amount} sur votre moyen de paiement initial.',
+  refundManual: '{operator} vous remboursera {amount} directement.',
+  refundNone: "Rien ne vous a été facturé, il n'y a donc rien à rembourser.",
+  depositKept: "L'acompte de {amount} n'est pas remboursable.",
+  confirmBody: 'Votre réservation sera annulée immédiatement. Cette action est irréversible.',
+  yes: 'Oui, annuler la réservation',
+  busy: 'Annulation en cours…',
+  no: 'Non, conserver la réservation',
+  keptTitle: 'Votre réservation reste inchangée',
+  keptBody: "Rien n'a été annulé. Vous pouvez fermer cette page.",
+  tooLateTitle: 'Cette réservation ne peut plus être annulée en ligne',
+  tooLateBody:
+    "L'annulation gratuite était possible jusqu'au {deadline}. Contactez {operator} pour modifier ou annuler votre réservation.",
+  tooLateBodyNoDeadline:
+    'Contactez {operator} pour modifier ou annuler votre réservation.',
+  contactCall: 'Appeler le {phone}',
+  contactEmail: 'Écrire à {email}',
+  changeActivityHint: "Envie d'une autre activité ? Contactez {operator} pour la modifier.",
+  changeActivityHintNoOperator: "Envie d'une autre activité ? Contactez l'organisateur pour la modifier.",
+  alreadyTitle: 'Cette réservation est déjà annulée',
+  successTitle: 'Réservation annulée',
+  successBody:
+    "Votre réservation est annulée. Nous vous avons envoyé un e-mail de confirmation.",
+  successRefunded: 'Votre remboursement est en route vers votre moyen de paiement initial.',
+  successManual: '{operator} vous contactera au sujet de votre remboursement.',
+  errorTitle: "L'annulation a échoué",
+  errorBody:
+    "Nous n'avons pas pu annuler cette réservation. Réessayez ou contactez {operator}.",
+  tryAgain: 'Réessayer',
+}
+
+const BUNDLES: Record<CancelLocale, CancelBundle> = { de, en, es, fr, it, tr }
 
 /** Map any BCP-47-ish code to a supported page locale; English otherwise. */
 export function normalizeCancelLocale(code: string | null | undefined): CancelLocale {
   const base = (code ?? '').split('-')[0].trim().toLowerCase()
-  return base === 'de' || base === 'es' || base === 'it' || base === 'tr' ? base : 'en'
+  return base === 'de' || base === 'es' || base === 'fr' || base === 'it' || base === 'tr' ? base : 'en'
 }
 
 export function pickCancelBundle(locale: CancelLocale): CancelBundle {

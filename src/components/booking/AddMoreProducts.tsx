@@ -18,7 +18,7 @@ import type { FormResponseEntry, ProductFlowResponse } from '@/api/flowTypes'
 import type { AvailabilitySlot, EstimateLineItem, EvaluatedLine, EvaluatedOffer, FixedDateWindow, Product } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { pickLocalized } from '@/lib/locale'
-import { fmt, tr } from '@/lib/strings'
+import { fmt, qtyAdjustAriaLabel, tr } from '@/lib/strings'
 import {
   bookingLanguageOffer,
   crossSellExclusion,
@@ -503,7 +503,7 @@ export function AddMoreProducts({
                           aria-label={fmt(tr('addMoreRemoveDay', locale), {
                             date: formatDayLabel(d, locale),
                           })}
-                          className="px-1"
+                          className="inline-flex min-h-6 min-w-6 items-center justify-center px-1"
                           onClick={() =>
                             update(line.key, {
                               days: line.days.filter((x) => x !== d),
@@ -526,7 +526,7 @@ export function AddMoreProducts({
                   {tr('addMoreDate', locale)}
                   <input
                     type="date"
-                    className="rounded border border-border px-2 py-1"
+                    className="min-h-11 md:min-h-0 rounded border border-border px-2 py-1 text-base md:text-sm"
                     value={line.days[0] ?? ''}
                     onChange={(e) =>
                       update(line.key, {
@@ -574,7 +574,7 @@ export function AddMoreProducts({
                 <label className="flex flex-col gap-1 text-sm">
                   {tr('addMorePickWindow', locale)}
                   <select
-                    className="rounded border border-border px-2 py-1"
+                    className="min-h-11 md:min-h-0 rounded border border-border px-2 py-1 text-base md:text-sm"
                     value={line.windowId ?? ''}
                     onChange={(e) => {
                       const w = windows.find((x) => x.id === e.target.value)
@@ -602,7 +602,7 @@ export function AddMoreProducts({
                 type="button"
                 size="icon-sm"
                 variant="outline"
-                aria-label="−"
+                aria-label={qtyAdjustAriaLabel('decrease', name(line.product), locale)}
                 disabled={line.quantity <= 1}
                 onClick={() => update(line.key, { quantity: Math.max(1, line.quantity - 1) })}
               >
@@ -613,7 +613,7 @@ export function AddMoreProducts({
                 type="button"
                 size="icon-sm"
                 variant="outline"
-                aria-label="+"
+                aria-label={qtyAdjustAriaLabel('increase', name(line.product), locale)}
                 disabled={atMax}
                 onClick={() => update(line.key, { quantity: line.quantity + 1 })}
               >

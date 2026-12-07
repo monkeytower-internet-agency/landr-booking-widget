@@ -185,7 +185,7 @@ beforeEach(() => {
   mocks.getHotelsForOperator.mockResolvedValue([])
   mocks.getHotelRoomsForHotel.mockResolvedValue([])
   mocks.getOffers.mockImplementation(offersAnswer([breakfast]))
-  mocks.getProductFlow.mockResolvedValue({ modules: null })
+  mocks.getProductFlow.mockResolvedValue({ steps: null })
   mocks.estimateBookingPrice.mockResolvedValue(estimate)
   mocks.listProducts.mockResolvedValue([stay])
   mocks.submitBooking.mockResolvedValue({
@@ -303,5 +303,18 @@ describe('standalone stay booking flow', () => {
     await waitFor(() =>
       expect(screen.getByRole('button', { name: /confirm booking/i })).toBeDisabled(),
     )
+  })
+
+  it('landr-08ckd: ?date=&checkout= opens the stay picker with the range chosen', async () => {
+    window.history.replaceState(
+      {},
+      '',
+      `/?w=${TOKEN}&product=sea-view&start=dates&date=${CHECK_IN}&checkout=${CHECK_OUT}`,
+    )
+    render(<App />)
+    expect(
+      await screen.findByTestId('stay-picker-selected', undefined, SLOW_FLOW),
+    ).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByTestId('stay-picker-submit')).toBeEnabled(), SLOW_FLOW)
   })
 })

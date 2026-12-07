@@ -31,7 +31,6 @@ import {
 import {
   availabilityGate,
   availableDaysForLabel,
-  OVERRIDE_DAY_LEGEND,
   seatsCountLabel,
   seatsLeftLabel,
   slotSeatsShortLabel,
@@ -289,7 +288,7 @@ export function AvailabilityPicker({
       const left = shortSeats.get(isoDate(date))
       return left === undefined || !exposeSeatsToCustomer
         ? undefined
-        : seatsLeftLabel(left, locale)
+        : { text: seatsLeftLabel(left, locale), seats: left }
     },
     [shortSeats, locale, exposeSeatsToCustomer],
   )
@@ -507,7 +506,7 @@ export function AvailabilityPicker({
           {overrideDates.length > 0 ? (
             <p className="text-xs text-muted-foreground" data-testid="override-day-legend">
               <span className="underline decoration-dotted underline-offset-4">11</span>{' '}
-              {OVERRIDE_DAY_LEGEND}
+              {tr('overrideDayLegend', locale)}
             </p>
           ) : null}
           {nothingBefore ? (
@@ -560,6 +559,7 @@ export function AvailabilityPicker({
                   <Button
                     key={slotKey(slot)}
                     type="button"
+                    aria-pressed={Boolean(selectedSlot && slotKey(selectedSlot) === slotKey(slot))}
                     // A pick that stopped fitting (stepper raised) no longer reads as chosen.
                     variant={
                       selectedSlot && slotKey(selectedSlot) === slotKey(slot)

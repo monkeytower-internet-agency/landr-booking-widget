@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { getAvailability } from '@/api/client'
-import type { AvailabilitySlot, Product } from '@/api/types'
+import { allowUnload } from '@/lib/stepHistory'
+import { getAvailability, getLinkedAlternatives } from '@/api/client'
+import type { AvailabilitySlot, LinkedAlternative, Product } from '@/api/types'
 import { Calendar } from '@/components/ui/calendar'
 import {
   Card,
@@ -27,6 +28,13 @@ import {
   type StayRange,
 } from '@/components/booking/stayRange'
 import { nightsBetween } from '@/components/booking/accommodationCalc'
+import { monthHasAltOnly } from '@/components/booking/altOnlyDays'
+import { LinkedStayPanel } from '@/components/booking/LinkedStayPanel'
+import {
+  linkedChoicesForRange,
+  linkedFreeNights,
+  linkedStayUrl,
+} from '@/components/booking/linkedStay'
 import { useReportLoaded } from '@/lib/bootSplash'
 import { browserLocale } from '@/lib/locale'
 import {
@@ -54,6 +62,19 @@ interface Props {
   bookingWindowMonths?: number | null
   /** Availability source; defaults to the public API (tests inject a stub). */
   loadAvailability?: typeof getAvailability
+  /** landr-08ckd: party size when already known (participants first, or `?guests=`). */
+  partySize?: number
+  /** Linked-account stays source; defaults to the public API (tests inject a stub). */
+  loadLinkedAlternatives?: typeof getLinkedAlternatives
+  /** Opens a linked account's widget; defaults to a full page load. */
+  onLeaveTo?: (url: string) => void
+}
+
+const EMPTY_LINKED: LinkedAlternative[] = []
+
+function leaveTo(url: string) {
+  allowUnload()
+  window.location.assign(url)
 }
 
 const EMPTY_SLOTS: AvailabilitySlot[] = []
@@ -78,6 +99,9 @@ export function StayRangePicker({
   operatorTimezone,
   bookingWindowMonths,
   loadAvailability = getAvailability,
+  partySize = 1,
+  loadLinkedAlternatives = getLinkedAlternatives,
+  onLeaveTo = leaveTo,
 }: Props) {
   const locale = browserLocale()
   const stay = product.stay ?? null
@@ -107,7 +131,33 @@ export function StayRangePicker({
     }
   }, [product.product_id, fromIso, toIso, loadAvailability])
 
+  // landr-08ckd: stays of linked accounts and their free nights. A failure
+  // only means no suggestions; the picker itself never depends on it.
+  const [linked, setLinked] = useState<LinkedAlternative[] | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    void (async () => {
+      try {
+        const data = await loadLinkedAlternatives(product.product_id, fromIso, toIso, partySize)
+        if (!cancelled) setLinked(data)
+      } catch {
+        if (!cancelled) setLinked(EMPTY_LINKED)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [product.product_id, fromIso, toIso, partySize, loadLinkedAlternatives])
+
   const nights = useMemo(() => freeStayNights(slots ?? EMPTY_SLOTS), [slots])
+  const linkedNights = useMemo(
+    () => linkedFreeNights(slots === null ? null : linked, nights, todayIso),
+    [linked, nights, slots, todayIso],
+  )
+  const linkedDates = useMemo(
+    () => Array.from(linkedNights).sort().map(dateFromIso),
+    [linkedNights],
+  )
   const [month, setMonth] = useStartMonth(
     range.checkIn ? [range.checkIn] : [],
     nights.free,
@@ -124,6 +174,10 @@ export function StayRangePicker({
   )
   const complete = range.checkIn !== null && range.checkOut !== null
   const valid = complete && slots !== null && violations.length === 0
+  const linkedChoices = useMemo(
+    () => (violations.length > 0 ? linkedChoicesForRange(linked, range, todayIso) : []),
+    [violations, linked, range, todayIso],
+  )
 
   const select = (day: Date | undefined) => {
     if (!day) return
@@ -175,6 +229,15 @@ export function StayRangePicker({
           </p>
         ) : null}
         <NextAction active={!complete} cue={tr('stayPickerCue', locale)}>
+          {slots === null && !error ? (
+            <p
+              role="status"
+              className="text-muted-foreground animate-pulse text-center text-sm"
+              data-testid="availability-loading"
+            >
+              {tr('loadingAvailabilityEllipsis', locale)}
+            </p>
+          ) : null}
           <Calendar
             today={startOfToday(operatorTimezone)}
             mode="range"
@@ -187,12 +250,26 @@ export function StayRangePicker({
               const iso = isoDate(date)
               if (iso < todayIso) return true
               // Selectable as a check-in (a free night) or as a check-out
-              // (the night before it is free).
-              return !nights.free.has(iso) && !nights.free.has(prevIso(iso))
+              // (the night before it is free) — here or, landr-08ckd, on a
+              // linked account's stay.
+              const free = (d: string) => nights.free.has(d) || linkedNights.has(d)
+              return !free(iso) && !free(prevIso(iso))
             }}
             month={month}
             onMonthChange={setMonth}
+            modifiers={{ linkedFree: linkedDates }}
           />
+          {monthHasAltOnly(linkedNights, month) ? (
+            <p
+              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
+              data-testid="linked-night-legend"
+            >
+              <span aria-hidden="true" className="text-primary">
+                •
+              </span>
+              {tr('linkedDayLegend', locale)}
+            </p>
+          ) : null}
           {complete ? (
             <p
               className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-foreground"
@@ -218,6 +295,21 @@ export function StayRangePicker({
                 </li>
               ))}
             </ul>
+          ) : null}
+          {complete ? (
+            <LinkedStayPanel
+              choices={linkedChoices}
+              onChoose={(alternative) =>
+                onLeaveTo(
+                  linkedStayUrl({
+                    alternative,
+                    range: { checkIn: range.checkIn!, checkOut: range.checkOut! },
+                    party: partySize,
+                    current: window.location,
+                  }),
+                )
+              }
+            />
           ) : null}
         </NextAction>
         <ContinueAction

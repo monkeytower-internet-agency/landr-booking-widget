@@ -19,7 +19,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CustomFormStep } from './CustomFormStep'
-import type { ProductFlowResponse } from '@/api/flowTypes'
+import type { FlowFieldDef, ProductFlowResponse } from '@/api/flowTypes'
 
 // ─── Mock @/api/client ────────────────────────────────────────────────────────
 
@@ -37,7 +37,7 @@ vi.mock('@/api/client', () => ({
 
 function makeFlow(overrides?: Partial<ProductFlowResponse>): ProductFlowResponse {
   return {
-    modules: [
+    steps: [
       {
         kind: 'custom_form',
         position: 0,
@@ -130,15 +130,15 @@ describe('CustomFormStep — fetch error', () => {
   })
 
   it('shows a fetch error when the form key is not in the flow', async () => {
-    mocks.getProductFlow.mockResolvedValue({ modules: [] })
+    mocks.getProductFlow.mockResolvedValue({ steps: [] })
     renderStep({ formKey: 'nonexistent' })
     await waitFor(() => {
       expect(screen.getByTestId('cf-fetch-error')).toBeTruthy()
     })
   })
 
-  it('shows a fetch error when the flow returns modules: null', async () => {
-    mocks.getProductFlow.mockResolvedValue({ modules: null })
+  it('shows a fetch error when the flow returns steps: null', async () => {
+    mocks.getProductFlow.mockResolvedValue({ steps: null })
     renderStep()
     await waitFor(() => {
       expect(screen.getByTestId('cf-fetch-error')).toBeTruthy()
@@ -213,19 +213,25 @@ describe('CustomFormStep — validation', () => {
     mocks.getProductFlow.mockResolvedValue(makeFlow())
   })
 
-  it('disables Continue until the required field is filled', async () => {
+  it('keeps Continue tappable; a tap on an empty required field shows, links and focuses the error', async () => {
     renderStep()
     await waitFor(() => {
       expect(screen.getByTestId('cf-submit')).toBeTruthy()
     })
-    // Required full_name empty → Continue is greyed out.
-    expect(screen.getByTestId('cf-submit')).toBeDisabled()
-    fireEvent.change(screen.getByTestId('cf-field-full_name'), {
-      target: { value: 'Ada' },
-    })
+    expect(screen.getByTestId('cf-submit')).toBeEnabled()
+    const input = screen.getByTestId('cf-field-full_name')
+    expect(input.getAttribute('aria-required')).toBe('true')
+    expect(input.getAttribute('aria-invalid')).toBeNull()
+    fireEvent.click(screen.getByTestId('cf-submit'))
+    const error = await screen.findByTestId('cf-error-full_name')
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    expect(input.getAttribute('aria-describedby')).toContain(error.id)
+    await waitFor(() => expect(document.activeElement).toBe(input))
+    fireEvent.change(input, { target: { value: 'Ada' } })
     await waitFor(() => {
-      expect(screen.getByTestId('cf-submit')).toBeEnabled()
+      expect(screen.queryByTestId('cf-error-full_name')).toBeNull()
     })
+    expect(input.getAttribute('aria-invalid')).toBeNull()
   })
 
   it('does not call onConfirm when validation fails', async () => {
@@ -342,7 +348,7 @@ describe('CustomFormStep — no-throw guarantee', () => {
   })
 
   it('does not crash when getProductFlow returns a completely malformed response', async () => {
-    mocks.getProductFlow.mockResolvedValue({ modules: 'bad' as never })
+    mocks.getProductFlow.mockResolvedValue({ steps: 'bad' as never })
     expect(() => renderStep()).not.toThrow()
     await waitFor(() => {
       expect(screen.getByTestId('cf-fetch-error')).toBeTruthy()
@@ -351,7 +357,7 @@ describe('CustomFormStep — no-throw guarantee', () => {
 
   it('does not crash when a field def has a completely missing type', async () => {
     mocks.getProductFlow.mockResolvedValue({
-      modules: [
+      steps: [
         {
           kind: 'custom_form',
           position: 0,
@@ -390,7 +396,7 @@ describe('CustomFormStep — no-throw guarantee', () => {
 describe('CustomFormStep — checkbox/multiselect field', () => {
   it('sends a list of checked option values on submit', async () => {
     mocks.getProductFlow.mockResolvedValue({
-      modules: [
+      steps: [
         {
           kind: 'custom_form',
           position: 0,
@@ -449,7 +455,7 @@ describe('CustomFormStep — checkbox/multiselect field', () => {
 describe('CustomFormStep — number field sends string', () => {
   it('sends number input value as a string', async () => {
     mocks.getProductFlow.mockResolvedValue({
-      modules: [
+      steps: [
         {
           kind: 'custom_form',
           position: 0,
@@ -503,9 +509,10 @@ describe('CustomFormStep — number field sends string', () => {
     expect(entry.answers.weight_kg).toBe('75')
   })
 
-  it('disables Continue while a number is below min, enables when valid', async () => {
+  it('shows a range error on tap while a number is below min, submits when valid', async () => {
+    const onConfirm = vi.fn()
     mocks.getProductFlow.mockResolvedValue({
-      modules: [
+      steps: [
         {
           kind: 'custom_form',
           position: 0,
@@ -540,32 +547,33 @@ describe('CustomFormStep — number field sends string', () => {
         formKey="weight_form"
         productName="Tandem"
         onBack={vi.fn()}
-        onConfirm={vi.fn()}
+        onConfirm={onConfirm}
       />,
     )
     await waitFor(() => {
       expect(screen.getByTestId('cf-field-weight_kg')).toBeTruthy()
     })
-    // Below min (10 < 30) → invalid → Continue stays disabled.
+    // Below min (10 < 30) → a tap shows the range error and does not advance.
     fireEvent.change(screen.getByTestId('cf-field-weight_kg'), {
       target: { value: '10' },
     })
-    await waitFor(() => {
-      expect(screen.getByTestId('cf-submit')).toBeDisabled()
-    })
-    // Valid value → enabled.
+    fireEvent.click(screen.getByTestId('cf-submit'))
+    expect(await screen.findByTestId('cf-error-weight_kg')).toBeTruthy()
+    expect(onConfirm).not.toHaveBeenCalled()
+    // Valid value → submits.
     fireEvent.change(screen.getByTestId('cf-field-weight_kg'), {
       target: { value: '75' },
     })
+    fireEvent.click(screen.getByTestId('cf-submit'))
     await waitFor(() => {
-      expect(screen.getByTestId('cf-submit')).toBeEnabled()
+      expect(onConfirm).toHaveBeenCalled()
     })
   })
 
   it('fails open on a non-numeric min (bad validation blob, never 500s)', async () => {
     // Simulates the server's C1 fix: non-numeric bounds are skipped, not crashed.
     mocks.getProductFlow.mockResolvedValue({
-      modules: [
+      steps: [
         {
           kind: 'custom_form',
           position: 0,
@@ -647,7 +655,7 @@ describe('CustomFormStep — number field sends string', () => {
 /** The para42 customer_declarations form fixture — mirrors the DB seed from landr-71kz.8. */
 function makePara42Flow(): import('@/api/flowTypes').ProductFlowResponse {
   return {
-    modules: [
+    steps: [
       {
         kind: 'custom_form',
         position: 0,
@@ -759,18 +767,19 @@ describe('CustomFormStep — landr-71kz.9: para42 data-path contract', () => {
       expect(screen.getByTestId('cf-submit')).toBeTruthy()
     })
 
-    // Nothing provided → Continue greyed out.
-    expect(screen.getByTestId('cf-submit')).toBeDisabled()
+    // Nothing provided → a tap does not advance and flags the questions.
+    fireEvent.click(screen.getByTestId('cf-submit'))
+    expect(await screen.findByTestId('cf-error-license_valid')).toBeTruthy()
+    expect(onConfirm).not.toHaveBeenCalled()
 
-    // Tick a required declaration + pick a language → all required satisfied → enabled.
+    // Tick a required declaration + pick a language → all required satisfied → submits.
     fireEvent.click(screen.getByTestId('cf-checkbox-license_valid-license_valid'))
     fireEvent.change(screen.getByTestId('cf-field-spoken_language'), {
       target: { value: 'en' },
     })
     await waitFor(() => {
-      expect(screen.getByTestId('cf-submit')).toBeEnabled()
+      expect(screen.queryByTestId('cf-error-license_valid')).toBeNull()
     })
-    expect(onConfirm).not.toHaveBeenCalled()
   })
 
   it('calls onConfirm with form_key=customer_declarations and checkbox answers + language on full submit', async () => {
@@ -825,7 +834,7 @@ describe('CustomFormStep — landr-71kz.9: para42 data-path contract', () => {
 // <input> (covered by App.test.tsx's declarationsFlow fixture, options: null).
 function langFlow(required = true) {
   return {
-    modules: [
+    steps: [
       {
         kind: 'custom_form' as const,
         position: 0,
@@ -921,22 +930,20 @@ describe('CustomFormStep — ranked language picker', () => {
     expect(entry.answers.language).toEqual(['de'])
   })
 
-  it('disables Continue when the required language picker has nothing ticked, enables after one tick', async () => {
+  it('shows an error when the required language picker has nothing ticked, submits after one tick', async () => {
     mocks.getProductFlow.mockResolvedValue(langFlow(true))
     const onConfirm = renderLangStep()
 
     await waitFor(() => {
       expect(screen.getByTestId('cf-submit')).toBeTruthy()
     })
-    // Nothing ticked → empty array counts as missing → Continue greyed out.
-    expect(screen.getByTestId('cf-submit')).toBeDisabled()
+    // Nothing ticked → empty array counts as missing → a tap shows the error, no submit.
+    fireEvent.click(screen.getByTestId('cf-submit'))
+    expect(await screen.findByTestId('cf-error-language')).toBeTruthy()
     expect(onConfirm).not.toHaveBeenCalled()
 
-    // Tick one → required satisfied → enabled, and submit works.
+    // Tick one → required satisfied, and submit works.
     fireEvent.click(screen.getByTestId('cf-lang-check-es'))
-    await waitFor(() => {
-      expect(screen.getByTestId('cf-submit')).toBeEnabled()
-    })
     fireEvent.click(screen.getByTestId('cf-submit'))
     await waitFor(() => {
       expect(onConfirm).toHaveBeenCalled()
@@ -986,7 +993,7 @@ describe('CustomFormStep — ranked language picker', () => {
 describe('CustomFormStep — whole checkbox chip is clickable', () => {
   it('toggles when the chip container is clicked (not just the checkmark)', async () => {
     mocks.getProductFlow.mockResolvedValue({
-      modules: [
+      steps: [
         {
           kind: 'custom_form',
           position: 0,
@@ -1038,5 +1045,102 @@ describe('CustomFormStep — whole checkbox chip is clickable', () => {
     })
     const entry = onConfirm.mock.calls[0][0] as { answers: Record<string, unknown> }
     expect(entry.answers.agree).toEqual(['yes'])
+  })
+})
+
+describe('CustomFormStep — field errors and group labelling', () => {
+  type FieldDef = FlowFieldDef
+  const field = (over: Record<string, unknown>): FieldDef =>
+    ({
+      key: 'x',
+      field_type: 'text',
+      label: 'X',
+      label_localized: null,
+      help_text: null,
+      help_text_localized: null,
+      required: false,
+      position: 0,
+      options: null,
+      validation: null,
+      visibility_rule: null,
+      ...over,
+    }) as FieldDef
+  const flowOf = (fields: FieldDef[]): ProductFlowResponse =>
+    ({
+      steps: [
+        {
+          kind: 'custom_form',
+          position: 0,
+          form: { key: 'f', version: 1, name: 'F', name_localized: null, fields },
+        },
+      ],
+    }) as ProductFlowResponse
+
+  it('shows a failed pattern rule on tap, linked by aria-describedby, and focuses the field', async () => {
+    mocks.getProductFlow.mockResolvedValue(
+      flowOf([
+        field({
+          key: 'plate',
+          label: 'Plate',
+          help_text: 'As on the vehicle',
+          validation: { pattern: '[A-Z]{2}-[0-9]{3}', min: null, max: null, min_length: null, max_length: null },
+        }),
+      ]),
+    )
+    const onConfirm = vi.fn()
+    renderStep({ formKey: 'f', onConfirm })
+    const input = await screen.findByTestId('cf-field-plate')
+    fireEvent.change(input, { target: { value: 'abc' } })
+    expect(screen.getByTestId('cf-submit')).toBeEnabled()
+    fireEvent.click(screen.getByTestId('cf-submit'))
+    const error = await screen.findByTestId('cf-error-plate')
+    expect(error.textContent).toMatch(/Plate/)
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    const described = (input.getAttribute('aria-describedby') ?? '').split(' ')
+    expect(described).toContain(error.id)
+    expect(described).toContain('cf-plate-help')
+    expect(document.getElementById('cf-plate-help')?.textContent).toBe('As on the vehicle')
+    await waitFor(() => expect(document.activeElement).toBe(input))
+    expect(onConfirm).not.toHaveBeenCalled()
+    fireEvent.change(input, { target: { value: 'AB-123' } })
+    fireEvent.click(screen.getByTestId('cf-submit'))
+    await waitFor(() => expect(onConfirm).toHaveBeenCalled())
+  })
+
+  it('names a radio group and a checkbox group by their question (fieldset + legend) and exposes required', async () => {
+    mocks.getProductFlow.mockResolvedValue(
+      flowOf([
+        field({
+          key: 'swim',
+          field_type: 'radio',
+          label: 'Can you swim?',
+          required: true,
+          options: [
+            { value: 'yes', label: 'Yes', label_localized: null },
+            { value: 'no', label: 'No', label_localized: null },
+          ],
+        }),
+        field({
+          key: 'terms',
+          field_type: 'checkbox',
+          label: 'Declarations',
+          required: true,
+          position: 1,
+          options: [{ value: 'ok', label: 'I agree', label_localized: null }],
+        }),
+      ]),
+    )
+    renderStep({ formKey: 'f' })
+    const radios = await screen.findByRole('radiogroup', { name: /Can you swim\?/ })
+    expect(radios.tagName).toBe('FIELDSET')
+    expect(radios.getAttribute('aria-required')).toBe('true')
+    const checks = screen.getByRole('group', { name: /Declarations/ })
+    expect(checks.tagName).toBe('FIELDSET')
+    expect(screen.getByTestId('cf-checkbox-terms-ok').getAttribute('aria-required')).toBe('true')
+    fireEvent.click(screen.getByTestId('cf-submit'))
+    await screen.findByTestId('cf-error-swim')
+    expect(radios.getAttribute('aria-invalid')).toBe('true')
+    expect(radios.getAttribute('aria-describedby')).toContain('cf-swim-error')
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId('cf-radio-swim-yes')))
   })
 })

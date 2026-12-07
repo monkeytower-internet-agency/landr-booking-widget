@@ -12,7 +12,7 @@ export function IncludedList({ offers, locale }: Props) {
   if (offers.length === 0) return null
   return (
     <div data-testid="offer-included" className="space-y-1">
-      <h4 className="text-sm font-medium">{tr('offerIncludedTitle', locale)}</h4>
+      <h3 className="text-sm font-medium">{tr('offerIncludedTitle', locale)}</h3>
       <ul className="space-y-0.5 text-sm text-muted-foreground">
         {offers.map((o) => {
           const blurb = pickLocalized(o.short_description, o.short_description_localized, locale)

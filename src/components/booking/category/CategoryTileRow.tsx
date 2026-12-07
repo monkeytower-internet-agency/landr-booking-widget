@@ -16,10 +16,12 @@
 import type { ProductGroup } from '@/api/types'
 import { CategoryArt } from '@/components/booking/art/CategoryArt'
 import { isCategoryFullySoldOut } from '@/components/booking/bookability'
-import { FULLY_BOOKED_BLURB } from '@/components/booking/FullyBookedNotice'
+import { tr } from '@/lib/strings'
 import { useVariant } from '@/lib/variant'
 import { pickLocalized } from '@/lib/locale'
 import { cn } from '@/lib/utils'
+import { ShowMoreToggle } from '@/components/booking/ShowMoreToggle'
+import { useClampToggle } from '@/components/booking/useClampToggle'
 import { offerCountLabel } from './categoryCopy'
 
 export interface CategoryTileRowProps {
@@ -49,71 +51,97 @@ export function CategoryTileRow({
   const countLabel = offerCountLabel(group, locale)
   const fullySoldOut = isCategoryFullySoldOut(group)
   const hasImage = Boolean(group.image_url)
+  const { textId, measureRef, expanded, overflows, toggle } = useClampToggle()
+  const showToggle = Boolean(description) && !fullySoldOut && overflows
   const h3Style = titleFontStyle ? { fontFamily: titleFontStyle } : undefined
 
   const disabledButtonProps = fullySoldOut
     ? {
         disabled: true as const,
-        'aria-label': `${name} — ${countLabel}. ${FULLY_BOOKED_BLURB}`,
+        'aria-label': `${name} — ${countLabel}. ${tr('fullyBookedBlurb', locale)}`,
       }
     : { onClick: () => onPick(group) }
 
   return (
-    <button
-      type="button"
-      {...disabledButtonProps}
-      data-testid={`category-row-${group.slug}`}
-      className={cn(
-        'group flex w-full items-center gap-4 border border-border bg-card p-3 text-left transition-all',
-        fullySoldOut ? 'cursor-not-allowed' : 'cursor-pointer hover:shadow-md',
-        tokens.focusRing,
-        tokens.cardRadius,
-        tokens.cardShadow,
-      )}
-    >
-      {/* 16:10 small thumb: uploaded cover, else brand-aware fallback art. */}
-      <div
+    // The toggle is a sibling of the row button (never nested in it).
+    <div className="relative">
+      <button
+        type="button"
+        {...disabledButtonProps}
+        data-testid={`category-row-${group.slug}`}
         className={cn(
-          'relative aspect-[16/10] w-24 shrink-0 overflow-hidden rounded bg-muted sm:w-32',
-          fullySoldOut && 'opacity-60 grayscale',
+          'group flex w-full items-center gap-4 border border-border bg-card p-3 text-left transition-all',
+          fullySoldOut ? 'cursor-not-allowed' : 'cursor-pointer hover:shadow-md',
+          tokens.focusRing,
+          tokens.cardRadius,
+          tokens.cardShadow,
         )}
       >
-        {hasImage ? (
-          <img
-            src={group.image_url ?? undefined}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <CategoryArt seed={group.slug} aspect="16:9" className="h-full w-full" />
-        )}
-      </div>
-
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h3
-          className={cn('truncate leading-snug', tokens.typeAccent, titleCaseClass)}
-          style={h3Style}
+        {/* 16:10 small thumb: uploaded cover, else brand-aware fallback art. */}
+        <div
+          className={cn(
+            'relative aspect-[16/10] w-24 shrink-0 overflow-hidden rounded bg-muted sm:w-32',
+            fullySoldOut && 'opacity-60 grayscale',
+          )}
         >
-          {name}
-        </h3>
-        {description ? (
-          <p className="line-clamp-1 text-sm text-muted-foreground">
-            {description}
-          </p>
-        ) : null}
-      </div>
+          {hasImage ? (
+            <img
+              src={group.image_url ?? undefined}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <CategoryArt seed={group.slug} aspect="16:9" className="h-full w-full" />
+          )}
+        </div>
 
-      <span
-        className={cn(
-          'inline-flex shrink-0 items-center bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground',
-          tokens.chipRadius,
-        )}
-        data-testid={fullySoldOut ? 'fully-booked-badge' : 'category-count-chip'}
-      >
-        {countLabel}
-      </span>
-    </button>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <h3
+            className={cn('truncate leading-snug', tokens.typeAccent, titleCaseClass)}
+            style={h3Style}
+          >
+            {name}
+          </h3>
+          {description ? (
+            <p
+              id={textId}
+              ref={fullySoldOut ? undefined : measureRef}
+              className={cn(!fullySoldOut && !expanded && 'line-clamp-2', 'text-sm text-muted-foreground')}
+            >
+              {description}
+            </p>
+          ) : null}
+          {/* Reserves the toggle's tap-target height under the text. */}
+          {showToggle ? <span aria-hidden="true" className="block h-11 sm:h-6" /> : null}
+          {fullySoldOut ? (
+            <p className="text-xs text-muted-foreground" data-testid="category-sold-out-note">
+              {tr('fullyBookedBlurb', locale)}
+            </p>
+          ) : null}
+        </div>
+
+        <span
+          className={cn(
+            'inline-flex shrink-0 items-center bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground',
+            tokens.chipRadius,
+          )}
+          data-testid={fullySoldOut ? 'fully-booked-badge' : 'category-count-chip'}
+        >
+          {countLabel}
+        </span>
+      </button>
+      {showToggle ? (
+        <ShowMoreToggle
+          locale={locale}
+          expanded={expanded}
+          controls={textId}
+          label={name}
+          onToggle={toggle}
+          className="absolute bottom-3 left-[7.75rem] text-muted-foreground sm:left-[9.75rem]"
+        />
+      ) : null}
+    </div>
   )
 }

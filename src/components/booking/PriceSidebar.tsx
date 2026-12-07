@@ -40,6 +40,7 @@ import {
 } from '@/components/booking/alternativesSlot'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronUp, RefreshCw } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import type { EstimateLineItem, EstimateSlotFields, Product, VoucherStatus } from '@/api/types'
 import { cn } from '@/lib/utils'
 import { deriveStayWindow, type RoomSelection } from './accommodationCalc'
@@ -83,7 +84,7 @@ import {
   formatMoney,
   isDiscountRule,
   splitLineItems,
-  UN_PRICEABLE_MESSAGE,
+  unPriceableMessage,
 } from './priceSidebarHelpers'
 
 interface Props {
@@ -227,6 +228,12 @@ interface BookingOverviewBodyProps
   operatorName?: string | null
   /** Payment terms line under the total (checkoutPaymentTermsNote). */
   paymentTermsNote?: string | null
+  /**
+   * Whether the price-error block is a live `role="alert"` region. The
+   * desktop rail and the mobile drawer both render this body; only one copy
+   * may be live at a time or a screen reader announces the error twice.
+   */
+  announceError?: boolean
 }
 
 function BookingOverviewBody({
@@ -234,6 +241,7 @@ function BookingOverviewBody({
   isLoading,
   isStale,
   error,
+  refresh,
   selectedDays,
   members = [],
   companionDays,
@@ -243,6 +251,7 @@ function BookingOverviewBody({
   payDirectly = false,
   operatorName = null,
   paymentTermsNote = null,
+  announceError = true,
 }: BookingOverviewBodyProps) {
   const locale = browserLocale()
   if (!data && isLoading) {
@@ -252,9 +261,22 @@ function BookingOverviewBody({
   }
   if (!data && error) {
     return (
-      <p className="text-sm text-muted-foreground">
-        {tr('couldNotFetchPrice', locale)}
-      </p>
+      <div
+        role={announceError ? 'alert' : undefined}
+        className="flex flex-col items-start gap-2 text-sm text-muted-foreground"
+        data-testid="price-sidebar-error"
+      >
+        <p>{tr('couldNotFetchPrice', locale)}</p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={refresh}
+          data-testid="price-sidebar-retry"
+        >
+          {tr('tryAgain', locale)}
+        </Button>
+      </div>
     )
   }
   if (!data) {
@@ -276,7 +298,7 @@ function BookingOverviewBody({
         data-testid="price-sidebar-unpriceable"
       >
         <p className="text-amber-900 dark:text-amber-100">
-          {UN_PRICEABLE_MESSAGE}
+          {unPriceableMessage()}
         </p>
         {data.warnings.length > 0 ? (
           <ul className="mt-2 space-y-1 text-xs text-amber-800 dark:text-amber-200">
@@ -623,6 +645,8 @@ function BookingOverviewBody({
       <div
         className="flex items-baseline justify-between border-t pt-3"
         data-testid="price-sidebar-grand-total"
+        aria-live="polite"
+        aria-atomic="true"
       >
         <span className="text-base font-semibold">{tr('grandTotalLabel', locale)}</span>
         {isLoading ? (
@@ -846,6 +870,22 @@ export default function PriceSidebar(props: Props) {
   // to dismiss it.
   const [mobileOpen, setMobileOpen] = useState(false)
   const mobileBarRef = useRef<HTMLDivElement>(null)
+  const mobileToggleRef = useRef<HTMLButtonElement>(null)
+  // Height of the collapsed bar (its toggle row, which keeps the same height
+  // open or closed), so the spacer below the step reserves exactly what the
+  // fixed bar covers (it grows with the sub-lines). Measured on mount and on
+  // every resize, whether or not the drawer is open.
+  const [barHeight, setBarHeight] = useState(80)
+  useEffect(() => {
+    const toggle = mobileToggleRef.current
+    if (!toggle || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => {
+      const h = Math.ceil(toggle.getBoundingClientRect().height)
+      if (h > 0) setBarHeight(h)
+    })
+    observer.observe(toggle)
+    return () => observer.disconnect()
+  }, [])
 
   // Lock body scroll while the mobile drawer is open so the underlying
   // step doesn't scroll behind the modal — same convention the Dialog
@@ -965,6 +1005,8 @@ export default function PriceSidebar(props: Props) {
             payDirectly={payDirectly}
             operatorName={operatorName}
             paymentTermsNote={paymentTermsNote}
+            // The open mobile drawer carries the live alert instead.
+            announceError={!mobileOpen}
           />
         </div>
         {/* "Also available" panel of the date step portals in here. The extra
@@ -1011,6 +1053,7 @@ export default function PriceSidebar(props: Props) {
         )}
       >
         <button
+          ref={mobileToggleRef}
           type="button"
           data-testid="price-sidebar-mobile-toggle"
           className="tap-44 relative z-10 flex w-full items-center justify-between gap-3 bg-surface-raised px-4 py-3 text-left transition-colors hover:bg-surface-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
@@ -1022,7 +1065,11 @@ export default function PriceSidebar(props: Props) {
             <span className="text-xs font-medium text-muted-foreground">
               {tr('amountDueLabel', locale)}
             </span>
-            <span className="text-lg font-semibold tabular-nums text-foreground">
+            <span
+              className="text-lg font-semibold tabular-nums text-foreground"
+              aria-live="polite"
+              aria-atomic="true"
+            >
               {bookingTotalLabel}
             </span>
             {atHotelLabel ? (
@@ -1093,7 +1140,7 @@ export default function PriceSidebar(props: Props) {
             data-testid="price-sidebar-mobile-panel"
             // landr-tkgx8.3: vh inside an auto-height iframe is the whole
             // widget's height (and grows with the drawer) — cap in px there.
-            className="[--muted-foreground:var(--surface-tint-muted-foreground)] max-h-[60vh] embedded:max-h-[480px] overflow-y-auto overscroll-contain border-b border-b-primary/15 bg-surface-tint px-4 py-4 animate-in fade-in-0 slide-in-from-bottom-4 duration-200 motion-reduce:animate-none"
+            className="[--muted-foreground:var(--surface-tint-muted-foreground)] max-h-[60dvh] embedded:max-h-[480px] overflow-y-auto overscroll-contain border-b border-b-primary/15 bg-surface-tint px-4 py-4 animate-in fade-in-0 slide-in-from-bottom-4 duration-200 motion-reduce:animate-none"
           >
             <BookingOverviewBody
             {...visible}
@@ -1111,11 +1158,12 @@ export default function PriceSidebar(props: Props) {
         ) : null}
       </div>
       {/* Spacer so the mobile fixed bar never covers the last bit of
-          step content. landr-3mo4: bumped h-16→h-20 — the bar's collapsed
-          height grew (larger total + the optional "+ €X at hotel" sub-line),
-          so the spacer reserves enough room that the fixed bar never overlaps
-          the last step content at 360px. */}
-      <div aria-hidden className="md:hidden h-20 embedded:hidden" />
+          step content; its height is the measured collapsed bar (barHeight). */}
+      <div
+        aria-hidden
+        className="md:hidden embedded:hidden"
+        style={{ height: barHeight }}
+      />
     </>
   )
 }
