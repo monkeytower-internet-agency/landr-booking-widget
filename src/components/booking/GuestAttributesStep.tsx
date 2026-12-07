@@ -60,16 +60,45 @@ export function GuestAttributesStep({
 
   const text = (i: number, def: FlowGuestAttribute): string =>
     inputs[i]?.[def.key] ?? initialText(guests[i]!, def.key, def)
-  const set = (i: number, key: string, value: string) => {
+  // A typed value only counts as "left" on blur, so typing 8 on the way to 80
+  // never flashes a range error; a select has no half-typed state, so a pick
+  // arms its own message straight away.
+  const touch = (i: number, key: string) =>
+    setTouched((prev) => (prev[`${i}:${key}`] ? prev : { ...prev, [`${i}:${key}`]: true }))
+  const set = (i: number, key: string, value: string, armNow = false) => {
     setInputs((prev) => ({ ...prev, [i]: { ...(prev[i] ?? {}), [key]: value } }))
-    setTouched((prev) => ({ ...prev, [`${i}:${key}`]: true }))
+    if (armNow) touch(i, key)
   }
 
   const missing = unansweredCount(attributes, guests, inputs)
   const ready = missing === 0
 
   const confirm = () => {
-    if (!ready) return
+    if (!ready) {
+      // Continue is always tappable: show every wrong or blank answer and take
+      // the customer to the first one (the DetailsStep pattern).
+      const all: Record<string, true> = {}
+      let first: string | null = null
+      for (let i = 0; i < guests.length; i++) {
+        for (const d of attributes) {
+          all[`${i}:${d.key}`] = true
+          if (
+            first === null &&
+            !isDeferred(d) &&
+            checkAttribute(d, text(i, d)).value === undefined
+          ) {
+            first = `guest-attr-${i}-${d.key}`
+          }
+        }
+      }
+      setTouched(all)
+      const el = first === null ? null : document.getElementById(first)
+      el?.focus()
+      if (typeof el?.scrollIntoView === 'function') {
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      }
+      return
+    }
     onConfirm(
       participants.map((p, i) => applyAttributes(p, attributes, inputs[i])),
       companions.map((c, j) => applyAttributes(c, attributes, inputs[participants.length + j])),
@@ -104,10 +133,16 @@ export function GuestAttributesStep({
                     const label = attributeLabel(def, locale)
                     const deferred = isDeferred(def)
                     // A deferred attribute is optional: a blank is not a problem.
+                    const errorId = `${id}-error`
                     const showProblem =
                       touchedNow &&
                       checked.problem !== undefined &&
                       !(deferred && value.trim() === '')
+                    const a11y = {
+                      'aria-invalid': showProblem ? true : undefined,
+                      'aria-required': deferred ? undefined : true,
+                      'aria-describedby': showProblem ? errorId : undefined,
+                    } as const
                     return (
                       <div key={def.key} className="flex flex-col gap-1">
                         <label htmlFor={id} className="text-xs text-muted-foreground">
@@ -119,9 +154,9 @@ export function GuestAttributesStep({
                             id={id}
                             data-testid={id}
                             value={value}
-                            aria-invalid={showProblem ? true : undefined}
-                            onChange={(e) => set(i, def.key, e.target.value)}
-                            className="border-input bg-surface-page h-9 rounded-md border px-2 text-sm"
+                            {...a11y}
+                            onChange={(e) => set(i, def.key, e.target.value, true)}
+                            className="border-input bg-surface-page h-11 md:h-9 rounded-md border px-2 text-base md:text-sm"
                           >
                             <option value="">{tr('guestAttrsChoose', locale)}</option>
                             {ranges.map((r) => (
@@ -135,9 +170,9 @@ export function GuestAttributesStep({
                             id={id}
                             data-testid={id}
                             value={value}
-                            aria-invalid={showProblem ? true : undefined}
-                            onChange={(e) => set(i, def.key, e.target.value)}
-                            className="border-input bg-surface-page h-9 rounded-md border px-2 text-sm"
+                            {...a11y}
+                            onChange={(e) => set(i, def.key, e.target.value, true)}
+                            className="border-input bg-surface-page h-11 md:h-9 rounded-md border px-2 text-base md:text-sm"
                           >
                             <option value="">{tr('guestAttrsChoose', locale)}</option>
                             {(def.choices ?? []).map((c) => (
@@ -157,8 +192,9 @@ export function GuestAttributesStep({
                             step={def.value_type === 'integer' ? 1 : def.value_type === 'number' ? 'any' : undefined}
                             maxLength={def.value_type === 'text' ? 64 : undefined}
                             value={value}
-                            aria-invalid={showProblem ? true : undefined}
+                            {...a11y}
                             onChange={(e) => set(i, def.key, e.target.value)}
+                            onBlur={() => touch(i, def.key)}
                           />
                         )}
                         {deferred ? (
@@ -170,10 +206,12 @@ export function GuestAttributesStep({
                           </span>
                         ) : null}
                         {showProblem ? (
-                          <span className="text-xs text-destructive" role="alert">
-                            {lo !== null && hi !== null && checked.problem === 'range'
-                              ? fmt(tr('guestAttrsRange', locale), { min: lo, max: hi })
-                              : tr('guestAttrsInvalid', locale)}
+                          <span id={errorId} className="text-xs text-destructive" role="alert">
+                            {checked.problem === 'required'
+                              ? tr('required', locale)
+                              : lo !== null && hi !== null && checked.problem === 'range'
+                                ? fmt(tr('guestAttrsRange', locale), { min: lo, max: hi })
+                                : tr('guestAttrsInvalid', locale)}
                           </span>
                         ) : null}
                       </div>
@@ -185,7 +223,9 @@ export function GuestAttributesStep({
           </ul>
         </NextAction>
         <ContinueAction
-          ready={ready}
+          ready
+          active={ready}
+          soft={!ready}
           reason={
             ready
               ? tr('guestAttrsOk', locale)

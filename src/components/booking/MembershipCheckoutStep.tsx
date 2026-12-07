@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { allowUnload } from '@/lib/stepHistory'
 
 import { HttpError, initiateSubscriptionCheckout } from '@/api/client'
 import type { Product } from '@/api/types'
@@ -132,6 +133,7 @@ export function MembershipCheckoutStep({ product, onBack, widgetToken }: Props) 
       })
       // Hard-navigate to Stripe Checkout.
       if (typeof window !== 'undefined') {
+        allowUnload()
         window.location.href = resp.checkout_url
       }
     } catch (err) {

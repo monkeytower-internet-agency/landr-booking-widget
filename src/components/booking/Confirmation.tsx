@@ -201,7 +201,7 @@ function CopyButton({
           value={value}
           onFocus={(e) => e.currentTarget.select()}
           data-testid={testId ? `${testId}-manual` : 'copy-manual'}
-          className="h-8 rounded-md border bg-background px-2 font-mono text-xs"
+          className="h-8 rounded-md border bg-background px-2 font-mono text-base md:text-xs"
         />
       </div>
     )
@@ -610,7 +610,7 @@ function PartyBlock({
   ].filter((g) => g.people.length > 0)
   return (
     <div data-testid="confirmation-party" className="space-y-2 pt-1">
-      <h4 className="text-sm font-semibold">{tr('partyHeading', locale)}</h4>
+      <h3 className="text-sm font-semibold">{tr('partyHeading', locale)}</h3>
       {groups.map((g) => (
         <div key={g.key} data-testid={`confirmation-party-${g.key}`}>
           <p className="text-xs font-semibold text-muted-foreground">{g.heading}</p>
@@ -1041,7 +1041,7 @@ function PostBookingSection({
             className="rounded-lg border bg-surface-card p-4"
           >
             {heading ? (
-              <h4 className="mb-2 text-sm font-semibold">{heading}</h4>
+              <h3 className="mb-2 text-sm font-semibold">{heading}</h3>
             ) : null}
             {item.html ? (
               <div
@@ -1266,7 +1266,7 @@ export function Confirmation({
             {contactEmail?.trim() ? (
               <p data-testid="confirmation-held-contact">
                 {tr('heldContactLabel', locale)}:{' '}
-                <a className="underline" href={`mailto:${contactEmail.trim()}`}>
+                <a className="underline break-all" href={`mailto:${contactEmail.trim()}`}>
                   {contactEmail.trim()}
                 </a>
               </p>
@@ -1315,8 +1315,18 @@ export function Confirmation({
           // behalf, so "you will receive an email" / "operator confirms" copy is
           // dropped. The reference + state are what the operator needs.
           <p className="text-sm">
-            Booking created on behalf of the customer. It is currently{' '}
-            <span className="font-medium">{response.semantic_state}</span>.
+            {tr('staffBookingCreatedTemplate', locale)
+              .split('{state}')
+              .flatMap((part, i) =>
+                i === 0
+                  ? [part]
+                  : [
+                      <span key="state" className="font-medium">
+                        {response.semantic_state}
+                      </span>,
+                      part,
+                    ],
+              )}
             {response.customer_details_pending ? (
               // landr-kcxx5.10: the customer owes custom-form answers and has
               // been sent the link (customer_completes_forms).

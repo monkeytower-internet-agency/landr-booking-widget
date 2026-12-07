@@ -32,7 +32,7 @@ interface Props {
   only?: readonly number[]
 }
 
-const SELECT = 'border-input bg-surface-page h-9 rounded-md border px-2 text-sm'
+const SELECT = 'border-input bg-surface-page h-11 md:h-9 rounded-md border px-2 text-base md:text-sm'
 
 export function InlineGuestAges({ labels, value, onChange, locale, ageBands, exact = false, only }: Props) {
   const storeFloor = ageBands !== undefined
@@ -85,6 +85,7 @@ export function InlineGuestAges({ labels, value, onChange, locale, ageBands, exa
               <span className="min-w-24">{label}</span>
               {i === 0 ? null : (
                 <GuestAgeSelect
+                  guestLabel={label}
                   testId={`inline-age-band-${i}`}
                   adults={[{ key: 'adult', label: tr('adultOption', locale) }]}
                   locale={locale}
@@ -117,6 +118,7 @@ export function InlineGuestAges({ labels, value, onChange, locale, ageBands, exa
           <li key={i} className="flex flex-wrap items-center gap-2 text-sm">
             <span className="min-w-24">{label}</span>
             <GuestAgeSelect
+              guestLabel={label}
               testId={`inline-age-band-${i}`}
               adults={adultOptions}
               adultOnly={i === 0}

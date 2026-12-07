@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from 'react'
+import { allowUnload } from '@/lib/stepHistory'
 
 import {
   acceptOffer,
@@ -169,9 +170,9 @@ function OfferSection({
 }) {
   return (
     <section aria-label={ariaLabel ?? title} data-testid={testId}>
-      <h3 className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+      <h2 className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         {title}
-      </h3>
+      </h2>
       <div className="overflow-hidden rounded-xl border bg-surface-card shadow-elev-2">
         {children}
       </div>
@@ -210,9 +211,9 @@ function PaymentRails({
           aria-label={tr('payByBankTransferTitle', locale)}
           data-testid="offer-bank-details"
         >
-          <h3 className="mb-1 text-sm font-semibold">
+          <h2 className="mb-1 text-sm font-semibold">
             {tr('payByBankTransferTitle', locale)}
-          </h3>
+          </h2>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-sm">
             {bank.account_holder ? (
               <>
@@ -510,6 +511,7 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
       // render here. Same navigation pattern the 'cancelled' status button
       // a few lines below uses inline, which the compiler does not flag.
       if (typeof window !== 'undefined') {
+        allowUnload()
         // eslint-disable-next-line react-hooks/immutability -- click-handler navigation, not render; the compiler rule over-flags it
         window.location.href = resp.checkout_url
       }
@@ -566,6 +568,7 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
   const onContinueToStripe = () => {
     if (!depositPreview) return
     if (typeof window !== 'undefined') {
+      allowUnload()
       window.location.href = depositPreview.checkoutUrl
     }
   }
@@ -575,7 +578,7 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
     return (
       <Card data-testid="offer-payment-verifying">
         <CardHeader>
-          <CardTitle>{tr('confirmingYourPayment', locale)}</CardTitle>
+          <CardTitle as="h1">{tr('confirmingYourPayment', locale)}</CardTitle>
           <CardDescription>{tr('usuallyTakesAFewSeconds', locale)}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -592,7 +595,7 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
     return (
       <Card data-testid="offer-paid">
         <CardHeader>
-          <CardTitle>{tr('paymentComplete', locale)}</CardTitle>
+          <CardTitle as="h1">{tr('paymentComplete', locale)}</CardTitle>
           <CardDescription>{tr('yourBookingIsConfirmed', locale)}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -612,7 +615,7 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
     return (
       <Card data-testid="offer-payment-pending">
         <CardHeader>
-          <CardTitle>{tr('stillConfirmingYourPayment', locale)}</CardTitle>
+          <CardTitle as="h1">{tr('stillConfirmingYourPayment', locale)}</CardTitle>
           <CardDescription>
             {tr('takingLongerThanUsual', locale)}
           </CardDescription>
@@ -633,7 +636,7 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
     return (
       <Card data-testid="offer-payment-unknown">
         <CardHeader>
-          <CardTitle>{tr('couldNotCheckPaymentStatusTitle', locale)}</CardTitle>
+          <CardTitle as="h1">{tr('couldNotCheckPaymentStatusTitle', locale)}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm">
@@ -649,7 +652,7 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
     return (
       <Card data-testid="offer-payment-cancelled">
         <CardHeader>
-          <CardTitle>{tr('paymentCancelledTitle', locale)}</CardTitle>
+          <CardTitle as="h1">{tr('paymentCancelledTitle', locale)}</CardTitle>
           <CardDescription>{tr('yourBookingHasNotBeenCharged', locale)}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
@@ -661,6 +664,7 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
             onClick={() => {
               // Reload to the clean /offer/{token} URL (without ?paid=…).
               if (typeof window !== 'undefined') {
+                allowUnload()
                 window.location.href = _returnBase()
               }
             }}
@@ -678,7 +682,7 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
       <Card data-testid="offer-error">
         <CardHeader>
           {/* landr-esd3 */}
-          <CardTitle>
+          <CardTitle as="h1">
             {mode === 'pay' ? tr('paymentLinkNotFoundTitle', locale) : tr('offerNotFoundTitle', locale)}
           </CardTitle>
         </CardHeader>
@@ -696,7 +700,7 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
     return (
       <Card data-testid="offer-pay-error">
         <CardHeader>
-          <CardTitle>{tr('paymentFailedToStartTitle', locale)}</CardTitle>
+          <CardTitle as="h1">{tr('paymentFailedToStartTitle', locale)}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <p className="text-sm">
@@ -726,7 +730,7 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
     return (
       <Card data-testid="offer-accept-error">
         <CardHeader>
-          <CardTitle>{tr('offerAcceptErrorTitle', locale)}</CardTitle>
+          <CardTitle as="h1">{tr('offerAcceptErrorTitle', locale)}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <p className="text-sm">{body}</p>
@@ -752,7 +756,7 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
     return (
       <Card data-testid="offer-pay-mode-not-online">
         <CardHeader>
-          <CardTitle>{tr('payModeNotOnlineTitle', locale)}</CardTitle>
+          <CardTitle as="h1">{tr('payModeNotOnlineTitle', locale)}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <p className="text-sm">
@@ -771,7 +775,7 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
     return (
       <Card data-testid="offer-loading">
         <CardHeader>
-          <CardTitle>{tr('loadingYourOffer', locale)}</CardTitle>
+          <CardTitle as="h1">{tr('loadingYourOffer', locale)}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">{tr('pleaseWait', locale)}</p>

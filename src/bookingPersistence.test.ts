@@ -14,7 +14,10 @@ import {
   BOOKING_PROGRESS_STORAGE_KEY,
   clearStoredProgress,
   consumeFreshStartParam,
+  hasTypedEntries,
+  hasUnsentEntries,
   readStoredProgress,
+  storedDraftMatchesLink,
   writeStoredProgress,
 } from './bookingPersistence'
 
@@ -609,5 +612,51 @@ describe('demo mode', () => {
     window.sessionStorage.setItem(BOOKING_PROGRESS_STORAGE_KEY, JSON.stringify({ step, bookingDraft: {} }))
     expect(readStoredProgress()).toBeNull()
     window.history.replaceState(null, '', '/')
+  })
+})
+
+describe('deep-link restore (landr-qhv5k.11)', () => {
+  const step = (p: Product): Step => ({ name: 'details', product: p }) as Step
+
+  it('a stored draft matches its own ?product= link (slug or id)', () => {
+    const progress = { step: step(makeProduct({ product_id: 'id-9', slug: 'kayak' })), bookingDraft: {} }
+    expect(storedDraftMatchesLink(progress, { product: 'kayak', group: null })).toBe(true)
+    expect(storedDraftMatchesLink(progress, { product: 'id-9', group: null })).toBe(true)
+    expect(storedDraftMatchesLink(progress, { product: 'other', group: null })).toBe(false)
+  })
+
+  it('?group= must equal the stored group', () => {
+    const progress = { step: step(makeProduct()), bookingDraft: {}, group: 'boats' }
+    expect(storedDraftMatchesLink(progress, { product: null, group: 'boats' })).toBe(true)
+    expect(storedDraftMatchesLink(progress, { product: null, group: 'bikes' })).toBe(false)
+    expect(storedDraftMatchesLink({ ...progress, group: null }, { product: null, group: 'boats' })).toBe(false)
+  })
+
+  it('the group survives a write/read round trip', () => {
+    writeStoredProgress({ step: step(makeProduct()), bookingDraft: {}, group: 'boats' })
+    expect(readStoredProgress()?.group).toBe('boats')
+  })
+
+  it('unsent entries = past the entry pick, before the confirmation', () => {
+    expect(hasUnsentEntries({ name: 'pick-product' } as Step)).toBe(false)
+    expect(hasUnsentEntries(step(makeProduct()))).toBe(true)
+    expect(hasUnsentEntries({ name: 'confirmed' } as unknown as Step)).toBe(false)
+  })
+})
+
+describe('hasTypedEntries (leave guard condition)', () => {
+  const booker = (first_name: string) => ({ first_name, last_name: '', email: '', phone: '' })
+  it('is quiet while browsing and before anything is typed', () => {
+    expect(hasTypedEntries({ name: 'product-detail', product: makeProduct() } as Step, {})).toBe(false)
+    expect(hasTypedEntries({ name: 'details', product: makeProduct() } as Step, {})).toBe(false)
+  })
+  it('arms once a detail is typed on the details step or later', () => {
+    const typed = { name: 'details', product: makeProduct(), booker: booker('Ada') } as unknown as Step
+    expect(hasTypedEntries(typed, {})).toBe(true)
+    const later = { name: 'billing-address', product: makeProduct() } as unknown as Step
+    expect(hasTypedEntries(later, { booker: booker('Ada') } as BookingDraft)).toBe(true)
+  })
+  it('is quiet after the booking is confirmed', () => {
+    expect(hasTypedEntries({ name: 'confirmed' } as unknown as Step, { booker: booker('Ada') } as BookingDraft)).toBe(false)
   })
 })

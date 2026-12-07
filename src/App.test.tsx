@@ -367,6 +367,24 @@ describe('App', () => {
       })
     })
 
+    it('keeps a screen-reader-only h1 when only the logo shows (landr-qhv5k.2)', async () => {
+      mocks.getOperatorSettings.mockResolvedValue({
+        slug: 'para42',
+        expose_seats_to_customer: false,
+        logo_url: 'https://example.com/logo.png',
+        primary_color: null,
+        name: 'Para42',
+      })
+      mocks.listProducts.mockResolvedValue([])
+      render(<App />)
+      await waitFor(() => {
+        expect(screen.getByTestId('widget-logo')).toBeInTheDocument()
+      })
+      expect(screen.getByRole('heading', { level: 1, name: 'Para42' })).toHaveClass(
+        'sr-only',
+      )
+    })
+
     it('does NOT render the operator name when no logo is set (landr-nils — blank, no name fallback)', async () => {
       mocks.getOperatorSettings.mockResolvedValue({
         slug: 'para42',
@@ -382,7 +400,10 @@ describe('App', () => {
       })
       // No logo and no operator-written headline/description → the brand
       // header is absent and the name is never shown as a text fallback.
-      expect(screen.queryByText('Para42')).not.toBeInTheDocument()
+      // landr-qhv5k.2: the name only exists as a screen-reader-only h1.
+      expect(screen.getByRole('heading', { level: 1, name: 'Para42' })).toHaveClass(
+        'sr-only',
+      )
       expect(screen.queryByAltText('Para42')).not.toBeInTheDocument()
     })
 
@@ -768,7 +789,7 @@ describe('App', () => {
 
     // Helper: navigate to pick-selection (a later step) after rendering.
     async function advancePastFirstStep() {
-      fireEvent.click(screen.getByRole('button', { name: 'Tandem Flight' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Tandem Flight/ }))
       const bookBtn = await screen.findByTestId('product-detail-book-cta')
       fireEvent.click(bookBtn)
       // pick-selection is now active (availability loaded by mock).
@@ -876,7 +897,7 @@ describe('App', () => {
       await waitFor(() => screen.getByText(name))
       // landr-d8rg.6: the whole product card is the click target (role=button
       // labelled by the product name) — the per-card "Select" button is gone.
-      fireEvent.click(screen.getByRole('button', { name }))
+      fireEvent.click(screen.getByRole('button', { name: new RegExp('^' + name) }))
       // landr-d8rg.4: card click now shows ProductDetailStep first.
       // Click the Book CTA to enter the existing picker flow.
       const bookBtn = await screen.findByTestId('product-detail-book-cta')
@@ -1569,7 +1590,7 @@ describe('App', () => {
     async function pickProduct(name: string) {
       await waitFor(() => screen.getByText(name))
       // landr-d8rg.6: whole-card click target (role=button labelled by name).
-      fireEvent.click(screen.getByRole('button', { name }))
+      fireEvent.click(screen.getByRole('button', { name: new RegExp('^' + name) }))
       // landr-d8rg.4: card click now shows ProductDetailStep first.
       const bookBtn = await screen.findByTestId('product-detail-book-cta')
       fireEvent.click(bookBtn)
@@ -2005,7 +2026,7 @@ describe('App', () => {
     async function pickProduct(name: string) {
       await waitFor(() => screen.getByText(name))
       // landr-d8rg.6: whole-card click target (role=button labelled by name).
-      fireEvent.click(screen.getByRole('button', { name }))
+      fireEvent.click(screen.getByRole('button', { name: new RegExp('^' + name) }))
       // landr-d8rg.4: card click now shows ProductDetailStep first.
       const bookBtn = await screen.findByTestId('product-detail-book-cta')
       fireEvent.click(bookBtn)
@@ -2149,7 +2170,7 @@ describe('App', () => {
     async function pickFirstProduct(name: string) {
       await waitFor(() => screen.getByText(name))
       // landr-d8rg.6: whole-card click target (role=button labelled by name).
-      fireEvent.click(screen.getByRole('button', { name }))
+      fireEvent.click(screen.getByRole('button', { name: new RegExp('^' + name) }))
       // landr-d8rg.4: card click now shows ProductDetailStep first.
       const bookBtn = await screen.findByTestId('product-detail-book-cta')
       fireEvent.click(bookBtn)
@@ -2467,7 +2488,7 @@ describe('App', () => {
 
     async function advanceToRoomAssignment() {
       await waitFor(() => screen.getByText('Guided Para Week'))
-      fireEvent.click(screen.getByRole('button', { name: 'Guided Para Week' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Guided Para Week/ }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
 
       await waitFor(() =>
@@ -2685,7 +2706,7 @@ describe('App', () => {
       // labelled by its name); the sold-out one is a non-interactive
       // FullyBookedNotice.
       expect(
-        screen.getByRole('button', { name: 'Bookable Tandem' }),
+        screen.getByRole('button', { name: /^Bookable Tandem/ }),
       ).toBeInTheDocument()
       expect(
         screen.queryByRole('button', { name: 'Sold Out Trip' }),
@@ -3727,7 +3748,7 @@ describe('App', () => {
         expect(screen.getByText('Tandem Classic')).toBeInTheDocument(),
       )
       // landr-d8rg.6: whole-card click target (role=button labelled by name).
-      fireEvent.click(screen.getByRole('button', { name: 'Tandem Classic' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Tandem Classic/ }))
       // Step 3: product-detail.
       await waitFor(() =>
         expect(screen.getByTestId('product-detail-step')).toBeInTheDocument(),
@@ -4052,7 +4073,7 @@ describe('App', () => {
           .find((b): b is HTMLButtonElement => !!b && !b.disabled)
         expect(openDay).toBeDefined()
         fireEvent.click(openDay!)
-        expect(screen.getByTestId('single-date-selected')).toHaveTextContent(iso)
+        expect(screen.getByTestId('single-date-selected')).toHaveAttribute('data-date', iso)
       }, SLOW_FLOW)
       fireEvent.click(
         await screen.findByRole('button', { name: /continue/i }, SLOW_FLOW),
@@ -4075,7 +4096,7 @@ describe('App', () => {
         () => expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
         SLOW_FLOW,
       )
-      expect(screen.getByTestId('single-date-selected')).toHaveTextContent(iso)
+      expect(screen.getByTestId('single-date-selected')).toHaveAttribute('data-date', iso)
       expect(screen.queryByTestId('step-back-button')).not.toBeInTheDocument()
       expect(screen.queryByTestId('product-detail-step')).not.toBeInTheDocument()
     })
@@ -4097,7 +4118,7 @@ describe('App', () => {
       mockGuidedDay()
       render(<App />)
       await waitFor(() => screen.getByText('Guided Day'))
-      fireEvent.click(screen.getByRole('button', { name: 'Guided Day' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Guided Day/ }))
       await waitFor(() =>
         expect(screen.getByTestId('product-detail-step')).toBeInTheDocument(),
       )
@@ -4110,7 +4131,7 @@ describe('App', () => {
       mockGuidedDay()
       render(<App />)
       await waitFor(() => screen.getByText('Guided Day'))
-      fireEvent.click(screen.getByRole('button', { name: 'Guided Day' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Guided Day/ }))
       await waitFor(() =>
         expect(screen.getByTestId('product-detail-step')).toBeInTheDocument(),
       )
@@ -4126,7 +4147,7 @@ describe('App', () => {
   describe('breadcrumb navigation + date restore (landr)', () => {
     async function pickProduct(name: string) {
       await waitFor(() => screen.getByText(name))
-      fireEvent.click(screen.getByRole('button', { name }))
+      fireEvent.click(screen.getByRole('button', { name: new RegExp('^' + name) }))
       const bookBtn = await screen.findByTestId('product-detail-book-cta')
       fireEvent.click(bookBtn)
     }
@@ -4169,7 +4190,7 @@ describe('App', () => {
         .map((cell) => cell.querySelector('button'))
         .filter((b): b is HTMLButtonElement => !!b && !b.disabled)
       fireEvent.click(dayButtons[0]!)
-      expect(screen.getByTestId('single-date-selected')).toHaveTextContent(iso)
+      expect(screen.getByTestId('single-date-selected')).toHaveAttribute('data-date', iso)
       fireEvent.click(await screen.findByRole('button', { name: /continue/i }))
 
       // DetailsStep → the breadcrumb is now visible with both prior steps.
@@ -4189,7 +4210,7 @@ describe('App', () => {
       await waitFor(() =>
         expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
       )
-      expect(screen.getByTestId('single-date-selected')).toHaveTextContent(iso)
+      expect(screen.getByTestId('single-date-selected')).toHaveAttribute('data-date', iso)
       expect(
         screen.getByRole('button', { name: /continue/i }),
       ).not.toBeDisabled()
@@ -4276,7 +4297,7 @@ describe('App', () => {
         .map((c) => c.querySelector('button'))
         .filter((b): b is HTMLButtonElement => !!b && !b.disabled)
       fireEvent.click(enabledDay1[0]!)
-      expect(screen.getByTestId('single-date-selected')).toHaveTextContent(iso1)
+      expect(screen.getByTestId('single-date-selected')).toHaveAttribute('data-date', iso1)
       fireEvent.click(await screen.findByRole('button', { name: /continue/i }))
 
       // Your details → fill booker + add one participant → Continue.
@@ -4305,14 +4326,14 @@ describe('App', () => {
       await waitFor(() =>
         expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
       )
-      expect(screen.getByTestId('single-date-selected')).toHaveTextContent(iso1)
+      expect(screen.getByTestId('single-date-selected')).toHaveAttribute('data-date', iso1)
       const allDays = screen
         .getAllByRole('gridcell')
         .map((c) => c.querySelector('button'))
         .filter((b): b is HTMLButtonElement => !!b && !b.disabled)
       // Click the OTHER enabled day (day 2).
       fireEvent.click(allDays[allDays.length - 1]!)
-      expect(screen.getByTestId('single-date-selected')).toHaveTextContent(iso2)
+      expect(screen.getByTestId('single-date-selected')).toHaveAttribute('data-date', iso2)
       fireEvent.click(await screen.findByRole('button', { name: /continue/i }))
 
       // CRITICAL ASSERTION 1: the DetailsStep re-mounts with the booker AND the
@@ -4403,7 +4424,7 @@ describe('App', () => {
 
       render(<App />)
       await waitFor(() => screen.getByText('Group Day'))
-      fireEvent.click(screen.getByRole('button', { name: 'Group Day' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Group Day/ }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
 
       await waitFor(() => expect(screen.getByText(/Pick your dates/i)).toBeInTheDocument())
@@ -4509,7 +4530,7 @@ describe('App', () => {
 
       render(<App />)
       await waitFor(() => screen.getByText('Group Day A'))
-      fireEvent.click(screen.getByRole('button', { name: 'Group Day A' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Group Day A/ }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
       await waitFor(() => expect(screen.getByText(/Pick your dates/i)).toBeInTheDocument())
       fireEvent.click(screen.getByRole('button', { name: 'One person more' }))
@@ -4524,7 +4545,7 @@ describe('App', () => {
       fireEvent.click(screen.getByTestId('step-back-button'))
 
       await waitFor(() => screen.getByText('Group Day B'))
-      fireEvent.click(screen.getByRole('button', { name: 'Group Day B' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Group Day B/ }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
       await waitFor(() => expect(screen.getByText(/Pick your dates/i)).toBeInTheDocument())
       expect(screen.getByTestId('party-size-value')).toHaveTextContent('1')
@@ -4602,7 +4623,7 @@ describe('App', () => {
       ])
       render(<App />)
       await waitFor(() => screen.getByText('Order Day'))
-      fireEvent.click(screen.getByRole('button', { name: 'Order Day' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Order Day/ }))
       // The flow is fetched on the product page, so Book lands on details.
       await waitFor(() => expect(mocks.getProductFlow).toHaveBeenCalled())
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
@@ -4710,7 +4731,7 @@ describe('App', () => {
       ])
       render(<App />)
       await waitFor(() => screen.getByText('Order Day'))
-      fireEvent.click(screen.getByRole('button', { name: 'Order Day' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Order Day/ }))
       await waitFor(() => expect(mocks.getProductFlow).toHaveBeenCalled())
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
 
@@ -4745,7 +4766,7 @@ describe('App', () => {
   describe('remote product-flow → custom-form data path (landr-71kz.10)', () => {
     async function pickProduct(name: string) {
       await waitFor(() => screen.getByText(name))
-      fireEvent.click(screen.getByRole('button', { name }))
+      fireEvent.click(screen.getByRole('button', { name: new RegExp('^' + name) }))
       const bookBtn = await screen.findByTestId('product-detail-book-cta')
       fireEvent.click(bookBtn)
     }
@@ -5035,7 +5056,7 @@ describe('App', () => {
           )
         const rendered = render(<App />)
         await waitFor(() => screen.getByText('Tandem Flight'))
-        fireEvent.click(screen.getByRole('button', { name: 'Tandem Flight' }))
+        fireEvent.click(screen.getByRole('button', { name: /^Tandem Flight/ }))
         fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
         await waitFor(() =>
           expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
@@ -5261,11 +5282,11 @@ describe('App', () => {
         .getAllByRole('listitem')
         .map((li) => li.textContent)
       expect(crumbs.slice(-3)).toEqual(['Participants', 'Language', 'Address'])
-      expect(next).toBeDisabled()
+      expect(next).toBeEnabled()
       expect(document.getElementById('address-step-gate')).toHaveTextContent(
         'Fill in street, postal code, city and country to continue.',
       )
-      // Required fields one by one: still greyed out until the last one. The
+      // Required fields one by one: a tap does not advance until the last one. The
       // country is set explicitly first: its async guess would otherwise race
       // the assertions below.
       fireEvent.change(document.querySelector('[name="booker_billing_country"]')!, {
@@ -5273,7 +5294,8 @@ describe('App', () => {
       })
       setInput('booker_billing_address_line1', 'Calle Mayor 1')
       setInput('booker_billing_postal_code', '28013')
-      expect(next).toBeDisabled()
+      fireEvent.click(next)
+      expect(screen.queryByText(/review your booking/i)).not.toBeInTheDocument()
       setInput('booker_billing_city', 'Madrid')
       expect(next).toBeEnabled()
       fireEvent.click(next)
@@ -5720,7 +5742,7 @@ describe('App', () => {
   describe('landr-iyyf fix-forward: flow cache + draft product-scoping', () => {
     async function pickProduct(name: string) {
       await waitFor(() => screen.getByText(name))
-      fireEvent.click(screen.getByRole('button', { name }))
+      fireEvent.click(screen.getByRole('button', { name: new RegExp('^' + name) }))
       const bookBtn = await screen.findByTestId('product-detail-book-cta')
       fireEvent.click(bookBtn)
     }
@@ -6090,18 +6112,18 @@ describe('App', () => {
       )
     })
 
-    it('does NOT restore a persisted snapshot when a ?product= deep link is present', async () => {
+    it('does NOT restore a snapshot of another product when a ?product= deep link is present', async () => {
       window.history.replaceState({}, '', `/?w=${MOCK_TOKEN}&product=tandem`)
       mocks.listProducts.mockResolvedValue([
         makeProduct({ product_id: 'p-1', slug: 'tandem', name: 'Tandem' }),
       ])
-      // A stale details snapshot in storage must lose to the deep link.
+      // A snapshot of ANOTHER product must lose to the deep link.
       window.sessionStorage.setItem(
         BOOKING_PROGRESS_STORAGE_KEY,
         JSON.stringify({
           step: {
             name: 'details',
-            product: makeProduct({ product_id: 'p-1', slug: 'tandem' }),
+            product: makeProduct({ product_id: 'p-2', slug: 'other' }),
             selection: { kind: 'days', selectedDays: ['2026-07-01'] },
           },
           bookingDraft: {},
@@ -6116,6 +6138,30 @@ describe('App', () => {
       expect(
         document.querySelector('input[name="booker_first_name"]'),
       ).not.toBeInTheDocument()
+    })
+
+    it('restores the draft of the SAME product on a ?product= deep link (landr-qhv5k.11)', async () => {
+      window.history.replaceState({}, '', `/?w=${MOCK_TOKEN}&product=tandem`)
+      mocks.listProducts.mockResolvedValue([
+        makeProduct({ product_id: 'p-1', slug: 'tandem', name: 'Tandem' }),
+      ])
+      window.sessionStorage.setItem(
+        BOOKING_PROGRESS_STORAGE_KEY,
+        JSON.stringify({
+          step: {
+            name: 'details',
+            product: makeProduct({ product_id: 'p-1', slug: 'tandem' }),
+            selection: { kind: 'days', selectedDays: ['2026-07-01'] },
+          },
+          bookingDraft: {},
+        }),
+      )
+      render(<App />)
+      await waitFor(() => {
+        expect(
+          document.querySelector('input[name="booker_first_name"]'),
+        ).toBeInTheDocument()
+      })
     })
   })
 
@@ -6184,7 +6230,7 @@ describe('App', () => {
 
     async function pickProduct(name: string) {
       await waitFor(() => screen.getByText(name))
-      fireEvent.click(screen.getByRole('button', { name }))
+      fireEvent.click(screen.getByRole('button', { name: new RegExp('^' + name) }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
     }
 
@@ -6611,7 +6657,7 @@ describe('App', () => {
       render(<App />)
 
       await waitFor(() => screen.getByText('Tandem Flight'))
-      fireEvent.click(screen.getByRole('button', { name: 'Tandem Flight' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Tandem Flight/ }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
 
       await waitFor(() =>
@@ -6785,7 +6831,7 @@ describe('App', () => {
 
       render(<App />)
       await waitFor(() => screen.getByText('Bare Flight'))
-      fireEvent.click(screen.getByRole('button', { name: 'Bare Flight' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Bare Flight/ }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
       await waitFor(() =>
         expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
@@ -6878,7 +6924,7 @@ describe('App', () => {
 
       render(<App />)
       await waitFor(() => screen.getByText('Weighed Flight'))
-      fireEvent.click(screen.getByRole('button', { name: 'Weighed Flight' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Weighed Flight/ }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
       await waitFor(() =>
         expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
@@ -6906,7 +6952,10 @@ describe('App', () => {
       await waitFor(() =>
         expect(screen.getByTestId('guest-attributes-step')).toBeInTheDocument(),
       )
-      expect(screen.getByTestId('guest-attrs-submit')).toBeDisabled()
+      expect(screen.getByTestId('guest-attrs-submit')).toBeEnabled()
+      fireEvent.click(screen.getByTestId('guest-attrs-submit'))
+      expect(mocks.submitBooking).not.toHaveBeenCalled()
+      expect(screen.getByTestId('guest-attributes-step')).toBeInTheDocument()
       fireEvent.change(screen.getByTestId('guest-attr-0-weight_kg'), {
         target: { value: '70' },
       })
@@ -6969,7 +7018,7 @@ describe('App', () => {
 
       render(<App />)
       await waitFor(() => screen.getByText('Later Flight'))
-      fireEvent.click(screen.getByRole('button', { name: 'Later Flight' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Later Flight/ }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
       await waitFor(() => expect(screen.getByText(/Pick a date/i)).toBeInTheDocument())
       const days = screen
@@ -7037,7 +7086,7 @@ describe('App', () => {
       ])
       render(<App />)
       await waitFor(() => screen.getByText('Back Flight'))
-      fireEvent.click(screen.getByRole('button', { name: 'Back Flight' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Back Flight/ }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
       await waitFor(() =>
         expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
@@ -7161,7 +7210,7 @@ describe('App', () => {
 
       render(<App />)
       await waitFor(() => screen.getByText('Companion Flight'))
-      fireEvent.click(screen.getByRole('button', { name: 'Companion Flight' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Companion Flight/ }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
       await waitFor(() =>
         expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
@@ -7271,7 +7320,7 @@ describe('App', () => {
       ])
       render(<App />)
       await waitFor(() => screen.getByText(product.name))
-      fireEvent.click(screen.getByRole('button', { name: product.name }))
+      fireEvent.click(screen.getByRole('button', { name: new RegExp('^' + product.name) }))
       fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
       await waitFor(() =>
         expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
@@ -7427,11 +7476,12 @@ describe('App', () => {
       seedProgress({ name: 'product-detail', product: stay() }, { partySize: 3 })
       render(<App />)
       fireEvent.click(await screen.findByTestId('step-back-button'))
+      const cardOf = (b: HTMLElement) => b.closest('[data-testid^="product-"]')
       expect(
-        await screen.findByRole('button', { name: 'Studio, too small for 3' }),
+        cardOf(await screen.findByRole('button', { name: 'Studio' })),
       ).toHaveClass('opacity-60')
       expect(screen.getAllByTestId('too-small-hint')).toHaveLength(1)
-      expect(screen.getByRole('button', { name: 'Family' })).not.toHaveClass('opacity-60')
+      expect(cardOf(screen.getByRole('button', { name: 'Family' }))).not.toHaveClass('opacity-60')
     })
 
     it('dims nothing while no party is known yet', async () => {
@@ -7442,7 +7492,7 @@ describe('App', () => {
       render(<App />)
       await screen.findByText('Studio')
       expect(screen.queryByTestId('too-small-hint')).not.toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Studio' })).not.toHaveClass('opacity-60')
+      expect(screen.getByRole('button', { name: /^Studio/ })).not.toHaveClass('opacity-60')
     })
 
     it('shows the too-small hint on the detail step of a 2-guest stay for a party of 3', async () => {

@@ -4,7 +4,7 @@
  * 4:3 image (uploaded thumb_url > designed ProductArt fallback), name, a
  * 2-line-clamped short description, a duration / meta chip, an optional kind
  * badge (non-service kinds), and a "from €X" price label. The WHOLE card is
- * the click target (keyboard-activatable) — selecting routes to the product
+ * the click target (stretched-link pattern: the title button inside the h2 covers the card, so the heading stays in the accessibility tree) — selecting routes to the product
  * detail page (App wires onSelect → product-detail).
  *
  * Sold-out products are NOT rendered here — ProductList delegates those to
@@ -23,6 +23,8 @@ import { tr } from '@/lib/strings'
 import { cn } from '@/lib/utils'
 import { useVariant } from '@/lib/variant'
 import { ProductArt } from '@/components/booking/art/ProductArt'
+import { ShowMoreToggle } from '@/components/booking/ShowMoreToggle'
+import { useClampToggle } from '@/components/booking/useClampToggle'
 import {
   hasThumb,
   productKindBadge,
@@ -73,30 +75,17 @@ export function ProductCard({ product, locale, showDateModel, party, onSelect }:
   const isDraft = product.is_publicly_listed === false
 
   const activate = () => onSelect(product)
+  const { textId, measureRef, expanded, overflows, toggle } = useClampToggle()
 
   return (
     <div
-      role="button"
-      tabIndex={0}
-      aria-label={
-        tooSmall
-          ? `${name}, ${tr('tooSmallForParty', locale).replace('{n}', String(party))}`
-          : name
-      }
-      aria-disabled={false}
       data-testid={`product-card-${product.slug}`}
       onClick={activate}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          activate()
-        }
-      }}
       className={cn(
-        'group flex cursor-pointer flex-col overflow-hidden border border-border bg-card text-left transition-all',
+        'group relative flex cursor-pointer flex-col overflow-hidden border border-border bg-card text-left transition-all',
         // landr-d8rg.8: shared focus-ring token (was an ad-hoc ring-[2px]/50).
         'hover:shadow-md',
-        tokens.focusRing,
+        'outline-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background',
         tokens.cardRadius,
         tokens.cardShadow,
         tooSmall && 'opacity-60',
@@ -130,12 +119,30 @@ export function ProductCard({ product, locale, showDateModel, party, onSelect }:
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className={cn('leading-snug', tokens.typeAccent)}>{name}</h3>
+        <h2 className={cn('leading-snug', tokens.typeAccent)}>
+          <button type="button" className="text-left focus-visible:outline-none after:absolute after:inset-0 after:content-['']">
+            {name}
+          </button>
+        </h2>
 
         {description ? (
-          <p className="line-clamp-2 text-sm text-muted-foreground">
+          <p
+            id={textId}
+            ref={measureRef}
+            className={cn('text-sm text-muted-foreground', !expanded && 'line-clamp-2')}
+          >
             {description}
           </p>
+        ) : null}
+        {description && overflows ? (
+          <ShowMoreToggle
+            locale={locale}
+            expanded={expanded}
+            controls={textId}
+            label={name}
+            onToggle={toggle}
+            className="relative z-10 text-muted-foreground"
+          />
         ) : null}
 
         {meta || kind || languages || maxGuests !== null ? (

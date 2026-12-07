@@ -20,6 +20,11 @@ import type { ProductKind } from '@/api/types'
 export interface BreadcrumbNavValue {
   /** Ordered crumbs for the current step; the last is the active step. */
   items: BreadcrumbItem[]
+  /**
+   * Position in the whole route for the "Step n of m" announcement; null/absent
+   * when unknown (the crumbs still render, just without the count).
+   */
+  progress?: { step: number; total: number } | null
   /** Navigate to a previous step (state already restored on the target). */
   onNavigate: (target: Step) => void
   /**

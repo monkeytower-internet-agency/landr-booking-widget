@@ -18,7 +18,7 @@ export function ToggleChip({ on, disabled, onToggle, children, className = '', .
       aria-pressed={on}
       disabled={disabled}
       onClick={onToggle}
-      className={`rounded-full border px-3 py-1 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+      className={`min-h-11 rounded-full border px-3 py-1 text-sm sm:min-h-0 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
         on
           ? 'border-primary bg-primary text-primary-foreground'
           : 'border-border bg-transparent text-foreground hover:bg-muted'

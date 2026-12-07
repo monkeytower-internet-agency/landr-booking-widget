@@ -69,6 +69,9 @@ import {
  * is tab-scoped and a tab runs one bundle at a time, so the only cross-version
  * read is new-reads-old, which is exactly what the normalizer covers.
  */
+/** Step-history entry names (no personal data); see lib/stepHistory.ts. */
+export const STEP_HISTORY_STORAGE_KEY = 'landr-widget-step-history.v1'
+
 export const BOOKING_PROGRESS_STORAGE_KEY = 'landr-widget-progress.v2'
 
 /**
@@ -81,6 +84,68 @@ export const BOOKING_PROGRESS_STORAGE_KEY = 'landr-widget-progress.v2'
 export interface BookingProgress {
   step: Step
   bookingDraft: BookingDraft
+  /**
+   * The `?group=` value the flow was opened with (absent for blobs written
+   * before deep links restored). Lets a `?group=` embed tell "my own draft"
+   * from a draft that belongs to another link.
+   */
+  group?: string | null
+}
+
+/**
+ * Does a stored draft belong to this deep link? `?product=` must equal the
+ * stored step's product (slug or id) and `?group=` the stored group. A link
+ * without either param matches nothing here: callers restore unconditionally
+ * in that case.
+ */
+export function storedDraftMatchesLink(
+  progress: BookingProgress,
+  link: { product: string | null; group: string | null },
+): boolean {
+  if (link.product) {
+    const p = 'product' in progress.step ? progress.step.product : undefined
+    if (!p || (p.slug !== link.product && p.product_id !== link.product)) return false
+  }
+  if (link.group && progress.group !== link.group) return false
+  return true
+}
+
+function filled(o: unknown, keys: readonly string[]): boolean {
+  if (!o || typeof o !== 'object') return false
+  const r = o as Record<string, unknown>
+  return keys.some((k) => typeof r[k] === 'string' && (r[k] as string).trim() !== '')
+}
+const PERSON_KEYS = ['first_name', 'last_name', 'email', 'phone'] as const
+
+/**
+ * True once the guest has typed personal details (booker, guests or
+ * companions) on the details step or later: the only case worth a leave
+ * warning. Browsing, picking dates and the payment hand-off never qualify.
+ */
+export function hasTypedEntries(
+  step: Step,
+  draft: BookingDraft,
+  live?: { booker?: unknown; participants?: unknown[]; companions?: unknown[] } | null,
+): boolean {
+  if (!hasUnsentEntries(step) || step.name === 'product-detail' || step.name === 'fully-booked') {
+    return false
+  }
+  const sources = [step as unknown as Record<string, unknown>, draft as unknown as Record<string, unknown>, live ?? {}]
+  return sources.some((c) => {
+    if (filled(c.booker, PERSON_KEYS)) return true
+    return [c.participants, c.companions].some(
+      (list) => Array.isArray(list) && list.some((p) => filled(p, PERSON_KEYS)),
+    )
+  })
+}
+
+/**
+ * True while the booking holds entries that were never sent: the same flag as
+ * the demo host's `landr:dirty` message (a restorable step is past the entry
+ * pick and before the confirmation).
+ */
+export function hasUnsentEntries(step: Step): boolean {
+  return isRestorableStep(step)
 }
 
 /**
@@ -324,7 +389,8 @@ export function readStoredProgress(): BookingProgress | null {
     if (!isRestorableStep(step)) return null
     // landr-uwvl: migrate a pre-identity blob before it reaches App state —
     // see normalizePartyIdentity. A no-op for blobs written by this bundle.
-    return normalizeOfferPicks(normalizeBookerJoins(
+    const group = typeof parsed.group === 'string' ? { group: parsed.group } : {}
+    return { ...normalizeOfferPicks(normalizeBookerJoins(
       normalizeBookerBilling(
         normalizePartyIdentity({
           step,
@@ -333,7 +399,7 @@ export function readStoredProgress(): BookingProgress | null {
           bookingDraft: (parsed.bookingDraft as BookingDraft) ?? {},
         }),
       ),
-    ))
+    )), ...group }
   } catch {
     // Unparseable JSON, blocked storage, or a shape we don't recognise —
     // fall back to a fresh start. Never throw.
@@ -376,6 +442,7 @@ export function writeStoredProgress(progress: BookingProgress): void {
 export function clearStoredProgress(): void {
   try {
     window.sessionStorage.removeItem(BOOKING_PROGRESS_STORAGE_KEY)
+    window.sessionStorage.removeItem(STEP_HISTORY_STORAGE_KEY)
   } catch {
     // ignore — blocked storage. Nothing was persisted, nothing to clear.
   }

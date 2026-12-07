@@ -182,7 +182,8 @@ export interface CompanionDetails {
  * it is not itself enforced by the browser).
  *
  * `isValidPhoneFormat` is the actual client-side check: separators
- * (spaces, dashes) commonly used in human-formatted numbers like
+ * (spaces, dashes, dots, slashes, brackets, a "(0)" trunk prefix, a leading
+ * "00") commonly used in human-formatted numbers like
  * "+34 600 123 456" are stripped before testing, then the remainder must
  * be a leading '+' followed by 7-15 digits (loose E.164 bound). An empty
  * value is treated as valid here — required-ness is checked separately
@@ -191,8 +192,22 @@ export interface CompanionDetails {
  */
 export const PHONE_HTML_PATTERN = '\\+[1-9][0-9 -]{6,14}'
 
-function normalizePhone(phone: string): string {
-  return phone.trim().replace(/[\s-]/g, '')
+/**
+ * Normalise a human-typed phone number towards E.164: drop separators
+ * (spaces, dashes, dots, slashes, parentheses), drop a "(0)" trunk prefix
+ * and turn a leading "00" international prefix into "+".
+ */
+export function normalizePhone(phone: string): string {
+  let value = phone.trim().replace(/\(\s*0\s*\)/g, '')
+  value = value.replace(/[\s\-./()]/g, '')
+  if (value.startsWith('00')) value = `+${value.slice(2)}`
+  return value
+}
+
+/** Submit-time phone: E.164-normalised, or null when blank. */
+export function phoneForSubmit(phone: string | null | undefined): string | null {
+  const value = normalizePhone(phone ?? '')
+  return value || null
 }
 
 export function isValidPhoneFormat(phone: string): boolean {

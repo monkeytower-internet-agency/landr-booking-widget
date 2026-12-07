@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { RoomAssignment } from './RoomAssignment'
 import type { RoomAssignmentMap, RoomUnit } from './accommodationCalc'
@@ -482,5 +482,97 @@ describe('RoomAssignment — guest separator (landr-w6wp)', () => {
     // Only one occupant — no divider should be applied.
     const section0 = screen.getByTestId('occupant-section-0')
     expect(section0.className ?? '').not.toMatch(/border-t/)
+  })
+
+  describe('keyboard (landr-qhv5k.6)', () => {
+    afterEach(() => vi.restoreAllMocks())
+
+    // jsdom has no layout: give the droppables real, distinct rects so the
+    // collision detector has something to measure.
+    function stubLayout() {
+      const rects: Record<string, [number, number, number, number]> = {
+        'participant-chip-0': [0, 0, 100, 40],
+        'unassigned-tray': [0, 0, 400, 60],
+        'room-unit-double::0': [0, 100, 400, 100],
+        'room-unit-double::1': [0, 300, 400, 100],
+      }
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: Element,
+      ) {
+        const [x, y, width, height] = rects[this.getAttribute('data-testid') ?? ''] ?? [
+          0, 0, 0, 0,
+        ]
+        return {
+          x,
+          y,
+          width,
+          height,
+          top: y,
+          left: x,
+          right: x + width,
+          bottom: y + height,
+          toJSON: () => ({}),
+        } as DOMRect
+      })
+    }
+
+    it('Space-arrows-Space drops a person into a room (no pointer needed)', async () => {
+      const tick = () => act(() => new Promise<void>((r) => setTimeout(r, 20)))
+      stubLayout()
+      const onAssign = vi.fn()
+      render(
+        <RoomAssignment
+          units={UNITS}
+          participantNames={NAMES}
+          assignment={{}}
+          onAssign={onAssign}
+        />,
+      )
+      const chip = screen.getByTestId('participant-chip-0')
+      chip.focus()
+      fireEvent.keyDown(chip, { code: 'Space', key: ' ' })
+      await tick()
+      // 25px per press: from y~20 down to the centre of the second room (~350).
+      for (let i = 0; i < 13; i += 1) {
+        fireEvent.keyDown(document, { code: 'ArrowDown', key: 'ArrowDown' })
+        await tick()
+      }
+      fireEvent.keyDown(document, { code: 'Space', key: ' ' })
+      await tick()
+      expect(onAssign).toHaveBeenCalledWith(0, UNITS[1])
+    })
+
+    it('Enter selects the chip (tap-to-place) instead of starting a drag', () => {
+      render(
+        <RoomAssignment
+          units={UNITS}
+          participantNames={NAMES}
+          assignment={{}}
+          onAssign={vi.fn()}
+        />,
+      )
+      const chip = screen.getByTestId('participant-chip-1')
+      // fireEvent returns false when the handler called preventDefault — which
+      // is what the drag activator does for the keys that START a drag.
+      expect(fireEvent.keyDown(chip, { code: 'Enter', key: 'Enter' })).toBe(true)
+      expect(fireEvent.keyDown(chip, { code: 'Space', key: ' ' })).toBe(false)
+    })
+
+    it('announces drags through the translated catalog and gives screen-reader instructions', () => {
+      render(
+        <RoomAssignment
+          units={UNITS}
+          participantNames={NAMES}
+          assignment={{}}
+          onAssign={vi.fn()}
+        />,
+      )
+      const chip = screen.getByTestId('participant-chip-0')
+      expect(chip.getAttribute('aria-describedby')).toBeTruthy()
+      const instructions = document.getElementById(
+        chip.getAttribute('aria-describedby') as string,
+      )
+      expect(instructions?.textContent).toMatch(/Space/)
+    })
   })
 })

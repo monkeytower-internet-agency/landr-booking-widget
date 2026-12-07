@@ -14,7 +14,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { Product } from '@/api/types'
+import type { Product, ProductGroup } from '@/api/types'
 import { ProductList } from './ProductList'
 import { VIEW_MODE_STORAGE_KEY } from './browse/useViewMode'
 
@@ -91,8 +91,12 @@ describe('ProductList — bookability visibility (landr-7jgo)', () => {
     await waitFor(() =>
       expect(screen.getByText('Legacy Product')).toBeInTheDocument(),
     )
-    // landr-d8rg.6: the whole card is the selectable affordance (role=button,
-    // labelled by the product name) — the per-card "Select" button is gone.
+    // landr-d8rg.6 / qhv5k.23: the whole card is the selectable affordance via
+    // a stretched title button INSIDE the h2, so the heading survives for
+    // screen readers and the button's name is exactly the product name.
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Legacy Product' }),
+    ).toBeInTheDocument()
     const card = screen.getByRole('button', { name: 'Legacy Product' })
     expect(card).toBeInTheDocument()
     card.click()
@@ -113,8 +117,8 @@ describe('ProductList — bookability visibility (landr-7jgo)', () => {
     expect(screen.getByTestId('fully-booked-badge')).toHaveTextContent(
       /next dates coming soon/i,
     )
-    // landr-d8rg.6: the bookable product renders a selectable card (role=button
-    // labelled by its name); the sold-out one renders a FullyBookedNotice with
+    // landr-d8rg.6: the bookable product renders a selectable card (title button
+    // named exactly by the product name); the sold-out one renders a FullyBookedNotice with
     // NO selectable card. So exactly the bookable product is clickable.
     expect(
       screen.getByRole('button', { name: 'Open Product' }),
@@ -236,8 +240,8 @@ describe('ProductList — date-model chip env gate (landr-7jgo)', () => {
     render(<ProductList operatorToken="tok" onSelect={vi.fn()} />)
     await waitFor(() => expect(screen.getByText('Course')).toBeInTheDocument())
     expect(screen.queryByText('days range')).not.toBeInTheDocument()
-    // Falls back to the generic 'service' label instead of the date-model chip.
-    expect(screen.getByText('service')).toBeInTheDocument()
+    // Falls back to the generic 'Service' label instead of the date-model chip.
+    expect(screen.getByText('Service')).toBeInTheDocument()
   })
 })
 
@@ -477,6 +481,37 @@ describe('ProductList — languages chip (landr-pv2r1)', () => {
   })
 })
 
+describe('ProductList — heading + short button name (qhv5k.23)', () => {
+  beforeEach(() => {
+    mocks.showDateModelDetail.mockReturnValue(false)
+    window.localStorage.clear()
+  })
+  afterEach(() => {
+    vi.clearAllMocks()
+    window.localStorage.clear()
+  })
+
+  it.each(['grid', 'list'] as const)('keeps the h2 and names the single button by the title only (%s)', async (mode) => {
+    window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, mode)
+    const onSelect = vi.fn()
+    mocks.listProducts.mockResolvedValue([
+      makeProduct({ product_id: 'a', slug: 'x', name: 'Sunset Tour', bookable: true, guide_languages: ['de', 'en'] }),
+    ])
+    render(<ProductList operatorToken="tok" onSelect={onSelect} />)
+    await waitFor(() => expect(screen.getByText('Sunset Tour')).toBeInTheDocument())
+
+    const heading = screen.getByRole('heading', { level: 2, name: 'Sunset Tour' })
+    const button = screen.getByRole('button', { name: 'Sunset Tour' })
+    expect(heading).toContainElement(button)
+    const card = screen.getByTestId(mode === 'grid' ? 'product-card-x' : 'product-row-x')
+    expect(within(card).getAllByRole('button')).toHaveLength(1)
+    // Clicking anywhere on the card (stretched target) selects exactly once.
+    card.click()
+    button.click()
+    expect(onSelect).toHaveBeenCalledTimes(2)
+  })
+})
+
 describe('ProductList — next action + zen (landr-80ubl.2)', () => {
   beforeEach(() => {
     mocks.showDateModelDetail.mockReturnValue(false)
@@ -562,20 +597,71 @@ describe('ProductList — max guests chip + dimming (landr-kb7mh)', () => {
     render(<ProductList operatorToken="tok" partySize={3} onSelect={onSelect} />)
     await screen.findByText('Studio')
     expect(screen.getAllByTestId('too-small-hint')).toHaveLength(1)
-    const card = screen.getByRole('button', { name: 'Studio, too small for 3' })
+    const cardOf = (name: string) =>
+      screen.getByRole('button', { name }).closest('[data-testid^="product-"]')
+    const card = cardOf('Studio')
     expect(card).toHaveClass('opacity-60')
-    expect(card).toHaveAttribute('aria-disabled', 'false')
-    fireEvent.click(card)
+    fireEvent.click(screen.getByRole('button', { name: 'Studio' }))
     expect(onSelect).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('button', { name: 'Family' })).not.toHaveClass('opacity-60')
+    expect(cardOf('Family')).not.toHaveClass('opacity-60')
   })
 
   it('dims against max_party_size when lower than capacity (party 5, list view)', async () => {
     window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, 'list')
     render(<ProductList operatorToken="tok" partySize={5} onSelect={vi.fn()} />)
     await screen.findByText('Studio')
-    expect(screen.getByRole('button', { name: 'Suite, too small for 5' })).toHaveClass('opacity-60')
-    expect(screen.getByRole('button', { name: 'Family' })).not.toHaveClass('opacity-60')
+    const cardOf = (name: string) =>
+      screen.getByRole('button', { name }).closest('[data-testid^="product-"]')
+    expect(cardOf('Suite')).toHaveClass('opacity-60')
+    expect(cardOf('Family')).not.toHaveClass('opacity-60')
     window.localStorage.removeItem(VIEW_MODE_STORAGE_KEY)
+  })
+  it('a failed catalogue load shows a translated alert (no raw error) and Retry reloads', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    mocks.listProducts.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    mocks.listProducts.mockResolvedValueOnce([makeProduct({ name: 'Tandem flight' })])
+    render(<ProductList operatorToken="tok" onSelect={vi.fn()} />)
+    const alert = await screen.findByTestId('products-load-failed')
+    expect(alert).toHaveAttribute('role', 'alert')
+    expect(alert.textContent ?? '').not.toMatch(/fetch|CORS|host|booking service/i)
+    fireEvent.click(within(alert).getByRole('button', { name: /try again/i }))
+    await screen.findByText('Tandem flight')
+    expect(mocks.listProducts).toHaveBeenCalledTimes(2)
+    consoleSpy.mockRestore()
+  })
+  it('shows the picked group description above the list', async () => {
+    mocks.listProducts.mockResolvedValueOnce([makeProduct({ name: 'Tandem flight' })])
+    const group = {
+      id: 'g1',
+      slug: 'flights',
+      name: 'Flights',
+      name_localized: null,
+      description: 'Everything that flies, from tandems to courses.',
+      description_localized: null,
+      image_url: null,
+      sort_order: 0,
+      parent_id: null,
+      product_count: 1,
+    } as ProductGroup
+    render(<ProductList operatorToken="tok" productGroup="flights" group={group} onSelect={vi.fn()} />)
+    await screen.findByText('Tandem flight')
+    expect(screen.getByTestId('group-description')).toHaveTextContent(
+      'Everything that flies, from tandems to courses.',
+    )
+  })
+
+  it('offers the operator contact email on a sold-out card', async () => {
+    mocks.listProducts.mockResolvedValueOnce([
+      makeProduct({ product_id: 'a', slug: 'a', name: 'Sold out trip', bookable: false }),
+      makeProduct({ product_id: 'b', slug: 'b', name: 'Open trip' }),
+    ])
+    render(
+      <ProductList operatorToken="tok" showSoldOut contactEmail="hi@example.test" onSelect={vi.fn()} />,
+    )
+    await screen.findByText('Sold out trip')
+    expect(screen.getByRole('link', { name: 'hi@example.test' })).toHaveAttribute(
+      'href',
+      'mailto:hi@example.test',
+    )
   })
 })

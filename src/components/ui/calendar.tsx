@@ -117,7 +117,7 @@ function Calendar({
           defaultClassNames.dropdowns
         ),
         dropdown_root: cn(
-          "relative rounded-md border border-input shadow-xs has-focus:border-ring has-focus:ring-[3px] has-focus:ring-ring/50",
+          "relative rounded-md border border-input shadow-xs has-focus:border-ring has-focus:ring-[3px] has-focus:ring-ring",
           defaultClassNames.dropdown_root
         ),
         dropdown: cn(
@@ -264,7 +264,8 @@ function CalendarDayButton({
   const notOffered = modifiers.notOffered === true
   const hintFor = React.useContext(CalendarDayHintContext)
   const party = React.useContext(CalendarPartyContext)
-  const hint = hintFor?.(day.date)
+  const hintInfo = hintFor?.(day.date)
+  const hint = hintInfo?.text
 
   const isSelectedSingle =
     modifiers.selected &&
@@ -305,6 +306,33 @@ function CalendarDayButton({
     )
   }
 
+  // Touch has no hover: show the seat count in the cell itself (the full
+  // phrase stays in the aria-label and tooltip). The number comes from the
+  // hint's data, never parsed back out of the localized text.
+  const seatCount = short ? hintInfo?.seats : undefined
+  if (seatCount !== undefined) {
+    content = (
+      <>
+        {content}
+        <span
+          aria-hidden="true"
+          data-testid="day-seat-count"
+          // `!` beats the button's [&>span]:text-xs / opacity-70 rule, which is
+          // meant for the day number; the colour flips on a selected (primary)
+          // day so the badge keeps its contrast there.
+          className={cn(
+            "absolute bottom-0.5 right-1 text-[0.6em]! leading-none font-semibold opacity-100!",
+            modifiers.selected
+              ? "text-primary-foreground"
+              : "text-amber-700 dark:text-amber-400"
+          )}
+        >
+          {seatCount}
+        </span>
+      </>
+    )
+  }
+
   if (altOnly || linkedFree) {
     const base =
       typeof ariaLabelProp === "string"
@@ -337,6 +365,13 @@ function CalendarDayButton({
     ariaLabel = ariaLabel ? `${ariaLabel}, ${hint}` : hint
   }
 
+  // WCAG 2.5.3 (label in name): the accessible name starts with the visible
+  // day number so speech-input users can say what they see.
+  const visibleDay = typeof children === "string" || typeof children === "number" ? String(children) : null
+  if (ariaLabel && visibleDay && !ariaLabel.startsWith(visibleDay)) {
+    ariaLabel = `${visibleDay}, ${ariaLabel}`
+  }
+
   return (
     <Button
       ref={ref}
@@ -355,7 +390,7 @@ function CalendarDayButton({
       aria-label={ariaLabel}
       title={hint}
       className={cn(
-        "relative flex size-auto h-(--cell-size) w-full min-w-0 flex-col gap-1 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-[3px] group-data-[focused=true]/day:ring-ring/50 data-[range-end=true]:rounded-md data-[range-end=true]:rounded-r-md data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-primary/15 data-[range-middle=true]:text-foreground data-[range-start=true]:rounded-md data-[range-start=true]:rounded-l-md data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground [&>span]:text-xs [&>span]:opacity-70",
+        "relative flex size-auto h-(--cell-size) w-full min-w-0 flex-col gap-1 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-[3px] group-data-[focused=true]/day:ring-ring data-[range-end=true]:rounded-md data-[range-end=true]:rounded-r-md data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-primary/15 data-[range-middle=true]:text-foreground data-[range-start=true]:rounded-md data-[range-start=true]:rounded-l-md data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground [&>span]:text-xs [&>span]:opacity-70",
         // landr-tkgx8.2: the ghost variant's grey `hover:bg-accent` (the
         // widget theme only sets --primary, never --accent) painted over the
         // selected day while the pointer still rested on it after the click.

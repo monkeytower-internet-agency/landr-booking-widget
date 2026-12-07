@@ -57,7 +57,7 @@ export function OptionalReveal({
           setFocusOnOpen(true)
         }}
         className={cn(
-          'self-start rounded-sm text-sm text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring',
+          'inline-flex min-h-11 items-center self-start rounded-sm text-sm sm:min-h-6 text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring',
           className,
         )}
       >

@@ -1752,6 +1752,70 @@ export function buildBreadcrumb(
   })
 }
 
+/**
+ * Where the current crumb sits in the whole route, for the "Step n of m"
+ * announcement: `step` is 1-based (the trail walked so far), `total` adds the
+ * steps still ahead, read off the product's flow plan (the same plan the
+ * forward routing follows). Null when the step has no breadcrumb. The count is
+ * an estimate only where routing decides at runtime (e.g. a hotel booking
+ * skipping the pickup step); it never reports `total` below `step`.
+ */
+export function breadcrumbProgress(
+  step: Step,
+  opts: BreadcrumbOptions,
+  trailLength: number,
+): { step: number; total: number } | null {
+  if (!BREADCRUMB_STEPS.has(step.name) || trailLength < 1 || !('product' in step)) {
+    return null
+  }
+  const plan = buildFlowPlan(step.product, null, opts.remoteFlow)
+  const route: Array<Step['name']> = []
+  for (const m of plan) {
+    switch (m.kind) {
+      case 'selection':
+        route.push('pick-selection')
+        break
+      case 'participants':
+        route.push('details')
+        break
+      case 'accommodation':
+        route.push('pick-accommodation')
+        break
+      case 'pickup':
+        route.push('pick-pickup')
+        break
+      case 'custom_form':
+        // The guide-language step runs before the custom forms.
+        if (opts.languageStep && !route.includes('assign-languages')) {
+          route.push('assign-languages')
+        }
+        route.push('custom-form')
+        break
+      case 'review':
+        if (opts.languageStep && !route.includes('assign-languages')) {
+          route.push('assign-languages')
+        }
+        route.push('billing-address', 'fill-form')
+        break
+    }
+  }
+  // Steps ahead of the current one: everything after it in the route (the
+  // last custom form stands in when the active one is not found).
+  let at = route.lastIndexOf(step.name)
+  if (step.name === 'custom-form' && 'formKey' in step) {
+    const formIndexes = plan
+      .map((m, i) => (m.kind === 'custom_form' ? i : -1))
+      .filter((i) => i >= 0)
+    const nth = formIndexes.findIndex((i) => plan[i].formKey === step.formKey)
+    const customAt = route
+      .map((n, i) => (n === 'custom-form' ? i : -1))
+      .filter((i) => i >= 0)
+    if (nth >= 0 && customAt[nth] !== undefined) at = customAt[nth]
+  }
+  const ahead = at >= 0 ? route.length - 1 - at : 0
+  return { step: trailLength, total: trailLength + ahead }
+}
+
 /** Day and start time carried onto a time-slot picker when switching product. */
 export interface AlternativeCarry {
   date?: string

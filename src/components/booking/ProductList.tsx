@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import { explainFetchError, listProducts } from '@/api/client'
-import type { Product } from '@/api/types'
+import { listProducts } from '@/api/client'
+import { logCustomerError } from '@/lib/customerError'
+import { LoadFailed } from './LoadFailed'
+import type { Product, ProductGroup } from '@/api/types'
 import {
   Card,
   CardDescription,
@@ -29,6 +31,14 @@ interface Props {
    */
   previewToken?: string
   productGroup?: string
+  /**
+   * The product group (category) being browsed, when the caller has it: its
+   * description is shown above the list. Absent -> no description (the
+   * productGroup slug alone only scopes the fetch).
+   */
+  group?: ProductGroup | null
+  /** Operator contact email (OperatorSettings.contact_email), offered on sold-out cards. */
+  contactEmail?: string | null
   preselectSlug?: string
   /**
    * landr-wwoap: visible status text while a preselectSlug deep link
@@ -65,6 +75,8 @@ export function ProductList({
   operatorToken,
   previewToken,
   productGroup,
+  group,
+  contactEmail,
   preselectSlug,
   preselectLoadingLabel,
   showSoldOut = false,
@@ -74,11 +86,15 @@ export function ProductList({
   onLoaded,
 }: Props) {
   const [products, setProducts] = useState<Product[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  useReportLoaded(products !== null || error !== null, onLoaded)
+  const [error, setError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  useReportLoaded(products !== null || error, onLoaded)
   const [view, setView] = useViewMode()
   const locale = browserLocale()
   const showDateModel = showDateModelDetail()
+  const groupDescription = group
+    ? pickLocalized(group.description, group.description_localized, locale)
+    : ''
 
   useEffect(() => {
     let cancelled = false
@@ -106,7 +122,10 @@ export function ProductList({
         }
       } catch (err) {
         if (cancelled) return
-        setError(explainFetchError(err))
+        {
+          logCustomerError('product list failed to load', err)
+          setError(true)
+        }
       }
     })()
     return () => {
@@ -119,6 +138,7 @@ export function ProductList({
     preselectSlug,
     onSelect,
     onPreselectSoldOut,
+    attempt,
   ])
 
   if (error) {
@@ -126,7 +146,16 @@ export function ProductList({
       <Card>
         <CardHeader>
           <CardTitle>{tr('couldNotLoadProducts', locale)}</CardTitle>
-          <CardDescription>{error}</CardDescription>
+          <CardDescription>
+            <LoadFailed
+              data-testid="products-load-failed"
+              onRetry={() => {
+                setError(false)
+                setProducts(null)
+                setAttempt((n) => n + 1)
+              }}
+            />
+          </CardDescription>
         </CardHeader>
       </Card>
     )
@@ -186,6 +215,11 @@ export function ProductList({
 
   return (
     <div className="flex flex-col gap-4">
+      {groupDescription ? (
+        <p className="text-sm text-muted-foreground" data-testid="group-description">
+          {groupDescription}
+        </p>
+      ) : null}
       <div className="flex items-center justify-end">
         <ViewToggle value={view} onChange={setView} />
       </div>
@@ -223,6 +257,7 @@ export function ProductList({
                   name={name}
                   description={description}
                   compact
+                  contactEmail={contactEmail}
                 />
               )
             }

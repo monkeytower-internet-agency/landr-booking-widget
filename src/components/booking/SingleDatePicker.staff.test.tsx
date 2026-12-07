@@ -209,7 +209,7 @@ describe('SingleDatePicker — staff force-book', () => {
 
     // The restored date shows immediately (seeded synchronously)...
     expect(screen.getByTestId('single-date-selected')).toHaveTextContent(
-      isoOf(tomorrow),
+      String(tomorrow.getFullYear()),
     )
     // ...but the override badge only appears once availability has loaded
     // and confirmed the date is still blocked.

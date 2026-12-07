@@ -112,6 +112,7 @@ import {
   subscribeUiCatalogs,
   tr,
 } from '@/lib/strings'
+import { syncDocumentLanguage } from '@/lib/documentLanguage'
 import { FullyBookedNotice } from '@/components/booking/FullyBookedNotice'
 import { ShopComingSoonStub } from '@/components/booking/ShopComingSoonStub'
 import { StayRangePicker } from '@/components/booking/StayRangePicker'
@@ -146,6 +147,7 @@ import {
   type Step,
   type BookingDraft,
   buildBreadcrumb,
+  breadcrumbProgress,
   productEntryStep,
   deriveAccommodationMode,
   detailsFromDraft,
@@ -182,6 +184,8 @@ import {
   clearStoredProgress,
   consumeFreshStartParam,
   readStoredProgress,
+  storedDraftMatchesLink,
+  hasTypedEntries,
   writeStoredProgress,
 } from './bookingPersistence'
 import { resolveAgentToken, sanitizeAgentToken, writeStoredAgentToken } from '@/lib/agentReferral'
@@ -224,6 +228,7 @@ import { widgetThemeStyle } from '@/lib/widgetTheme'
 import { setOperatorColorMode, useIsDark } from '@/lib/colorMode'
 import { ColorModeSwitch } from '@/components/booking/ColorModeSwitch'
 import { LanguageSwitch } from '@/components/booking/LanguageSwitch'
+import { useLeaveGuard, useStepHistory } from '@/lib/stepHistory'
 import { StepTransition } from '@/components/booking/StepTransition'
 import { applyBootLogo, dismissBootSplash, isBootReady } from '@/lib/bootSplash'
 
@@ -356,6 +361,12 @@ function App() {
         : detectRoute(window.location.pathname),
     [],
   )
+  // `<html lang>` + generic tab title follow the resolved UI language. The
+  // details/pay pages name their own tab, so they keep the title.
+  const ownsTitle = route.kind === 'details' || route.kind === 'pay'
+  useEffect(() => {
+    syncDocumentLanguage({ title: !ownsTitle })
+  })
   // landr-1kk.5: Stripe's membership-checkout return (see its branch below).
   const memberParam =
     typeof window !== 'undefined'
@@ -380,7 +391,9 @@ function App() {
               pull-to-refresh, which would reload the iframe. */}
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
-              <CancelPage token={route.token} />
+              <main>
+                <CancelPage token={route.token} />
+              </main>
               <LegalFooter />
             </div>
           </div>
@@ -396,7 +409,9 @@ function App() {
           <TierBadge />
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
-              <OfferPage token={route.token} />
+              <main>
+                <OfferPage token={route.token} />
+              </main>
               <LegalFooter />
             </div>
           </div>
@@ -413,7 +428,9 @@ function App() {
           <TierBadge />
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
-              <OfferPage token={route.token} mode="pay" />
+              <main>
+                <OfferPage token={route.token} mode="pay" />
+              </main>
               <LegalFooter />
             </div>
           </div>
@@ -430,7 +447,9 @@ function App() {
           <TierBadge />
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
-              <DetailsPage token={route.token} />
+              <main>
+                <DetailsPage token={route.token} />
+              </main>
               <LegalFooter />
             </div>
           </div>
@@ -449,7 +468,9 @@ function App() {
           <TierBadge />
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
-              <ApprovalReplyPage token={route.token} intent={route.intent} />
+              <main>
+                <ApprovalReplyPage token={route.token} intent={route.intent} />
+              </main>
               <LegalFooter />
             </div>
           </div>
@@ -472,9 +493,11 @@ function App() {
           <TierBadge />
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
-              <MembershipReturnPage
+              <main>
+                <MembershipReturnPage
                 status={memberParam === '1' ? 'success' : 'cancelled'}
               />
+              </main>
               <LegalFooter />
             </div>
           </div>
@@ -497,6 +520,10 @@ function App() {
 }
 
 function BookingFlowApp() {
+  // The operator whitelist / invite language resolve after App's own render.
+  useEffect(() => {
+    syncDocumentLanguage({ title: true })
+  })
   const {
     token: queryToken,
     product,
@@ -571,7 +598,13 @@ function BookingFlowApp() {
   const restoredProgress = useMemo(() => {
     const fresh = consumeFreshStartParam()
     if (fresh) return null
-    return token && !product && !group && !invite ? readStoredProgress() : null
+    if (!token || invite) return null
+    const stored = readStoredProgress()
+    if (!stored) return null
+    // A product / group deep link restores only its own draft (same product
+    // and group as the link); a draft left by another link starts clean.
+    if (!product && !group) return stored
+    return storedDraftMatchesLink(stored, { product, group }) ? stored : null
   }, [token, product, group, invite])
   const [step, setStep] = useState<Step>(
     () => restoredProgress?.step ?? { name: 'pick-product' },
@@ -1207,9 +1240,34 @@ function BookingFlowApp() {
   // (goToProductStep sets step → pick-product, which triggers this effect's
   // clear). PII (names/emails) lives only in same-origin, tab-scoped
   // sessionStorage here — never in the URL.
+  // The details typed on the Details step ride along on every edit, not just
+  // on Continue, so a reload there keeps them (tagged with the step they
+  // belong to so a stale set never leaks into another product's step).
+  const [liveDetails, setLiveDetails] = useState<{
+    key: string
+    booker: BookerDetails
+    participants: ParticipantDetails[]
+    companions: CompanionDetails[]
+  } | null>(null)
+  const persisted = useMemo<Step>(
+    () =>
+      step.name === 'details' && liveDetails?.key === `${step.name}:${step.product.product_id}`
+        ? {
+            ...step,
+            booker: liveDetails.booker,
+            participants: liveDetails.participants,
+            companions: liveDetails.companions,
+          }
+        : step,
+    [step, liveDetails],
+  )
   useEffect(() => {
-    writeStoredProgress({ step, bookingDraft })
-  }, [step, bookingDraft])
+    writeStoredProgress({ step: persisted, bookingDraft, group })
+  }, [persisted, bookingDraft, group])
+  // One browser-history entry per step, so Back goes one step back; and a
+  // leave warning once the guest has typed details that were never sent.
+  useStepHistory(step, setStep, persisted)
+  useLeaveGuard(hasTypedEntries(persisted, bookingDraft))
 
   // Operator-level flags (landr-e10.9). Defaults to the safe value
   // (expose_seats_to_customer=false) until the fetch resolves so the
@@ -2125,7 +2183,7 @@ function BookingFlowApp() {
     companions: draftCompanions,
   } = bookingDraft
   const crumbLocale = browserLocale()
-  const breadcrumbItems = useMemo(() => {
+  const breadcrumbTrail = useMemo(() => {
     const productLabel =
       'product' in step
         ? pickLocalized(
@@ -2134,7 +2192,7 @@ function BookingFlowApp() {
             crumbLocale,
           )
         : undefined
-    return buildBreadcrumb(step, {
+    const opts = {
       remoteFlow: activeFlow,
       customFormAnswers: bookingDraft.customFormAnswers,
       productLabel,
@@ -2152,7 +2210,14 @@ function BookingFlowApp() {
         participants: draftParticipants,
         companions: draftCompanions,
       },
-    })
+    }
+    const items = buildBreadcrumb(step, opts)
+    return {
+      items,
+      // "Step n of m" for screen readers: the trail so far plus the steps
+      // still ahead on the product's flow plan.
+      progress: breadcrumbProgress(step, opts, items.length),
+    }
   }, [
     step,
     activeFlow,
@@ -2167,8 +2232,13 @@ function BookingFlowApp() {
   // landr-3knn9: the funnel's main product decides participant vs guest wording.
   const productKind = 'product' in step ? step.product.product_kind : null
   const breadcrumbNav = useMemo(
-    () => ({ items: breadcrumbItems, onNavigate: navigateTo, productKind }),
-    [breadcrumbItems, navigateTo, productKind],
+    () => ({
+      items: breadcrumbTrail.items,
+      progress: breadcrumbTrail.progress,
+      onNavigate: navigateTo,
+      productKind,
+    }),
+    [breadcrumbTrail, navigateTo, productKind],
   )
 
   // landr-tkgx8.1: drop the boot splash once the step the customer lands on
@@ -2505,7 +2575,7 @@ function BookingFlowApp() {
             role="status"
             aria-live="polite"
           >
-            <span>Resolving your invite…</span>
+            <span>{tr('resolvingInvite', browserLocale())}</span>
           </div>
         </div>
       </div>
@@ -2569,9 +2639,21 @@ function BookingFlowApp() {
           // uploaded, without touching the headline/description gates.
           const showLogo =
             !!operatorSettings.logo_url && operatorSettings.widget_show_logo !== false
-          if (!showLogo && !showHeadline && !showDescription) return null
+          if (!showLogo && !showHeadline && !showDescription) {
+            // landr-qhv5k.2: every page keeps one h1 for assistive tech.
+            return (
+              <h1 className="sr-only">
+                {operatorSettings.name ?? operatorSettings.slug}
+              </h1>
+            )
+          }
           return (
             <header className="flex flex-col gap-2">
+              {!showHeadline ? (
+                <h1 className="sr-only">
+                  {operatorSettings.name ?? operatorSettings.slug}
+                </h1>
+              ) : null}
               {showLogo ? (
                 <img
                   src={operatorSettings.logo_url ?? undefined}
@@ -2698,7 +2780,7 @@ function BookingFlowApp() {
             role="status"
             aria-live="polite"
           >
-            <span>Checking your booking requirements…</span>
+            <span>{tr('checkingBookingRequirements', browserLocale())}</span>
           </div>
         ) : null}
 
@@ -2789,7 +2871,7 @@ function BookingFlowApp() {
             }}
             data-testid="back-to-categories"
           >
-            ← All categories
+            {tr('backToAllCategories', browserLocale())}
           </button>
         ) : null}
 
@@ -2801,6 +2883,11 @@ function BookingFlowApp() {
             // list to the chosen group. The URL ?group= param takes priority
             // (deep-link case); pickedGroupSlug handles the in-app navigation.
             productGroup={group ?? pickedGroupSlug ?? undefined}
+            group={
+              productGroups?.find((g) => g.slug === (group ?? pickedGroupSlug)) ??
+              null
+            }
+            contactEmail={operatorSettings.contact_email ?? null}
             preselectSlug={product ?? undefined}
             // landr-wwoap: a start=dates deep link lands on the date list,
             // so say so while the catalogue fetch resolves the product.
@@ -3378,6 +3465,14 @@ function BookingFlowApp() {
             // (participants_count) and aren't needed for any live sidebar
             // state on this step (the committed companions land in step state
             // on Continue), so we intentionally ignore the third arg here.
+            onLiveDetailsChange={(booker, participants, companions) =>
+              setLiveDetails({
+                key: `${step.name}:${step.product.product_id}`,
+                booker,
+                participants,
+                companions,
+              })
+            }
             onLiveParticipantsChange={(count, names, _companions, childAges) => {
               setLiveParticipantCount(count)
               setLiveParticipantNames(names)

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { allowUnload } from '@/lib/stepHistory'
 import { getAvailability, getLinkedAlternatives } from '@/api/client'
 import type { AvailabilitySlot, LinkedAlternative, Product } from '@/api/types'
 import { Calendar } from '@/components/ui/calendar'
@@ -72,6 +73,7 @@ interface Props {
 const EMPTY_LINKED: LinkedAlternative[] = []
 
 function leaveTo(url: string) {
+  allowUnload()
   window.location.assign(url)
 }
 
@@ -227,6 +229,15 @@ export function StayRangePicker({
           </p>
         ) : null}
         <NextAction active={!complete} cue={tr('stayPickerCue', locale)}>
+          {slots === null && !error ? (
+            <p
+              role="status"
+              className="text-muted-foreground animate-pulse text-center text-sm"
+              data-testid="availability-loading"
+            >
+              {tr('loadingAvailabilityEllipsis', locale)}
+            </p>
+          ) : null}
           <Calendar
             today={startOfToday(operatorTimezone)}
             mode="range"

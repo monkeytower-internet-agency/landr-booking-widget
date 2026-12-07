@@ -1,4 +1,5 @@
 import { Moon, PartyPopper, Sun } from "lucide-react";
+import { allowUnload } from '@/lib/stepHistory'
 import { Confirmation } from "@/components/booking/Confirmation";
 import type { SubmitBookingResponse } from "@/api/types";
 import { TopBanner } from "@/components/booking/TopBanner";
@@ -22,13 +23,14 @@ function DemoControls() {
   const changeLang = (lang: string) => {
     const url = new URL(window.location.href);
     url.searchParams.set("lang", lang);
+    allowUnload()
     window.location.assign(url.toString());
   };
   return (
     <div className="flex items-center justify-end gap-2" data-testid="demo-controls">
       <select
         aria-label={copy.language}
-        className="border-border bg-card text-foreground h-9 rounded-md border px-2 text-sm"
+        className="border-border bg-card text-foreground h-11 md:h-9 rounded-md border px-2 text-base md:text-sm"
         data-testid="demo-lang"
         value={demoLang()}
         onChange={(e) => changeLang(e.target.value)}

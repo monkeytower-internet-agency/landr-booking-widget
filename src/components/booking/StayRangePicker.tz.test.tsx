@@ -118,9 +118,10 @@ describe(`StayRangePicker in ${HOST_TZ ?? 'default'} (operator ${OPERATOR_TZ})`,
         loadAvailability={() => Promise.resolve(nights())}
       />,
     )
-    await waitFor(() =>
-      expect(dayButton(TODAY)).not.toBeNull(),
-    SLOW)
+    // The calendar renders before the availability resolves, and every day is
+    // disabled until then: a click that lands first is silently ignored.
+    await waitFor(() => expect(screen.queryByTestId('availability-loading')).toBeNull(), SLOW)
+    expect(dayButton(TODAY)).not.toBeNull()
     await clickDay(addDays(TODAY, 2))
     await clickDay(addDays(TODAY, 5))
     const submit = screen.getByTestId('stay-picker-submit')
@@ -143,9 +144,10 @@ describe(`StayRangePicker in ${HOST_TZ ?? 'default'} (operator ${OPERATOR_TZ})`,
         loadAvailability={() => Promise.resolve(nights())}
       />,
     )
-    await waitFor(() =>
-      expect(dayButton(TODAY)).not.toBeNull(),
-    SLOW)
+    // The calendar renders before the availability resolves, and every day is
+    // disabled until then: a click that lands first is silently ignored.
+    await waitFor(() => expect(screen.queryByTestId('availability-loading')).toBeNull(), SLOW)
+    expect(dayButton(TODAY)).not.toBeNull()
     await clickDay(addDays(TODAY, 4))
     await clickDay(addDays(TODAY, 7))
     expect(await screen.findByTestId('stay-picker-errors', undefined, SLOW)).toBeInTheDocument()

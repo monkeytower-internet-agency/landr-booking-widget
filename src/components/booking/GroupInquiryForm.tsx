@@ -17,7 +17,7 @@
  * Pre-fills name + email (and, when available, phone) from the booker fields so
  * the customer doesn't type the same data twice.
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -25,6 +25,7 @@ import { submitGroupInquiry } from '@/api/client'
 import { browserLocale } from '@/lib/locale'
 import { tr } from '@/lib/strings'
 import { NextAction } from './NextAction'
+import { phoneForSubmit } from './detailsTypes'
 
 export interface GroupInquiryFormProps {
   /** Opaque widget token — used as the {operator} path segment. */
@@ -52,6 +53,11 @@ export interface GroupInquiryFormProps {
    * step's stepper value when nothing fits the group. Absent → empty.
    */
   defaultPartySize?: number
+  /**
+   * Reports whether the customer has typed something beyond the prefill, so the
+   * host dialog can confirm before Escape / an overlay tap discards the draft.
+   */
+  onDirtyChange?: (dirty: boolean) => void
 }
 
 type SubmitState = 'idle' | 'loading' | 'success' | 'error'
@@ -66,6 +72,7 @@ export function GroupInquiryForm({
   contactEmail,
   onCancel,
   defaultPartySize,
+  onDirtyChange,
 }: GroupInquiryFormProps) {
   const [name, setName] = useState(defaultName)
   const [email, setEmail] = useState(defaultEmail)
@@ -76,6 +83,19 @@ export function GroupInquiryForm({
   const [message, setMessage] = useState('')
   const [submitState, setSubmitState] = useState<SubmitState>('idle')
   const locale = browserLocale()
+
+  const initialPartySize =
+    defaultPartySize !== undefined ? String(defaultPartySize) : ''
+  const dirty =
+    submitState !== 'success' &&
+    (name !== defaultName ||
+      email !== defaultEmail ||
+      phone !== defaultPhone ||
+      partySize !== initialPartySize ||
+      message !== '')
+  useEffect(() => {
+    onDirtyChange?.(dirty)
+  }, [dirty, onDirtyChange])
 
   // Field-level touched tracking (same pattern as DetailsStep).
   const [touched, setTouched] = useState<ReadonlySet<string>>(() => new Set())
@@ -114,7 +134,12 @@ export function GroupInquiryForm({
     e.preventDefault()
     // Mark the gating fields touched so any gaps show validation errors.
     setTouched(new Set(['name', 'email']))
-    if (!isValid) return
+    if (!isValid) {
+      // Send stays tappable: say what is missing and focus the first blank one.
+      const firstId = !name.trim() ? 'inquiry-name' : 'inquiry-email'
+      document.getElementById(firstId)?.focus()
+      return
+    }
 
     setSubmitState('loading')
     const trimmedPartySize = partySize.trim()
@@ -126,7 +151,7 @@ export function GroupInquiryForm({
       await submitGroupInquiry(operatorToken, {
         name: name.trim(),
         email: email.trim(),
-        phone: phone.trim() || null,
+        phone: phoneForSubmit(phone),
         party_size: partySizeValue,
         message: message.trim() || null,
         product_slug: productSlug,
@@ -184,11 +209,12 @@ export function GroupInquiryForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
             onBlur={() => markTouched('name')}
+            aria-required="true"
             aria-invalid={nameErr ? true : undefined}
             aria-describedby={nameErr ? 'inquiry-name-error' : undefined}
           />
           {nameErr ? (
-            <p id="inquiry-name-error" className="text-xs text-destructive">
+            <p id="inquiry-name-error" role="alert" className="text-xs text-destructive">
               {nameErr}
             </p>
           ) : null}
@@ -207,11 +233,12 @@ export function GroupInquiryForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             onBlur={() => markTouched('email')}
+            aria-required="true"
             aria-invalid={emailErr ? true : undefined}
             aria-describedby={emailErr ? 'inquiry-email-error' : undefined}
           />
           {emailErr ? (
-            <p id="inquiry-email-error" className="text-xs text-destructive">
+            <p id="inquiry-email-error" role="alert" className="text-xs text-destructive">
               {emailErr}
             </p>
           ) : null}
@@ -252,7 +279,7 @@ export function GroupInquiryForm({
             aria-describedby={partySizeErr ? 'inquiry-party-size-error' : undefined}
           />
           {partySizeErr ? (
-            <p id="inquiry-party-size-error" className="text-xs text-destructive">
+            <p id="inquiry-party-size-error" role="alert" className="text-xs text-destructive">
               {partySizeErr}
             </p>
           ) : null}
@@ -270,7 +297,7 @@ export function GroupInquiryForm({
           rows={3}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="border-input bg-surface-page shadow-well ring-offset-background focus-visible:ring-ring flex w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
+          className="border-input bg-surface-page shadow-well ring-offset-background focus-visible:ring-ring flex w-full rounded-md border px-3 py-2 text-base md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
           placeholder={tr('groupInquiryPlaceholder', locale)}
         />
       </div>
@@ -279,7 +306,8 @@ export function GroupInquiryForm({
           so the customer can retry or switch to email (landr-amg6). */}
       {submitState === 'error' ? (
         <p
-          className="text-xs text-muted-foreground"
+          role="alert"
+          className="text-xs text-destructive"
           data-testid="group-inquiry-error"
         >
           {tr('couldNotSendMessage', locale)}
@@ -315,7 +343,7 @@ export function GroupInquiryForm({
           <Button
             type="submit"
             size="sm"
-            disabled={!isValid || submitState === 'loading'}
+            disabled={submitState === 'loading'}
             data-testid="group-inquiry-submit"
           >
             {submitState === 'loading' ? tr('sendingEllipsis', locale) : tr('sendEnquiry', locale)}

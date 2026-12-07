@@ -22,7 +22,7 @@ import { fmt, tr } from '@/lib/strings'
 import { cn } from '@/lib/utils'
 
 /** How long an unavailable chip shows its notice before it disappears. */
-export const HINT_FLASH_MS = 1400
+export const HINT_FLASH_MS = 4000
 /** How long the "none available" message shows before the block disappears. */
 export const HINT_NONE_LEFT_MS = 3000
 
@@ -128,6 +128,8 @@ export function CrossSellHintCards({
     [hints, later],
   )
 
+  const [picking, setPicking] = useState<string[]>([])
+
   const runCheck = async () => {
     if (checking) return
     setChecking(true)
@@ -148,6 +150,7 @@ export function CrossSellHintCards({
   const pick = async (hint: ProductHint) => {
     if (flashing.includes(hint.product_id) || inFlight.current.has(hint.product_id)) return
     inFlight.current.add(hint.product_id)
+    setPicking((prev) => [...prev, hint.product_id])
     let result: Record<string, boolean>
     try {
       result = await onCheckAvailability([hint])
@@ -155,6 +158,7 @@ export function CrossSellHintCards({
       result = {}
     } finally {
       inFlight.current.delete(hint.product_id)
+      setPicking((prev) => prev.filter((i) => i !== hint.product_id))
     }
     if (result[hint.product_id] === false) retire([hint.product_id])
     else onOpen(hint)
@@ -213,13 +217,16 @@ export function CrossSellHintCards({
                   type="button"
                   data-testid={`cross-sell-hint-${hint.product_id}`}
                   aria-label={`${name}, ${price}`}
+                  aria-busy={picking.includes(hint.product_id) || undefined}
                   onClick={() => void pick(hint)}
                   className={cn(
                     'tap-44 flex min-h-[4.5rem] w-full flex-col justify-center gap-0.5 rounded-xl border border-primary/30 bg-surface-tint px-3 py-2 text-left shadow-well transition-colors hover:border-primary',
                   )}
                 >
                   <span className="text-sm font-semibold">{name}</span>
-                  <span className="text-xs text-muted-foreground">{price}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {picking.includes(hint.product_id) ? tr('crossSellChecking', locale) : price}
+                  </span>
                 </button>
               )}
             </li>

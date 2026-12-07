@@ -28,7 +28,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { StepBackButton } from '@/components/booking/StepBackButton'
-import { dateFromIso, isoDate } from '@/components/booking/dateUtils'
+import { dateFromIso, formatDisplayDate, isoDate } from '@/components/booking/dateUtils'
 import {
   availabilityWindow,
   startOfToday,
@@ -214,7 +214,9 @@ export function SingleDatePicker({
   const dayHint = useCallback(
     (date: Date) => {
       const left = shortSeats.get(isoDate(date))
-      return left === undefined ? undefined : seatsLeftLabel(left, locale)
+      return left === undefined
+        ? undefined
+        : { text: seatsLeftLabel(left, locale), seats: left }
     },
     [shortSeats, locale],
   )
@@ -372,6 +374,15 @@ export function SingleDatePicker({
             until a date is picked, then ContinueAction (active by default)
             takes over. */}
         <NextAction active={selected === null} cue={tr('singleDatePickerCue', locale)}>
+          {slots === null && !error ? (
+            <p
+              role="status"
+              className="text-muted-foreground animate-pulse text-center text-sm"
+              data-testid="availability-loading"
+            >
+              {tr('loadingAvailabilityEllipsis', locale)}
+            </p>
+          ) : null}
           <CalendarDayHintContext.Provider value={dayHint}>
           <CalendarPartyContext.Provider value={need}>
             <Calendar
@@ -419,8 +430,9 @@ export function SingleDatePicker({
               <p
                 className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-foreground"
                 data-testid="single-date-selected"
+                data-date={isoDate(selected)}
               >
-                {tr('selectedDateTemplate', locale).replace('{date}', isoDate(selected))}
+                {tr('selectedDateTemplate', locale).replace('{date}', formatDisplayDate(selected, locale))}
               </p>
               {selectedForceReasons.length > 0 ? <OperatorOverrideBadge /> : null}
             </div>

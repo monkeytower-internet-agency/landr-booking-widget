@@ -274,7 +274,7 @@ export function ApprovalReplyPage({ token, intent }: Props) {
     return (
       <Card data-testid="reply-loading">
         <CardHeader>
-          <CardTitle>{t.loadingTitle}</CardTitle>
+          <CardTitle as="h1">{t.loadingTitle}</CardTitle>
         </CardHeader>
       </Card>
     )
@@ -285,7 +285,7 @@ export function ApprovalReplyPage({ token, intent }: Props) {
     return (
       <Card data-testid="reply-error">
         <CardHeader>
-          <CardTitle>{t.errorTitle}</CardTitle>
+          <CardTitle as="h1">{t.errorTitle}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <p className="text-sm">{t.errorBody}</p>
@@ -363,7 +363,7 @@ export function ApprovalReplyPage({ token, intent }: Props) {
       <Card data-testid="reply-success" style={themeStyle}>
         <OperatorHeader operator={operator} />
         <CardHeader>
-          <CardTitle>{t.successTitle}</CardTitle>
+          <CardTitle as="h1">{t.successTitle}</CardTitle>
           <CardDescription>
             {lastResult?.already_recorded
               ? t.successAlreadyRecorded
@@ -391,7 +391,7 @@ export function ApprovalReplyPage({ token, intent }: Props) {
       <Card data-testid="reply-answered" style={themeStyle}>
         <OperatorHeader operator={operator} />
         <CardHeader>
-          <CardTitle>{t.answeredTitle}</CardTitle>
+          <CardTitle as="h1">{t.answeredTitle}</CardTitle>
           <CardDescription>
             {fmt(t.answeredBody, {
               operator: operator.name,
@@ -416,7 +416,7 @@ export function ApprovalReplyPage({ token, intent }: Props) {
     <Card data-testid="reply-form" style={themeStyle}>
       <OperatorHeader operator={operator} />
       <CardHeader>
-        <CardTitle>
+        <CardTitle as="h1">
           {t.pageTitle} — {booking.reference}
         </CardTitle>
         <CardDescription>
@@ -504,7 +504,7 @@ export function ApprovalReplyPage({ token, intent }: Props) {
               commentRequired ? t.commentPlaceholderChanges : t.commentPlaceholderDefault
             }
             rows={3}
-            className="w-full min-w-0 rounded-md border border-input bg-surface-page px-3 py-2 text-base shadow-well outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+            className="w-full min-w-0 rounded-md border border-input bg-surface-page px-3 py-2 text-base shadow-well outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
           />
           {commentRequired && (
             <p className="text-xs text-muted-foreground">{t.commentRequiredHint}</p>
@@ -611,7 +611,7 @@ function TerminalCard({
     <Card data-testid={testId} style={style}>
       <OperatorHeader operator={operator} />
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle as="h1">{title}</CardTitle>
       </CardHeader>
       <CardContent>
         <p className="text-sm">{body}</p>
@@ -639,7 +639,7 @@ function LanguageSwitcher({
             type="button"
             onClick={() => onSwitch(lang)}
             aria-current={active === lang}
-            className={active === lang ? 'font-semibold underline' : 'hover:underline'}
+            className={`inline-flex min-h-6 min-w-6 items-center justify-center ${active === lang ? 'font-semibold underline' : 'hover:underline'}`}
           >
             {lang.toUpperCase()}
           </button>

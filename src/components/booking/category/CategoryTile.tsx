@@ -32,13 +32,16 @@
  * count-label helper lives in categoryCopy.ts.
  */
 
+import type { ReactNode } from 'react'
 import type { ProductGroup } from '@/api/types'
 import { CategoryArt } from '@/components/booking/art/CategoryArt'
 import { isCategoryFullySoldOut } from '@/components/booking/bookability'
-import { FULLY_BOOKED_BLURB } from '@/components/booking/FullyBookedNotice'
+import { tr } from '@/lib/strings'
 import { useVariant } from '@/lib/variant'
 import { pickLocalized } from '@/lib/locale'
 import { cn } from '@/lib/utils'
+import { ShowMoreToggle } from '@/components/booking/ShowMoreToggle'
+import { useClampToggle } from '@/components/booking/useClampToggle'
 import { offerCountLabel } from './categoryCopy'
 import { TILE_HOVER_MAP, type TileScrimResolved, type TileHoverResolved } from '@/lib/tileStyle'
 
@@ -107,6 +110,8 @@ export function CategoryTile({
   const countLabel = offerCountLabel(group, locale)
   // landr-872c: FULLY SOLD-OUT — render disabled, never navigate, never hide.
   const fullySoldOut = isCategoryFullySoldOut(group)
+  const { textId, measureRef, expanded, overflows, toggle } = useClampToggle()
+  const showToggle = Boolean(description) && !fullySoldOut && overflows
   // image_url is OPTIONAL on the wire; undefined is treated as "no image".
   const hasImage = Boolean(group.image_url)
 
@@ -222,13 +227,41 @@ export function CategoryTile({
   const disabledButtonProps = fullySoldOut
     ? {
         disabled: true as const,
-        'aria-label': `${name} — ${countLabel}. ${FULLY_BOOKED_BLURB}`,
+        'aria-label': `${name} — ${countLabel}. ${tr('fullyBookedBlurb', locale)}`,
       }
     : { onClick: () => onPick(group) }
 
+  // A sold-out tile is a disabled button; say what happens next in visible
+  // text (the same blurb the aria-label carries), not only to screen readers.
+  const soldOutNote = fullySoldOut ? (
+    <p className="text-xs text-muted-foreground" data-testid="category-sold-out-note">
+      {tr('fullyBookedBlurb', locale)}
+    </p>
+  ) : null
+
+  // The "Show more" toggle sits visually under the description but is a SIBLING
+  // of the tile button (a button can't nest another). The spacer reserves its
+  // tap-target height inside the copy block; the toggle is pinned over it.
+  const spacer = showToggle ? <span aria-hidden="true" className="block h-11 sm:h-6" /> : null
+  const renderTile = (button: ReactNode, toggleClass: string) => (
+    <div className="relative">
+      {button}
+      {showToggle ? (
+        <ShowMoreToggle
+          locale={locale}
+          expanded={expanded}
+          controls={textId}
+          label={name}
+          onToggle={toggle}
+          className={cn('absolute', toggleClass)}
+        />
+      ) : null}
+    </div>
+  )
+
   // --- aurora: text-on-image with a brand gradient scrim. ---
   if (variant === 'aurora') {
-    return (
+    return renderTile(
       <button
         type="button"
         {...disabledButtonProps}
@@ -265,22 +298,31 @@ export function CategoryTile({
           </div>
           {description ? (
             <p
+              id={textId}
+              ref={fullySoldOut ? undefined : measureRef}
               className={cn(
-                'line-clamp-2 text-sm',
+                // A disabled (sold-out) tile cannot be opened, so its description
+                // stays unclamped; any other tile clamps to two lines and offers
+                // a "Show more" toggle (a sibling of the tile button) on overflow.
+                !fullySoldOut && !expanded && 'line-clamp-2',
+                'text-sm',
                 scrimTitleDark ? 'text-foreground/80' : 'text-white/90',
               )}
             >
               {description}
             </p>
           ) : null}
+          {soldOutNote}
+          {spacer}
         </div>
-      </button>
+      </button>,
+      cn('bottom-4 left-4', scrimTitleDark ? 'text-foreground' : 'text-white'),
     )
   }
 
   // --- summit: editorial — image above, generous copy block below. ---
   if (variant === 'summit') {
-    return (
+    return renderTile(
       <button
         type="button"
         {...disabledButtonProps}
@@ -300,17 +342,24 @@ export function CategoryTile({
             {countChip}
           </div>
           {description ? (
-            <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+            <p
+              id={textId}
+              ref={fullySoldOut ? undefined : measureRef}
+              className={cn(!fullySoldOut && !expanded && 'line-clamp-2', 'text-sm leading-relaxed text-muted-foreground')}
+            >
               {description}
             </p>
           ) : null}
+          {soldOutNote}
+          {spacer}
         </div>
-      </button>
+      </button>,
+      'bottom-6 left-6 text-muted-foreground',
     )
   }
 
   // --- alpine: compact bordered card — sharp radius, dense. ---
-  return (
+  return renderTile(
     <button
       type="button"
       {...disabledButtonProps}
@@ -335,9 +384,18 @@ export function CategoryTile({
           {countChip}
         </div>
         {description ? (
-          <p className="line-clamp-2 text-xs text-muted-foreground">{description}</p>
+          <p
+            id={textId}
+            ref={fullySoldOut ? undefined : measureRef}
+            className={cn(!fullySoldOut && !expanded && 'line-clamp-2', 'text-xs text-muted-foreground')}
+          >
+            {description}
+          </p>
         ) : null}
+        {soldOutNote}
+        {spacer}
       </div>
-    </button>
+    </button>,
+    'bottom-3 left-3 text-muted-foreground',
   )
 }

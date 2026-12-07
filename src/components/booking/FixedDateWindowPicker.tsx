@@ -383,9 +383,7 @@ export function FixedDateWindowPicker({
                       // variable, so reach the browser dialog via globalThis.confirm.
                       if (blocked && canForce) {
                         if (
-                          !globalThis.confirm(
-                            'Force-book this full / blocked course window on behalf of the customer?',
-                          )
+                          !globalThis.confirm(tr('forceWindowConfirm', locale))
                         ) {
                           return
                         }

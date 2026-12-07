@@ -5,6 +5,8 @@ import {
   getHotelsForOperator,
   lookupBookingReference,
 } from '@/api/client'
+import { logCustomerError } from '@/lib/customerError'
+import { LoadFailed } from './LoadFailed'
 import type { BookingLookupResult, Hotel, Product } from '@/api/types'
 import { accommodationBookability } from '@/components/booking/bookability'
 import { Button } from '@/components/ui/button'
@@ -99,7 +101,7 @@ import { StepBackButton } from './StepBackButton'
  * elapsed hours) so a booking made at 23:58 and looked up at 00:02 reads as
  * "yesterday", not "moments ago".
  */
-function formatRelativeDate(iso: string): string {
+function formatRelativeDate(iso: string, locale: string): string {
   const then = new Date(iso)
   if (Number.isNaN(then.getTime())) return ''
   const startOfDay = (d: Date) =>
@@ -108,10 +110,13 @@ function formatRelativeDate(iso: string): string {
     (startOfDay(new Date()).getTime() - startOfDay(then).getTime()) /
       86_400_000,
   )
-  if (dayDiff <= 0) return 'today'
-  if (dayDiff === 1) return 'yesterday'
-  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
-  return rtf.format(-dayDiff, 'day')
+  let rtf: Intl.RelativeTimeFormat
+  try {
+    rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+  } catch {
+    rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
+  }
+  return rtf.format(-Math.max(dayDiff, 0), 'day')
 }
 
 /**
@@ -445,7 +450,8 @@ export function AccommodationStep({
   const isMandatory = offering === 'mandatory'
 
   const [hotels, setHotels] = useState<Hotel[] | null>(null)
-  const [hotelError, setHotelError] = useState<string | null>(null)
+  const [hotelError, setHotelError] = useState(false)
+  const [hotelsAttempt, setHotelsAttempt] = useState(0)
   // landr-yf0n: seed selectedHotelId / selection / addonSelection from the
   // initial-* props so back-nav re-entry restores the prior accommodation
   // state instead of resetting.
@@ -579,7 +585,8 @@ export function AccommodationStep({
   }
 
   const [rooms, setRooms] = useState<Product[] | null>(null)
-  const [roomsError, setRoomsError] = useState<string | null>(null)
+  const [roomsError, setRoomsError] = useState(false)
+  const [roomsAttempt, setRoomsAttempt] = useState(0)
   const [selection, setSelection] = useState<Record<string, number>>(() => {
     if (!initialRooms || initialRooms.length === 0) return {}
     const seed: Record<string, number> = {}
@@ -642,13 +649,14 @@ export function AccommodationStep({
         setHotels(list)
       } catch (err) {
         if (cancelled) return
-        setHotelError(err instanceof Error ? err.message : String(err))
+        logCustomerError('hotels failed to load', err)
+        setHotelError(true)
       }
     })()
     return () => {
       cancelled = true
     }
-  }, [operatorToken])
+  }, [operatorToken, hotelsAttempt])
 
   // landr-t869m.2 (review fix, landr review finding #1/#2): is the stay for
   // the FIRST selected activity day still bookable? Read straight off
@@ -802,13 +810,14 @@ export function AccommodationStep({
         setRooms(list)
       } catch (err) {
         if (cancelled) return
-        setRoomsError(err instanceof Error ? err.message : String(err))
+        logCustomerError('rooms failed to load', err)
+        setRoomsError(true)
       }
     })()
     return () => {
       cancelled = true
     }
-  }, [operatorToken, selectedHotelId, bookRooms])
+  }, [operatorToken, selectedHotelId, bookRooms, roomsAttempt])
 
 
 
@@ -862,7 +871,7 @@ export function AccommodationStep({
     if (inviteMode && initialHotelLocationId) return
     setSelectedHotelId(nextId)
     setRooms(null)
-    setRoomsError(null)
+    setRoomsError(false)
     setSelection({})
     setRoomPicks([])
     // landr-gb2f.2: a new hotel means a new room list — drop the prior
@@ -884,7 +893,7 @@ export function AccommodationStep({
   function changeMode(next: AccommodationMode) {
     setMode(next)
     setRooms(null)
-    setRoomsError(null)
+    setRoomsError(false)
     setSelection({})
     setRoomPicks([])
     // landr-gb2f.2: only package mode has room units — clear the assignment
@@ -1885,7 +1894,13 @@ export function AccommodationStep({
         ) : null}
 
         {hotelError ? (
-          <p className="text-sm text-destructive">{hotelError}</p>
+          <LoadFailed
+            data-testid="hotels-load-failed"
+            onRetry={() => {
+              setHotelError(false)
+              setHotelsAttempt((n) => n + 1)
+            }}
+          />
         ) : null}
 
         {/* landr-ffyg.2: shared-double explanatory notice. No room steppers
@@ -1947,7 +1962,7 @@ export function AccommodationStep({
               value={refInput}
               onChange={(e) => changeRefInput(e.target.value)}
               placeholder={tr('sharedDoubleRefPlaceholder', locale)}
-              className="w-full max-w-[12rem] rounded-md border border-input bg-surface-page px-3 py-2 font-mono text-sm uppercase tracking-wider shadow-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="w-full max-w-[12rem] rounded-md border border-input bg-surface-page px-3 py-2 font-mono text-base md:text-sm uppercase tracking-wider shadow-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               data-testid="shared-double-reference-input"
             />
             {/* landr-otml0.3: gated on refInput.length === 8 (not just the
@@ -1975,7 +1990,7 @@ export function AccommodationStep({
                 <p className="text-sm">
                   {sharedDoubleReferenceFoundLabel(
                     refLookup.result.masked_name,
-                    formatRelativeDate(refLookup.result.created_at),
+                    formatRelativeDate(refLookup.result.created_at, locale),
                     locale,
                   )}
                 </p>
@@ -2058,7 +2073,13 @@ export function AccommodationStep({
               <p className="text-sm text-muted-foreground">{tr('loadingRooms', locale)}</p>
             ) : null}
             {roomsError ? (
-              <p className="text-sm text-destructive">{roomsError}</p>
+              <LoadFailed
+                data-testid="rooms-load-failed"
+                onRetry={() => {
+                  setRoomsError(false)
+                  setRoomsAttempt((n) => n + 1)
+                }}
+              />
             ) : null}
             {rooms && rooms.length === 0 ? (
               <p className="text-sm text-muted-foreground">

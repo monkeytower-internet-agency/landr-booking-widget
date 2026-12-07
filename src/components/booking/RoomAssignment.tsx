@@ -6,7 +6,6 @@ import {
   KeyboardSensor,
   PointerSensor,
   TouchSensor,
-  pointerWithin,
   useDraggable,
   useDroppable,
   useSensor,
@@ -33,6 +32,7 @@ import {
 } from './accommodationCalc'
 import { HelpDisclosure } from './HelpDisclosure'
 import { NextAction } from './NextAction'
+import { dndText, keyboardCodes, pointerThenClosestCenter } from './dndA11y'
 import { browserLocale } from '@/lib/locale'
 import {
   assignToRoomAriaLabel,
@@ -186,7 +186,7 @@ function chipStyle(
  *  and the DragOverlay clone so the floating card matches exactly. */
 function chipClassName(isGuest: boolean): string {
   return [
-    'inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm font-medium select-none',
+    'inline-flex min-h-11 items-center gap-1 rounded-full border px-3 py-1 text-sm font-medium select-none sm:min-h-0',
     isGuest ? 'border-dashed' : '',
   ].join(' ')
 }
@@ -292,7 +292,7 @@ function OccupantAgeControl({
           const next = e.target.value as OccupantAgeBand
           onAgeBandChange(memberIndex, next, next === 'adult' ? null : age)
         }}
-        className="rounded border border-border bg-surface-page px-1 py-0.5 text-xs"
+        className="min-h-11 md:min-h-[1.5rem] rounded border border-border bg-surface-page px-1 py-0.5 text-base md:text-xs"
       >
         <option value="adult">{tr('adultOption', locale)}</option>
         <option value="child">{tr('childOption', locale)}</option>
@@ -312,7 +312,7 @@ function OccupantAgeControl({
             onAgeBandChange(memberIndex, 'child', isNaN(parsed as number) ? null : parsed)
           }}
           className={[
-            'w-14 rounded border px-1 py-0.5 text-xs',
+            'min-h-[1.5rem] w-14 rounded border px-1 py-0.5 text-base md:text-xs',
             age === null ? 'border-destructive' : 'border-border',
             'bg-background',
           ].join(' ')}
@@ -373,7 +373,7 @@ function BreakfastChip({
       data-testid={`breakfast-chip-${memberIndex}`}
       aria-label={breakfastDragHintLabel(ownerLabel, browserLocale())}
       className={[
-        'inline-flex items-center gap-1 rounded-full border border-primary/50 bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary select-none',
+        'inline-flex items-center gap-1 min-h-[1.5rem] rounded-full border border-primary/50 bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary select-none',
         'cursor-grab touch-none transition-transform hover:-translate-y-0.5',
         isDragging ? 'opacity-30' : '',
       ].join(' ')}
@@ -478,7 +478,7 @@ function OccupantRow({
           data-testid={`give-breakfast-${memberIndex}`}
           aria-label={tr('giveBreakfastToTemplate', browserLocale()).replace('{name}', label)}
           onClick={() => onBreakfastAssign(memberIndex)}
-          className="rounded-md border border-primary/40 px-2 py-0.5 text-xs text-primary hover:bg-primary/5"
+          className="min-h-11 md:min-h-[1.5rem] rounded-md border border-primary/40 px-2 py-0.5 text-xs text-primary hover:bg-primary/5"
         >
           {tr('addBreakfastButton', browserLocale())}
         </button>
@@ -652,7 +652,7 @@ export function RoomAssignment({
     useSensor(TouchSensor, {
       activationConstraint: { delay: 150, tolerance: 8 },
     }),
-    useSensor(KeyboardSensor),
+    useSensor(KeyboardSensor, { keyboardCodes }),
   )
 
   const participantCount = participantNames.length
@@ -778,43 +778,41 @@ export function RoomAssignment({
     return null
   }
   const overLabel = (over: { id: string | number; data: { current?: unknown } } | null): string => {
-    if (!over) return 'no drop target'
+    if (!over) return dndText('dndNoTarget')
     const d = over.data.current as
       | { unit?: RoomUnit; breakfastTarget?: number }
       | undefined
     if (d?.unit) return `${d.unit.roomName} #${d.unit.unitIndex + 1}`
     if (d?.breakfastTarget !== undefined)
       return participantLabel(participantNames, d.breakfastTarget)
-    if (over.id === UNASSIGNED_DROP_ID) return 'the unassigned tray'
-    return 'a drop target'
+    if (over.id === UNASSIGNED_DROP_ID) return dndText('dndUnassignedTray')
+    return dndText('dndDropTarget')
   }
   const isBreakfast = (id: string | number): boolean =>
     typeof id === 'string' && id.startsWith('breakfast-')
   const announcements: Announcements = {
     onDragStart({ active }) {
-      const who = nameOf(active.id) ?? 'item'
-      return isBreakfast(active.id)
-        ? `Picked up ${who}'s breakfast.`
-        : `Picked up ${who}.`
+      const name = nameOf(active.id) ?? dndText('dndSomeone')
+      return dndText(isBreakfast(active.id) ? 'dndPickedUpBreakfast' : 'dndPickedUp', { name })
     },
     onDragOver({ active, over }) {
-      const who = nameOf(active.id) ?? 'item'
-      return isBreakfast(active.id)
-        ? `${who}'s breakfast is over ${overLabel(over)}.`
-        : `${who} is over ${overLabel(over)}.`
+      const name = nameOf(active.id) ?? dndText('dndSomeone')
+      return dndText(isBreakfast(active.id) ? 'dndOverBreakfast' : 'dndOver', {
+        name,
+        target: overLabel(over),
+      })
     },
     onDragEnd({ active, over }) {
-      const who = nameOf(active.id) ?? 'item'
-      if (!over) return isBreakfast(active.id)
-        ? `${who}'s breakfast was dropped.`
-        : `${who} was dropped.`
-      return isBreakfast(active.id)
-        ? `Moved ${who}'s breakfast to ${overLabel(over)}.`
-        : `Assigned ${who} to ${overLabel(over)}.`
+      const name = nameOf(active.id) ?? dndText('dndSomeone')
+      const breakfast = isBreakfast(active.id)
+      if (!over) return dndText(breakfast ? 'dndDroppedBreakfast' : 'dndDropped', { name })
+      return dndText(breakfast ? 'dndMovedBreakfast' : 'dndAssigned', {
+        name,
+        target: overLabel(over),
+      })
     },
     onDragCancel({ active }) {
-      const who = nameOf(active.id) ?? 'item'
-      return `Cancelled. ${who} returned to its place.`
+      return dndText('dndCancelled', { name: nameOf(active.id) ?? dndText('dndSomeone') })
     },
   }
 
@@ -826,8 +824,13 @@ export function RoomAssignment({
       // room card resolves to the room — not a small nested occupant droppable.
       // Combined with gating the occupant droppables on an active breakfast drag
       // (OccupantRow.breakfastDragActive), this prevents the silent no-op.
-      collisionDetection={pointerWithin}
-      accessibility={{ announcements }}
+      // A KEYBOARD drag has no pointer, so pointerWithin yields nothing: fall
+      // back to closestCenter so the drop lands (see dndA11y).
+      collisionDetection={pointerThenClosestCenter}
+      accessibility={{
+        announcements,
+        screenReaderInstructions: { draggable: dndText('dndInstructions') },
+      }}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
@@ -926,7 +929,7 @@ export function RoomAssignment({
                       const u = unitByKey.get(v) ?? null
                       onAssign(pIdx, u)
                     }}
-                    className="rounded-md border border-border bg-background px-2 py-1 text-sm"
+                    className="min-h-11 md:min-h-0 rounded-md border border-border bg-background px-2 py-1 text-base md:text-sm"
                   >
                     <option value="">{tr('unassignedOption', locale)}</option>
                     {units.map((u) => {
@@ -1065,7 +1068,7 @@ function UnassignedTray({
                   const u = unitByKey.get(v) ?? null
                   if (u) onAssign(pIdx, u)
                 }}
-                className="rounded-md border border-border bg-background px-1 py-0.5 text-xs"
+                className="min-h-11 md:min-h-[1.5rem] rounded-md border border-border bg-background px-1 py-0.5 text-base md:text-xs"
               >
                 <option value="">{tr('unassignedOption', browserLocale())}</option>
                 {units.map((u) => {

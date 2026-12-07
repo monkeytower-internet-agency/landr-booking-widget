@@ -41,6 +41,16 @@ export type Bundle = {
   customerCommentAdd: string
   /** aria-label of the dismiss (x) button on the invite notice banner. */
   dismissLabel: string
+  closeLabel: string
+  /** Toggle under a line-clamped description. */
+  showMore: string
+  showLess: string
+  pageTitle: string
+  resolvingInvite: string
+  checkingBookingRequirements: string
+  backToAllCategories: string
+  unPriceableMessage: string
+  bootLoadingLabel: string
   /** Placeholder of the shared-double reference-code input. */
   sharedDoubleRefPlaceholder: string
   /** landr-80ubl.1: LanguageStep's explanation copy (behind HelpDisclosure). */
@@ -95,8 +105,13 @@ export type Bundle = {
   checkBackLater: string
   priceOnRequest: string
   tryAgain: string
+  submitFailedNotMade: string
+  submitUnconfirmed: string
+  loadFailedMessage: string
+  couldNotSendLink: string
   backLabel: string
   bookingStepsAriaLabel: string
+  stepOfTotal: string
   crumbOverview: string
   crumbDates: string
   crumbParticipants: string
@@ -222,6 +237,25 @@ export type Bundle = {
   guestBadgeLabel: string
   unassignedCountTemplate: string
   dropNamesHere: string
+  dndInstructions: string
+  dndInstructionsRanked: string
+  dndPickedUp: string
+  dndPickedUpBreakfast: string
+  dndOver: string
+  dndOverBreakfast: string
+  dndDropped: string
+  dndDroppedBreakfast: string
+  dndAssigned: string
+  dndMovedBreakfast: string
+  dndCancelled: string
+  dndMovedToPosition: string
+  dndNoTarget: string
+  dndUnassignedTray: string
+  dndDropTarget: string
+  dndAddLanguage: string
+  dndSomeone: string
+  moveLanguageUpTemplate: string
+  moveLanguageDownTemplate: string
   assignWithDropdownsInstead: string
   languageDropdownPlaceholder: string
   assignToLanguageAriaTemplate: string
@@ -312,8 +346,10 @@ export type Bundle = {
   messageLabel: string
   addYourNameAndEmailCue: string
   yourNameLabel: string
-  closeLabel: string
   cancelLabel: string
+  discardDraftPrompt: string
+  keepEditingLabel: string
+  discardDraftLabel: string
   thanksWellBeInTouch: string
   couldNotSendMessage: string
   orEmailUs: string
@@ -322,7 +358,6 @@ export type Bundle = {
   trackBookingTitle: string
   accountLinkBodyTemplate: string
   checkYourInboxTemplate: string
-  couldNotSendLinkTemplate: string
   accountLinkOptionalNote: string
   noThanksContinueAsGuest: string
   yesSendMeALink: string
@@ -378,6 +413,7 @@ export type Bundle = {
   childYearOption: string
   childYearsOption: string
   ageBandAria: string
+  ageBandForAria: string
   childAgeAria: string
   occupancyIncludedOne: string
   occupancyIncludedMany: string
@@ -1089,6 +1125,46 @@ export type Bundle = {
   factKindSubscription: string
   factKindHotelRoom: string
   factKindAddon: string
+  phoneCountryCodeError: string
+  factKindService: string
+  factShapeTimeSlot: string
+  factShapeSingleDate: string
+  factShapeFixedWindow: string
+  factShapeMultiDay: string
+  staffBookingCreatedTemplate: string
+  overrideDayLegend: string
+  forceWindowConfirm: string
+  forceReasonCapacity: string
+  forceReasonLeadTime: string
+  forceReasonAccommodationLeadTime: string
+  forceReasonOffSchedule: string
+  listAndPair: string
+  listAndLast: string
+  forcedDaysBadgeOne: string
+  forcedDaysBadgeMany: string
+  companionContactRequiredNamed: string
+  companionContactRequiredUnnamed: string
+  declarationsSetupError: string
+  languageInvalidNamedOne: string
+  languageInvalidNamedMany: string
+  languageInvalidUnnamed: string
+  languageOfferedList: string
+  languageOfferedNone: string
+  languageMissingNamedOne: string
+  languageMissingNamedMany: string
+  languageMissingUnnamed: string
+  sharedDoubleUnassignedTemplate: string
+  sharedDoubleUnassignedWhoFallback: string
+  sharedDoubleRoomsMismatch: string
+  forceBookSubjectOne: string
+  forceBookSubjectMany: string
+  forceBookSubjectWindow: string
+  forceBookConsequenceCapacity: string
+  forceBookConsequenceLeadTime: string
+  forceBookConsequenceAccommodationLeadTime: string
+  forceBookConsequenceOffSchedule: string
+  forceBookMessageTemplate: string
+  sanitizedRejection: string
   calendarDaySelected: string
   calendarDayAdded: string
   calendarDayRemoved: string
@@ -1215,6 +1291,15 @@ const en: Bundle = {
   continueLabel: 'Continue',
   customerCommentAdd: 'a note for us',
   dismissLabel: 'Dismiss',
+  closeLabel: 'Close',
+  showMore: 'Show more',
+  showLess: 'Show less',
+  pageTitle: 'Book — LANDR',
+  resolvingInvite: 'Resolving your invite…',
+  checkingBookingRequirements: 'Checking your booking requirements…',
+  backToAllCategories: '← All categories',
+  unPriceableMessage: 'Pricing for this selection isn\'t available right now — please contact us.',
+  bootLoadingLabel: 'Loading',
   sharedDoubleRefPlaceholder: 'e.g. A1B2C3D4',
   languageStepWhy:
     'Tell us who speaks what, so the guide briefs everyone in a language ' +
@@ -1266,8 +1351,13 @@ const en: Bundle = {
   checkBackLater: 'Please check back later.',
   priceOnRequest: 'Price on request',
   tryAgain: 'Try again',
+  submitFailedNotMade: "We couldn't complete your booking, so it was not made. Your entries are kept. Please try again.",
+  submitUnconfirmed: 'We could not confirm whether your booking went through. Please check your email before trying again. Your entries are kept.',
+  loadFailedMessage: "We couldn't load this right now. Please check your connection and try again.",
+  couldNotSendLink: "We couldn't send the link. Your booking is still confirmed.",
   backLabel: 'Back',
   bookingStepsAriaLabel: 'Booking steps',
+  stepOfTotal: 'Step {n} of {m}',
   crumbOverview: 'Overview',
   crumbDates: 'Dates',
   crumbParticipants: 'Participants',
@@ -1380,6 +1470,25 @@ const en: Bundle = {
   guestBadgeLabel: 'guest',
   unassignedCountTemplate: 'Unassigned ({n})',
   dropNamesHere: 'Drop names here',
+  dndInstructions: 'Press Space to pick up a name. Use the arrow keys to move it, Space to drop it and Escape to cancel. Press Enter to select a name, then choose where it goes.',
+  dndInstructionsRanked: 'Press Space to pick up a language. Use the up and down arrow keys to move it, Space to drop it and Escape to cancel. Or use the Move up and Move down buttons.',
+  dndPickedUp: 'Picked up {name}.',
+  dndPickedUpBreakfast: 'Picked up {name}\'s breakfast.',
+  dndOver: '{name} is over {target}.',
+  dndOverBreakfast: '{name}\'s breakfast is over {target}.',
+  dndDropped: '{name} was dropped.',
+  dndDroppedBreakfast: '{name}\'s breakfast was dropped.',
+  dndAssigned: 'Assigned {name} to {target}.',
+  dndMovedBreakfast: 'Moved {name}\'s breakfast to {target}.',
+  dndCancelled: 'Cancelled. {name} returned to its place.',
+  dndMovedToPosition: 'Moved {name} to position {n}.',
+  dndNoTarget: 'no drop target',
+  dndUnassignedTray: 'the unassigned tray',
+  dndDropTarget: 'a drop target',
+  dndAddLanguage: 'Add {language}',
+  dndSomeone: 'someone',
+  moveLanguageUpTemplate: 'Move {language} up',
+  moveLanguageDownTemplate: 'Move {language} down',
   assignWithDropdownsInstead: 'Assign with dropdowns instead',
   languageDropdownPlaceholder: '→ language…',
   assignToLanguageAriaTemplate: 'Assign {name} to a language',
@@ -1466,8 +1575,10 @@ const en: Bundle = {
   messageLabel: 'Message',
   addYourNameAndEmailCue: 'add your name and email',
   yourNameLabel: 'Your name',
-  closeLabel: 'Close',
   cancelLabel: 'Cancel',
+  discardDraftPrompt: 'Discard your message?',
+  keepEditingLabel: 'Keep editing',
+  discardDraftLabel: 'Discard',
   thanksWellBeInTouch: "Thanks — we'll be in touch!",
   couldNotSendMessage: "Couldn't send your message. Please get in touch",
   orEmailUs: 'Or email us',
@@ -1476,7 +1587,6 @@ const en: Bundle = {
   accountLinkBodyTemplate:
     'Link {email} to a LANDR account so you can see your booking, get updates, and manage cancellations from your phone.',
   checkYourInboxTemplate: 'Check your inbox — we sent a sign-in link to {email}.',
-  couldNotSendLinkTemplate: "Couldn't send the link: {message}. Your booking is still confirmed.",
   accountLinkOptionalNote: 'Optional — your booking is already confirmed either way.',
   noThanksContinueAsGuest: 'No thanks, continue as guest',
   yesSendMeALink: 'Yes, send me a link',
@@ -1529,6 +1639,7 @@ const en: Bundle = {
   childYearOption: 'Child, 1 year old',
   childYearsOption: 'Child, {n} years old',
   ageBandAria: 'Age band',
+  ageBandForAria: 'Age band for {name}',
   childAgeAria: 'Child age',
   occupancyIncludedOne: 'incl. 1 adult',
   occupancyIncludedMany: 'incl. {count} adults',
@@ -2191,6 +2302,46 @@ const en: Bundle = {
   factKindSubscription: 'Subscription',
   factKindHotelRoom: 'Hotel room',
   factKindAddon: 'Add-on',
+  phoneCountryCodeError: 'Add your country code, e.g. +34 600 123 456',
+  factKindService: 'Service',
+  factShapeTimeSlot: 'Time slot',
+  factShapeSingleDate: 'Single date',
+  factShapeFixedWindow: 'Fixed window',
+  factShapeMultiDay: 'Multi-day',
+  staffBookingCreatedTemplate: 'Booking created on behalf of the customer. It is currently {state}.',
+  overrideDayLegend: 'Not regularly bookable — you can still book (override)',
+  forceWindowConfirm: 'Force-book this full / blocked course window on behalf of the customer?',
+  forceReasonCapacity: 'past capacity',
+  forceReasonLeadTime: 'inside the lead-time window',
+  forceReasonAccommodationLeadTime: "with the hotel stay past the hotel's own lead time",
+  forceReasonOffSchedule: 'outside the schedule',
+  listAndPair: ' and ',
+  listAndLast: ', and ',
+  forcedDaysBadgeOne: '{n} forced day ({reasons})',
+  forcedDaysBadgeMany: '{n} forced days ({reasons})',
+  companionContactRequiredNamed: '{name} needs an email or phone number to send them their booking link — please go back and add one.',
+  companionContactRequiredUnnamed: 'This companion needs an email or phone number to send them their booking link — please go back and add one.',
+  declarationsSetupError: 'This booking can\'t be completed because of a setup issue on the operator\'s side — a required step is missing from this product, not something you did wrong. Please contact the operator directly, or try again once they\'ve fixed it.',
+  languageInvalidNamedOne: '{who} was assigned a language this operator does not offer.{offered}',
+  languageInvalidNamedMany: '{who} were assigned a language this operator does not offer.{offered}',
+  languageInvalidUnnamed: 'Someone was assigned a language this operator does not offer.{offered}',
+  languageOfferedList: ' Please go back and pick one of: {offered}.',
+  languageOfferedNone: ' Please go back and pick another.',
+  languageMissingNamedOne: 'Assign every participant to a language — {who} still needs one.',
+  languageMissingNamedMany: 'Assign every participant to a language — {who} still need one.',
+  languageMissingUnnamed: 'Assign every participant to a language.',
+  sharedDoubleUnassignedTemplate: '{who} needs a room: only you share the host\'s room. Please go back to accommodation and book a room for them, or remove them from the booking.',
+  sharedDoubleUnassignedWhoFallback: 'Another pilot',
+  sharedDoubleRoomsMismatch: 'The extra rooms don\'t match the people staying in them. Please go back to accommodation and check who sleeps in each room.',
+  forceBookSubjectOne: '{n} day booked',
+  forceBookSubjectMany: '{n} days booked',
+  forceBookSubjectWindow: 'This window was booked',
+  forceBookConsequenceCapacity: 'capacity will be exceeded',
+  forceBookConsequenceLeadTime: 'the customer will not have the normal preparation time',
+  forceBookConsequenceAccommodationLeadTime: 'the hotel will not have its normal preparation time',
+  forceBookConsequenceOffSchedule: 'nothing is scheduled on that day',
+  forceBookMessageTemplate: '{subject} {clause}. {consequence} for this booking.',
+  sanitizedRejection: 'This booking could not be confirmed because one of your selections just changed (for example, a time slot became unavailable). Please go back, double-check your choices, and try again.',
   calendarDaySelected: 'selected',
   calendarDayAdded: 'added',
   calendarDayRemoved: 'removed',
@@ -3053,27 +3204,25 @@ export type ForceReason =
  */
 export const OUTSIDE_SCHEDULE_CONFIRM = 'Outside your schedule — book anyway?'
 
-/** Legend for the dotted-underline days an operator can force-book (staff mode only). */
-export const OVERRIDE_DAY_LEGEND = 'Not regularly bookable — you can still book (override)'
-
-const FORCE_REASON_CLAUSE: Record<ForceReason, string> = {
-  capacity: 'past capacity',
-  lead_time: 'inside the lead-time window',
-  accommodation_lead_time: "with the hotel stay past the hotel's own lead time",
-  off_schedule: 'outside the schedule',
+const FORCE_REASON_CLAUSE_KEY: Record<ForceReason, keyof Bundle> = {
+  capacity: 'forceReasonCapacity',
+  lead_time: 'forceReasonLeadTime',
+  accommodation_lead_time: 'forceReasonAccommodationLeadTime',
+  off_schedule: 'forceReasonOffSchedule',
 }
 
-const FORCE_REASON_CONSEQUENCE: Record<ForceReason, string> = {
-  capacity: 'Capacity will be exceeded',
-  lead_time: 'the customer will not have the normal preparation time',
-  accommodation_lead_time: "the hotel will not have its normal preparation time",
-  off_schedule: 'nothing is scheduled on that day',
+const FORCE_REASON_CONSEQUENCE_KEY: Record<ForceReason, keyof Bundle> = {
+  capacity: 'forceBookConsequenceCapacity',
+  lead_time: 'forceBookConsequenceLeadTime',
+  accommodation_lead_time: 'forceBookConsequenceAccommodationLeadTime',
+  off_schedule: 'forceBookConsequenceOffSchedule',
 }
 
-function joinWithAnd(parts: string[]): string {
+function joinWithAnd(parts: string[], locale?: string): string {
   if (parts.length <= 1) return parts[0] ?? ''
-  if (parts.length === 2) return `${parts[0]} and ${parts[1]}`
-  return `${parts.slice(0, -1).join(', ')}, and ${parts[parts.length - 1]}`
+  const t = pickBundle(locale)
+  if (parts.length === 2) return `${parts[0]}${t.listAndPair}${parts[1]}`
+  return `${parts.slice(0, -1).join(', ')}${t.listAndLast}${parts[parts.length - 1]}`
 }
 
 /**
@@ -3084,9 +3233,16 @@ function joinWithAnd(parts: string[]): string {
  * by MultiDayPicker's own inline forced-days badge, so the two surfaces
  * never drift into contradicting each other about why a day was forced.
  */
-export function describeForceReasons(reasons: ForceReason[]): string {
+export function describeForceReasons(reasons: ForceReason[], locale?: string): string {
   const effective = reasons.length > 0 ? reasons : (['capacity'] as ForceReason[])
-  return joinWithAnd(effective.map((r) => FORCE_REASON_CLAUSE[r]))
+  return joinWithAnd(effective.map((r) => tr(FORCE_REASON_CLAUSE_KEY[r], locale)), locale)
+}
+
+/** MultiDayPicker's staff-only "N forced day(s) (reasons)" badge line. */
+export function forcedDaysBadge(count: number, reasons: ForceReason[], locale?: string): string {
+  return tr(count === 1 ? 'forcedDaysBadgeOne' : 'forcedDaysBadgeMany', locale)
+    .replace('{n}', String(count))
+    .replace('{reasons}', describeForceReasons(reasons, locale))
 }
 
 /**
@@ -3108,17 +3264,30 @@ export function forceBookReasonMessage(
   forcedDaysCount: number,
   locale?: string,
 ): string {
-  void locale
   const effective = reasons.length > 0 ? reasons : (['capacity'] as ForceReason[])
   const subject =
     forcedDaysCount > 0
-      ? `${forcedDaysCount} day${forcedDaysCount === 1 ? '' : 's'} booked`
-      : 'This window was booked'
-  const clause = describeForceReasons(effective)
-  const consequence = joinWithAnd(effective.map((r) => FORCE_REASON_CONSEQUENCE[r]))
-  const capitalizedConsequence =
-    consequence.charAt(0).toUpperCase() + consequence.slice(1)
-  return `${subject} ${clause}. ${capitalizedConsequence} for this booking.`
+      ? tr(forcedDaysCount === 1 ? 'forceBookSubjectOne' : 'forceBookSubjectMany', locale).replace(
+          '{n}',
+          String(forcedDaysCount),
+        )
+      : tr('forceBookSubjectWindow', locale)
+  const clause = describeForceReasons(effective, locale)
+  const consequence = joinWithAnd(
+    effective.map((r) => tr(FORCE_REASON_CONSEQUENCE_KEY[r], locale)),
+    locale,
+  )
+  const template = tr('forceBookMessageTemplate', locale)
+  // Capitalise only where the template puts the consequence at the start of a
+  // sentence (English); after a colon it stays lowercase.
+  const startsSentence = /(^|[.!?]\s+)\{consequence\}/.test(template)
+  return fmt(template, {
+    subject,
+    clause,
+    consequence: startsSentence
+      ? consequence.charAt(0).toUpperCase() + consequence.slice(1)
+      : consequence,
+  })
 }
 
 // ---------------------------------------------------------------------------
@@ -3413,6 +3582,14 @@ export function removeLanguageAriaLabel(languageDisplayName: string, locale?: st
 /** RankedLanguagePicker's drag-handle aria-label: "Reorder {language}". */
 export function reorderLanguageAriaLabel(languageDisplayName: string, locale?: string): string {
   return tr('reorderLanguageTemplate', locale).replace('{language}', languageDisplayName)
+}
+
+/** RankedLanguagePicker move-up / move-down button aria-labels. */
+export function moveLanguageUpAriaLabel(languageDisplayName: string, locale?: string): string {
+  return tr('moveLanguageUpTemplate', locale).replace('{language}', languageDisplayName)
+}
+export function moveLanguageDownAriaLabel(languageDisplayName: string, locale?: string): string {
+  return tr('moveLanguageDownTemplate', locale).replace('{language}', languageDisplayName)
 }
 
 /** DetailsStep's per-row remove-participant button aria-label: "Remove participant {n}". */

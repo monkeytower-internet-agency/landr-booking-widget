@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button'
+import { allowUnload } from '@/lib/stepHistory'
 import {
   Card,
   CardContent,
@@ -40,7 +41,7 @@ export function MembershipReturnPage({ status }: Props) {
     return (
       <Card data-testid="membership-return-success">
         <CardHeader>
-          <CardTitle>{tr('onYourWayToMembershipTitle', locale)}</CardTitle>
+          <CardTitle as="h1">{tr('onYourWayToMembershipTitle', locale)}</CardTitle>
           <CardDescription>
             {tr('membershipBeingActivated', locale)}
           </CardDescription>
@@ -57,7 +58,7 @@ export function MembershipReturnPage({ status }: Props) {
   return (
     <Card data-testid="membership-return-cancelled">
       <CardHeader>
-        <CardTitle>{tr('checkoutCancelledTitle', locale)}</CardTitle>
+        <CardTitle as="h1">{tr('checkoutCancelledTitle', locale)}</CardTitle>
         <CardDescription>{tr('membershipNotCharged', locale)}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
@@ -73,6 +74,7 @@ export function MembershipReturnPage({ status }: Props) {
             // exact product view the customer was on.
             const url = new URL(window.location.href)
             url.searchParams.delete('member')
+            allowUnload()
             window.location.href = url.toString()
           }}
           data-testid="membership-return-continue-btn"

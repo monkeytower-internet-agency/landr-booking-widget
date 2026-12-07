@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { AnimationEvent } from 'react'
 import { Copy } from 'lucide-react'
 import { demoCompanion, demoCustomer, isDemoMode } from '@/lib/demo'
@@ -259,6 +259,16 @@ interface Props {
    * customer is still on DetailsStep. The guiding price uses only `count`
    * (participants) — companions never change participants_count.
    */
+  /**
+   * Fires with the full typed details on every edit (alongside
+   * onLiveParticipantsChange), so the host can persist them before Continue
+   * and a reload on this step keeps what was typed.
+   */
+  onLiveDetailsChange?: (
+    booker: BookerDetails,
+    participants: ParticipantDetails[],
+    companions: CompanionDetails[],
+  ) => void
   onLiveParticipantsChange?: (
     count: number,
     names: string[],
@@ -415,6 +425,7 @@ export function DetailsStep({
   onBack,
   onConfirm,
   onLiveParticipantsChange,
+  onLiveDetailsChange,
   collectGuestAges = false,
   ageNeeded = false,
   ageBands,
@@ -693,6 +704,7 @@ export function DetailsStep({
     nextCompanions: CompanionDetails[],
     nextJoins: boolean = joins,
   ) => {
+    onLiveDetailsChange?.(nextBooker, nextAdditional, nextCompanions)
     if (!onLiveParticipantsChange) return
     const count = (nextJoins ? 1 : 0) + nextAdditional.length
     const names = [
@@ -1199,7 +1211,7 @@ export function DetailsStep({
     if (!touched.has(key)) return undefined
     if (!value.trim()) return required ? tr('required', locale) : undefined
     if (!isValidPhoneFormat(value)) {
-      return 'Add your country code, e.g. +34 600 123 456'
+      return tr('phoneCountryCodeError', locale)
     }
     return undefined
   }
@@ -1338,6 +1350,14 @@ export function DetailsStep({
   // the form. Closing/cancelling discards the in-progress inquiry (the form
   // remounts fresh each time the dialog opens, keyed below).
   const [inquiryOpen, setInquiryOpen] = useState(false)
+  const [inquiryDirty, setInquiryDirty] = useState(false)
+  const [confirmDiscard, setConfirmDiscard] = useState(false)
+  const discardPromptId = useId()
+  const closeInquiry = () => {
+    setConfirmDiscard(false)
+    setInquiryDirty(false)
+    setInquiryOpen(false)
+  }
 
   // landr-4uyu: normalize the operator contact email. A blank/whitespace value
   // is treated as absent so we never render an empty `mailto:`. When present we
@@ -1858,7 +1878,23 @@ export function DetailsStep({
                   form. Closing/Cancel discards the in-progress inquiry. The form
                   is keyed on `inquiryOpen` so each open starts fresh (no stale
                   draft, no leftover success/error state). */}
-              <Dialog open={inquiryOpen} onOpenChange={setInquiryOpen}>
+              <Dialog
+                open={inquiryOpen}
+                onOpenChange={(open) => {
+                  if (open) {
+                    setInquiryOpen(true)
+                  } else if (confirmDiscard) {
+                    // A second Escape / overlay tap / X while the prompt is
+                    // open means "keep editing".
+                    setConfirmDiscard(false)
+                  } else if (inquiryDirty) {
+                    // Escape / overlay tap / X on a half-filled form: ask first.
+                    setConfirmDiscard(true)
+                  } else {
+                    closeInquiry()
+                  }
+                }}
+              >
                 <DialogContent
                   className="sm:max-w-lg"
                   data-testid="group-inquiry-modal"
@@ -1869,8 +1905,43 @@ export function DetailsStep({
                       {tr('needLargerGroupDialogDescription', locale)}
                     </DialogDescription>
                   </DialogHeader>
+                  {confirmDiscard ? (
+                    <div
+                      role="alertdialog"
+                      aria-describedby={discardPromptId}
+                      aria-label={tr('discardDraftPrompt', locale)}
+                      className="flex flex-col gap-2 rounded-md border bg-muted p-3"
+                      data-testid="group-inquiry-discard-confirm"
+                    >
+                      <p id={discardPromptId} className="text-sm font-medium">
+                        {tr('discardDraftPrompt', locale)}
+                      </p>
+                      <div className="flex gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          autoFocus
+                          onClick={() => setConfirmDiscard(false)}
+                          data-testid="group-inquiry-keep"
+                        >
+                          {tr('keepEditingLabel', locale)}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={closeInquiry}
+                          data-testid="group-inquiry-discard"
+                        >
+                          {tr('discardDraftLabel', locale)}
+                        </Button>
+                      </div>
+                    </div>
+                  ) : null}
                   {inquiryOpen ? (
+                    <div inert={confirmDiscard} aria-hidden={confirmDiscard || undefined}>
                     <GroupInquiryForm
+                      onDirtyChange={setInquiryDirty}
                       key={inquiryOpen ? 'open' : 'closed'}
                       operatorToken={operatorToken}
                       productSlug={product.slug}
@@ -1879,8 +1950,9 @@ export function DetailsStep({
                       defaultPhone={booker.phone}
                       contactMailto={contactMailto}
                       contactEmail={trimmedContactEmail}
-                      onCancel={() => setInquiryOpen(false)}
+                      onCancel={closeInquiry}
                     />
+                    </div>
                   ) : null}
                 </DialogContent>
               </Dialog>
@@ -2216,7 +2288,8 @@ export function DetailsStep({
               type="button"
               variant="ghost"
               className="tap-44 w-full justify-center rounded bg-primary/10 text-foreground shadow-elev-1 hover:bg-primary/20"
-              aria-label={tr('addCompanionAria', locale)}
+              // Visible text first (WCAG 2.5.3 label-in-name), then the fuller action.
+              aria-label={`${tr('addGuestButton', locale)}, ${tr('addCompanionAria', locale)}`}
               data-testid="add-companion"
               onClick={addCompanion}
             >
@@ -2382,7 +2455,7 @@ function RoleSelect({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       data-testid={testId}
-      className="border-input bg-surface-page shadow-well ring-offset-background focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+      className="border-input bg-surface-page shadow-well ring-offset-background focus-visible:ring-ring flex h-11 md:h-10 w-full rounded-md border px-3 py-2 text-base md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
     >
       {serviceRoles.map((role) => (
         <option key={role.id} value={role.code}>

@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { browserLocale } from '@/lib/locale'
+import { logCustomerError } from '@/lib/customerError'
 import { splitOnPlaceholder, tr } from '@/lib/strings'
 
 interface Props {
@@ -20,7 +21,7 @@ type PromptState =
   | { kind: 'idle' }
   | { kind: 'sending' }
   | { kind: 'sent' }
-  | { kind: 'error'; message: string }
+  | { kind: 'error' }
   | { kind: 'dismissed' }
 
 /**
@@ -37,16 +38,12 @@ export function AccountLinkPrompt({ operatorToken, email }: Props) {
   const [inboxBefore, inboxAfter] = splitOnPlaceholder(tr('checkYourInboxTemplate', locale), 'email')
   const [state, setState] = useState<PromptState>({ kind: 'idle' })
   const dialogRef = useRef<HTMLDivElement>(null)
-  const acceptButtonRef = useRef<HTMLButtonElement>(null)
   const titleId = useId()
   const descriptionId = useId()
 
-  // Focus the primary action on mount so keyboard users land on "Yes".
-  useEffect(() => {
-    if (state.kind === 'idle') {
-      acceptButtonRef.current?.focus()
-    }
-  }, [state.kind])
+  // No autofocus on mount: this prompt appears under "Booking confirmed" and
+  // pulling focus here would skip past the confirmation for keyboard and
+  // screen-reader users. It stays reachable in normal tab order.
 
   // Esc dismisses the prompt without sending a magic link.
   useEffect(() => {
@@ -70,10 +67,10 @@ export function AccountLinkPrompt({ operatorToken, email }: Props) {
       await requestMagicLink({ operatorToken, email })
       setState({ kind: 'sent' })
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err)
-      // Soft-fail: log + surface inline, but the booking stays confirmed.
-      console.error('Magic-link request failed', err)
-      setState({ kind: 'error', message })
+      // Soft-fail: log (raw text stays in the console) + surface inline,
+      // but the booking stays confirmed.
+      logCustomerError('magic-link request failed', err)
+      setState({ kind: 'error' })
     }
   }
 
@@ -94,14 +91,14 @@ export function AccountLinkPrompt({ operatorToken, email }: Props) {
         <CardHeader>
           <CardTitle id={titleId}>{tr('trackBookingTitle', locale)}</CardTitle>
           <CardDescription id={descriptionId}>
-            {bodyBefore}<span className="font-mono">{email}</span>{bodyAfter}
+            {bodyBefore}<span className="font-mono break-all">{email}</span>{bodyAfter}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           {state.kind === 'sent' ? (
             <p className="text-sm">
               {inboxBefore}
-              <span className="font-mono">{email}</span>
+              <span className="font-mono break-all">{email}</span>
               {inboxAfter}
             </p>
           ) : (
@@ -119,7 +116,6 @@ export function AccountLinkPrompt({ operatorToken, email }: Props) {
                   {tr('noThanksContinueAsGuest', locale)}
                 </Button>
                 <Button
-                  ref={acceptButtonRef}
                   type="button"
                   onClick={onAccept}
                   disabled={state.kind === 'sending'}
@@ -129,9 +125,7 @@ export function AccountLinkPrompt({ operatorToken, email }: Props) {
               </div>
               {state.kind === 'error' ? (
                 <p className="text-sm text-destructive" role="alert">
-                  {splitOnPlaceholder(tr('couldNotSendLinkTemplate', locale), 'message')[0]}
-                  {state.message}
-                  {splitOnPlaceholder(tr('couldNotSendLinkTemplate', locale), 'message')[1]}
+                  {tr('couldNotSendLink', locale)}
                 </p>
               ) : null}
             </>

@@ -138,7 +138,8 @@ export function PickupLocationPicker({
                   className={cn(
                     'tap-44 flex cursor-pointer items-center gap-3 border p-3 transition-[background-color,border-color,box-shadow]',
                     tokens.optionCardRadius,
-                    tokens.focusRing,
+                    // focus-visible never matches a <label>; the radio inside takes focus.
+                    'outline-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background',
                     isSelected
                       ? tokens.optionSelected
                       : cn(

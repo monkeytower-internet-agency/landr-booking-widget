@@ -145,6 +145,20 @@ describe('forceBookReasonMessage', () => {
   })
 })
 
+describe('forceBookReasonMessage per locale', () => {
+  it('renders sentence-correct casing in en, es and de', () => {
+    expect(forceBookReasonMessage(['capacity'], 2, 'en')).toBe(
+      '2 days booked past capacity. Capacity will be exceeded for this booking.',
+    )
+    expect(forceBookReasonMessage(['capacity'], 2, 'es')).toBe(
+      '2 días reservados por encima de la capacidad. Para esta reserva: se superará la capacidad.',
+    )
+    expect(forceBookReasonMessage(['capacity'], 1, 'de')).toBe(
+      '1 Tag gebucht über der Kapazität. Für diese Buchung gilt: die Kapazität wird überschritten.',
+    )
+  })
+})
+
 describe('describeForceReasons', () => {
   it('joins multiple reasons with "and"', () => {
     expect(describeForceReasons(['capacity', 'lead_time'])).toBe(
