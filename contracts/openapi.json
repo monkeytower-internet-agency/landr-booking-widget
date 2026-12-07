@@ -28931,6 +28931,14 @@
             ],
             "title": "Waitlist Email"
           },
+          "waitlist_product_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Waitlist Product Ids",
+            "type": "array"
+          },
           "widget_catalog_layout": {
             "anyOf": [
               {

@@ -28796,6 +28796,11 @@ export interface components {
             timezone?: string | null;
             /** Waitlist Email */
             waitlist_email?: string | null;
+            /**
+             * Waitlist Product Ids
+             * @default []
+             */
+            waitlist_product_ids: string[];
             /** Widget Catalog Layout */
             widget_catalog_layout?: string | null;
             /** Widget Category Columns */
