@@ -118,6 +118,7 @@ import { ShopComingSoonStub } from '@/components/booking/ShopComingSoonStub'
 import { StayRangePicker } from '@/components/booking/StayRangePicker'
 import { withStayPartyCap } from '@/components/booking/stayFlow'
 import { withSlotPartyCap } from '@/lib/slotPartyCap'
+import { waitlistEmailFor } from '@/lib/waitlist'
 import { SingleDatePicker } from '@/components/booking/SingleDatePicker'
 import {
   getContactPagePrefill,
@@ -3165,7 +3166,7 @@ function BookingFlowApp() {
             onPartySizeChange={onPartySizeChange}
             operatorToken={token ?? undefined}
             contactEmail={operatorSettings.contact_email ?? null}
-            waitlistEmail={operatorSettings.waitlist_email ?? null}
+            waitlistEmail={waitlistEmailFor(operatorSettings, step.product.product_id)}
             onBack={datePickerBack}
             // landr (breadcrumb): the committed window id rides on the restored
             // slot's availability_id — re-select it on back-nav re-entry.

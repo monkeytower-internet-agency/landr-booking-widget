@@ -860,6 +860,12 @@ export interface OperatorSettings {
    */
   waitlist_email?: string | null
   /**
+   * landr-urexy: ids of the products that switched their own waiting list on
+   * (only while the operator's Waiting list Power-up is on). The widget shows
+   * the waiting-list link for a fixed-date product only when its id is listed.
+   */
+  waitlist_product_ids?: string[]
+  /**
    * landr-4a5j: operator-configured first-step catalog layout.
    * 'categories' (default/current behaviour — the first step shows category
    * tiles, customer drills in to see products) or 'expanded' (the first
