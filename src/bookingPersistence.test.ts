@@ -17,6 +17,7 @@ import {
   hasTypedEntries,
   hasUnsentEntries,
   readStoredProgress,
+  storedDraftBelongsTo,
   storedDraftMatchesLink,
   writeStoredProgress,
 } from './bookingPersistence'
@@ -658,5 +659,20 @@ describe('hasTypedEntries (leave guard condition)', () => {
   })
   it('is quiet after the booking is confirmed', () => {
     expect(hasTypedEntries({ name: 'confirmed' } as unknown as Step, { booker: booker('Ada') } as BookingDraft)).toBe(false)
+  })
+})
+
+describe('storedDraftBelongsTo (landr-6iroq)', () => {
+  const base = { step: { name: 'pick-product' } as Step, bookingDraft: {} as BookingDraft }
+  it('restores only into the widget token that wrote the draft', () => {
+    expect(storedDraftBelongsTo({ ...base, token: 'tok-bouganville' }, 'tok-bouganville')).toBe(true)
+    expect(storedDraftBelongsTo({ ...base, token: 'tok-bouganville' }, 'tok-rustico')).toBe(false)
+  })
+  it('a draft without a token never restores', () => {
+    expect(storedDraftBelongsTo(base, 'tok-rustico')).toBe(false)
+  })
+  it('the token survives a write/read round trip', () => {
+    writeStoredProgress({ step: { name: 'pick-selection', product: { product_id: 'p1', slug: 'family-apartment' } } as unknown as Step, bookingDraft: {}, token: 'tok-rustico' })
+    expect(readStoredProgress()?.token).toBe('tok-rustico')
   })
 })
