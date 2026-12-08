@@ -6162,7 +6162,9 @@
           "platform": {
             "enum": [
               "airbnb",
+              "booking",
               "traumferienwohnungen",
+              "vrbo",
               "other"
             ],
             "title": "Platform",
@@ -6190,6 +6192,14 @@
       },
       "CalendarExportOut": {
         "properties": {
+          "portals": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PortalExportOut"
+            },
+            "title": "Portals",
+            "type": "array"
+          },
           "token": {
             "anyOf": [
               {
@@ -6226,7 +6236,9 @@
             "default": "other",
             "enum": [
               "airbnb",
+              "booking",
               "traumferienwohnungen",
+              "vrbo",
               "other"
             ],
             "title": "Platform",
@@ -6282,7 +6294,9 @@
           "platform": {
             "enum": [
               "airbnb",
+              "booking",
               "traumferienwohnungen",
+              "vrbo",
               "other"
             ],
             "title": "Platform",
@@ -31873,6 +31887,35 @@
           "kind"
         ],
         "title": "PlaygroundSeenLine",
+        "type": "object"
+      },
+      "PortalExportOut": {
+        "properties": {
+          "platform": {
+            "enum": [
+              "airbnb",
+              "booking",
+              "traumferienwohnungen",
+              "vrbo"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform",
+          "url",
+          "token"
+        ],
+        "title": "PortalExportOut",
         "type": "object"
       },
       "PowerUpListOut": {
@@ -103595,6 +103638,77 @@
           }
         ],
         "summary": "Rotate Calendar Export Token",
+        "tags": [
+          "staff-resource-calendar-export"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/resources/{resource_id}/calendar-export/{platform}/rotate-token": {
+      "post": {
+        "operationId": "rotate_portal_export_token",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "title": "Resource Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "platform",
+            "required": true,
+            "schema": {
+              "enum": [
+                "airbnb",
+                "booking",
+                "traumferienwohnungen",
+                "vrbo"
+              ],
+              "title": "Platform",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalExportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rotate Portal Export Token",
         "tags": [
           "staff-resource-calendar-export"
         ]
