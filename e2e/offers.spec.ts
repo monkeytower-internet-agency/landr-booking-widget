@@ -53,6 +53,7 @@ const guest = (id: string, first: string, extra: Record<string, unknown> = {}) =
 
 /** The review step of the demo apartment, as a reload would restore it. */
 const progress = {
+  token: TOKEN, // landr-6iroq: a draft restores only into the widget that wrote it
   step: {
     name: 'fill-form',
     product: mockOfferStay,
