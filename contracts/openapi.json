@@ -217,6 +217,32 @@
         "title": "AccountLinkRequest",
         "type": "object"
       },
+      "AccountOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/ZoneOut"
+            },
+            "title": "Zones",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "zones"
+        ],
+        "title": "AccountOut",
+        "type": "object"
+      },
       "AckOut": {
         "properties": {
           "ack_type": {
@@ -8569,6 +8595,26 @@
         "title": "ClaimIn",
         "type": "object"
       },
+      "CloudflareAccessOut": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountOut"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "token": {
+            "$ref": "#/components/schemas/TokenHealth"
+          }
+        },
+        "required": [
+          "token",
+          "accounts"
+        ],
+        "title": "CloudflareAccessOut",
+        "type": "object"
+      },
       "CodeIn": {
         "additionalProperties": false,
         "properties": {
@@ -13563,6 +13609,18 @@
       "DomainEligibility": {
         "description": "Response of GET /api/operator/email-sender/eligibility.\n\nFields:\n  domain:   the domain that was classified (normalised lowercase).\n  path:     'auto' when Landr will configure DNS automatically;\n            'manual' when the operator must publish records themselves.\n  provider: 'cloudflare' | 'autodns' | 'manual'  \u2014 detected DNS provider.\n  in_pool:  True/False when the autoDNS pool probe was called; None otherwise.\n  registered_with_us: True when the domain is in our InterNetX registrar\n            portfolio (any nameservers), False when not, None if unknown.",
         "properties": {
+          "cloudflare_access": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cloudflare provider only: 'visible' (our login reaches the zone), 'not_visible' (zone not in an account we reach; also what a zone owned by someone else reads as), 'unavailable' (Cloudflare check could not run on our side). None for other providers.",
+            "title": "Cloudflare Access"
+          },
           "domain": {
             "title": "Domain",
             "type": "string"
@@ -50721,6 +50779,35 @@
         "title": "TodayMessagePostIn",
         "type": "object"
       },
+      "TokenHealth": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "required": [
+          "configured",
+          "active"
+        ],
+        "title": "TokenHealth",
+        "type": "object"
+      },
       "TourOfferIn": {
         "properties": {
           "offered": {
@@ -53338,6 +53425,52 @@
           "booking_count"
         ],
         "title": "YearBreakdown",
+        "type": "object"
+      },
+      "ZoneOperator": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "ZoneOperator",
+        "type": "object"
+      },
+      "ZoneOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "operator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ZoneOperator"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "status"
+        ],
+        "title": "ZoneOut",
         "type": "object"
       },
       "app__routers__help_requests__ReplyIn": {
@@ -58259,6 +58392,32 @@
         "summary": "Rebuild Statement",
         "tags": [
           "landr-staff-billing"
+        ]
+      }
+    },
+    "/api/landr-staff/cloudflare-access": {
+      "get": {
+        "operationId": "get_cloudflare_access",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloudflareAccessOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Cloudflare Access",
+        "tags": [
+          "landr-staff-cloudflare-access"
         ]
       }
     },

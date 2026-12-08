@@ -1388,6 +1388,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/cloudflare-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Cloudflare Access */
+        get: operations["get_cloudflare_access"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/community-photos/{photo_id}/remove": {
         parameters: {
             query?: never;
@@ -18883,6 +18900,15 @@ export interface components {
             /** Locale */
             locale?: string | null;
         };
+        /** AccountOut */
+        AccountOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Zones */
+            zones: components["schemas"]["ZoneOut"][];
+        };
         /** AckOut */
         AckOut: {
             /** Ack Type */
@@ -22026,6 +22052,12 @@ export interface components {
             /** Prospect Id */
             prospect_id?: string | null;
         };
+        /** CloudflareAccessOut */
+        CloudflareAccessOut: {
+            /** Accounts */
+            accounts: components["schemas"]["AccountOut"][];
+            token: components["schemas"]["TokenHealth"];
+        };
         /** CodeIn */
         CodeIn: {
             /** Code */
@@ -23686,6 +23718,11 @@ export interface components {
          *                 portfolio (any nameservers), False when not, None if unknown.
          */
         DomainEligibility: {
+            /**
+             * Cloudflare Access
+             * @description Cloudflare provider only: 'visible' (our login reaches the zone), 'not_visible' (zone not in an account we reach; also what a zone owned by someone else reads as), 'unavailable' (Cloudflare check could not run on our side). None for other providers.
+             */
+            cloudflare_access?: string | null;
             /** Domain */
             domain: string;
             /**
@@ -36243,6 +36280,15 @@ export interface components {
             kind: "text" | "activity_code";
             recipients: components["schemas"]["RecipientSetIn"];
         };
+        /** TokenHealth */
+        TokenHealth: {
+            /** Active */
+            active: boolean;
+            /** Configured */
+            configured: boolean;
+            /** Error */
+            error?: string | null;
+        };
         /** TourOfferIn */
         TourOfferIn: {
             /** Offered */
@@ -37378,6 +37424,21 @@ export interface components {
             total: number;
             /** Year */
             year: number;
+        };
+        /** ZoneOperator */
+        ZoneOperator: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** ZoneOut */
+        ZoneOut: {
+            /** Name */
+            name: string;
+            operator?: components["schemas"]["ZoneOperator"] | null;
+            /** Status */
+            status: string;
         };
         /** ReplyIn */
         app__routers__help_requests__ReplyIn: {
@@ -40008,6 +40069,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_cloudflare_access: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CloudflareAccessOut"];
                 };
             };
         };
