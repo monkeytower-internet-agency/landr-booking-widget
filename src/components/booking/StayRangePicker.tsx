@@ -28,13 +28,8 @@ import {
   type StayRange,
 } from '@/components/booking/stayRange'
 import { nightsBetween } from '@/components/booking/accommodationCalc'
-import { monthHasAltOnly } from '@/components/booking/altOnlyDays'
 import { LinkedStayPanel } from '@/components/booking/LinkedStayPanel'
-import {
-  linkedChoicesForRange,
-  linkedFreeNights,
-  linkedStayUrl,
-} from '@/components/booking/linkedStay'
+import { linkedChoicesForRange, linkedStayUrl } from '@/components/booking/linkedStay'
 import { useReportLoaded } from '@/lib/bootSplash'
 import { browserLocale } from '@/lib/locale'
 import {
@@ -150,14 +145,6 @@ export function StayRangePicker({
   }, [product.product_id, fromIso, toIso, partySize, loadLinkedAlternatives])
 
   const nights = useMemo(() => freeStayNights(slots ?? EMPTY_SLOTS), [slots])
-  const linkedNights = useMemo(
-    () => linkedFreeNights(slots === null ? null : linked, nights, todayIso),
-    [linked, nights, slots, todayIso],
-  )
-  const linkedDates = useMemo(
-    () => Array.from(linkedNights).sort().map(dateFromIso),
-    [linkedNights],
-  )
   const [month, setMonth] = useStartMonth(
     range.checkIn ? [range.checkIn] : [],
     nights.free,
@@ -250,26 +237,17 @@ export function StayRangePicker({
               const iso = isoDate(date)
               if (iso < todayIso) return true
               // Selectable as a check-in (a free night) or as a check-out
-              // (the night before it is free) — here or, landr-08ckd, on a
-              // linked account's stay.
-              const free = (d: string) => nights.free.has(d) || linkedNights.has(d)
+              // (the night before it is free). landr-smp08: a night taken
+              // here is never clickable, whatever the source (Landr booking,
+              // Airbnb / TFW / Booking.com import), even when a linked
+              // account is free that night: a range that spans taken nights
+              // gets the explicit LinkedStayPanel offer instead.
+              const free = (d: string) => nights.free.has(d)
               return !free(iso) && !free(prevIso(iso))
             }}
             month={month}
             onMonthChange={setMonth}
-            modifiers={{ linkedFree: linkedDates }}
           />
-          {monthHasAltOnly(linkedNights, month) ? (
-            <p
-              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
-              data-testid="linked-night-legend"
-            >
-              <span aria-hidden="true" className="text-primary">
-                •
-              </span>
-              {tr('linkedDayLegend', locale)}
-            </p>
-          ) : null}
           {complete ? (
             <p
               className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-foreground"
