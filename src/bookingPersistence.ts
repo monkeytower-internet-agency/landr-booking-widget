@@ -90,6 +90,12 @@ export interface BookingProgress {
    * from a draft that belongs to another link.
    */
   group?: string | null
+  /**
+   * landr-6iroq: the `?w=` widget token the draft was made under. Storage is
+   * per ORIGIN (bw.landr.de) and per tab, so every operator's embed in one
+   * tab shares it; a draft restores only into the widget that wrote it.
+   */
+  token?: string
 }
 
 /**
@@ -98,6 +104,18 @@ export interface BookingProgress {
  * without either param matches nothing here: callers restore unconditionally
  * in that case.
  */
+/**
+ * landr-6iroq: true only when the stored draft was written by the widget with
+ * this token. Several operators (la-mia-casa's three apartments) embed the
+ * widget on one site; their products can share a slug, so without this check
+ * a draft for one apartment restored into another apartment's page, with the
+ * other apartment's calendar. A draft without a token (written before this
+ * fix) never restores.
+ */
+export function storedDraftBelongsTo(progress: BookingProgress, token: string): boolean {
+  return typeof progress.token === 'string' && progress.token === token
+}
+
 export function storedDraftMatchesLink(
   progress: BookingProgress,
   link: { product: string | null; group: string | null },
@@ -390,6 +408,7 @@ export function readStoredProgress(): BookingProgress | null {
     // landr-uwvl: migrate a pre-identity blob before it reaches App state —
     // see normalizePartyIdentity. A no-op for blobs written by this bundle.
     const group = typeof parsed.group === 'string' ? { group: parsed.group } : {}
+    const tokenField = typeof parsed.token === 'string' ? { token: parsed.token } : {}
     return { ...normalizeOfferPicks(normalizeBookerJoins(
       normalizeBookerBilling(
         normalizePartyIdentity({
@@ -399,7 +418,7 @@ export function readStoredProgress(): BookingProgress | null {
           bookingDraft: (parsed.bookingDraft as BookingDraft) ?? {},
         }),
       ),
-    )), ...group }
+    )), ...group, ...tokenField }
   } catch {
     // Unparseable JSON, blocked storage, or a shape we don't recognise —
     // fall back to a fresh start. Never throw.
