@@ -121,11 +121,13 @@ function renderPicker(alts: LinkedAlternative[], onLeaveTo = vi.fn(), partySize 
 }
 
 describe('StayRangePicker linked-account suggestions', () => {
-  it('keeps a taken night clickable when a linked stay is free, with the dot', async () => {
+  it('keeps a taken night disabled even when a linked stay is free (landr-smp08)', async () => {
     const { load } = renderPicker([linked('bouganville', [3, 4, 5])], vi.fn(), 2)
     await waitFor(() => expect(dayButton(addDays(TODAY, 3))).not.toBeNull(), SLOW)
-    await waitFor(() => expect(dayButton(addDays(TODAY, 3))).not.toBeDisabled(), SLOW)
-    expect(dayButton(addDays(TODAY, 3))?.dataset.altOnly).toBe('true')
+    await waitFor(() => expect(load).toHaveBeenCalled(), SLOW)
+    await waitFor(() => expect(dayButton(addDays(TODAY, 4))).toBeDisabled(), SLOW)
+    expect(dayButton(addDays(TODAY, 4))?.dataset.altOnly).toBeUndefined()
+    expect(screen.queryByTestId('linked-night-legend')).toBeNull()
     expect(load).toHaveBeenCalledWith('p-rustico', expect.any(String), expect.any(String), 2)
   })
 
@@ -137,10 +139,10 @@ describe('StayRangePicker linked-account suggestions', () => {
   })
 
   it('offers the first tier for a taken range and hides the fallback', async () => {
-    renderPicker([linked('bouganville', [3, 4, 5]), linked('cortili', [3, 4, 5], true)])
-    await waitFor(() => expect(dayButton(addDays(TODAY, 3))).not.toBeDisabled(), SLOW)
-    await clickDay(addDays(TODAY, 3))
-    await clickDay(addDays(TODAY, 5))
+    renderPicker([linked('bouganville', [2, 3, 4, 5, 6]), linked('cortili', [2, 3, 4, 5, 6], true)])
+    await waitFor(() => expect(dayButton(addDays(TODAY, 2))).not.toBeDisabled(), SLOW)
+    await clickDay(addDays(TODAY, 2))
+    await clickDay(addDays(TODAY, 7))
     expect(await screen.findByTestId('linked-stay-panel', undefined, SLOW)).toBeInTheDocument()
     expect(screen.getByTestId('linked-stay-bouganville')).toBeInTheDocument()
     expect(screen.queryByTestId('linked-stay-cortili')).toBeNull()
@@ -149,10 +151,10 @@ describe('StayRangePicker linked-account suggestions', () => {
 
   it('offers the fallback once the first tier is taken too, and leaves with the range', async () => {
     const onLeaveTo = vi.fn()
-    renderPicker([linked('bouganville', [3]), linked('cortili', [3, 4, 5], true)], onLeaveTo)
-    await waitFor(() => expect(dayButton(addDays(TODAY, 3))).not.toBeDisabled(), SLOW)
-    await clickDay(addDays(TODAY, 3))
-    await clickDay(addDays(TODAY, 6))
+    renderPicker([linked('bouganville', [3]), linked('cortili', [2, 3, 4, 5, 6], true)], onLeaveTo)
+    await waitFor(() => expect(dayButton(addDays(TODAY, 2))).not.toBeDisabled(), SLOW)
+    await clickDay(addDays(TODAY, 2))
+    await clickDay(addDays(TODAY, 7))
     fireEvent.click(await screen.findByTestId('linked-stay-cortili', undefined, SLOW))
     expect(screen.queryByTestId('linked-stay-bouganville')).toBeNull()
     expect(onLeaveTo).toHaveBeenCalledTimes(1)
@@ -160,8 +162,8 @@ describe('StayRangePicker linked-account suggestions', () => {
     expect(url.searchParams.get('w')).toBe('tok-cortili')
     expect(url.searchParams.get('product')).toBe('cortili-slug')
     expect(url.searchParams.get('start')).toBe('dates')
-    expect(url.searchParams.get('date')).toBe(addDays(TODAY, 3))
-    expect(url.searchParams.get('checkout')).toBe(addDays(TODAY, 6))
+    expect(url.searchParams.get('date')).toBe(addDays(TODAY, 2))
+    expect(url.searchParams.get('checkout')).toBe(addDays(TODAY, 7))
   })
 
   it('a failing suggestions call leaves the picker as it was', async () => {
