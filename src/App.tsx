@@ -184,6 +184,7 @@ import {
   clearStoredProgress,
   consumeFreshStartParam,
   readStoredProgress,
+  storedDraftBelongsTo,
   storedDraftMatchesLink,
   hasTypedEntries,
   writeStoredProgress,
@@ -601,6 +602,8 @@ function BookingFlowApp() {
     if (!token || invite) return null
     const stored = readStoredProgress()
     if (!stored) return null
+    // landr-6iroq: never restore another widget's (another operator's) draft.
+    if (!storedDraftBelongsTo(stored, token)) return null
     // A product / group deep link restores only its own draft (same product
     // and group as the link); a draft left by another link starts clean.
     if (!product && !group) return stored
@@ -1262,8 +1265,8 @@ function BookingFlowApp() {
     [step, liveDetails],
   )
   useEffect(() => {
-    writeStoredProgress({ step: persisted, bookingDraft, group })
-  }, [persisted, bookingDraft, group])
+    writeStoredProgress({ step: persisted, bookingDraft, group, ...(token ? { token } : {}) })
+  }, [persisted, bookingDraft, group, token])
   // One browser-history entry per step, so Back goes one step back; and a
   // leave warning once the guest has typed details that were never sent.
   useStepHistory(step, setStep, persisted)
