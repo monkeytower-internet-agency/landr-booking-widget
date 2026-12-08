@@ -3033,7 +3033,7 @@ describe('App', () => {
       // fields already committed.
       window.sessionStorage.setItem(
         BOOKING_PROGRESS_STORAGE_KEY,
-        JSON.stringify({
+        JSON.stringify({ token: MOCK_TOKEN,
           step: {
             name: 'details',
             product,
@@ -5967,7 +5967,7 @@ describe('App', () => {
       // on the details step with a product + dates already committed.
       window.sessionStorage.setItem(
         BOOKING_PROGRESS_STORAGE_KEY,
-        JSON.stringify({
+        JSON.stringify({ token: MOCK_TOKEN,
           step: {
             name: 'details',
             product: makeProduct({
@@ -5997,13 +5997,37 @@ describe('App', () => {
       expect(screen.queryByTestId('product-list')).not.toBeInTheDocument()
     })
 
+    it('never restores a draft another widget token wrote (landr-6iroq)', async () => {
+      mocks.listProducts.mockResolvedValue([
+        makeProduct({ product_id: 'p-1', slug: 'tandem', name: 'Tandem' }),
+      ])
+      // Same origin, same tab: another operator's embed (e.g. a sister
+      // apartment with the same product slug) left its draft behind.
+      window.sessionStorage.setItem(
+        BOOKING_PROGRESS_STORAGE_KEY,
+        JSON.stringify({ token: 'another-operators-token',
+          step: {
+            name: 'details',
+            product: makeProduct({ product_id: 'p-other', slug: 'tandem', name: 'Tandem', service_time_shape: 'days_range' }),
+            selection: { kind: 'days', selectedDays: ['2026-07-01'] },
+          },
+          bookingDraft: {},
+        }),
+      )
+      render(<App />)
+      await waitFor(() => {
+        expect(screen.queryByTestId('product-grid') ?? screen.queryByTestId('product-list')).toBeInTheDocument()
+      })
+      expect(document.querySelector('input[name="booker_first_name"]')).not.toBeInTheDocument()
+    })
+
     it('fresh=1 skips the restore, clears storage and strips the param (staff Add-booking)', async () => {
       mocks.listProducts.mockResolvedValue([
         makeProduct({ product_id: 'p-1', slug: 'tandem', name: 'Tandem' }),
       ])
       window.sessionStorage.setItem(
         BOOKING_PROGRESS_STORAGE_KEY,
-        JSON.stringify({
+        JSON.stringify({ token: MOCK_TOKEN,
           step: {
             name: 'details',
             product: makeProduct({
@@ -6062,7 +6086,7 @@ describe('App', () => {
       // there is no field for it here because App.tsx never persists it.
       window.sessionStorage.setItem(
         BOOKING_PROGRESS_STORAGE_KEY,
-        JSON.stringify({
+        JSON.stringify({ token: MOCK_TOKEN,
           step: {
             name: 'details',
             product: makeProduct({
@@ -6120,7 +6144,7 @@ describe('App', () => {
       // A snapshot of ANOTHER product must lose to the deep link.
       window.sessionStorage.setItem(
         BOOKING_PROGRESS_STORAGE_KEY,
-        JSON.stringify({
+        JSON.stringify({ token: MOCK_TOKEN,
           step: {
             name: 'details',
             product: makeProduct({ product_id: 'p-2', slug: 'other' }),
@@ -6147,7 +6171,7 @@ describe('App', () => {
       ])
       window.sessionStorage.setItem(
         BOOKING_PROGRESS_STORAGE_KEY,
-        JSON.stringify({
+        JSON.stringify({ token: MOCK_TOKEN,
           step: {
             name: 'details',
             product: makeProduct({ product_id: 'p-1', slug: 'tandem' }),
@@ -7462,7 +7486,7 @@ describe('App', () => {
     function seedProgress(step: unknown, bookingDraft: unknown) {
       window.sessionStorage.setItem(
         BOOKING_PROGRESS_STORAGE_KEY,
-        JSON.stringify({ step, bookingDraft }),
+        JSON.stringify({ step, bookingDraft, token: MOCK_TOKEN }),
       )
     }
 
