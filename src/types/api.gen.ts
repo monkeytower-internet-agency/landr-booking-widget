@@ -15958,6 +15958,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/resources/{resource_id}/calendar-export/{platform}/rotate-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rotate Portal Export Token */
+        post: operations["rotate_portal_export_token"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/resources/{resource_id}/day-assignments/{assignment_date}": {
         parameters: {
             query?: never;
@@ -21096,7 +21113,7 @@ export interface components {
              * Platform
              * @enum {string}
              */
-            platform: "airbnb" | "traumferienwohnungen" | "other";
+            platform: "airbnb" | "booking" | "traumferienwohnungen" | "vrbo" | "other";
             /** Resource Id */
             resource_id: string;
             /**
@@ -21107,6 +21124,11 @@ export interface components {
         };
         /** CalendarExportOut */
         CalendarExportOut: {
+            /**
+             * Portals
+             * @default []
+             */
+            portals: components["schemas"]["PortalExportOut"][];
             /** Token */
             token: string | null;
             /** Url */
@@ -21119,7 +21141,7 @@ export interface components {
              * @default other
              * @enum {string}
              */
-            platform: "airbnb" | "traumferienwohnungen" | "other";
+            platform: "airbnb" | "booking" | "traumferienwohnungen" | "vrbo" | "other";
             /** Resource Id */
             resource_id: string;
             /** Url */
@@ -21140,7 +21162,7 @@ export interface components {
              * Platform
              * @enum {string}
              */
-            platform: "airbnb" | "traumferienwohnungen" | "other";
+            platform: "airbnb" | "booking" | "traumferienwohnungen" | "vrbo" | "other";
             /** Resource Id */
             resource_id: string;
             /**
@@ -29799,6 +29821,18 @@ export interface components {
             } | null;
             /** Table */
             table: string;
+        };
+        /** PortalExportOut */
+        PortalExportOut: {
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "airbnb" | "booking" | "traumferienwohnungen" | "vrbo";
+            /** Token */
+            token: string;
+            /** Url */
+            url: string;
         };
         /** PowerUpListOut */
         PowerUpListOut: {
@@ -65928,6 +65962,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CalendarExportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rotate_portal_export_token: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                resource_id: string;
+                platform: "airbnb" | "booking" | "traumferienwohnungen" | "vrbo";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalExportOut"];
                 };
             };
             /** @description Validation Error */
