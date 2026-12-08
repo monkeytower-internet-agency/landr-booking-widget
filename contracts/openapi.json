@@ -19520,6 +19520,73 @@
         "title": "HugOut",
         "type": "object"
       },
+      "IdTypeTodo": {
+        "properties": {
+          "contact_id": {
+            "title": "Contact Id",
+            "type": "string"
+          },
+          "customer_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Number"
+          },
+          "external_contact_id": {
+            "title": "External Contact Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "next_booking_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Booking Date"
+          }
+        },
+        "required": [
+          "contact_id",
+          "external_contact_id"
+        ],
+        "title": "IdTypeTodo",
+        "type": "object"
+      },
+      "IdTypeTodosResponse": {
+        "properties": {
+          "todos": {
+            "items": {
+              "$ref": "#/components/schemas/IdTypeTodo"
+            },
+            "title": "Todos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "todos"
+        ],
+        "title": "IdTypeTodosResponse",
+        "type": "object"
+      },
       "ImpactPreviewIn": {
         "description": "``POST .../impact-preview`` \u2014 \"what would this change break?\"\n\n``change`` is either the literal ``\"not_in_fleet\"`` (the unit leaves the\nfleet entirely, every day) or an ``out_of_service`` window. Both are\nHYPOTHETICAL: this endpoint writes nothing and the unit is untouched\nwhatever the answer.\n\nThe two shapes are one field rather than two endpoints because the\ndashboard asks the same question from the same dialog \u2014 \"show me the days\nthis hurts\" \u2014 and the only difference is which days the unit disappears\non.",
         "properties": {
@@ -87685,6 +87752,104 @@
         "summary": "Put Hidden Roles",
         "tags": [
           "staff-operator-hidden-roles"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/holded/id-type-todos": {
+      "get": {
+        "description": "Contacts already created in Holded whose ID Type the operator still has\nto set there. Empty when the power-up is off.",
+        "operationId": "list_id_type_todos",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdTypeTodosResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Id Type Todos",
+        "tags": [
+          "staff-holded-invoicing"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/holded/id-type-todos/{contact_id}/done": {
+      "post": {
+        "description": "Tick \"Done\": the operator set the ID Type in Holded. Idempotent; a\ncontact of another operator (or an unknown id) is a 404.",
+        "operationId": "confirm_id_type_todo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "contact_id",
+            "required": true,
+            "schema": {
+              "title": "Contact Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Confirm Id Type Todo",
+        "tags": [
+          "staff-holded-invoicing"
         ]
       }
     },

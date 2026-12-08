@@ -11704,6 +11704,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/holded/id-type-todos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Id Type Todos
+         * @description Contacts already created in Holded whose ID Type the operator still has
+         *     to set there. Empty when the power-up is off.
+         */
+        get: operations["list_id_type_todos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/holded/id-type-todos/{contact_id}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Id Type Todo
+         * @description Tick "Done": the operator set the ID Type in Holded. Idempotent; a
+         *     contact of another operator (or an unknown id) is a 404.
+         */
+        post: operations["confirm_id_type_todo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/holded/invoices": {
         parameters: {
             query?: never;
@@ -25684,6 +25726,24 @@ export interface components {
              * @enum {string}
              */
             variant: "heart" | "wing" | "face" | "people";
+        };
+        /** IdTypeTodo */
+        IdTypeTodo: {
+            /** Contact Id */
+            contact_id: string;
+            /** Customer Number */
+            customer_number?: string | null;
+            /** External Contact Id */
+            external_contact_id: string;
+            /** Name */
+            name?: string | null;
+            /** Next Booking Date */
+            next_booking_date?: string | null;
+        };
+        /** IdTypeTodosResponse */
+        IdTypeTodosResponse: {
+            /** Todos */
+            todos: components["schemas"]["IdTypeTodo"][];
         };
         /**
          * ImpactPreviewIn
@@ -57313,6 +57373,67 @@ export interface operations {
                         [key: string]: unknown;
                     };
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_id_type_todos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdTypeTodosResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_id_type_todo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
