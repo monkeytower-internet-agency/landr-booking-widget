@@ -2653,6 +2653,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/prospects/opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Opportunities
+         * @description Every customer with its materials and tasks in one call (batched reads, no writes).
+         */
+        get: operations["list_opportunities"];
+        put?: never;
+        /**
+         * Create Opportunity Customer
+         * @description 'We have a new customer': a hand-made row (origin manual), never built or expired.
+         *
+         *     Possible duplicates (same email, website domain or company) answer 409 with the
+         *     matches and write nothing; ``force`` creates it anyway.
+         */
+        post: operations["create_opportunity_customer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/prospects/{prospect_id}": {
         parameters: {
             query?: never;
@@ -2667,7 +2694,12 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update Opportunity Customer
+         * @description Edit contact fields, language, slug, offer-sent date; offer number and valid-until on
+         *     hand-made customers only (409 ``prospect_intake_offer``). Sends only changed fields.
+         */
+        patch: operations["update_opportunity_customer"];
         trace?: never;
     };
     "/api/landr-staff/prospects/{prospect_id}/approve": {
@@ -2690,6 +2722,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/prospects/{prospect_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive Opportunity Customer
+         * @description Hide a customer from the board. Hand-made rows always; intake rows only once the
+         *     pipeline is done with them (won, lost, rejected, expired), else 409 ``prospect_active``.
+         */
+        post: operations["archive_opportunity_customer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/prospects/{prospect_id}/build-result": {
         parameters: {
             query?: never;
@@ -2704,6 +2757,26 @@ export interface paths {
          * @description Watcher: building -> offer_ready (expires in 30 days), or back to approved with the log.
          */
         post: operations["build_result"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/{prospect_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Opportunity Events
+         * @description The customer's timeline, newest first.
+         */
+        get: operations["list_opportunity_events"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2767,6 +2840,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/prospects/{prospect_id}/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Opportunity Material
+         * @description A typed link. A questionnaire on this API's own tier must be the FK
+         *     (``questionnaire_id``); ``tier`` + ``foreign_id`` only for another tier.
+         */
+        post: operations["add_opportunity_material"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/{prospect_id}/materials/{material_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Opportunity Material */
+        delete: operations["delete_opportunity_material"];
+        options?: never;
+        head?: never;
+        /** Update Opportunity Material */
+        patch: operations["update_opportunity_material"];
+        trace?: never;
+    };
     "/api/landr-staff/prospects/{prospect_id}/notified": {
         parameters: {
             query?: never;
@@ -2798,6 +2910,110 @@ export interface paths {
         put?: never;
         /** Reject Prospect */
         post: operations["reject_prospect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/{prospect_id}/step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Opportunity Step
+         * @description Staff step override (null = back to the status mapping). Lasts until the status
+         *     changes (DB trigger). 'lost' stays lost: 409 ``prospect_lost``.
+         */
+        put: operations["set_opportunity_step"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/{prospect_id}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Opportunity Task
+         * @description A hand-made task (auto_kind and dev_state are not settable here). Attaching a bd
+         *     ticket is this route with ``turn='development'`` and ``dev_ref``.
+         */
+        post: operations["add_opportunity_task"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/{prospect_id}/tasks/auto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Opportunity Auto Task
+         * @description At most one OPEN task per (customer, auto_kind): 201 created, 200 the open one.
+         */
+        post: operations["add_opportunity_auto_task"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/{prospect_id}/tasks/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Opportunity Task
+         * @description Hand-made tasks only; a rule's task is closed, not deleted (409 ``auto_task``).
+         */
+        delete: operations["delete_opportunity_task"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Opportunity Task
+         * @description Edit a task; ``state`` done writes one task_done event, open clears done_at
+         *     (409 ``auto_task_open`` when an open task of that auto kind exists).
+         */
+        patch: operations["update_opportunity_task"];
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/{prospect_id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unarchive Opportunity Customer */
+        post: operations["unarchive_opportunity_customer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -19799,6 +20015,35 @@ export interface components {
             /** Providers */
             providers: string[];
         };
+        /** AutoTaskIn */
+        AutoTaskIn: {
+            /**
+             * Auto Kind
+             * @enum {string}
+             */
+            auto_kind: "questionnaire_idle" | "offer_expiring" | "answers_sent" | "offer_no_reply";
+            /** Due On */
+            due_on?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Turn
+             * @default ok
+             * @enum {string}
+             */
+            turn: "ok" | "customer" | "development";
+            /**
+             * Wait Days
+             * @default 5
+             */
+            wait_days: number;
+        };
+        /** AutoTaskOut */
+        AutoTaskOut: {
+            /** Created */
+            created: boolean;
+            task: components["schemas"]["TaskOut"];
+        };
         /**
          * AvailabilityBatchIn
          * @description The day editor's whole diff, applied atomically (plan §3c).
@@ -22906,6 +23151,40 @@ export interface components {
             /** Source */
             source?: string | null;
         };
+        /** CustomerCreateIn */
+        CustomerCreateIn: {
+            /** Business Name */
+            business_name?: string | null;
+            /** Contact Name */
+            contact_name?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Expires At */
+            expires_at?: string | null;
+            /**
+             * Force
+             * @default false
+             */
+            force: boolean;
+            /**
+             * Language
+             * @default de
+             * @enum {string}
+             */
+            language: "de" | "en" | "es";
+            /** Note */
+            note?: string | null;
+            /** Offer Number */
+            offer_number?: string | null;
+            /** Offer Sent At */
+            offer_sent_at?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Slug */
+            slug?: string | null;
+            /** Website */
+            website?: string | null;
+        };
         /** CustomerDetailsFormIn */
         CustomerDetailsFormIn: {
             /** Answers */
@@ -22945,6 +23224,144 @@ export interface components {
         CustomerDetailsSavedOut: {
             /** Completed */
             completed: boolean;
+        };
+        /** CustomerOut */
+        CustomerOut: {
+            /**
+             * Answers
+             * @default {}
+             */
+            answers: {
+                [key: string]: unknown;
+            };
+            /** Archived At */
+            archived_at?: string | null;
+            /** Booking Url */
+            booking_url?: string | null;
+            /** Build Log */
+            build_log?: string | null;
+            /** Business Name */
+            business_name?: string | null;
+            /**
+             * Checks
+             * @default {}
+             */
+            checks: {
+                [key: string]: unknown;
+            };
+            /** Confirmed Package */
+            confirmed_package?: string | null;
+            /** Contact Name */
+            contact_name?: string | null;
+            /** Created At */
+            created_at: string;
+            /** Dev Candidates */
+            dev_candidates?: unknown[] | null;
+            /** Email */
+            email?: string | null;
+            /** Expires At */
+            expires_at?: string | null;
+            /**
+             * Extended Count
+             * @default 0
+             */
+            extended_count: number;
+            /** Id */
+            id: string;
+            /**
+             * Language
+             * @default de
+             * @enum {string}
+             */
+            language: "de" | "en" | "es";
+            /** Light */
+            light?: ("green" | "amber" | "red") | null;
+            /** Locale */
+            locale: string;
+            /**
+             * Materials
+             * @default []
+             */
+            materials: components["schemas"]["MaterialOut"][];
+            /** Mock Url */
+            mock_url?: string | null;
+            /** Notified At */
+            notified_at?: string | null;
+            /** Offer Number */
+            offer_number?: string | null;
+            /** Offer Sent At */
+            offer_sent_at?: string | null;
+            /** Offer Url */
+            offer_url?: string | null;
+            /**
+             * Origin
+             * @default intake
+             * @enum {string}
+             */
+            origin: "intake" | "manual";
+            /** Phone */
+            phone?: string | null;
+            /** Price Note */
+            price_note?: string | null;
+            /** Proposed Package */
+            proposed_package?: string | null;
+            /**
+             * Questionnaire State
+             * @default none
+             * @enum {string}
+             */
+            questionnaire_state: "none" | "drafted" | "sent" | "answered";
+            /** Reject Reason */
+            reject_reason?: string | null;
+            /** Slug */
+            slug?: string | null;
+            /** Staging Operator Id */
+            staging_operator_id?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "submitted" | "checking" | "review" | "approved" | "building" | "offer_ready" | "won" | "lost" | "rejected" | "expired";
+            /** Step */
+            step?: ("new" | "offer" | "yes" | "live") | null;
+            /** Step Effective */
+            step_effective?: ("new" | "offer" | "yes" | "live" | "lost") | null;
+            /** Step Source */
+            step_source?: ("override" | "derived") | null;
+            /**
+             * Tasks
+             * @default []
+             */
+            tasks: components["schemas"]["TaskOut"][];
+            /** Updated At */
+            updated_at: string;
+            /** Website */
+            website?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** CustomerPatchIn */
+        CustomerPatchIn: {
+            /** Business Name */
+            business_name?: string | null;
+            /** Contact Name */
+            contact_name?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Expires At */
+            expires_at?: string | null;
+            /** Language */
+            language?: ("de" | "en" | "es") | null;
+            /** Offer Number */
+            offer_number?: string | null;
+            /** Offer Sent At */
+            offer_sent_at?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Slug */
+            slug?: string | null;
+            /** Website */
+            website?: string | null;
         };
         /** CustomerSignoffIn */
         CustomerSignoffIn: {
@@ -24387,6 +24804,47 @@ export interface components {
              * Format: date
              */
             start_date: string;
+        };
+        /** EventOut */
+        EventOut: {
+            /** At */
+            at: string;
+            /** By User */
+            by_user?: string | null;
+            /** Channel */
+            channel?: ("whatsapp" | "mail" | "call" | "other") | null;
+            /** Created At */
+            created_at: string;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "message_out" | "message_in" | "note" | "step_change" | "material_added" | "task_done";
+            /**
+             * Manual
+             * @default false
+             */
+            manual: boolean;
+            /**
+             * Meta
+             * @default {}
+             */
+            meta: {
+                [key: string]: unknown;
+            };
+            /**
+             * Prepared
+             * @default false
+             */
+            prepared: boolean;
+            /** Prospect Id */
+            prospect_id: string;
+            /** Text */
+            text?: string | null;
+        } & {
+            [key: string]: unknown;
         };
         /**
          * EventWindow
@@ -26899,6 +27357,76 @@ export interface components {
             /** Skipped Not Found */
             skipped_not_found: string[];
         };
+        /** MaterialIn */
+        MaterialIn: {
+            /** Foreign Id */
+            foreign_id?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "offer_page" | "mock" | "sample_page" | "questionnaire" | "trial_account" | "mail_guide";
+            /** Label */
+            label?: string | null;
+            /** Questionnaire Id */
+            questionnaire_id?: string | null;
+            /** Sent At */
+            sent_at?: string | null;
+            /** Tier */
+            tier?: ("dev" | "staging" | "prod") | null;
+            /** Url */
+            url?: string | null;
+        };
+        /** MaterialOut */
+        MaterialOut: {
+            /** Created At */
+            created_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Foreign Id */
+            foreign_id?: string | null;
+            /** Id */
+            id?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "offer_page" | "mock" | "sample_page" | "questionnaire" | "trial_account" | "mail_guide";
+            /** Label */
+            label?: string | null;
+            /** Prospect Id */
+            prospect_id?: string | null;
+            /** Questionnaire Id */
+            questionnaire_id?: string | null;
+            /** Questionnaire State */
+            questionnaire_state?: ("drafted" | "sent" | "answered") | null;
+            /** Questionnaire Status */
+            questionnaire_status?: string | null;
+            /** Sent At */
+            sent_at?: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "link" | "pipeline" | "questionnaire_fk";
+            /** Tier */
+            tier?: ("dev" | "staging" | "prod") | null;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Url */
+            url?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** MaterialPatchIn */
+        MaterialPatchIn: {
+            /** Label */
+            label?: string | null;
+            /** Sent At */
+            sent_at?: string | null;
+            /** Url */
+            url?: string | null;
+        };
         /** MePatch */
         MePatch: {
             /** Display Name */
@@ -29148,6 +29676,16 @@ export interface components {
             tokens: components["schemas"]["UsageTokens"];
             /** Turns */
             turns: number;
+        };
+        /** OpportunitiesOut */
+        OpportunitiesOut: {
+            /** Customers */
+            customers: components["schemas"]["CustomerOut"][];
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "dev" | "staging" | "prod";
         };
         /** OwnerIn */
         OwnerIn: {
@@ -32052,6 +32590,8 @@ export interface components {
             answers: {
                 [key: string]: unknown;
             };
+            /** Archived At */
+            archived_at?: string | null;
             /** Booking Url */
             booking_url?: string | null;
             /** Build Log */
@@ -32068,11 +32608,13 @@ export interface components {
             /** Confirmed Package */
             confirmed_package?: string | null;
             /** Contact Name */
-            contact_name: string;
+            contact_name?: string | null;
             /** Created At */
             created_at: string;
+            /** Dev Candidates */
+            dev_candidates?: unknown[] | null;
             /** Email */
-            email: string;
+            email?: string | null;
             /** Expires At */
             expires_at?: string | null;
             /**
@@ -32082,6 +32624,12 @@ export interface components {
             extended_count: number;
             /** Id */
             id: string;
+            /**
+             * Language
+             * @default de
+             * @enum {string}
+             */
+            language: "de" | "en" | "es";
             /** Light */
             light?: ("green" | "amber" | "red") | null;
             /** Locale */
@@ -32092,8 +32640,16 @@ export interface components {
             notified_at?: string | null;
             /** Offer Number */
             offer_number?: string | null;
+            /** Offer Sent At */
+            offer_sent_at?: string | null;
             /** Offer Url */
             offer_url?: string | null;
+            /**
+             * Origin
+             * @default intake
+             * @enum {string}
+             */
+            origin: "intake" | "manual";
             /** Phone */
             phone?: string | null;
             /** Price Note */
@@ -32102,6 +32658,8 @@ export interface components {
             proposed_package?: string | null;
             /** Reject Reason */
             reject_reason?: string | null;
+            /** Slug */
+            slug?: string | null;
             /** Staging Operator Id */
             staging_operator_id?: string | null;
             /**
@@ -32109,10 +32667,12 @@ export interface components {
              * @enum {string}
              */
             status: "draft" | "submitted" | "checking" | "review" | "approved" | "building" | "offer_ready" | "won" | "lost" | "rejected" | "expired";
+            /** Step */
+            step?: ("new" | "offer" | "yes" | "live") | null;
             /** Updated At */
             updated_at: string;
             /** Website */
-            website: string;
+            website?: string | null;
         } & {
             [key: string]: unknown;
         };
@@ -35590,6 +36150,11 @@ export interface components {
             /** Date */
             date?: string | null;
         };
+        /** StepIn */
+        StepIn: {
+            /** Step */
+            step: ("new" | "offer" | "yes" | "live") | null;
+        };
         /** StripeConnectReturnIn */
         StripeConnectReturnIn: {
             /** State */
@@ -35963,6 +36528,83 @@ export interface components {
              * Format: uuid
              */
             proposal_id: string;
+        };
+        /** TaskIn */
+        TaskIn: {
+            /** Dev Ref */
+            dev_ref?: string | null;
+            /** Due On */
+            due_on?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Turn
+             * @default ok
+             * @enum {string}
+             */
+            turn: "ok" | "customer" | "development";
+            /**
+             * Wait Days
+             * @default 5
+             */
+            wait_days: number;
+        };
+        /** TaskOut */
+        TaskOut: {
+            /** Auto Kind */
+            auto_kind?: ("questionnaire_idle" | "offer_expiring" | "answers_sent" | "offer_no_reply") | null;
+            /** Created At */
+            created_at: string;
+            /** Created By */
+            created_by?: string | null;
+            /** Dev Ref */
+            dev_ref?: string | null;
+            /** Dev State */
+            dev_state?: ("open" | "in_progress" | "closed" | "closed_unmerged") | null;
+            /** Done At */
+            done_at?: string | null;
+            /** Due On */
+            due_on?: string | null;
+            /** Id */
+            id: string;
+            /** Prospect Id */
+            prospect_id: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "done";
+            /** Title */
+            title: string;
+            /**
+             * Turn
+             * @enum {string}
+             */
+            turn: "ok" | "customer" | "development";
+            /** Updated At */
+            updated_at: string;
+            /**
+             * Wait Days
+             * @default 5
+             */
+            wait_days: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** TaskPatchIn */
+        TaskPatchIn: {
+            /** Dev Ref */
+            dev_ref?: string | null;
+            /** Due On */
+            due_on?: string | null;
+            /** State */
+            state?: ("open" | "done") | null;
+            /** Title */
+            title?: string | null;
+            /** Turn */
+            turn?: ("ok" | "customer" | "development") | null;
+            /** Wait Days */
+            wait_days?: number | null;
         };
         /**
          * TaxRateCheck
@@ -41881,6 +42523,8 @@ export interface operations {
                 limit?: number;
                 /** @description false = only not-yet-notified */
                 notified?: boolean | null;
+                /** @description intake (default) = the landr.de offer form only */
+                origin?: "intake" | "manual" | "all";
             };
             header?: never;
             path?: never;
@@ -41968,6 +42612,81 @@ export interface operations {
             };
         };
     };
+    list_opportunities: {
+        parameters: {
+            query?: {
+                include_archived?: boolean;
+                /** @description intake rows still in draft */
+                include_drafts?: boolean;
+                /** @description focus on one customer */
+                prospect_id?: string | null;
+                /** @description recent = open plus done in the last 30 days */
+                tasks?: "recent" | "open";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunitiesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_opportunity_customer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerOut"];
+                };
+            };
+            /** @description possible_duplicates / offer_number_taken / slug_taken */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description offer_number_out_of_range and validation errors */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     get_prospect: {
         parameters: {
             query?: never;
@@ -41986,6 +42705,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_opportunity_customer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerPatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerOut"];
                 };
             };
             /** @description Validation Error */
@@ -42034,6 +42788,37 @@ export interface operations {
             };
         };
     };
+    archive_opportunity_customer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     build_result: {
         parameters: {
             query?: never;
@@ -42056,6 +42841,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_opportunity_events: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"][];
                 };
             };
             /** @description Validation Error */
@@ -42162,6 +42980,107 @@ export interface operations {
             };
         };
     };
+    add_opportunity_material: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_opportunity_material: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+                material_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_opportunity_material: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+                material_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialPatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     mark_notified: {
         parameters: {
             query?: never;
@@ -42215,6 +43134,217 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_opportunity_step: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StepIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_opportunity_task: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_opportunity_auto_task: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutoTaskIn"];
+            };
+        };
+        responses: {
+            /** @description an open task of this kind exists */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoTaskOut"];
+                };
+            };
+            /** @description created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoTaskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_opportunity_task: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_opportunity_task: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskPatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unarchive_opportunity_customer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerOut"];
                 };
             };
             /** @description Validation Error */
