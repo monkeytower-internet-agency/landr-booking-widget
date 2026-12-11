@@ -11896,6 +11896,12 @@
             "title": "Id",
             "type": "string"
           },
+          "is_new": {
+            "default": false,
+            "description": "changed since the caller last opened her (list route only)",
+            "title": "Is New",
+            "type": "boolean"
+          },
           "language": {
             "default": "de",
             "enum": [
@@ -11905,6 +11911,19 @@
             ],
             "title": "Language",
             "type": "string"
+          },
+          "last_changed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "newest timeline entry or task/material write (list route only)",
+            "title": "Last Changed At"
           },
           "light": {
             "anyOf": [
@@ -16549,6 +16568,12 @@
             "title": "Answers Covered",
             "type": "array"
           },
+          "answers_lines": {
+            "default": 0,
+            "description": "timeline entries written for new questionnaire answers",
+            "title": "Answers Lines",
+            "type": "integer"
+          },
           "board_live": {
             "title": "Board Live",
             "type": "boolean"
@@ -17055,7 +17080,8 @@
               "note",
               "step_change",
               "material_added",
-              "task_done"
+              "task_done",
+              "answers_changed"
             ],
             "title": "Kind",
             "type": "string"
@@ -24563,6 +24589,16 @@
             ],
             "title": "Questionnaire Id"
           },
+          "questionnaire_progress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuestionnaireProgress"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "questionnaire_state": {
             "anyOf": [
               {
@@ -25843,6 +25879,27 @@
           "first_name"
         ],
         "title": "NewContact",
+        "type": "object"
+      },
+      "NewCountOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "ids"
+        ],
+        "title": "NewCountOut",
         "type": "object"
       },
       "NewParticipantContact": {
@@ -42088,6 +42145,25 @@
         "title": "QuestionSessionIn",
         "type": "object"
       },
+      "QuestionnaireProgress": {
+        "description": "The chip's count: parts the customer marked done / parts in the questionnaire.",
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "done",
+          "total"
+        ],
+        "title": "QuestionnaireProgress",
+        "type": "object"
+      },
       "QuickCreateIn": {
         "properties": {
           "customer_email": {
@@ -47537,6 +47613,20 @@
           "target_product_ids"
         ],
         "title": "SecondLanguageCopyIn",
+        "type": "object"
+      },
+      "SeenOut": {
+        "properties": {
+          "seen_at": {
+            "format": "date-time",
+            "title": "Seen At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seen_at"
+        ],
+        "title": "SeenOut",
         "type": "object"
       },
       "SellIn": {
@@ -64168,7 +64258,7 @@
     },
     "/api/landr-staff/prospects/opportunities": {
       "get": {
-        "description": "Every customer with its materials and tasks in one call (batched reads, no writes).",
+        "description": "Every customer with its materials and tasks in one call (batched reads). Also carries the\ncaller's ``last_changed_at`` / ``is_new``; her first read stores her \"seen up to now\" floor\n(the only write; it never clears a seen mark).",
         "operationId": "list_opportunities",
         "parameters": [
           {
@@ -64385,7 +64475,7 @@
     },
     "/api/landr-staff/prospects/opportunities/evaluate-rules": {
       "post": {
-        "description": "Watcher, every tick: the four task rules create and close auto tasks (landr-p2obp.3).\n\nIdempotent (one open task per customer and kind), writes only tasks and task_done events,\nsends nothing to a customer. ``created`` lists the new tasks (the watcher pushes once per\nentry); ``board_live`` False means the watcher still writes its own Needs-you rows.",
+        "description": "Watcher, every tick: the four task rules create and close auto tasks (landr-p2obp.3).\n\nIdempotent (one open task per customer and kind). Writes tasks, task_done events and, from the\nanswers pass, answers_changed timeline lines (plus its questionnaire baselines); sends nothing\nto a customer. ``created`` lists the new tasks (the watcher pushes once per entry);\n``board_live`` False means the watcher still writes its own Needs-you rows.",
         "operationId": "evaluate_opportunity_rules",
         "requestBody": {
           "content": {
@@ -64432,6 +64522,33 @@
           }
         ],
         "summary": "Evaluate Opportunity Rules",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      }
+    },
+    "/api/landr-staff/prospects/opportunities/new-count": {
+      "get": {
+        "description": "The sidebar's \"N new\": customers changed since the caller opened them (her own actions never\ncount). A read, except that her first read stores her \"seen up to now\" floor.",
+        "operationId": "opportunities_new_count",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewCountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Opportunities New Count",
         "tags": [
           "landr-staff-prospects"
         ]
@@ -65339,6 +65456,54 @@
           }
         ],
         "summary": "Reject Prospect",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      }
+    },
+    "/api/landr-staff/prospects/{prospect_id}/seen": {
+      "post": {
+        "description": "The caller opened this customer's block: clears her \"new\" dot. A POST, never a GET side effect.",
+        "operationId": "mark_opportunity_seen",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeenOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mark Opportunity Seen",
         "tags": [
           "landr-staff-prospects"
         ]
