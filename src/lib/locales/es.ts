@@ -679,6 +679,7 @@ export const es: Bundle = {
   amountDueLabel: 'Importe a pagar',
   nothingDueNow: 'Nada que pagar ahora',
   depositLabelTemplate: 'Depósito ({n} %)',
+  depositLabel: 'Depósito',
   chargePayNow: 'Pagar ahora',
   chargePayOnSite: 'Pagar en el lugar',
   chargeRestBy: 'Resto antes del {date}',

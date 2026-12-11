@@ -1,5 +1,6 @@
 import type { components } from '@/types/api.gen'
 import type {
+  ChargePlan,
   ApprovalReplyRequestBody,
   ApprovalReplyResult,
   ApprovalRequestContext,
@@ -1269,6 +1270,12 @@ export interface PublicBookingOffer {
    * (older API, or resolve failure) keeps the card-only page.
    */
   payment?: OfferPayment | null
+  /**
+   * landr-21f4f: the booking's pay-now / rest split and the date the rest is
+   * due (ISO), when the operator takes a deposit. Optional for rolling deploy.
+   */
+  charge_plan?: ChargePlan | null
+  balance_due_date?: string | null
   /**
    * landr-821d6.3/.7: the booking's current lifecycle stage, customer-facing
    * wording. Optional for rolling deploy — absent on an older API means no

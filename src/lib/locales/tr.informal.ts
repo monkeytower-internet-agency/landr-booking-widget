@@ -619,6 +619,7 @@ export const trInformal: Bundle = {
   amountDueLabel: 'Ödenecek tutar',
   nothingDueNow: 'Şimdi ödenecek tutar yok',
   depositLabelTemplate: 'Ön ödeme (%{n})',
+  depositLabel: 'Ön ödeme',
   chargePayNow: 'Şimdi öde',
   chargePayOnSite: 'Yerinde öde',
   chargeRestBy: 'Kalan, {date} tarihine kadar',

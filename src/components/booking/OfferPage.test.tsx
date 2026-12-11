@@ -752,6 +752,65 @@ describe('OfferPage', () => {
         expect(mocks.initiatePayment).toHaveBeenCalledOnce()
       })
 
+      it('shows the pay-now / rest lines before "Pay now" when the booking has a deposit plan', async () => {
+        mocks.getBookingByToken.mockResolvedValue({
+          ...payOffer,
+          charge_plan: {
+            amount_now: '336.00', rest_amount: '784.00', is_deposit: true,
+            deposit_percent: 30, adjusted: 'none', currency: 'EUR',
+          },
+          balance_due_date: '2031-03-01',
+        })
+        render(<OfferPage token={TOKEN} mode="pay" />)
+        await waitFor(() => expect(screen.getByTestId('offer-ready')).toBeInTheDocument())
+        const block = screen.getByTestId('offer-charge-plan')
+        expect(block).toHaveTextContent('Pay now')
+        expect(block).toHaveTextContent(formatCurrency(336.0, 'EUR'))
+        expect(block).toHaveTextContent(/Rest by/)
+        expect(block).toHaveTextContent(formatCurrency(784.0, 'EUR'))
+      })
+
+      it('labels the preview "Deposit" without a percent when the plan was adjusted', async () => {
+        mocks.getBookingByToken.mockResolvedValue(payOffer)
+        mocks.initiatePayment.mockResolvedValue({
+          ...INITIATE_RESP, amount: 340.0, rest_amount: '780.00', adjusted: 'rounding', currency: 'EUR',
+        })
+        render(<OfferPage token={TOKEN} mode="pay" />)
+        await waitFor(() => expect(screen.getByTestId('offer-ready')).toBeInTheDocument())
+        fireEvent.click(screen.getByRole('button', { name: /^pay now$/i }))
+        await waitFor(() => expect(screen.getByTestId('offer-deposit-amount')).toBeInTheDocument())
+        expect(screen.getByTestId('offer-deposit-amount')).toHaveTextContent(/^Deposit€?/)
+        expect(screen.getByTestId('offer-deposit-amount')).not.toHaveTextContent('%')
+      })
+
+      it('shows when the rest is due after the deposit is paid', async () => {
+        mocks.getBookingByToken.mockResolvedValue({
+          ...payOffer,
+          totals: { ...payOffer.totals, balance_due: 784.0 },
+          charge_plan: {
+            amount_now: '336.00', rest_amount: '784.00', is_deposit: true, adjusted: 'none', currency: 'EUR',
+          },
+          balance_due_date: '2031-03-01',
+        })
+        render(<OfferPage token={TOKEN} mode="pay" />)
+        await waitFor(() => expect(screen.getByTestId('offer-ready')).toBeInTheDocument())
+        expect(screen.getByTestId('offer-rest-due')).toHaveTextContent(/^Rest by /)
+        expect(screen.queryByTestId('offer-charge-plan')).not.toBeInTheDocument()
+      })
+
+      it('says "Pay on site" after the deposit is paid when no due date is set', async () => {
+        mocks.getBookingByToken.mockResolvedValue({
+          ...payOffer,
+          totals: { ...payOffer.totals, balance_due: 784.0 },
+          charge_plan: {
+            amount_now: '336.00', rest_amount: '784.00', is_deposit: true, adjusted: 'none', currency: 'EUR',
+          },
+        })
+        render(<OfferPage token={TOKEN} mode="pay" />)
+        await waitFor(() => expect(screen.getByTestId('offer-ready')).toBeInTheDocument())
+        expect(screen.getByTestId('offer-rest-due')).toHaveTextContent('Pay on site')
+      })
+
       it('navigates straight to Stripe when the initiate amount is NOT below balance_due (no deposit configured)', async () => {
         mocks.getBookingByToken.mockResolvedValue(payOffer)
         mocks.initiatePayment.mockResolvedValue({ ...INITIATE_RESP, amount: 1120.0 })

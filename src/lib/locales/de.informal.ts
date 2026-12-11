@@ -620,6 +620,7 @@ export const deInformal: Bundle = {
   amountDueLabel: 'Fälliger Betrag',
   nothingDueNow: 'Derzeit nichts fällig',
   depositLabelTemplate: 'Anzahlung ({n} %)',
+  depositLabel: 'Anzahlung',
   depositRemainderNote: 'Der Restbetrag ist später fällig.',
   continueToStripeLabel: 'Weiter zur Zahlung',
   yourShareOfThisBooking: 'Dein Anteil an dieser Buchung',

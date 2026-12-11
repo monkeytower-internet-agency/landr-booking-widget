@@ -680,6 +680,7 @@ export const fr: Bundle = {
   amountDueLabel: 'Montant dû',
   nothingDueNow: 'Rien à payer maintenant',
   depositLabelTemplate: 'Acompte ({n} %)',
+  depositLabel: 'Acompte',
   chargePayNow: 'Payer maintenant',
   chargePayOnSite: 'Payer sur place',
   chargeRestBy: 'Solde avant le {date}',
