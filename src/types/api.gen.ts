@@ -12042,6 +12042,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/help/requests/{ticket_id}/attachments/{attachment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Attachment
+         * @description Remove a file the caller uploaded themselves (landr-5okii.6, behind ``ticket_desk``).
+         *
+         *     Never a colleague's file, never one of support's, never an internal one: those answer
+         *     404 exactly like an id that does not exist.
+         */
+        delete: operations["remove_attachment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/help/requests/{ticket_id}/comments": {
         parameters: {
             query?: never;
@@ -33838,6 +33861,10 @@ export interface components {
              * @enum {string}
              */
             decision: "approved" | "declined";
+            /** Deposit Amount */
+            deposit_amount?: number | string | null;
+            /** Deposit Choice */
+            deposit_choice?: ("leave" | "collect") | null;
             /** Note */
             note?: string | null;
             /** Selected Days */
@@ -33855,6 +33882,8 @@ export interface components {
              * @enum {string}
              */
             customer_email: "update_confirmation" | "reschedule_decision" | "none";
+            /** Deposit Choice Not Applied */
+            deposit_choice_not_applied?: string | null;
             request: components["schemas"]["RescheduleRequestOut"];
         };
         /**
@@ -59254,6 +59283,7 @@ export interface operations {
         parameters: {
             query: {
                 filename: string;
+                comment_id?: string | null;
             };
             header?: never;
             path: {
@@ -59266,6 +59296,41 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_attachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                ticket_id: string;
+                attachment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
