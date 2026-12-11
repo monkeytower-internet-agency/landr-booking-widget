@@ -3852,6 +3852,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/tickets/{ticket_id}/promotion-state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Did the queued 'Send to development' request fail for good? (landr-staff only).
+         * @description send_failed is true once the queue gave up on the request (retry cap).
+         */
+        get: operations["promotion_state"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/tickets/{ticket_id}/public-status-line": {
         parameters: {
             query?: never;
@@ -32885,6 +32905,16 @@ export interface components {
             /** Promotion Requested At */
             promotion_requested_at: string;
         };
+        /**
+         * PromotionStateOut
+         * @description Terminal-failure state of the queued send (landr-gexiv).
+         */
+        PromotionStateOut: {
+            /** Error */
+            error?: string | null;
+            /** Send Failed */
+            send_failed: boolean;
+        };
         /** ProposeIn */
         ProposeIn: {
             /**
@@ -45362,6 +45392,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PromoteTicketOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    promotion_state: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromotionStateOut"];
                 };
             };
             /** @description Validation Error */
