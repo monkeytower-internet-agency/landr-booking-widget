@@ -15036,6 +15036,16 @@
             ],
             "title": "Attribute Missing"
           },
+          "charge_plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChargePlanOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "currency": {
             "title": "Currency",
             "type": "string"
@@ -19810,6 +19820,17 @@
           "balance_due": {
             "title": "Balance Due",
             "type": "string"
+          },
+          "balance_due_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance Due Date"
           },
           "checkout_url": {
             "title": "Checkout Url",

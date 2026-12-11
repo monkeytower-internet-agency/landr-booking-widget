@@ -60,4 +60,13 @@ describe('checkoutPaymentTermsNote', () => {
     ).toBeNull()
     expect(checkoutPaymentTermsNote(undefined, ['2031-03-10'], 'en', TODAY)).toBeNull()
   })
+
+  it('omitPercent (the pay-now block is shown): only the non-refundable sentence remains', () => {
+    expect(checkoutPaymentTermsNote(TERMS, ['2031-03-12'], 'en', TODAY, true)).toBe(
+      'The deposit is non-refundable.',
+    )
+    expect(
+      checkoutPaymentTermsNote({ ...TERMS, deposit_refundable: true }, ['2031-03-12'], 'en', TODAY, true),
+    ).toBeNull()
+  })
 })

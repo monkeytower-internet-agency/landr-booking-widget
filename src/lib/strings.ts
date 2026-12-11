@@ -584,6 +584,12 @@ export type Bundle = {
   depositTodayRestBy: string
   depositNonRefundable: string
   depositTodayNonRefundableRestBy: string
+  chargePayNow: string
+  chargePayOnSite: string
+  chargeRestBy: string
+  chargeRoundedOnSite: string
+  chargeRoundedRemaining: string
+  chargeMinimumDeposit: string
   depositTodayNonRefundable: string
   depositPercentNonRefundable: string
   // landr-k9pji.15 — OfferPage's /pay/{token} link is valid for 30 days;
@@ -1804,6 +1810,12 @@ const en: Bundle = {
   depositTodayRestBy: '{percent}% deposit today, the rest by {date}.',
   depositNonRefundable: 'The deposit is non-refundable.',
   depositTodayNonRefundableRestBy: '{percent}% deposit today (non-refundable), the rest by {date}.',
+  chargePayNow: 'Pay now',
+  chargePayOnSite: 'Pay on site',
+  chargeRestBy: 'Rest by {date}',
+  chargeRoundedOnSite: 'Rounded so the amount on site is a round one.',
+  chargeRoundedRemaining: 'Rounded so the remaining amount is a round one.',
+  chargeMinimumDeposit: 'The minimum deposit is {amount}.',
   depositTodayNonRefundable: '{percent}% deposit today (non-refundable).',
   depositPercentNonRefundable: 'The {percent}% deposit is non-refundable.',
   payModeNotOnlineTitle: 'This booking is no longer paid online',

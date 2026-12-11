@@ -32,7 +32,8 @@
  *   - Happy path: full breakdown with operator/hotel split + applied
  *     discount tags
  */
-import { checkoutPaymentTermsNote, type CheckoutPaymentTerms } from '@/lib/paymentTerms'
+import { checkoutPaymentTermsNote, restCollection, type CheckoutPaymentTerms } from '@/lib/paymentTerms'
+import { chargePlanLines, smartDepositOn, type ChargePlan, type ChargePlanLines } from '@/lib/chargePlan'
 import {
   ALTERNATIVE_BACK_SLOT_ID,
   ALTERNATIVES_SLOT_ID,
@@ -188,6 +189,8 @@ export interface CalculatedTotal {
   amount: string
   /** ISO 4217 code, e.g. "EUR". */
   currency: string
+  /** The API's pay-now / rest split for this cart (Smart deposit), when a deposit applies. */
+  chargePlan?: ChargePlan | null
 }
 
 /**
@@ -228,6 +231,8 @@ interface BookingOverviewBodyProps
   operatorName?: string | null
   /** Payment terms line under the total (checkoutPaymentTermsNote). */
   paymentTermsNote?: string | null
+  /** Pay now / rest lines of a deposit (Smart deposit), from the API's charge plan. */
+  chargeLines?: ChargePlanLines | null
   /**
    * Whether the price-error block is a live `role="alert"` region. The
    * desktop rail and the mobile drawer both render this body; only one copy
@@ -251,6 +256,7 @@ function BookingOverviewBody({
   payDirectly = false,
   operatorName = null,
   paymentTermsNote = null,
+  chargeLines = null,
   announceError = true,
 }: BookingOverviewBodyProps) {
   const locale = browserLocale()
@@ -525,6 +531,23 @@ function BookingOverviewBody({
                 : tr('payDirectlyNoteNoOperator', locale)}
             </p>
           ) : null}
+          {chargeLines ? (
+            <div className="mt-2 space-y-0.5 text-sm" data-testid="price-sidebar-charge-plan">
+              <p className="flex items-baseline justify-between gap-2 font-medium">
+                <span>{chargeLines.nowLabel}</span>
+                <span data-testid="price-sidebar-charge-now">{chargeLines.nowAmount}</span>
+              </p>
+              <p className="flex items-baseline justify-between gap-2">
+                <span>{chargeLines.restLabel}</span>
+                <span data-testid="price-sidebar-charge-rest">{chargeLines.restAmount}</span>
+              </p>
+              {chargeLines.reason ? (
+                <p className="text-xs text-muted-foreground" data-testid="price-sidebar-charge-reason">
+                  {chargeLines.reason}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
           {paymentTermsNote ? (
             <p className="mt-2 text-xs font-medium" data-testid="price-sidebar-payment-terms">
               {paymentTermsNote}
@@ -722,7 +745,7 @@ export default function PriceSidebar(props: Props) {
     operatorName,
     paymentTerms,
   } = props
-  const paymentTermsNote = checkoutPaymentTermsNote(paymentTerms, selectedDays, browserLocale())
+  const rest = restCollection(paymentTerms, selectedDays, browserLocale())
 
   const offerTree = useMemo(
     () => cartTree(product, selectedDays, accommodationRooms, extraLines ?? []),
@@ -817,6 +840,16 @@ export default function PriceSidebar(props: Props) {
         error: null,
         refresh: estimate.refresh,
       }
+  const chargeLines = rest.atOnce
+    ? null
+    : chargePlanLines(visible.data?.charge_plan, {
+        smartOn: smartDepositOn(paymentTerms),
+        restByDate: rest.restByDate,
+        locale: browserLocale(),
+      })
+  const paymentTermsNote = checkoutPaymentTermsNote(
+    paymentTerms, selectedDays, browserLocale(), undefined, chargeLines !== null,
+  )
 
   useEffect(() => {
     onLineItemsChange?.(visible.data?.line_items ?? null)
@@ -854,13 +887,23 @@ export default function PriceSidebar(props: Props) {
       ? (visible.data.amount_due ?? visible.data.operator_total)
       : null
   const calculatedCurrency = calculatedAmount !== null ? (visible.data?.currency ?? null) : null
+  // The API's pay-now / rest split rides along (keyed on its JSON so the
+  // parent's state only changes when the figures do).
+  const chargePlanKey =
+    calculatedAmount !== null && visible.data?.charge_plan
+      ? JSON.stringify(visible.data.charge_plan)
+      : null
   useEffect(() => {
     onCalculatedTotalChange?.(
       calculatedAmount !== null && calculatedCurrency
-        ? { amount: calculatedAmount, currency: calculatedCurrency }
+        ? {
+            amount: calculatedAmount,
+            currency: calculatedCurrency,
+            chargePlan: chargePlanKey ? (JSON.parse(chargePlanKey) as ChargePlan) : null,
+          }
         : null,
     )
-  }, [calculatedAmount, calculatedCurrency, onCalculatedTotalChange])
+  }, [calculatedAmount, calculatedCurrency, chargePlanKey, onCalculatedTotalChange])
 
   // Mobile drawer open state — collapsed by default so the customer
   // sees just the grand total + a tap target. Resetting it to false on
@@ -1005,6 +1048,7 @@ export default function PriceSidebar(props: Props) {
             payDirectly={payDirectly}
             operatorName={operatorName}
             paymentTermsNote={paymentTermsNote}
+            chargeLines={chargeLines}
             // The open mobile drawer carries the live alert instead.
             announceError={!mobileOpen}
           />
@@ -1153,6 +1197,7 @@ export default function PriceSidebar(props: Props) {
             payDirectly={payDirectly}
             operatorName={operatorName}
             paymentTermsNote={paymentTermsNote}
+            chargeLines={chargeLines}
           />
           </div>
         ) : null}

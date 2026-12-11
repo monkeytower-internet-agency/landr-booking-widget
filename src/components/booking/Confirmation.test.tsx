@@ -1505,6 +1505,45 @@ describe('Confirmation', () => {
     expect(note).toHaveTextContent(/the deposit is non-refundable/i)
   })
 
+  it('charge plan: Pay now / Rest by block replaces the percent sentence, keeps non-refundable', () => {
+    const response = baseResponse({
+      approval_outcome: 'auto_approved',
+      payment_mode: 'bank_transfer',
+      payment_methods: ['bank_transfer'],
+      deposit_percent: 10,
+      deposit_refundable: false,
+      balance_due_date: '2027-05-31',
+      charge_plan: {
+        amount_now: '30.00', rest_amount: '210.00', is_deposit: true,
+        deposit_percent: 10, adjusted: 'rounding', currency: 'EUR',
+      },
+    })
+    render(<Confirmation response={response} onRestart={vi.fn()} smartDeposit />)
+    expect(screen.getByTestId('confirmation-charge-plan')).toHaveTextContent(/Pay now/)
+    expect(screen.getByTestId('confirmation-charge-plan')).toHaveTextContent(/Rest by/)
+    const note = screen.getByTestId('confirmation-payment-terms')
+    expect(note).not.toHaveTextContent(/10% deposit today/)
+    expect(note).toHaveTextContent(/the deposit is non-refundable/i)
+  })
+
+  it('charge plan: a refundable deposit with the block shows no percent sentence at all', () => {
+    const response = baseResponse({
+      approval_outcome: 'auto_approved',
+      payment_mode: 'bank_transfer',
+      payment_methods: ['bank_transfer'],
+      deposit_percent: 10,
+      deposit_refundable: true,
+      balance_due_date: '2027-05-31',
+      charge_plan: {
+        amount_now: '30.00', rest_amount: '210.00', is_deposit: true,
+        deposit_percent: 10, adjusted: 'rounding', currency: 'EUR',
+      },
+    })
+    render(<Confirmation response={response} onRestart={vi.fn()} smartDeposit />)
+    expect(screen.getByTestId('confirmation-charge-plan')).toBeInTheDocument()
+    expect(screen.queryByTestId('confirmation-payment-terms')).not.toBeInTheDocument()
+  })
+
   it('payment terms: nothing shown by default (refundable, no due date)', () => {
     const response = baseResponse({
       approval_outcome: 'auto_approved',

@@ -24175,6 +24175,7 @@ export interface components {
             applied_rules?: components["schemas"]["EstimateAppliedRule"][];
             /** Attribute Missing */
             attribute_missing?: boolean | null;
+            charge_plan?: components["schemas"]["ChargePlanOut"] | null;
             /** Currency */
             currency: string;
             /** Grand Total */
@@ -25886,6 +25887,8 @@ export interface components {
             amount: string;
             /** Balance Due */
             balance_due: string;
+            /** Balance Due Date */
+            balance_due_date?: string | null;
             /** Checkout Url */
             checkout_url: string;
             /** Currency */
