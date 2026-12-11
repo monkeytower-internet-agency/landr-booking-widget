@@ -16,6 +16,9 @@ export interface CheckoutPaymentTerms {
   deposit_percent?: number | null
   deposit_refundable?: boolean | null
   balance_due_days_before_arrival?: number | null
+  /** Smart deposit (landr-5h28p): a minimum deposit and/or a round step. */
+  deposit_min_amount?: number | string | null
+  deposit_round_step?: number | null
 }
 
 /** Local-clock today as YYYY-MM-DD (never toISOString: that is UTC). */
@@ -58,4 +61,25 @@ export function checkoutPaymentTermsNote(
     return nonRefundable ? fmt(t.depositPercentNonRefundable, { percent }) : null
   }
   return nonRefundable ? fmt(t.depositTodayNonRefundable, { percent }) : null
+}
+
+/**
+ * Where the rest of a deposit is collected, for the "Rest by <date>" / "Pay on
+ * site" label: the formatted due date when the operator collects the rest
+ * before arrival, null when it is paid on site. `atOnce` is true when that due
+ * date is today or past (a late booking): the whole amount is asked now, so
+ * there is no deposit split to show.
+ */
+export function restCollection(
+  terms: CheckoutPaymentTerms | null | undefined,
+  selectedDays: readonly string[],
+  locale?: string,
+  today: string = localTodayIso(),
+): { restByDate: string | null; atOnce: boolean } {
+  const days = terms?.balance_due_days_before_arrival
+  const first = [...selectedDays].filter(Boolean).sort()[0]
+  if (days == null || !first) return { restByDate: null, atOnce: false }
+  const due = minusDays(first, days)
+  if (due > today) return { restByDate: formatDayLabel(due, locale), atOnce: false }
+  return { restByDate: null, atOnce: true }
 }

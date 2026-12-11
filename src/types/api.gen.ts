@@ -1388,6 +1388,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/cloudflare-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Cloudflare Access */
+        get: operations["get_cloudflare_access"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/community-photos/{photo_id}/remove": {
         parameters: {
             query?: never;
@@ -18883,6 +18900,15 @@ export interface components {
             /** Locale */
             locale?: string | null;
         };
+        /** AccountOut */
+        AccountOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Zones */
+            zones: components["schemas"]["ZoneOut"][];
+        };
         /** AckOut */
         AckOut: {
             /** Ack Type */
@@ -21946,6 +21972,29 @@ export interface components {
              */
             tier: "dev" | "staging" | "prod";
         };
+        /**
+         * ChargePlanOut
+         * @description landr-5h28p.1: the payment plan a guest sees (see
+         *     ``payment_mode.charge_plan_payload``). Amounts are decimal strings.
+         */
+        ChargePlanOut: {
+            /**
+             * Adjusted
+             * @default none
+             * @enum {string}
+             */
+            adjusted: "none" | "minimum" | "rounding" | "both";
+            /** Amount Now */
+            amount_now: string;
+            /** Currency */
+            currency?: string | null;
+            /** Deposit Percent */
+            deposit_percent?: number | null;
+            /** Is Deposit */
+            is_deposit: boolean;
+            /** Rest Amount */
+            rest_amount: string;
+        };
         /** CheckIn */
         CheckIn: {
             /** Trello Board Id */
@@ -22025,6 +22074,12 @@ export interface components {
         ClaimIn: {
             /** Prospect Id */
             prospect_id?: string | null;
+        };
+        /** CloudflareAccessOut */
+        CloudflareAccessOut: {
+            /** Accounts */
+            accounts: components["schemas"]["AccountOut"][];
+            token: components["schemas"]["TokenHealth"];
         };
         /** CodeIn */
         CodeIn: {
@@ -23686,6 +23741,11 @@ export interface components {
          *                 portfolio (any nameservers), False when not, None if unknown.
          */
         DomainEligibility: {
+            /**
+             * Cloudflare Access
+             * @description Cloudflare provider only: 'visible' (our login reaches the zone), 'not_visible' (zone not in an account we reach; also what a zone owned by someone else reads as), 'unavailable' (Cloudflare check could not run on our side). None for other providers.
+             */
+            cloudflare_access?: string | null;
             /** Domain */
             domain: string;
             /**
@@ -24115,6 +24175,7 @@ export interface components {
             applied_rules?: components["schemas"]["EstimateAppliedRule"][];
             /** Attribute Missing */
             attribute_missing?: boolean | null;
+            charge_plan?: components["schemas"]["ChargePlanOut"] | null;
             /** Currency */
             currency: string;
             /** Grand Total */
@@ -25820,10 +25881,14 @@ export interface components {
          *     string and coerces it itself).
          */
         InitiatePaymentOut: {
+            /** Adjusted */
+            adjusted?: string | null;
             /** Amount */
             amount: string;
             /** Balance Due */
             balance_due: string;
+            /** Balance Due Date */
+            balance_due_date?: string | null;
             /** Checkout Url */
             checkout_url: string;
             /** Currency */
@@ -25834,6 +25899,8 @@ export interface components {
             deposit_percent: number | null;
             /** Payment Id */
             payment_id: string | null;
+            /** Rest Amount */
+            rest_amount?: string | null;
             /** Stripe Payment Intent Id */
             stripe_payment_intent_id: string | null;
         };
@@ -28458,10 +28525,14 @@ export interface components {
             default_tax_rate?: number | string | null;
             /** Default Ui Locale */
             default_ui_locale?: string | null;
+            /** Deposit Min Amount */
+            deposit_min_amount?: number | string | null;
             /** Deposit Percent */
             deposit_percent?: number | null;
             /** Deposit Refundable */
             deposit_refundable?: boolean | null;
+            /** Deposit Round Step */
+            deposit_round_step?: (5 | 10 | 20 | 50) | null;
             /** Field Staffing Window Days */
             field_staffing_window_days?: number | null;
             /** First Day Of Week */
@@ -28828,6 +28899,8 @@ export interface components {
              * @default en
              */
             default_locale: string;
+            /** Deposit Min Amount */
+            deposit_min_amount?: string | null;
             /** Deposit Percent */
             deposit_percent?: number | null;
             /**
@@ -28835,6 +28908,8 @@ export interface components {
              * @default true
              */
             deposit_refundable: boolean;
+            /** Deposit Round Step */
+            deposit_round_step?: number | null;
             /**
              * Expose Seats To Customer
              * @default false
@@ -35594,6 +35669,7 @@ export interface components {
             /** Booking Id */
             booking_id: string;
             calendar_event?: components["schemas"]["BookingCalendarEvent"] | null;
+            charge_plan?: components["schemas"]["ChargePlanOut"] | null;
             /** Confirmation Email Status */
             confirmation_email_status?: string | null;
             /** Customer Page Url */
@@ -36242,6 +36318,15 @@ export interface components {
              */
             kind: "text" | "activity_code";
             recipients: components["schemas"]["RecipientSetIn"];
+        };
+        /** TokenHealth */
+        TokenHealth: {
+            /** Active */
+            active: boolean;
+            /** Configured */
+            configured: boolean;
+            /** Error */
+            error?: string | null;
         };
         /** TourOfferIn */
         TourOfferIn: {
@@ -37378,6 +37463,21 @@ export interface components {
             total: number;
             /** Year */
             year: number;
+        };
+        /** ZoneOperator */
+        ZoneOperator: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** ZoneOut */
+        ZoneOut: {
+            /** Name */
+            name: string;
+            operator?: components["schemas"]["ZoneOperator"] | null;
+            /** Status */
+            status: string;
         };
         /** ReplyIn */
         app__routers__help_requests__ReplyIn: {
@@ -40008,6 +40108,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_cloudflare_access: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CloudflareAccessOut"];
                 };
             };
         };

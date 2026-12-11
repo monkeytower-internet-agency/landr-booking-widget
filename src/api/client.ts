@@ -1485,6 +1485,15 @@ export interface InitiatePaymentResponse {
    * behaviour.
    */
   amount?: number
+  /**
+   * landr-5h28p.3: the deposit's plan from the same response: the rest after
+   * this payment, which rule moved the amount, the currency and the date the
+   * rest is due when it is collected before arrival. Absent on an older API.
+   */
+  rest_amount?: string | null
+  adjusted?: 'none' | 'minimum' | 'rounding' | 'both' | null
+  currency?: string | null
+  balance_due_date?: string | null
 }
 
 /**
@@ -1531,6 +1540,10 @@ export async function initiatePayment(
     payment_id: raw.payment_id,
     stripe_payment_intent_id: raw.stripe_payment_intent_id,
     amount: amount != null && Number.isFinite(amount) ? amount : undefined,
+    rest_amount: raw.rest_amount ?? null,
+    adjusted: (raw.adjusted as InitiatePaymentResponse['adjusted']) ?? null,
+    currency: raw.currency ?? null,
+    balance_due_date: raw.balance_due_date ?? null,
   }
 }
 

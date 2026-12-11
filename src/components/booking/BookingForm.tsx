@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { checkoutPaymentTermsNote, type CheckoutPaymentTerms } from '@/lib/paymentTerms'
+import { checkoutPaymentTermsNote, restCollection, type CheckoutPaymentTerms } from '@/lib/paymentTerms'
+import { chargePlanLines, smartDepositOn } from '@/lib/chargePlan'
+import { ChargePlanBlock } from '@/components/booking/ChargePlanBlock'
 import {
   HttpError,
   getAvailability,
@@ -2425,6 +2427,19 @@ export function BookingForm({
     selection.kind === 'slot' ? [selection.slot.date] : selection.selectedDays,
     locale,
   )
+  // landr-5h28p.3: the API's pay-now / rest split for this cart (Smart deposit).
+  const reviewRest = restCollection(
+    paymentTerms,
+    selection.kind === 'slot' ? [selection.slot.date] : selection.selectedDays,
+    locale,
+  )
+  const reviewChargeLines = reviewRest.atOnce
+    ? null
+    : chargePlanLines(calculatedTotal?.chargePlan, {
+        smartOn: smartDepositOn(paymentTerms),
+        restByDate: reviewRest.restByDate,
+        locale,
+      })
 
   return (
     <Card>
@@ -2439,6 +2454,9 @@ export function BookingForm({
           <p className="mt-1 text-sm font-medium" data-testid="review-payment-terms">
             {reviewPaymentTerms}
           </p>
+        ) : null}
+        {reviewChargeLines ? (
+          <ChargePlanBlock lines={reviewChargeLines} testId="review-charge-plan" className="mt-2" />
         ) : null}
         {stay && stay.checkInIso && stay.checkOutIso ? (
           <div

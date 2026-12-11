@@ -217,6 +217,32 @@
         "title": "AccountLinkRequest",
         "type": "object"
       },
+      "AccountOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/ZoneOut"
+            },
+            "title": "Zones",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "zones"
+        ],
+        "title": "AccountOut",
+        "type": "object"
+      },
       "AckOut": {
         "properties": {
           "ack_type": {
@@ -8373,6 +8399,63 @@
         "title": "ChangelogOut",
         "type": "object"
       },
+      "ChargePlanOut": {
+        "description": "landr-5h28p.1: the payment plan a guest sees (see\n``payment_mode.charge_plan_payload``). Amounts are decimal strings.",
+        "properties": {
+          "adjusted": {
+            "default": "none",
+            "enum": [
+              "none",
+              "minimum",
+              "rounding",
+              "both"
+            ],
+            "title": "Adjusted",
+            "type": "string"
+          },
+          "amount_now": {
+            "title": "Amount Now",
+            "type": "string"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "deposit_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Percent"
+          },
+          "is_deposit": {
+            "title": "Is Deposit",
+            "type": "boolean"
+          },
+          "rest_amount": {
+            "title": "Rest Amount",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount_now",
+          "rest_amount",
+          "is_deposit"
+        ],
+        "title": "ChargePlanOut",
+        "type": "object"
+      },
       "CheckIn": {
         "properties": {
           "trello_board_id": {
@@ -8567,6 +8650,26 @@
           }
         },
         "title": "ClaimIn",
+        "type": "object"
+      },
+      "CloudflareAccessOut": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountOut"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "token": {
+            "$ref": "#/components/schemas/TokenHealth"
+          }
+        },
+        "required": [
+          "token",
+          "accounts"
+        ],
+        "title": "CloudflareAccessOut",
         "type": "object"
       },
       "CodeIn": {
@@ -13563,6 +13666,18 @@
       "DomainEligibility": {
         "description": "Response of GET /api/operator/email-sender/eligibility.\n\nFields:\n  domain:   the domain that was classified (normalised lowercase).\n  path:     'auto' when Landr will configure DNS automatically;\n            'manual' when the operator must publish records themselves.\n  provider: 'cloudflare' | 'autodns' | 'manual'  \u2014 detected DNS provider.\n  in_pool:  True/False when the autoDNS pool probe was called; None otherwise.\n  registered_with_us: True when the domain is in our InterNetX registrar\n            portfolio (any nameservers), False when not, None if unknown.",
         "properties": {
+          "cloudflare_access": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cloudflare provider only: 'visible' (our login reaches the zone), 'not_visible' (zone not in an account we reach; also what a zone owned by someone else reads as), 'unavailable' (Cloudflare check could not run on our side). None for other providers.",
+            "title": "Cloudflare Access"
+          },
           "domain": {
             "title": "Domain",
             "type": "string"
@@ -14920,6 +15035,16 @@
               }
             ],
             "title": "Attribute Missing"
+          },
+          "charge_plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChargePlanOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "currency": {
             "title": "Currency",
@@ -19677,6 +19802,17 @@
       "InitiatePaymentOut": {
         "description": "Response of POST /api/public/payments/initiate (landr-k9pji.15).\n\nBefore this the endpoint's ``response_model`` was an open ``dict``, so\n``openapi.json`` typed every field as ``{}`` (unknown) and the widget's\nhand-written ``InitiatePaymentWireResponse``\n(landr-booking-widget/src/api/client.ts) had to guess the wire shape from\nreading this file rather than from the generated contract \u2014 exactly the\nclass of drift ``landr-k9pji.4``'s review flagged.\n\nMoney fields are ``str``, not ``Decimal``/``float``: FastAPI's default\nJSON encoder already serialised ``Decimal`` as a string on the wire\n(``str(charge_amount)`` etc., unchanged from before this model existed) \u2014\nthis model documents that existing wire shape, it does not change it. A\nnumeric type here would be a silent behaviour change for every consumer\n(landr-booking-widget's ``InitiatePaymentWireResponse`` already expects a\nstring and coerces it itself).",
         "properties": {
+          "adjusted": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjusted"
+          },
           "amount": {
             "title": "Amount",
             "type": "string"
@@ -19684,6 +19820,17 @@
           "balance_due": {
             "title": "Balance Due",
             "type": "string"
+          },
+          "balance_due_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance Due Date"
           },
           "checkout_url": {
             "title": "Checkout Url",
@@ -19718,6 +19865,17 @@
               }
             ],
             "title": "Payment Id"
+          },
+          "rest_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rest Amount"
           },
           "stripe_payment_intent_id": {
             "anyOf": [
@@ -27468,6 +27626,22 @@
             ],
             "title": "Default Ui Locale"
           },
+          "deposit_min_amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,11}0*$)\\d{0,8}\\.\\d{0,2}0*$)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Min Amount"
+          },
           "deposit_percent": {
             "anyOf": [
               {
@@ -27491,6 +27665,23 @@
               }
             ],
             "title": "Deposit Refundable"
+          },
+          "deposit_round_step": {
+            "anyOf": [
+              {
+                "enum": [
+                  5,
+                  10,
+                  20,
+                  50
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Round Step"
           },
           "field_staffing_window_days": {
             "anyOf": [
@@ -28886,6 +29077,17 @@
             "title": "Default Locale",
             "type": "string"
           },
+          "deposit_min_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Min Amount"
+          },
           "deposit_percent": {
             "anyOf": [
               {
@@ -28901,6 +29103,17 @@
             "default": true,
             "title": "Deposit Refundable",
             "type": "boolean"
+          },
+          "deposit_round_step": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Round Step"
           },
           "expose_seats_to_customer": {
             "default": false,
@@ -49022,6 +49235,16 @@
               }
             ]
           },
+          "charge_plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChargePlanOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "confirmation_email_status": {
             "anyOf": [
               {
@@ -50719,6 +50942,35 @@
           "recipients"
         ],
         "title": "TodayMessagePostIn",
+        "type": "object"
+      },
+      "TokenHealth": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "required": [
+          "configured",
+          "active"
+        ],
+        "title": "TokenHealth",
         "type": "object"
       },
       "TourOfferIn": {
@@ -53338,6 +53590,52 @@
           "booking_count"
         ],
         "title": "YearBreakdown",
+        "type": "object"
+      },
+      "ZoneOperator": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "ZoneOperator",
+        "type": "object"
+      },
+      "ZoneOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "operator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ZoneOperator"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "status"
+        ],
+        "title": "ZoneOut",
         "type": "object"
       },
       "app__routers__help_requests__ReplyIn": {
@@ -58259,6 +58557,32 @@
         "summary": "Rebuild Statement",
         "tags": [
           "landr-staff-billing"
+        ]
+      }
+    },
+    "/api/landr-staff/cloudflare-access": {
+      "get": {
+        "operationId": "get_cloudflare_access",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloudflareAccessOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Cloudflare Access",
+        "tags": [
+          "landr-staff-cloudflare-access"
         ]
       }
     },
