@@ -37338,6 +37338,8 @@ export interface components {
              * @default false
              */
             restore: boolean;
+            /** Severity */
+            severity?: ("blocker" | "critical" | "major" | "minor" | "trivial") | null;
             /** Silent */
             silent?: boolean | null;
             /** Status */
