@@ -3664,6 +3664,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/tickets/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change one or many tickets by hand (landr-staff only). */
+        post: operations["change_tickets"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/tickets/{ticket_id}/bd-intent": {
         parameters: {
             query?: never;
@@ -37030,6 +37047,72 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** TicketChangeResult */
+        TicketChangeResult: {
+            /** Changed */
+            changed?: {
+                [key: string]: unknown;
+            } | null;
+            /** Detail */
+            detail?: string | null;
+            /** Error */
+            error?: string | null;
+            /** Files Left */
+            files_left?: number | null;
+            /** Files Removed */
+            files_removed?: number | null;
+            /** Id */
+            id: string;
+            /** Ok */
+            ok: boolean;
+        };
+        /** TicketChangesIn */
+        TicketChangesIn: {
+            /** Add Label */
+            add_label?: string | null;
+            /**
+             * Archive
+             * @default false
+             */
+            archive: boolean;
+            /** Archive Reason */
+            archive_reason?: string | null;
+            /** Assignee Id */
+            assignee_id?: string | null;
+            /**
+             * Delete For Good
+             * @default false
+             */
+            delete_for_good: boolean;
+            /** Ids */
+            ids: string[];
+            /** Priority */
+            priority?: ("p0" | "p1" | "p2") | null;
+            /** Remove Label */
+            remove_label?: string | null;
+            /**
+             * Restore
+             * @default false
+             */
+            restore: boolean;
+            /** Silent */
+            silent?: boolean | null;
+            /** Status */
+            status?: ("backlog" | "ready" | "in_progress" | "in_review" | "done") | null;
+            /** Type */
+            type?: ("bug" | "feature" | "question" | "task") | null;
+        };
+        /** TicketChangesOut */
+        TicketChangesOut: {
+            /** Failed */
+            failed: number;
+            /** Ok */
+            ok: number;
+            /** Results */
+            results: components["schemas"]["TicketChangeResult"][];
+            /** Silent */
+            silent: boolean;
+        };
         /**
          * TierListingOut
          * @description Marketing-site listing flag per tier (landr-36j1n); null = unknown.
@@ -44754,6 +44837,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_tickets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketChangesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketChangesOut"];
+                };
             };
             /** @description Validation Error */
             422: {
