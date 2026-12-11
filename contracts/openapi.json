@@ -53216,6 +53216,24 @@
             "title": "Restore",
             "type": "boolean"
           },
+          "severity": {
+            "anyOf": [
+              {
+                "enum": [
+                  "blocker",
+                  "critical",
+                  "major",
+                  "minor",
+                  "trivial"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
+          },
           "silent": {
             "anyOf": [
               {
