@@ -8016,6 +8016,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/bookings/{booking_id}/deposit-change-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Booking Deposit Change Options
+         * @description landr-5h28p.4: what confirming an edit that moves the total means for a
+         *     booking whose deposit is paid: the new rest and, when the total goes up, the
+         *     suggested extra deposits each with the rest that would remain. Writes
+         *     nothing. ``applicable=false`` when the operator asks no deposit, nothing was
+         *     paid yet, or the caller sees no money.
+         */
+        post: operations["staff_booking_deposit_change_options"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/bookings/{booking_id}/partner-requests": {
         parameters: {
             query?: never;
@@ -20905,6 +20929,10 @@ export interface components {
         BookingProductAddIn: {
             /** Addons */
             addons?: components["schemas"]["BookingProductAddonIn"][];
+            /** Deposit Amount */
+            deposit_amount?: number | string | null;
+            /** Deposit Choice */
+            deposit_choice?: ("leave" | "collect") | null;
             /**
              * Dry Run
              * @default false
@@ -20941,6 +20969,10 @@ export interface components {
             date_range_end?: string | null;
             /** Date Range Start */
             date_range_start?: string | null;
+            /** Deposit Amount */
+            deposit_amount?: number | string | null;
+            /** Deposit Choice */
+            deposit_choice?: ("leave" | "collect") | null;
             /**
              * Force Book
              * @default false
@@ -20976,6 +21008,10 @@ export interface components {
         BookingProductSwitchIn: {
             /** Addons */
             addons?: components["schemas"]["BookingProductAddonIn"][];
+            /** Deposit Amount */
+            deposit_amount?: number | string | null;
+            /** Deposit Choice */
+            deposit_choice?: ("leave" | "collect") | null;
             /**
              * Downgrade Settlement
              * @default credit
@@ -24028,6 +24064,41 @@ export interface components {
              * @default false
              */
             time_tbc: boolean;
+        };
+        /** DepositChangeIn */
+        DepositChangeIn: {
+            /** Delta */
+            delta: number | string;
+        };
+        /** DepositChangeOptionOut */
+        DepositChangeOptionOut: {
+            /** Amount */
+            amount: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "round" | "percent" | "difference";
+            /** Rest After */
+            rest_after: string;
+        };
+        /** DepositChangeOut */
+        DepositChangeOut: {
+            /** Applicable */
+            applicable: boolean;
+            /** Currency */
+            currency?: string | null;
+            /** New Total */
+            new_total?: string | null;
+            /**
+             * Options
+             * @default []
+             */
+            options: components["schemas"]["DepositChangeOptionOut"][];
+            /** Paid */
+            paid?: string | null;
+            /** Rest */
+            rest?: string | null;
         };
         /**
          * DerivedCut
@@ -51566,6 +51637,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChangeNotificationsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_booking_deposit_change_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepositChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepositChangeOut"];
                 };
             };
             /** @description Validation Error */
