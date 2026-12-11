@@ -41381,6 +41381,17 @@
             ],
             "title": "Amount Due"
           },
+          "balance_due_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance Due Date"
+          },
           "booking_id": {
             "title": "Booking Id",
             "type": "string"
@@ -41395,6 +41406,16 @@
               }
             ],
             "title": "Cancellation Deadline"
+          },
+          "charge_plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChargePlanOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "customer": {
             "$ref": "#/components/schemas/OfferCustomer"
