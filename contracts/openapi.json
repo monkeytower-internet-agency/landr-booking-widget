@@ -16486,6 +16486,82 @@
         "title": "EvaluatedOffer",
         "type": "object"
       },
+      "EventIn": {
+        "additionalProperties": false,
+        "description": "A timeline entry written by hand (``manual``) or from a prepared message (``prepared``).",
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "enum": [
+                  "whatsapp",
+                  "mail",
+                  "call",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "kind": {
+            "default": "message_out",
+            "enum": [
+              "message_out",
+              "message_in",
+              "note"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "prepared": {
+            "default": false,
+            "title": "Prepared",
+            "type": "boolean"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "title": "EventIn",
+        "type": "object"
+      },
       "EventOccurrence": {
         "properties": {
           "end_date": {
@@ -64007,6 +64083,112 @@
           }
         ],
         "summary": "List Opportunity Events",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      },
+      "post": {
+        "description": "Pin a message or note into the timeline. ``prepared`` = clicked from a prepared message\n(Landr sends nothing itself); otherwise a hand entry (``manual``, ``at`` may be back-dated,\nnever in the future). A message_out restarts the customer's quiet time.",
+        "operationId": "add_opportunity_event",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Opportunity Event",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      }
+    },
+    "/api/landr-staff/prospects/{prospect_id}/events/{event_id}": {
+      "delete": {
+        "description": "Undo a prepared click or remove a hand entry; the system's own entries stay (409 ``event_system``).",
+        "operationId": "delete_opportunity_event",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Opportunity Event",
         "tags": [
           "landr-staff-prospects"
         ]
