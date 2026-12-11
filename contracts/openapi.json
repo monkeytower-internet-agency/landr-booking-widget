@@ -43381,6 +43381,37 @@
             "title": "Decision",
             "type": "string"
           },
+          "deposit_amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Amount"
+          },
+          "deposit_choice": {
+            "anyOf": [
+              {
+                "enum": [
+                  "leave",
+                  "collect"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Choice"
+          },
           "note": {
             "anyOf": [
               {
@@ -43430,6 +43461,17 @@
             ],
             "title": "Customer Email",
             "type": "string"
+          },
+          "deposit_choice_not_applied": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Choice Not Applied"
           },
           "request": {
             "$ref": "#/components/schemas/RescheduleRequestOut"
@@ -91679,6 +91721,22 @@
               "title": "Filename",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "comment_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Comment Id"
+            }
           }
         ],
         "responses": {
@@ -91711,6 +91769,74 @@
           }
         ],
         "summary": "Attach To Request",
+        "tags": [
+          "help-requests"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/help/requests/{ticket_id}/attachments/{attachment_id}": {
+      "delete": {
+        "description": "Remove a file the caller uploaded themselves (landr-5okii.6, behind ``ticket_desk``).\n\nNever a colleague's file, never one of support's, never an internal one: those answer\n404 exactly like an id that does not exist.",
+        "operationId": "remove_attachment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "attachment_id",
+            "required": true,
+            "schema": {
+              "title": "Attachment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Remove Attachment",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Attachment",
         "tags": [
           "help-requests"
         ]
