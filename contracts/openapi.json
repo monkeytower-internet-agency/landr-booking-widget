@@ -40242,6 +40242,31 @@
         "title": "PromoteTicketOut",
         "type": "object"
       },
+      "PromotionStateOut": {
+        "description": "Terminal-failure state of the queued send (landr-gexiv).",
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "send_failed": {
+            "title": "Send Failed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "send_failed"
+        ],
+        "title": "PromotionStateOut",
+        "type": "object"
+      },
       "ProposeIn": {
         "properties": {
           "backup": {
@@ -67689,6 +67714,55 @@
           }
         ],
         "summary": "Set promotion_prompt + promotion_requested_at on a ticket (landr-staff only).",
+        "tags": [
+          "landr-staff-tickets-gateway"
+        ]
+      }
+    },
+    "/api/landr-staff/tickets/{ticket_id}/promotion-state": {
+      "get": {
+        "description": "send_failed is true once the queue gave up on the request (retry cap).",
+        "operationId": "promotion_state",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromotionStateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Did the queued 'Send to development' request fail for good? (landr-staff only).",
         "tags": [
           "landr-staff-tickets-gateway"
         ]
