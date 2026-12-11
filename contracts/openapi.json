@@ -4572,6 +4572,37 @@
             "title": "Addons",
             "type": "array"
           },
+          "deposit_amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Amount"
+          },
+          "deposit_choice": {
+            "anyOf": [
+              {
+                "enum": [
+                  "leave",
+                  "collect"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Choice"
+          },
           "dry_run": {
             "default": false,
             "title": "Dry Run",
@@ -4689,6 +4720,37 @@
             ],
             "title": "Date Range Start"
           },
+          "deposit_amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Amount"
+          },
+          "deposit_choice": {
+            "anyOf": [
+              {
+                "enum": [
+                  "leave",
+                  "collect"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Choice"
+          },
           "force_book": {
             "default": false,
             "title": "Force Book",
@@ -4798,6 +4860,37 @@
             "maxItems": 10,
             "title": "Addons",
             "type": "array"
+          },
+          "deposit_amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Amount"
+          },
+          "deposit_choice": {
+            "anyOf": [
+              {
+                "enum": [
+                  "leave",
+                  "collect"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Choice"
           },
           "downgrade_settlement": {
             "default": "credit",
@@ -14009,6 +14102,120 @@
           "destination_id"
         ],
         "title": "DepartureSpec",
+        "type": "object"
+      },
+      "DepositChangeIn": {
+        "properties": {
+          "delta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              }
+            ],
+            "title": "Delta"
+          }
+        },
+        "required": [
+          "delta"
+        ],
+        "title": "DepositChangeIn",
+        "type": "object"
+      },
+      "DepositChangeOptionOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "round",
+              "percent",
+              "difference"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "rest_after": {
+            "title": "Rest After",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "amount",
+          "rest_after"
+        ],
+        "title": "DepositChangeOptionOut",
+        "type": "object"
+      },
+      "DepositChangeOut": {
+        "properties": {
+          "applicable": {
+            "title": "Applicable",
+            "type": "boolean"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "new_total": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Total"
+          },
+          "options": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/DepositChangeOptionOut"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "paid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid"
+          },
+          "rest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rest"
+          }
+        },
+        "required": [
+          "applicable"
+        ],
+        "title": "DepositChangeOut",
         "type": "object"
       },
       "DerivedCut": {
@@ -77714,6 +77921,64 @@
         "summary": "Get Change Notifications",
         "tags": [
           "staff-bookings-change-notifications"
+        ]
+      }
+    },
+    "/api/staff/bookings/{booking_id}/deposit-change-options": {
+      "post": {
+        "description": "landr-5h28p.4: what confirming an edit that moves the total means for a\nbooking whose deposit is paid: the new rest and, when the total goes up, the\nsuggested extra deposits each with the rest that would remain. Writes\nnothing. ``applicable=false`` when the operator asks no deposit, nothing was\npaid yet, or the caller sees no money.",
+        "operationId": "staff_booking_deposit_change_options",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepositChangeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepositChangeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Booking Deposit Change Options",
+        "tags": [
+          "staff-bookings"
         ]
       }
     },
