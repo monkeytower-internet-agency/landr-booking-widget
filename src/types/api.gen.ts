@@ -1388,23 +1388,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/landr-staff/cloudflare-access": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Cloudflare Access */
-        get: operations["get_cloudflare_access"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/landr-staff/community-photos/{photo_id}/remove": {
         parameters: {
             query?: never;
@@ -1608,8 +1591,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Contract Terms */
-        get: operations["get_contract_terms"];
+        get?: never;
         /** Put Contract Terms */
         put: operations["put_contract_terms"];
         post?: never;
@@ -1666,57 +1648,6 @@ export interface paths {
         put?: never;
         /** Post Go Live Revert */
         post: operations["post_go_live_revert"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/landr-staff/operators/{operator_id}/products/commission-scope/bulk": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Set Commission Scope Bulk */
-        post: operations["set_commission_scope_bulk"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/landr-staff/operators/{operator_id}/products/commission-scopes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Commission Scopes */
-        get: operations["list_commission_scopes"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/landr-staff/operators/{operator_id}/products/{product_id}/commission-scope": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Set Commission Scope */
-        put: operations["set_commission_scope"];
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2705,142 +2636,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/landr-staff/prospects/opportunities": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Opportunities
-         * @description Every customer with its materials and tasks in one call (batched reads). Also carries the
-         *     caller's ``last_changed_at`` / ``is_new``; her first read stores her "seen up to now" floor
-         *     (the only write; it never clears a seen mark).
-         */
-        get: operations["list_opportunities"];
-        put?: never;
-        /**
-         * Create Opportunity Customer
-         * @description 'We have a new customer': a hand-made row (origin manual), never built or expired.
-         *
-         *     Possible duplicates (same email, website domain or company) answer 409 with the
-         *     matches and write nothing; ``force`` creates it anyway.
-         */
-        post: operations["create_opportunity_customer"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/landr-staff/prospects/opportunities/dev-refs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Opportunity Dev Refs
-         * @description Watcher: the bd ids whose state it has to report (landr-p2obp.5).
-         */
-        get: operations["opportunity_dev_refs"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/landr-staff/prospects/opportunities/dev-sync": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Opportunity Dev Sync
-         * @description Watcher: bd ticket states -> task dev_state (closed with a merge turns the row done,
-         *     a reopened ticket reopens it) and the open tickets per customer slug (attach offers).
-         */
-        post: operations["opportunity_dev_sync"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/landr-staff/prospects/opportunities/evaluate-rules": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Evaluate Opportunity Rules
-         * @description Watcher, every tick: the four task rules create and close auto tasks (landr-p2obp.3).
-         *
-         *     Idempotent (one open task per customer and kind). Writes tasks, task_done events and, from the
-         *     answers pass, answers_changed timeline lines (plus its questionnaire baselines); sends nothing
-         *     to a customer. ``created`` lists the new tasks (the watcher pushes once per entry);
-         *     ``board_live`` False means the watcher still writes its own Needs-you rows.
-         */
-        post: operations["evaluate_opportunity_rules"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/landr-staff/prospects/opportunities/new-count": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Opportunities New Count
-         * @description The sidebar's "N new": customers changed since the caller opened them (her own actions never
-         *     count). A read, except that her first read stores her "seen up to now" floor.
-         */
-        get: operations["opportunities_new_count"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/landr-staff/prospects/opportunities/tasks-pushed": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Opportunity Tasks Pushed
-         * @description Watcher: these rule-made tasks were pushed; they leave ``pending_push`` (idempotent).
-         */
-        post: operations["opportunity_tasks_pushed"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/landr-staff/prospects/{prospect_id}": {
         parameters: {
             query?: never;
@@ -2855,12 +2650,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /**
-         * Update Opportunity Customer
-         * @description Edit contact fields, language, slug, offer-sent date; offer number and valid-until on
-         *     hand-made customers only (409 ``prospect_intake_offer``). Sends only changed fields.
-         */
-        patch: operations["update_opportunity_customer"];
+        patch?: never;
         trace?: never;
     };
     "/api/landr-staff/prospects/{prospect_id}/approve": {
@@ -2883,27 +2673,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/landr-staff/prospects/{prospect_id}/archive": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Archive Opportunity Customer
-         * @description Hide a customer from the board. Hand-made rows always; intake rows only once the
-         *     pipeline is done with them (won, lost, rejected, expired), else 409 ``prospect_active``.
-         */
-        post: operations["archive_opportunity_customer"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/landr-staff/prospects/{prospect_id}/build-result": {
         parameters: {
             query?: never;
@@ -2919,52 +2688,6 @@ export interface paths {
          */
         post: operations["build_result"];
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/landr-staff/prospects/{prospect_id}/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Opportunity Events
-         * @description The customer's timeline, newest first.
-         */
-        get: operations["list_opportunity_events"];
-        put?: never;
-        /**
-         * Add Opportunity Event
-         * @description Pin a message or note into the timeline. ``prepared`` = clicked from a prepared message
-         *     (Landr sends nothing itself); otherwise a hand entry (``manual``, ``at`` may be back-dated,
-         *     never in the future). A message_out restarts the customer's quiet time.
-         */
-        post: operations["add_opportunity_event"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/landr-staff/prospects/{prospect_id}/events/{event_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Delete Opportunity Event
-         * @description Undo a prepared click or remove a hand entry; the system's own entries stay (409 ``event_system``).
-         */
-        delete: operations["delete_opportunity_event"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3027,45 +2750,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/landr-staff/prospects/{prospect_id}/materials": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Add Opportunity Material
-         * @description A typed link. A questionnaire on this API's own tier must be the FK
-         *     (``questionnaire_id``); ``tier`` + ``foreign_id`` only for another tier.
-         */
-        post: operations["add_opportunity_material"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/landr-staff/prospects/{prospect_id}/materials/{material_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete Opportunity Material */
-        delete: operations["delete_opportunity_material"];
-        options?: never;
-        head?: never;
-        /** Update Opportunity Material */
-        patch: operations["update_opportunity_material"];
-        trace?: never;
-    };
     "/api/landr-staff/prospects/{prospect_id}/notified": {
         parameters: {
             query?: never;
@@ -3097,130 +2781,6 @@ export interface paths {
         put?: never;
         /** Reject Prospect */
         post: operations["reject_prospect"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/landr-staff/prospects/{prospect_id}/seen": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Mark Opportunity Seen
-         * @description The caller opened this customer's block: clears her "new" dot. A POST, never a GET side effect.
-         */
-        post: operations["mark_opportunity_seen"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/landr-staff/prospects/{prospect_id}/step": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Set Opportunity Step
-         * @description Staff step override (null = back to the status mapping). Lasts until the status
-         *     changes (DB trigger). 'lost' stays lost: 409 ``prospect_lost``.
-         */
-        put: operations["set_opportunity_step"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/landr-staff/prospects/{prospect_id}/tasks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Add Opportunity Task
-         * @description A hand-made task (auto_kind and dev_state are not settable here). Attaching a bd
-         *     ticket is this route with ``turn='development'`` and ``dev_ref``.
-         */
-        post: operations["add_opportunity_task"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/landr-staff/prospects/{prospect_id}/tasks/auto": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Add Opportunity Auto Task
-         * @description At most one OPEN task per (customer, auto_kind): 201 created, 200 the open one.
-         */
-        post: operations["add_opportunity_auto_task"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/landr-staff/prospects/{prospect_id}/tasks/{task_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Delete Opportunity Task
-         * @description Hand-made tasks only; a rule's task is closed, not deleted (409 ``auto_task``).
-         */
-        delete: operations["delete_opportunity_task"];
-        options?: never;
-        head?: never;
-        /**
-         * Update Opportunity Task
-         * @description Edit a task; ``state`` done writes one task_done event, open clears done_at
-         *     (409 ``auto_task_open`` when an open task of that auto kind exists).
-         */
-        patch: operations["update_opportunity_task"];
-        trace?: never;
-    };
-    "/api/landr-staff/prospects/{prospect_id}/unarchive": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Unarchive Opportunity Customer */
-        post: operations["unarchive_opportunity_customer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3827,23 +3387,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/landr-staff/tickets/changes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Change one or many tickets by hand (landr-staff only). */
-        post: operations["change_tickets"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/landr-staff/tickets/{ticket_id}/bd-intent": {
         parameters: {
             query?: never;
@@ -3942,26 +3485,6 @@ export interface paths {
          *         promotion_requested_at, linked_bd_id).
          */
         post: operations["promote_ticket"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/landr-staff/tickets/{ticket_id}/promotion-state": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Did the queued 'Send to development' request fail for good? (landr-staff only).
-         * @description send_failed is true once the queue gave up on the request (retry cap).
-         */
-        get: operations["promotion_state"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8173,54 +7696,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/staff/bookings/{booking_id}/deposit-change": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Booking Deposit Change Collect
-         * @description landr-5h28p.7: store the extra deposit the operator picked and send the
-         *     payment link, for a booking whose total already rose. 409
-         *     ``deposit_choice_not_applied`` when the choice does not apply, an extra
-         *     request is already open, or the amount no longer fits the unpaid rest: never
-         *     a second request.
-         */
-        post: operations["staff_booking_deposit_change_collect"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/staff/bookings/{booking_id}/deposit-change-options": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Booking Deposit Change Options
-         * @description landr-5h28p.4: what confirming an edit that moves the total means for a
-         *     booking whose deposit is paid: the new rest and, when the total goes up, the
-         *     suggested extra deposits each with the rest that would remain. Writes
-         *     nothing. ``applicable=false`` when the operator asks no deposit, nothing was
-         *     paid yet, or the caller sees no money.
-         */
-        post: operations["staff_booking_deposit_change_options"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/staff/bookings/{booking_id}/partner-requests": {
         parameters: {
             query?: never;
@@ -8564,24 +8039,6 @@ export interface paths {
         head?: never;
         /** Patch My Profile */
         patch: operations["staff_patch_my_profile"];
-        trace?: never;
-    };
-    "/api/staff/me/ticket-views": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Ticket Views */
-        get: operations["get_ticket_views"];
-        /** Put Ticket Views */
-        put: operations["put_ticket_views"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/api/staff/me/tour-prefs": {
@@ -12157,29 +11614,6 @@ export interface paths {
         /** Attach To Request */
         post: operations["attach_to_request"];
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/staff/operators/{operator_id}/help/requests/{ticket_id}/attachments/{attachment_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Remove Attachment
-         * @description Remove a file the caller uploaded themselves (landr-5okii.6, behind ``ticket_desk``).
-         *
-         *     Never a colleague's file, never one of support's, never an internal one: those answer
-         *     404 exactly like an id that does not exist.
-         */
-        delete: operations["remove_attachment"];
         options?: never;
         head?: never;
         patch?: never;
@@ -19449,15 +18883,6 @@ export interface components {
             /** Locale */
             locale?: string | null;
         };
-        /** AccountOut */
-        AccountOut: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-            /** Zones */
-            zones: components["schemas"]["ZoneOut"][];
-        };
         /** AckOut */
         AckOut: {
             /** Ack Type */
@@ -20348,35 +19773,6 @@ export interface components {
             /** Providers */
             providers: string[];
         };
-        /** AutoTaskIn */
-        AutoTaskIn: {
-            /**
-             * Auto Kind
-             * @enum {string}
-             */
-            auto_kind: "questionnaire_idle" | "offer_expiring" | "answers_sent" | "offer_no_reply";
-            /** Due On */
-            due_on?: string | null;
-            /** Title */
-            title: string;
-            /**
-             * Turn
-             * @default ok
-             * @enum {string}
-             */
-            turn: "ok" | "customer" | "development";
-            /**
-             * Wait Days
-             * @default 5
-             */
-            wait_days: number;
-        };
-        /** AutoTaskOut */
-        AutoTaskOut: {
-            /** Created */
-            created: boolean;
-            task: components["schemas"]["TaskOut"];
-        };
         /**
          * AvailabilityBatchIn
          * @description The day editor's whole diff, applied atomically (plan §3c).
@@ -21151,10 +20547,6 @@ export interface components {
         BookingProductAddIn: {
             /** Addons */
             addons?: components["schemas"]["BookingProductAddonIn"][];
-            /** Deposit Amount */
-            deposit_amount?: number | string | null;
-            /** Deposit Choice */
-            deposit_choice?: ("leave" | "collect") | null;
             /**
              * Dry Run
              * @default false
@@ -21191,10 +20583,6 @@ export interface components {
             date_range_end?: string | null;
             /** Date Range Start */
             date_range_start?: string | null;
-            /** Deposit Amount */
-            deposit_amount?: number | string | null;
-            /** Deposit Choice */
-            deposit_choice?: ("leave" | "collect") | null;
             /**
              * Force Book
              * @default false
@@ -21230,10 +20618,6 @@ export interface components {
         BookingProductSwitchIn: {
             /** Addons */
             addons?: components["schemas"]["BookingProductAddonIn"][];
-            /** Deposit Amount */
-            deposit_amount?: number | string | null;
-            /** Deposit Choice */
-            deposit_choice?: ("leave" | "collect") | null;
             /**
              * Downgrade Settlement
              * @default credit
@@ -21728,18 +21112,6 @@ export interface components {
             preview_token: string;
             /** Skipped */
             skipped?: components["schemas"]["PriceListSkippedOut"][];
-        };
-        /** BulkCommissionScopeIn */
-        BulkCommissionScopeIn: {
-            /** Category Id */
-            category_id: string;
-            /** Commission Scope */
-            commission_scope: string | null;
-            /**
-             * Only Untagged
-             * @default false
-             */
-            only_untagged: boolean;
         };
         /** BulkReminderIn */
         BulkReminderIn: {
@@ -22574,29 +21946,6 @@ export interface components {
              */
             tier: "dev" | "staging" | "prod";
         };
-        /**
-         * ChargePlanOut
-         * @description landr-5h28p.1: the payment plan a guest sees (see
-         *     ``payment_mode.charge_plan_payload``). Amounts are decimal strings.
-         */
-        ChargePlanOut: {
-            /**
-             * Adjusted
-             * @default none
-             * @enum {string}
-             */
-            adjusted: "none" | "minimum" | "rounding" | "both";
-            /** Amount Now */
-            amount_now: string;
-            /** Currency */
-            currency?: string | null;
-            /** Deposit Percent */
-            deposit_percent?: number | null;
-            /** Is Deposit */
-            is_deposit: boolean;
-            /** Rest Amount */
-            rest_amount: string;
-        };
         /** CheckIn */
         CheckIn: {
             /** Trello Board Id */
@@ -22677,12 +22026,6 @@ export interface components {
             /** Prospect Id */
             prospect_id?: string | null;
         };
-        /** CloudflareAccessOut */
-        CloudflareAccessOut: {
-            /** Accounts */
-            accounts: components["schemas"]["AccountOut"][];
-            token: components["schemas"]["TokenHealth"];
-        };
         /** CodeIn */
         CodeIn: {
             /** Code */
@@ -22709,15 +22052,6 @@ export interface components {
              * @description #RRGGBB, or null to clear (a resource then inherits its type's color)
              */
             color: string | null;
-        };
-        /**
-         * CommissionScopeIn
-         * @description ``commission_scope`` is required (no default): an empty body is a 422, never
-         *     a silent no-op. null clears the type (the product pays the default rate).
-         */
-        CommissionScopeIn: {
-            /** Commission Scope */
-            commission_scope: string | null;
         };
         /** CommunicationLanguagePatch */
         CommunicationLanguagePatch: {
@@ -22980,8 +22314,6 @@ export interface components {
         ContractRateIn: {
             /** Commission Rate */
             commission_rate: number | string;
-            /** Rate Scope */
-            rate_scope?: string | null;
             /**
              * Valid From
              * Format: date
@@ -23519,40 +22851,6 @@ export interface components {
             /** Source */
             source?: string | null;
         };
-        /** CustomerCreateIn */
-        CustomerCreateIn: {
-            /** Business Name */
-            business_name?: string | null;
-            /** Contact Name */
-            contact_name?: string | null;
-            /** Email */
-            email?: string | null;
-            /** Expires At */
-            expires_at?: string | null;
-            /**
-             * Force
-             * @default false
-             */
-            force: boolean;
-            /**
-             * Language
-             * @default de
-             * @enum {string}
-             */
-            language: "de" | "en" | "es";
-            /** Note */
-            note?: string | null;
-            /** Offer Number */
-            offer_number?: string | null;
-            /** Offer Sent At */
-            offer_sent_at?: string | null;
-            /** Phone */
-            phone?: string | null;
-            /** Slug */
-            slug?: string | null;
-            /** Website */
-            website?: string | null;
-        };
         /** CustomerDetailsFormIn */
         CustomerDetailsFormIn: {
             /** Answers */
@@ -23592,155 +22890,6 @@ export interface components {
         CustomerDetailsSavedOut: {
             /** Completed */
             completed: boolean;
-        };
-        /** CustomerOut */
-        CustomerOut: {
-            /**
-             * Answers
-             * @default {}
-             */
-            answers: {
-                [key: string]: unknown;
-            };
-            /** Archived At */
-            archived_at?: string | null;
-            /** Booking Url */
-            booking_url?: string | null;
-            /** Build Log */
-            build_log?: string | null;
-            /** Business Name */
-            business_name?: string | null;
-            /**
-             * Checks
-             * @default {}
-             */
-            checks: {
-                [key: string]: unknown;
-            };
-            /** Confirmed Package */
-            confirmed_package?: string | null;
-            /** Contact Name */
-            contact_name?: string | null;
-            /** Created At */
-            created_at: string;
-            /** Dev Candidates */
-            dev_candidates?: unknown[] | null;
-            /** Email */
-            email?: string | null;
-            /** Expires At */
-            expires_at?: string | null;
-            /**
-             * Extended Count
-             * @default 0
-             */
-            extended_count: number;
-            /** Id */
-            id: string;
-            /**
-             * Is New
-             * @description changed since the caller last opened her (list route only)
-             * @default false
-             */
-            is_new: boolean;
-            /**
-             * Language
-             * @default de
-             * @enum {string}
-             */
-            language: "de" | "en" | "es";
-            /**
-             * Last Changed At
-             * @description newest timeline entry or task/material write (list route only)
-             */
-            last_changed_at?: string | null;
-            /** Light */
-            light?: ("green" | "amber" | "red") | null;
-            /** Locale */
-            locale: string;
-            /**
-             * Materials
-             * @default []
-             */
-            materials: components["schemas"]["MaterialOut"][];
-            /** Mock Url */
-            mock_url?: string | null;
-            /** Notified At */
-            notified_at?: string | null;
-            /** Offer Number */
-            offer_number?: string | null;
-            /** Offer Sent At */
-            offer_sent_at?: string | null;
-            /** Offer Url */
-            offer_url?: string | null;
-            /**
-             * Origin
-             * @default intake
-             * @enum {string}
-             */
-            origin: "intake" | "manual";
-            /** Phone */
-            phone?: string | null;
-            /** Price Note */
-            price_note?: string | null;
-            /** Proposed Package */
-            proposed_package?: string | null;
-            /**
-             * Questionnaire State
-             * @default none
-             * @enum {string}
-             */
-            questionnaire_state: "none" | "drafted" | "sent" | "answered";
-            /** Reject Reason */
-            reject_reason?: string | null;
-            /** Slug */
-            slug?: string | null;
-            /** Staging Operator Id */
-            staging_operator_id?: string | null;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "draft" | "submitted" | "checking" | "review" | "approved" | "building" | "offer_ready" | "won" | "lost" | "rejected" | "expired";
-            /** Step */
-            step?: ("new" | "offer" | "yes" | "live") | null;
-            /** Step Effective */
-            step_effective?: ("new" | "offer" | "yes" | "live" | "lost") | null;
-            /** Step Source */
-            step_source?: ("override" | "derived") | null;
-            /**
-             * Tasks
-             * @default []
-             */
-            tasks: components["schemas"]["TaskOut"][];
-            /** Updated At */
-            updated_at: string;
-            /** Website */
-            website?: string | null;
-        } & {
-            [key: string]: unknown;
-        };
-        /** CustomerPatchIn */
-        CustomerPatchIn: {
-            /** Business Name */
-            business_name?: string | null;
-            /** Contact Name */
-            contact_name?: string | null;
-            /** Email */
-            email?: string | null;
-            /** Expires At */
-            expires_at?: string | null;
-            /** Language */
-            language?: ("de" | "en" | "es") | null;
-            /** Offer Number */
-            offer_number?: string | null;
-            /** Offer Sent At */
-            offer_sent_at?: string | null;
-            /** Phone */
-            phone?: string | null;
-            /** Slug */
-            slug?: string | null;
-            /** Website */
-            website?: string | null;
         };
         /** CustomerSignoffIn */
         CustomerSignoffIn: {
@@ -24321,62 +23470,6 @@ export interface components {
              */
             time_tbc: boolean;
         };
-        /** DepositChangeIn */
-        DepositChangeIn: {
-            /** Delta */
-            delta: number | string;
-        };
-        /** DepositChangeOptionOut */
-        DepositChangeOptionOut: {
-            /** Amount */
-            amount: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "round" | "percent" | "difference";
-            /** Rest After */
-            rest_after: string;
-        };
-        /** DepositChangeOut */
-        DepositChangeOut: {
-            /** Applicable */
-            applicable: boolean;
-            /** Currency */
-            currency?: string | null;
-            /** Delta */
-            delta?: string | null;
-            /** New Total */
-            new_total?: string | null;
-            /**
-             * Options
-             * @default []
-             */
-            options: components["schemas"]["DepositChangeOptionOut"][];
-            /** Paid */
-            paid?: string | null;
-            /** Rest */
-            rest?: string | null;
-        };
-        /**
-         * DepositCollectIn
-         * @description landr-5h28p.7: collect another deposit AFTER an edit already saved (the
-         *     guest-attribute edit leaves the rest as it is and asks).
-         */
-        DepositCollectIn: {
-            /** Deposit Amount */
-            deposit_amount: number | string;
-            /**
-             * Deposit Choice
-             * @constant
-             */
-            deposit_choice: "collect";
-        };
-        /** DepositCollectOut */
-        DepositCollectOut: {
-            /** Payment Request Sent */
-            payment_request_sent: boolean;
-        };
         /**
          * DerivedCut
          * @description A cut point a rule or a price adds on top of the operator's ``range_cuts``
@@ -24524,66 +23617,6 @@ export interface components {
             /** Steps */
             steps?: components["schemas"]["FlowStepDef"][];
         };
-        /** DevCandidateIn */
-        DevCandidateIn: {
-            /** Customer */
-            customer: string;
-            /** Gh Issue */
-            gh_issue?: number | null;
-            /** Id */
-            id: string;
-            /**
-             * State
-             * @default open
-             * @enum {string}
-             */
-            state: "open" | "in_progress";
-            /**
-             * Title
-             * @default
-             */
-            title: string;
-        };
-        /**
-         * DevSyncIn
-         * @description The watcher's bd report. ``candidates`` None = leave the attach offers as they are.
-         */
-        DevSyncIn: {
-            /** Candidates */
-            candidates?: components["schemas"]["DevCandidateIn"][] | null;
-            /** Tickets */
-            tickets?: components["schemas"]["DevTicketIn"][];
-        };
-        /** DevSyncOut */
-        DevSyncOut: {
-            /** Customers Changed */
-            customers_changed?: number | null;
-            /** Done */
-            done: number;
-            /** Reopened */
-            reopened: number;
-            /**
-             * Unknown Slugs
-             * @default []
-             */
-            unknown_slugs: string[];
-            /** Updated */
-            updated: number;
-        } & {
-            [key: string]: unknown;
-        };
-        /** DevTicketIn */
-        DevTicketIn: {
-            /** Gh Issue */
-            gh_issue?: number | null;
-            /** Id */
-            id: string;
-            /**
-             * State
-             * @enum {string}
-             */
-            state: "open" | "in_progress" | "closed" | "closed_unmerged";
-        };
         /** DevToStagingIn */
         DevToStagingIn: {
             /**
@@ -24653,11 +23686,6 @@ export interface components {
          *                 portfolio (any nameservers), False when not, None if unknown.
          */
         DomainEligibility: {
-            /**
-             * Cloudflare Access
-             * @description Cloudflare provider only: 'visible' (our login reaches the zone), 'not_visible' (zone not in an account we reach; also what a zone owned by someone else reads as), 'unavailable' (Cloudflare check could not run on our side). None for other providers.
-             */
-            cloudflare_access?: string | null;
             /** Domain */
             domain: string;
             /**
@@ -25087,7 +24115,6 @@ export interface components {
             applied_rules?: components["schemas"]["EstimateAppliedRule"][];
             /** Attribute Missing */
             attribute_missing?: boolean | null;
-            charge_plan?: components["schemas"]["ChargePlanOut"] | null;
             /** Currency */
             currency: string;
             /** Grand Total */
@@ -25169,49 +24196,6 @@ export interface components {
             product_id: string;
             /** Selected Days */
             selected_days?: string[] | null;
-        };
-        /** EvaluateRulesIn */
-        EvaluateRulesIn: {
-            /**
-             * Prospect Id
-             * @description evaluate one customer only
-             */
-            prospect_id?: string | null;
-        };
-        /** EvaluateRulesOut */
-        EvaluateRulesOut: {
-            /**
-             * Answers Covered
-             * @description transmitted questionnaire ids the answers_sent rule covers
-             */
-            answers_covered?: string[];
-            /**
-             * Answers Lines
-             * @description timeline entries written for new questionnaire answers
-             * @default 0
-             */
-            answers_lines: number;
-            /** Board Live */
-            board_live: boolean;
-            /** Closed */
-            closed: components["schemas"]["RuleTaskOut"][];
-            /** Created */
-            created: components["schemas"]["RuleTaskOut"][];
-            /**
-             * Errors
-             * @default 0
-             */
-            errors: number;
-            /**
-             * Pending Push
-             * @description open rule-made tasks not yet acknowledged as pushed
-             */
-            pending_push?: components["schemas"]["RuleTaskOut"][];
-            /**
-             * Tier
-             * @enum {string}
-             */
-            tier: "dev" | "staging" | "prod";
         };
         /**
          * EvaluatedLine
@@ -25330,31 +24314,6 @@ export interface components {
             sort_order: number;
             stock?: components["schemas"]["OfferStock"] | null;
         };
-        /**
-         * EventIn
-         * @description A timeline entry written by hand (``manual``) or from a prepared message (``prepared``).
-         */
-        EventIn: {
-            /** At */
-            at?: string | null;
-            /** By */
-            by?: string | null;
-            /** Channel */
-            channel?: ("whatsapp" | "mail" | "call" | "other") | null;
-            /**
-             * Kind
-             * @default message_out
-             * @enum {string}
-             */
-            kind: "message_out" | "message_in" | "note";
-            /**
-             * Prepared
-             * @default false
-             */
-            prepared: boolean;
-            /** Text */
-            text?: string | null;
-        };
         /** EventOccurrence */
         EventOccurrence: {
             /**
@@ -25367,47 +24326,6 @@ export interface components {
              * Format: date
              */
             start_date: string;
-        };
-        /** EventOut */
-        EventOut: {
-            /** At */
-            at: string;
-            /** By User */
-            by_user?: string | null;
-            /** Channel */
-            channel?: ("whatsapp" | "mail" | "call" | "other") | null;
-            /** Created At */
-            created_at: string;
-            /** Id */
-            id: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "message_out" | "message_in" | "note" | "step_change" | "material_added" | "task_done" | "answers_changed";
-            /**
-             * Manual
-             * @default false
-             */
-            manual: boolean;
-            /**
-             * Meta
-             * @default {}
-             */
-            meta: {
-                [key: string]: unknown;
-            };
-            /**
-             * Prepared
-             * @default false
-             */
-            prepared: boolean;
-            /** Prospect Id */
-            prospect_id: string;
-            /** Text */
-            text?: string | null;
-        } & {
-            [key: string]: unknown;
         };
         /**
          * EventWindow
@@ -26295,12 +25213,6 @@ export interface components {
         };
         /** GuestAttributesOut */
         GuestAttributesOut: {
-            deposit_change?: components["schemas"]["DepositChangeOut"] | null;
-            /**
-             * Deposit Choice Needed
-             * @default false
-             */
-            deposit_choice_needed: boolean;
             /** Guest Attributes */
             guest_attributes: {
                 [key: string]: unknown;
@@ -26339,10 +25251,6 @@ export interface components {
             attributes: {
                 [key: string]: unknown;
             };
-            /** Deposit Amount */
-            deposit_amount?: number | string | null;
-            /** Deposit Choice */
-            deposit_choice?: ("ask" | "leave" | "collect") | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -26912,14 +25820,10 @@ export interface components {
          *     string and coerces it itself).
          */
         InitiatePaymentOut: {
-            /** Adjusted */
-            adjusted?: string | null;
             /** Amount */
             amount: string;
             /** Balance Due */
             balance_due: string;
-            /** Balance Due Date */
-            balance_due_date?: string | null;
             /** Checkout Url */
             checkout_url: string;
             /** Currency */
@@ -26930,8 +25834,6 @@ export interface components {
             deposit_percent: number | null;
             /** Payment Id */
             payment_id: string | null;
-            /** Rest Amount */
-            rest_amount?: string | null;
             /** Stripe Payment Intent Id */
             stripe_payment_intent_id: string | null;
         };
@@ -27930,77 +26832,6 @@ export interface components {
             /** Skipped Not Found */
             skipped_not_found: string[];
         };
-        /** MaterialIn */
-        MaterialIn: {
-            /** Foreign Id */
-            foreign_id?: string | null;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "offer_page" | "mock" | "sample_page" | "questionnaire" | "trial_account" | "mail_guide";
-            /** Label */
-            label?: string | null;
-            /** Questionnaire Id */
-            questionnaire_id?: string | null;
-            /** Sent At */
-            sent_at?: string | null;
-            /** Tier */
-            tier?: ("dev" | "staging" | "prod") | null;
-            /** Url */
-            url?: string | null;
-        };
-        /** MaterialOut */
-        MaterialOut: {
-            /** Created At */
-            created_at?: string | null;
-            /** Created By */
-            created_by?: string | null;
-            /** Foreign Id */
-            foreign_id?: string | null;
-            /** Id */
-            id?: string | null;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "offer_page" | "mock" | "sample_page" | "questionnaire" | "trial_account" | "mail_guide";
-            /** Label */
-            label?: string | null;
-            /** Prospect Id */
-            prospect_id?: string | null;
-            /** Questionnaire Id */
-            questionnaire_id?: string | null;
-            questionnaire_progress?: components["schemas"]["QuestionnaireProgress"] | null;
-            /** Questionnaire State */
-            questionnaire_state?: ("drafted" | "sent" | "answered") | null;
-            /** Questionnaire Status */
-            questionnaire_status?: string | null;
-            /** Sent At */
-            sent_at?: string | null;
-            /**
-             * Source
-             * @enum {string}
-             */
-            source: "link" | "pipeline" | "questionnaire_fk";
-            /** Tier */
-            tier?: ("dev" | "staging" | "prod") | null;
-            /** Updated At */
-            updated_at?: string | null;
-            /** Url */
-            url?: string | null;
-        } & {
-            [key: string]: unknown;
-        };
-        /** MaterialPatchIn */
-        MaterialPatchIn: {
-            /** Label */
-            label?: string | null;
-            /** Sent At */
-            sent_at?: string | null;
-            /** Url */
-            url?: string | null;
-        };
         /** MePatch */
         MePatch: {
             /** Display Name */
@@ -28398,13 +27229,6 @@ export interface components {
             last_name?: string | null;
             /** Phone */
             phone?: string | null;
-        };
-        /** NewCountOut */
-        NewCountOut: {
-            /** Count */
-            count: number;
-            /** Ids */
-            ids: string[];
         };
         /** NewParticipantContact */
         NewParticipantContact: {
@@ -29368,15 +28192,8 @@ export interface components {
             can_collect: boolean;
             /** Currency */
             currency: string;
-            /**
-             * Deposit Paid
-             * @default false
-             */
-            deposit_paid: boolean;
             /** Participant Count */
             participant_count: number;
-            /** Rest Due Date */
-            rest_due_date?: string | null;
         };
         /** OnboardingCallConfig */
         OnboardingCallConfig: {
@@ -29641,14 +28458,10 @@ export interface components {
             default_tax_rate?: number | string | null;
             /** Default Ui Locale */
             default_ui_locale?: string | null;
-            /** Deposit Min Amount */
-            deposit_min_amount?: number | string | null;
             /** Deposit Percent */
             deposit_percent?: number | null;
             /** Deposit Refundable */
             deposit_refundable?: boolean | null;
-            /** Deposit Round Step */
-            deposit_round_step?: (5 | 10 | 20 | 50) | null;
             /** Field Staffing Window Days */
             field_staffing_window_days?: number | null;
             /** First Day Of Week */
@@ -30015,8 +28828,6 @@ export interface components {
              * @default en
              */
             default_locale: string;
-            /** Deposit Min Amount */
-            deposit_min_amount?: string | null;
             /** Deposit Percent */
             deposit_percent?: number | null;
             /**
@@ -30024,8 +28835,6 @@ export interface components {
              * @default true
              */
             deposit_refundable: boolean;
-            /** Deposit Round Step */
-            deposit_round_step?: number | null;
             /**
              * Expose Seats To Customer
              * @default false
@@ -30264,16 +29073,6 @@ export interface components {
             tokens: components["schemas"]["UsageTokens"];
             /** Turns */
             turns: number;
-        };
-        /** OpportunitiesOut */
-        OpportunitiesOut: {
-            /** Customers */
-            customers: components["schemas"]["CustomerOut"][];
-            /**
-             * Tier
-             * @enum {string}
-             */
-            tier: "dev" | "staging" | "prod";
         };
         /** OwnerIn */
         OwnerIn: {
@@ -33127,16 +31926,6 @@ export interface components {
             /** Promotion Requested At */
             promotion_requested_at: string;
         };
-        /**
-         * PromotionStateOut
-         * @description Terminal-failure state of the queued send (landr-gexiv).
-         */
-        PromotionStateOut: {
-            /** Error */
-            error?: string | null;
-            /** Send Failed */
-            send_failed: boolean;
-        };
         /** ProposeIn */
         ProposeIn: {
             /**
@@ -33188,8 +31977,6 @@ export interface components {
             answers: {
                 [key: string]: unknown;
             };
-            /** Archived At */
-            archived_at?: string | null;
             /** Booking Url */
             booking_url?: string | null;
             /** Build Log */
@@ -33206,13 +31993,11 @@ export interface components {
             /** Confirmed Package */
             confirmed_package?: string | null;
             /** Contact Name */
-            contact_name?: string | null;
+            contact_name: string;
             /** Created At */
             created_at: string;
-            /** Dev Candidates */
-            dev_candidates?: unknown[] | null;
             /** Email */
-            email?: string | null;
+            email: string;
             /** Expires At */
             expires_at?: string | null;
             /**
@@ -33222,12 +32007,6 @@ export interface components {
             extended_count: number;
             /** Id */
             id: string;
-            /**
-             * Language
-             * @default de
-             * @enum {string}
-             */
-            language: "de" | "en" | "es";
             /** Light */
             light?: ("green" | "amber" | "red") | null;
             /** Locale */
@@ -33238,16 +32017,8 @@ export interface components {
             notified_at?: string | null;
             /** Offer Number */
             offer_number?: string | null;
-            /** Offer Sent At */
-            offer_sent_at?: string | null;
             /** Offer Url */
             offer_url?: string | null;
-            /**
-             * Origin
-             * @default intake
-             * @enum {string}
-             */
-            origin: "intake" | "manual";
             /** Phone */
             phone?: string | null;
             /** Price Note */
@@ -33256,8 +32027,6 @@ export interface components {
             proposed_package?: string | null;
             /** Reject Reason */
             reject_reason?: string | null;
-            /** Slug */
-            slug?: string | null;
             /** Staging Operator Id */
             staging_operator_id?: string | null;
             /**
@@ -33265,12 +32034,10 @@ export interface components {
              * @enum {string}
              */
             status: "draft" | "submitted" | "checking" | "review" | "approved" | "building" | "offer_ready" | "won" | "lost" | "rejected" | "expired";
-            /** Step */
-            step?: ("new" | "offer" | "yes" | "live") | null;
             /** Updated At */
             updated_at: string;
             /** Website */
-            website?: string | null;
+            website: string;
         } & {
             [key: string]: unknown;
         };
@@ -33397,13 +32164,10 @@ export interface components {
         PublicBookingOffer: {
             /** Amount Due */
             amount_due?: string | null;
-            /** Balance Due Date */
-            balance_due_date?: string | null;
             /** Booking Id */
             booking_id: string;
             /** Cancellation Deadline */
             cancellation_deadline?: string | null;
-            charge_plan?: components["schemas"]["ChargePlanOut"] | null;
             customer: components["schemas"]["OfferCustomer"];
             /** Customer Semantic State */
             customer_semantic_state: string;
@@ -33618,16 +32382,6 @@ export interface components {
         QuestionSessionIn: {
             /** Locale */
             locale?: ("de" | "en") | null;
-        };
-        /**
-         * QuestionnaireProgress
-         * @description The chip's count: parts the customer marked done / parts in the questionnaire.
-         */
-        QuestionnaireProgress: {
-            /** Done */
-            done: number;
-            /** Total */
-            total: number;
         };
         /** QuickCreateIn */
         QuickCreateIn: {
@@ -34073,10 +32827,6 @@ export interface components {
              * @enum {string}
              */
             decision: "approved" | "declined";
-            /** Deposit Amount */
-            deposit_amount?: number | string | null;
-            /** Deposit Choice */
-            deposit_choice?: ("leave" | "collect") | null;
             /** Note */
             note?: string | null;
             /** Selected Days */
@@ -34094,8 +32844,6 @@ export interface components {
              * @enum {string}
              */
             customer_email: "update_confirmation" | "reschedule_decision" | "none";
-            /** Deposit Choice Not Applied */
-            deposit_choice_not_applied?: string | null;
             request: components["schemas"]["RescheduleRequestOut"];
         };
         /**
@@ -35264,22 +34012,6 @@ export interface components {
             /** Value */
             value: unknown;
         };
-        /** RuleTaskOut */
-        RuleTaskOut: {
-            /**
-             * Auto Kind
-             * @enum {string}
-             */
-            auto_kind: "questionnaire_idle" | "offer_expiring" | "answers_sent" | "offer_no_reply";
-            /** Customer */
-            customer: string;
-            /** Prospect Id */
-            prospect_id: string;
-            /** Task Id */
-            task_id: string;
-            /** Title */
-            title?: string | null;
-        };
         /** RunIn */
         RunIn: {
             /**
@@ -35605,14 +34337,6 @@ export interface components {
         SecondLanguageCopyIn: {
             /** Target Product Ids */
             target_product_ids: string[];
-        };
-        /** SeenOut */
-        SeenOut: {
-            /**
-             * Seen At
-             * Format: date-time
-             */
-            seen_at: string;
         };
         /** SellIn */
         SellIn: {
@@ -36791,11 +35515,6 @@ export interface components {
             /** Date */
             date?: string | null;
         };
-        /** StepIn */
-        StepIn: {
-            /** Step */
-            step: ("new" | "offer" | "yes" | "live") | null;
-        };
         /** StripeConnectReturnIn */
         StripeConnectReturnIn: {
             /** State */
@@ -36875,7 +35594,6 @@ export interface components {
             /** Booking Id */
             booking_id: string;
             calendar_event?: components["schemas"]["BookingCalendarEvent"] | null;
-            charge_plan?: components["schemas"]["ChargePlanOut"] | null;
             /** Confirmation Email Status */
             confirmation_email_status?: string | null;
             /** Customer Page Url */
@@ -37169,90 +35887,6 @@ export interface components {
              * Format: uuid
              */
             proposal_id: string;
-        };
-        /** TaskIn */
-        TaskIn: {
-            /** Dev Ref */
-            dev_ref?: string | null;
-            /** Due On */
-            due_on?: string | null;
-            /** Title */
-            title: string;
-            /**
-             * Turn
-             * @default ok
-             * @enum {string}
-             */
-            turn: "ok" | "customer" | "development";
-            /**
-             * Wait Days
-             * @default 5
-             */
-            wait_days: number;
-        };
-        /** TaskOut */
-        TaskOut: {
-            /** Auto Kind */
-            auto_kind?: ("questionnaire_idle" | "offer_expiring" | "answers_sent" | "offer_no_reply") | null;
-            /** Created At */
-            created_at: string;
-            /** Created By */
-            created_by?: string | null;
-            /** Dev Issue */
-            dev_issue?: number | null;
-            /** Dev Ref */
-            dev_ref?: string | null;
-            /** Dev State */
-            dev_state?: ("open" | "in_progress" | "closed" | "closed_unmerged") | null;
-            /** Done At */
-            done_at?: string | null;
-            /** Due On */
-            due_on?: string | null;
-            /** Id */
-            id: string;
-            /** Prospect Id */
-            prospect_id: string;
-            /**
-             * State
-             * @enum {string}
-             */
-            state: "open" | "done";
-            /** Title */
-            title: string;
-            /**
-             * Turn
-             * @enum {string}
-             */
-            turn: "ok" | "customer" | "development";
-            /** Updated At */
-            updated_at: string;
-            /**
-             * Wait Days
-             * @default 5
-             */
-            wait_days: number;
-        } & {
-            [key: string]: unknown;
-        };
-        /** TaskPatchIn */
-        TaskPatchIn: {
-            /** Dev Ref */
-            dev_ref?: string | null;
-            /** Due On */
-            due_on?: string | null;
-            /** State */
-            state?: ("open" | "done") | null;
-            /** Title */
-            title?: string | null;
-            /** Turn */
-            turn?: ("ok" | "customer" | "development") | null;
-            /** Wait Days */
-            wait_days?: number | null;
-        };
-        /** TasksPushedIn */
-        TasksPushedIn: {
-            /** Task Ids */
-            task_ids: string[];
         };
         /**
          * TaxRateCheck
@@ -37576,92 +36210,6 @@ export interface components {
             /** Text */
             text: string;
         };
-        /** TicketChangeResult */
-        TicketChangeResult: {
-            /** Changed */
-            changed?: {
-                [key: string]: unknown;
-            } | null;
-            /** Detail */
-            detail?: string | null;
-            /** Error */
-            error?: string | null;
-            /** Files Left */
-            files_left?: number | null;
-            /** Files Removed */
-            files_removed?: number | null;
-            /** Id */
-            id: string;
-            /** Ok */
-            ok: boolean;
-        };
-        /** TicketChangesIn */
-        TicketChangesIn: {
-            /** Add Label */
-            add_label?: string | null;
-            /**
-             * Archive
-             * @default false
-             */
-            archive: boolean;
-            /** Archive Reason */
-            archive_reason?: string | null;
-            /** Assignee Id */
-            assignee_id?: string | null;
-            /**
-             * Delete For Good
-             * @default false
-             */
-            delete_for_good: boolean;
-            /** Due Date */
-            due_date?: string | null;
-            /** Ids */
-            ids: string[];
-            /** Priority */
-            priority?: ("p0" | "p1" | "p2") | null;
-            /** Remove Label */
-            remove_label?: string | null;
-            /**
-             * Restore
-             * @default false
-             */
-            restore: boolean;
-            /** Severity */
-            severity?: ("blocker" | "critical" | "major" | "minor" | "trivial") | null;
-            /** Silent */
-            silent?: boolean | null;
-            /** Status */
-            status?: ("backlog" | "ready" | "in_progress" | "in_review" | "done") | null;
-            /** Type */
-            type?: ("bug" | "feature" | "question" | "task") | null;
-        };
-        /** TicketChangesOut */
-        TicketChangesOut: {
-            /** Failed */
-            failed: number;
-            /** Ok */
-            ok: number;
-            /** Results */
-            results: components["schemas"]["TicketChangeResult"][];
-            /** Silent */
-            silent: boolean;
-        };
-        /** TicketView */
-        TicketView: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-            /** State */
-            state: string;
-        };
-        /** TicketViewsBody */
-        TicketViewsBody: {
-            /** Default Id */
-            default_id?: string | null;
-            /** Views */
-            views: components["schemas"]["TicketView"][];
-        };
         /**
          * TierListingOut
          * @description Marketing-site listing flag per tier (landr-36j1n); null = unknown.
@@ -37694,15 +36242,6 @@ export interface components {
              */
             kind: "text" | "activity_code";
             recipients: components["schemas"]["RecipientSetIn"];
-        };
-        /** TokenHealth */
-        TokenHealth: {
-            /** Active */
-            active: boolean;
-            /** Configured */
-            configured: boolean;
-            /** Error */
-            error?: string | null;
         };
         /** TourOfferIn */
         TourOfferIn: {
@@ -38839,21 +37378,6 @@ export interface components {
             total: number;
             /** Year */
             year: number;
-        };
-        /** ZoneOperator */
-        ZoneOperator: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-        };
-        /** ZoneOut */
-        ZoneOut: {
-            /** Name */
-            name: string;
-            operator?: components["schemas"]["ZoneOperator"] | null;
-            /** Status */
-            status: string;
         };
         /** ReplyIn */
         app__routers__help_requests__ReplyIn: {
@@ -41488,26 +40012,6 @@ export interface operations {
             };
         };
     };
-    get_cloudflare_access: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CloudflareAccessOut"];
-                };
-            };
-        };
-    };
     remove_photo: {
         parameters: {
             query?: never;
@@ -41842,39 +40346,6 @@ export interface operations {
             };
         };
     };
-    get_contract_terms: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                operator_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     put_contract_terms: {
         parameters: {
             query?: never;
@@ -42060,114 +40531,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RevertBody"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_commission_scope_bulk: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                operator_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BulkCommissionScopeIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_commission_scopes: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                operator_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_commission_scope: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                operator_id: string;
-                product_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CommissionScopeIn"];
             };
         };
         responses: {
@@ -43398,8 +41761,6 @@ export interface operations {
                 limit?: number;
                 /** @description false = only not-yet-notified */
                 notified?: boolean | null;
-                /** @description intake (default) = the landr.de offer form only */
-                origin?: "intake" | "manual" | "all";
             };
             header?: never;
             path?: never;
@@ -43487,224 +41848,6 @@ export interface operations {
             };
         };
     };
-    list_opportunities: {
-        parameters: {
-            query?: {
-                include_archived?: boolean;
-                /** @description intake rows still in draft */
-                include_drafts?: boolean;
-                /** @description focus on one customer */
-                prospect_id?: string | null;
-                /** @description recent = open plus done in the last 30 days */
-                tasks?: "recent" | "open";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OpportunitiesOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_opportunity_customer: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CustomerCreateIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CustomerOut"];
-                };
-            };
-            /** @description possible_duplicates / offer_number_taken / slug_taken */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description offer_number_out_of_range and validation errors */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    opportunity_dev_refs: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: string[];
-                    };
-                };
-            };
-        };
-    };
-    opportunity_dev_sync: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DevSyncIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DevSyncOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    evaluate_opportunity_rules: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["EvaluateRulesIn"] | null;
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EvaluateRulesOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    opportunities_new_count: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NewCountOut"];
-                };
-            };
-        };
-    };
-    opportunity_tasks_pushed: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TasksPushedIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: number;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     get_prospect: {
         parameters: {
             query?: never;
@@ -43723,41 +41866,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProspectOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_opportunity_customer: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                prospect_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CustomerPatchIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CustomerOut"];
                 };
             };
             /** @description Validation Error */
@@ -43806,37 +41914,6 @@ export interface operations {
             };
         };
     };
-    archive_opportunity_customer: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                prospect_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CustomerOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     build_result: {
         parameters: {
             query?: never;
@@ -43860,104 +41937,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ProspectOut"];
                 };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_opportunity_events: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                prospect_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EventOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    add_opportunity_event: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                prospect_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EventIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EventOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_opportunity_event: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                prospect_id: string;
-                event_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -44063,107 +42042,6 @@ export interface operations {
             };
         };
     };
-    add_opportunity_material: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                prospect_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MaterialIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MaterialOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_opportunity_material: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                prospect_id: string;
-                material_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_opportunity_material: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                prospect_id: string;
-                material_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MaterialPatchIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MaterialOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     mark_notified: {
         parameters: {
             query?: never;
@@ -44217,248 +42095,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProspectOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    mark_opportunity_seen: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                prospect_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SeenOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_opportunity_step: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                prospect_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StepIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CustomerOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    add_opportunity_task: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                prospect_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TaskIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TaskOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    add_opportunity_auto_task: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                prospect_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AutoTaskIn"];
-            };
-        };
-        responses: {
-            /** @description an open task of this kind exists */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AutoTaskOut"];
-                };
-            };
-            /** @description created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AutoTaskOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_opportunity_task: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                prospect_id: string;
-                task_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_opportunity_task: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                prospect_id: string;
-                task_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TaskPatchIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TaskOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    unarchive_opportunity_customer: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                prospect_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CustomerOut"];
                 };
             };
             /** @description Validation Error */
@@ -45710,39 +43346,6 @@ export interface operations {
             };
         };
     };
-    change_tickets: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TicketChangesIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TicketChangesOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     create_bd_intent: {
         parameters: {
             query?: never;
@@ -45835,37 +43438,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PromoteTicketOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    promotion_state: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromotionStateOut"];
                 };
             };
             /** @description Validation Error */
@@ -52355,76 +49927,6 @@ export interface operations {
             };
         };
     };
-    staff_booking_deposit_change_collect: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                booking_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DepositCollectIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DepositCollectOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    staff_booking_deposit_change_options: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                booking_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DepositChangeIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DepositChangeOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     staff_list_partner_requests: {
         parameters: {
             query?: never;
@@ -52889,63 +50391,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffProfileOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_ticket_views: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    put_ticket_views: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TicketViewsBody"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
                 };
             };
             /** @description Validation Error */
@@ -59730,7 +57175,6 @@ export interface operations {
         parameters: {
             query: {
                 filename: string;
-                comment_id?: string | null;
             };
             header?: never;
             path: {
@@ -59743,41 +57187,6 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    remove_attachment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                operator_id: string;
-                ticket_id: string;
-                attachment_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
                 headers: {
                     [name: string]: unknown;
                 };
