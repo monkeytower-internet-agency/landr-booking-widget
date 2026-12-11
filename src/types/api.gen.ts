@@ -2662,7 +2662,9 @@ export interface paths {
         };
         /**
          * List Opportunities
-         * @description Every customer with its materials and tasks in one call (batched reads, no writes).
+         * @description Every customer with its materials and tasks in one call (batched reads). Also carries the
+         *     caller's ``last_changed_at`` / ``is_new``; her first read stores her "seen up to now" floor
+         *     (the only write; it never clears a seen mark).
          */
         get: operations["list_opportunities"];
         put?: never;
@@ -2734,11 +2736,33 @@ export interface paths {
          * Evaluate Opportunity Rules
          * @description Watcher, every tick: the four task rules create and close auto tasks (landr-p2obp.3).
          *
-         *     Idempotent (one open task per customer and kind), writes only tasks and task_done events,
-         *     sends nothing to a customer. ``created`` lists the new tasks (the watcher pushes once per
-         *     entry); ``board_live`` False means the watcher still writes its own Needs-you rows.
+         *     Idempotent (one open task per customer and kind). Writes tasks, task_done events and, from the
+         *     answers pass, answers_changed timeline lines (plus its questionnaire baselines); sends nothing
+         *     to a customer. ``created`` lists the new tasks (the watcher pushes once per entry);
+         *     ``board_live`` False means the watcher still writes its own Needs-you rows.
          */
         post: operations["evaluate_opportunity_rules"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/opportunities/new-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Opportunities New Count
+         * @description The sidebar's "N new": customers changed since the caller opened them (her own actions never
+         *     count). A read, except that her first read stores her "seen up to now" floor.
+         */
+        get: operations["opportunities_new_count"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3021,6 +3045,26 @@ export interface paths {
         put?: never;
         /** Reject Prospect */
         post: operations["reject_prospect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/{prospect_id}/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Opportunity Seen
+         * @description The caller opened this customer's block: clears her "new" dot. A POST, never a GET side effect.
+         */
+        post: operations["mark_opportunity_seen"];
         delete?: never;
         options?: never;
         head?: never;
@@ -23518,11 +23562,22 @@ export interface components {
             /** Id */
             id: string;
             /**
+             * Is New
+             * @description changed since the caller last opened her (list route only)
+             * @default false
+             */
+            is_new: boolean;
+            /**
              * Language
              * @default de
              * @enum {string}
              */
             language: "de" | "en" | "es";
+            /**
+             * Last Changed At
+             * @description newest timeline entry or task/material write (list route only)
+             */
+            last_changed_at?: string | null;
             /** Light */
             light?: ("green" | "amber" | "red") | null;
             /** Locale */
@@ -25055,6 +25110,12 @@ export interface components {
              * @description transmitted questionnaire ids the answers_sent rule covers
              */
             answers_covered?: string[];
+            /**
+             * Answers Lines
+             * @description timeline entries written for new questionnaire answers
+             * @default 0
+             */
+            answers_lines: number;
             /** Board Live */
             board_live: boolean;
             /** Closed */
@@ -25248,7 +25309,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "message_out" | "message_in" | "note" | "step_change" | "material_added" | "task_done";
+            kind: "message_out" | "message_in" | "note" | "step_change" | "material_added" | "task_done" | "answers_changed";
             /**
              * Manual
              * @default false
@@ -27835,6 +27896,7 @@ export interface components {
             prospect_id?: string | null;
             /** Questionnaire Id */
             questionnaire_id?: string | null;
+            questionnaire_progress?: components["schemas"]["QuestionnaireProgress"] | null;
             /** Questionnaire State */
             questionnaire_state?: ("drafted" | "sent" | "answered") | null;
             /** Questionnaire Status */
@@ -28261,6 +28323,13 @@ export interface components {
             last_name?: string | null;
             /** Phone */
             phone?: string | null;
+        };
+        /** NewCountOut */
+        NewCountOut: {
+            /** Count */
+            count: number;
+            /** Ids */
+            ids: string[];
         };
         /** NewParticipantContact */
         NewParticipantContact: {
@@ -33472,6 +33541,16 @@ export interface components {
             /** Locale */
             locale?: ("de" | "en") | null;
         };
+        /**
+         * QuestionnaireProgress
+         * @description The chip's count: parts the customer marked done / parts in the questionnaire.
+         */
+        QuestionnaireProgress: {
+            /** Done */
+            done: number;
+            /** Total */
+            total: number;
+        };
         /** QuickCreateIn */
         QuickCreateIn: {
             /** Customer Email */
@@ -35448,6 +35527,14 @@ export interface components {
         SecondLanguageCopyIn: {
             /** Target Product Ids */
             target_product_ids: string[];
+        };
+        /** SeenOut */
+        SeenOut: {
+            /**
+             * Seen At
+             * Format: date-time
+             */
+            seen_at: string;
         };
         /** SellIn */
         SellIn: {
@@ -43344,6 +43431,26 @@ export interface operations {
             };
         };
     };
+    opportunities_new_count: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewCountOut"];
+                };
+            };
+        };
+    };
     opportunity_tasks_pushed: {
         parameters: {
             query?: never;
@@ -43891,6 +43998,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_opportunity_seen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeenOut"];
                 };
             };
             /** @description Validation Error */
