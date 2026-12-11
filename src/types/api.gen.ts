@@ -1608,7 +1608,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Get Contract Terms */
+        get: operations["get_contract_terms"];
         /** Put Contract Terms */
         put: operations["put_contract_terms"];
         post?: never;
@@ -1665,6 +1666,57 @@ export interface paths {
         put?: never;
         /** Post Go Live Revert */
         post: operations["post_go_live_revert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/operators/{operator_id}/products/commission-scope/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Commission Scope Bulk */
+        post: operations["set_commission_scope_bulk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/operators/{operator_id}/products/commission-scopes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Commission Scopes */
+        get: operations["list_commission_scopes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/operators/{operator_id}/products/{product_id}/commission-scope": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Commission Scope */
+        put: operations["set_commission_scope"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -21677,6 +21729,18 @@ export interface components {
             /** Skipped */
             skipped?: components["schemas"]["PriceListSkippedOut"][];
         };
+        /** BulkCommissionScopeIn */
+        BulkCommissionScopeIn: {
+            /** Category Id */
+            category_id: string;
+            /** Commission Scope */
+            commission_scope: string | null;
+            /**
+             * Only Untagged
+             * @default false
+             */
+            only_untagged: boolean;
+        };
         /** BulkReminderIn */
         BulkReminderIn: {
             /** Booking Ids */
@@ -22646,6 +22710,15 @@ export interface components {
              */
             color: string | null;
         };
+        /**
+         * CommissionScopeIn
+         * @description ``commission_scope`` is required (no default): an empty body is a 422, never
+         *     a silent no-op. null clears the type (the product pays the default rate).
+         */
+        CommissionScopeIn: {
+            /** Commission Scope */
+            commission_scope: string | null;
+        };
         /** CommunicationLanguagePatch */
         CommunicationLanguagePatch: {
             /**
@@ -22907,6 +22980,8 @@ export interface components {
         ContractRateIn: {
             /** Commission Rate */
             commission_rate: number | string;
+            /** Rate Scope */
+            rate_scope?: string | null;
             /**
              * Valid From
              * Format: date
@@ -41764,6 +41839,39 @@ export interface operations {
             };
         };
     };
+    get_contract_terms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     put_contract_terms: {
         parameters: {
             query?: never;
@@ -41949,6 +42057,114 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RevertBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_commission_scope_bulk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkCommissionScopeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_commission_scopes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_commission_scope: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommissionScopeIn"];
             };
         };
         responses: {
