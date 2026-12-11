@@ -876,13 +876,14 @@ function paymentModeNote(response: SubmitBookingResponse, locale?: string): stri
 function paymentTermsNote(
   response: SubmitBookingResponse,
   locale?: string,
+  omitPercent = false,
 ): string | null {
   const t = pickBundle(locale)
   const methods = response.payment_methods ?? (response.payment_mode ? [response.payment_mode] : [])
   const upfront = methods.includes('online') || methods.includes('bank_transfer')
   if (!upfront || response.deposit_percent == null) return null
   const parts: string[] = []
-  if (response.balance_due_date) {
+  if (response.balance_due_date && !omitPercent) {
     parts.push(
       fmt(t.depositTodayRestBy, {
         percent: response.deposit_percent,
@@ -1375,9 +1376,9 @@ export function Confirmation({
             {tr('awaitingOperatorConfirmation', locale)}
           </p>
         )}
-        {!isFreeBooking && paymentTermsNote(response, locale) ? (
+        {!isFreeBooking && paymentTermsNote(response, locale, chargeLines !== null) ? (
           <p className="text-sm" data-testid="confirmation-payment-terms">
-            {paymentTermsNote(response, locale)}
+            {paymentTermsNote(response, locale, chargeLines !== null)}
           </p>
         ) : null}
         {!isFreeBooking && chargeLines ? (

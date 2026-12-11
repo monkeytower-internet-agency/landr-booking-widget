@@ -39,6 +39,7 @@ export function checkoutPaymentTermsNote(
   selectedDays: readonly string[],
   locale?: string,
   today: string = localTodayIso(),
+  omitPercent = false,
 ): string | null {
   if (!terms) return null
   const methods = terms.payment_methods ?? []
@@ -47,6 +48,9 @@ export function checkoutPaymentTermsNote(
   if (!upfront || percent == null) return null
   const t = pickBundle(locale)
   const nonRefundable = terms.deposit_refundable === false
+  // landr-5h28p.3: the pay-now / rest block states the amounts, so the percent sentence
+  // (which no longer matches after rounding or a minimum) is left out.
+  if (omitPercent) return nonRefundable ? t.depositNonRefundable : null
   const days = terms.balance_due_days_before_arrival
   const first = [...selectedDays].filter(Boolean).sort()[0]
   if (days != null && first) {

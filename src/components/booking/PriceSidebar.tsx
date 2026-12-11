@@ -745,7 +745,6 @@ export default function PriceSidebar(props: Props) {
     operatorName,
     paymentTerms,
   } = props
-  const paymentTermsNote = checkoutPaymentTermsNote(paymentTerms, selectedDays, browserLocale())
   const rest = restCollection(paymentTerms, selectedDays, browserLocale())
 
   const offerTree = useMemo(
@@ -848,6 +847,9 @@ export default function PriceSidebar(props: Props) {
         restByDate: rest.restByDate,
         locale: browserLocale(),
       })
+  const paymentTermsNote = checkoutPaymentTermsNote(
+    paymentTerms, selectedDays, browserLocale(), undefined, chargeLines !== null,
+  )
 
   useEffect(() => {
     onLineItemsChange?.(visible.data?.line_items ?? null)

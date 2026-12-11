@@ -2422,11 +2422,6 @@ export function BookingForm({
     if (serverError) serverErrorRef.current?.focus({ preventScroll: false })
   }, [serverError])
 
-  const reviewPaymentTerms = checkoutPaymentTermsNote(
-    paymentTerms,
-    selection.kind === 'slot' ? [selection.slot.date] : selection.selectedDays,
-    locale,
-  )
   // landr-5h28p.3: the API's pay-now / rest split for this cart (Smart deposit).
   const reviewRest = restCollection(
     paymentTerms,
@@ -2440,6 +2435,13 @@ export function BookingForm({
         restByDate: reviewRest.restByDate,
         locale,
       })
+  const reviewPaymentTerms = checkoutPaymentTermsNote(
+    paymentTerms,
+    selection.kind === 'slot' ? [selection.slot.date] : selection.selectedDays,
+    locale,
+    undefined,
+    reviewChargeLines !== null,
+  )
 
   return (
     <Card>
