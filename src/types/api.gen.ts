@@ -2820,8 +2820,34 @@ export interface paths {
          */
         get: operations["list_opportunity_events"];
         put?: never;
-        post?: never;
+        /**
+         * Add Opportunity Event
+         * @description Pin a message or note into the timeline. ``prepared`` = clicked from a prepared message
+         *     (Landr sends nothing itself); otherwise a hand entry (``manual``, ``at`` may be back-dated,
+         *     never in the future). A message_out restarts the customer's quiet time.
+         */
+        post: operations["add_opportunity_event"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/{prospect_id}/events/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Opportunity Event
+         * @description Undo a prepared click or remove a hand entry; the system's own entries stay (409 ``event_system``).
+         */
+        delete: operations["delete_opportunity_event"];
         options?: never;
         head?: never;
         patch?: never;
@@ -24890,6 +24916,31 @@ export interface components {
             sort_order: number;
             stock?: components["schemas"]["OfferStock"] | null;
         };
+        /**
+         * EventIn
+         * @description A timeline entry written by hand (``manual``) or from a prepared message (``prepared``).
+         */
+        EventIn: {
+            /** At */
+            at?: string | null;
+            /** By */
+            by?: string | null;
+            /** Channel */
+            channel?: ("whatsapp" | "mail" | "call" | "other") | null;
+            /**
+             * Kind
+             * @default message_out
+             * @enum {string}
+             */
+            kind: "message_out" | "message_in" | "note";
+            /**
+             * Prepared
+             * @default false
+             */
+            prepared: boolean;
+            /** Text */
+            text?: string | null;
+        };
         /** EventOccurrence */
         EventOccurrence: {
             /**
@@ -43128,6 +43179,71 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["EventOut"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_opportunity_event: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_opportunity_event: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
