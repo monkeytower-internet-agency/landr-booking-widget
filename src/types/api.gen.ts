@@ -8426,6 +8426,24 @@ export interface paths {
         patch: operations["staff_patch_my_profile"];
         trace?: never;
     };
+    "/api/staff/me/ticket-views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ticket Views */
+        get: operations["get_ticket_views"];
+        /** Put Ticket Views */
+        put: operations["put_ticket_views"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/me/tour-prefs": {
         parameters: {
             query?: never;
@@ -37338,6 +37356,22 @@ export interface components {
             /** Silent */
             silent: boolean;
         };
+        /** TicketView */
+        TicketView: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** State */
+            state: string;
+        };
+        /** TicketViewsBody */
+        TicketViewsBody: {
+            /** Default Id */
+            default_id?: string | null;
+            /** Views */
+            views: components["schemas"]["TicketView"][];
+        };
         /**
          * TierListingOut
          * @description Marketing-site listing flag per tier (landr-36j1n); null = unknown.
@@ -52307,6 +52341,63 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ticket_views: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    put_ticket_views: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketViewsBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
