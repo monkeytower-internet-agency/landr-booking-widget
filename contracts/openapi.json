@@ -2517,6 +2517,79 @@
         "title": "AuthMethodsOut",
         "type": "object"
       },
+      "AutoTaskIn": {
+        "additionalProperties": false,
+        "properties": {
+          "auto_kind": {
+            "enum": [
+              "questionnaire_idle",
+              "offer_expiring",
+              "answers_sent",
+              "offer_no_reply"
+            ],
+            "title": "Auto Kind",
+            "type": "string"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "title": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "turn": {
+            "default": "ok",
+            "enum": [
+              "ok",
+              "customer",
+              "development"
+            ],
+            "title": "Turn",
+            "type": "string"
+          },
+          "wait_days": {
+            "default": 5,
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Wait Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "auto_kind",
+          "title"
+        ],
+        "title": "AutoTaskIn",
+        "type": "object"
+      },
+      "AutoTaskOut": {
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "boolean"
+          },
+          "task": {
+            "$ref": "#/components/schemas/TaskOut"
+          }
+        },
+        "required": [
+          "created",
+          "task"
+        ],
+        "title": "AutoTaskOut",
+        "type": "object"
+      },
       "AvailabilityBatchIn": {
         "description": "The day editor's whole diff, applied atomically (plan \u00a73c).\n\n- ``upsert`` \u2014 new bookable days, seat-count changes, and Reopen (a closed\n  day upserted back to ``status='open'``).\n- ``close``  \u2014 booked days the operator removed. The row survives with its\n  ``capacity`` untouched and ``status='closed'`` (OD-5), so the existing\n  bookings keep their seats and the day stays visible + reopenable.\n- ``delete`` \u2014 unbooked days the operator removed. Row gone.\n\nA date may appear in at most ONE list: two upserts for the same date would\ntrip Postgres 21000 (\"ON CONFLICT DO UPDATE command cannot affect row a\nsecond time\" \u2014 the same trap `AvailabilityBulkIn._check_slot_times_unique`\ndocuments), and close+delete for one date is simply ambiguous.",
         "properties": {
@@ -11346,6 +11419,148 @@
         "title": "Customer",
         "type": "object"
       },
+      "CustomerCreateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "business_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Name"
+          },
+          "contact_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Name"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "force": {
+            "default": false,
+            "title": "Force",
+            "type": "boolean"
+          },
+          "language": {
+            "default": "de",
+            "enum": [
+              "de",
+              "en",
+              "es"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "offer_number": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Number"
+          },
+          "offer_sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Sent At"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "title": "CustomerCreateIn",
+        "type": "object"
+      },
       "CustomerDetailsFormIn": {
         "properties": {
           "answers": {
@@ -11458,6 +11673,545 @@
           "completed"
         ],
         "title": "CustomerDetailsSavedOut",
+        "type": "object"
+      },
+      "CustomerOut": {
+        "additionalProperties": true,
+        "properties": {
+          "answers": {
+            "additionalProperties": true,
+            "default": {},
+            "title": "Answers",
+            "type": "object"
+          },
+          "archived_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "booking_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Url"
+          },
+          "build_log": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Log"
+          },
+          "business_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Name"
+          },
+          "checks": {
+            "additionalProperties": true,
+            "default": {},
+            "title": "Checks",
+            "type": "object"
+          },
+          "confirmed_package": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed Package"
+          },
+          "contact_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Name"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "dev_candidates": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dev Candidates"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "extended_count": {
+            "default": 0,
+            "title": "Extended Count",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "default": "de",
+            "enum": [
+              "de",
+              "en",
+              "es"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "light": {
+            "anyOf": [
+              {
+                "enum": [
+                  "green",
+                  "amber",
+                  "red"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Light"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "materials": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/MaterialOut"
+            },
+            "title": "Materials",
+            "type": "array"
+          },
+          "mock_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mock Url"
+          },
+          "notified_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notified At"
+          },
+          "offer_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Number"
+          },
+          "offer_sent_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Sent At"
+          },
+          "offer_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Url"
+          },
+          "origin": {
+            "default": "intake",
+            "enum": [
+              "intake",
+              "manual"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "price_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Note"
+          },
+          "proposed_package": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposed Package"
+          },
+          "questionnaire_state": {
+            "default": "none",
+            "enum": [
+              "none",
+              "drafted",
+              "sent",
+              "answered"
+            ],
+            "title": "Questionnaire State",
+            "type": "string"
+          },
+          "reject_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reject Reason"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
+          "staging_operator_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staging Operator Id"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "submitted",
+              "checking",
+              "review",
+              "approved",
+              "building",
+              "offer_ready",
+              "won",
+              "lost",
+              "rejected",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "enum": [
+                  "new",
+                  "offer",
+                  "yes",
+                  "live"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step"
+          },
+          "step_effective": {
+            "anyOf": [
+              {
+                "enum": [
+                  "new",
+                  "offer",
+                  "yes",
+                  "live",
+                  "lost"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Effective"
+          },
+          "step_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "override",
+                  "derived"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Source"
+          },
+          "tasks": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/TaskOut"
+            },
+            "title": "Tasks",
+            "type": "array"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "status",
+          "locale"
+        ],
+        "title": "CustomerOut",
+        "type": "object"
+      },
+      "CustomerPatchIn": {
+        "additionalProperties": false,
+        "properties": {
+          "business_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Name"
+          },
+          "contact_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Name"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "enum": [
+                  "de",
+                  "en",
+                  "es"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "offer_number": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Number"
+          },
+          "offer_sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Sent At"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "title": "CustomerPatchIn",
         "type": "object"
       },
       "CustomerSignoffIn": {
@@ -15671,6 +16425,103 @@
           "end_date"
         ],
         "title": "EventOccurrence",
+        "type": "object"
+      },
+      "EventOut": {
+        "additionalProperties": true,
+        "properties": {
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "by_user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By User"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "enum": [
+                  "whatsapp",
+                  "mail",
+                  "call",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "message_out",
+              "message_in",
+              "note",
+              "step_change",
+              "material_added",
+              "task_done"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "manual": {
+            "default": false,
+            "title": "Manual",
+            "type": "boolean"
+          },
+          "meta": {
+            "additionalProperties": true,
+            "default": {},
+            "title": "Meta",
+            "type": "object"
+          },
+          "prepared": {
+            "default": false,
+            "title": "Prepared",
+            "type": "boolean"
+          },
+          "prospect_id": {
+            "title": "Prospect Id",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "id",
+          "prospect_id",
+          "at",
+          "kind",
+          "created_at"
+        ],
+        "title": "EventOut",
         "type": "object"
       },
       "EventWindow": {
@@ -22897,6 +23748,332 @@
         "title": "MarkTicketsShippedOut",
         "type": "object"
       },
+      "MaterialIn": {
+        "additionalProperties": false,
+        "properties": {
+          "foreign_id": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Foreign Id"
+          },
+          "kind": {
+            "enum": [
+              "offer_page",
+              "mock",
+              "sample_page",
+              "questionnaire",
+              "trial_account",
+              "mail_guide"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "questionnaire_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questionnaire Id"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "MaterialIn",
+        "type": "object"
+      },
+      "MaterialOut": {
+        "additionalProperties": true,
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "foreign_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Foreign Id"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "kind": {
+            "enum": [
+              "offer_page",
+              "mock",
+              "sample_page",
+              "questionnaire",
+              "trial_account",
+              "mail_guide"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "prospect_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prospect Id"
+          },
+          "questionnaire_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questionnaire Id"
+          },
+          "questionnaire_state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "drafted",
+                  "sent",
+                  "answered"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questionnaire State"
+          },
+          "questionnaire_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questionnaire Status"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "source": {
+            "enum": [
+              "link",
+              "pipeline",
+              "questionnaire_fk"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "source",
+          "kind"
+        ],
+        "title": "MaterialOut",
+        "type": "object"
+      },
+      "MaterialPatchIn": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "title": "MaterialPatchIn",
+        "type": "object"
+      },
       "MePatch": {
         "additionalProperties": false,
         "properties": {
@@ -29715,6 +30892,32 @@
           "avg_cost_per_session_usd"
         ],
         "title": "OperatorUsage",
+        "type": "object"
+      },
+      "OpportunitiesOut": {
+        "properties": {
+          "customers": {
+            "items": {
+              "$ref": "#/components/schemas/CustomerOut"
+            },
+            "title": "Customers",
+            "type": "array"
+          },
+          "tier": {
+            "enum": [
+              "dev",
+              "staging",
+              "prod"
+            ],
+            "title": "Tier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tier",
+          "customers"
+        ],
+        "title": "OpportunitiesOut",
         "type": "object"
       },
       "OwnerIn": {
@@ -38675,6 +39878,17 @@
             "title": "Answers",
             "type": "object"
           },
+          "archived_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
           "booking_url": {
             "anyOf": [
               {
@@ -38726,16 +39940,42 @@
             "title": "Confirmed Package"
           },
           "contact_name": {
-            "title": "Contact Name",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Name"
           },
           "created_at": {
             "title": "Created At",
             "type": "string"
           },
+          "dev_candidates": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dev Candidates"
+          },
           "email": {
-            "title": "Email",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
           },
           "expires_at": {
             "anyOf": [
@@ -38755,6 +39995,16 @@
           },
           "id": {
             "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "default": "de",
+            "enum": [
+              "de",
+              "en",
+              "es"
+            ],
+            "title": "Language",
             "type": "string"
           },
           "light": {
@@ -38810,6 +40060,17 @@
             ],
             "title": "Offer Number"
           },
+          "offer_sent_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Sent At"
+          },
           "offer_url": {
             "anyOf": [
               {
@@ -38820,6 +40081,15 @@
               }
             ],
             "title": "Offer Url"
+          },
+          "origin": {
+            "default": "intake",
+            "enum": [
+              "intake",
+              "manual"
+            ],
+            "title": "Origin",
+            "type": "string"
           },
           "phone": {
             "anyOf": [
@@ -38865,6 +40135,17 @@
             ],
             "title": "Reject Reason"
           },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
           "staging_operator_id": {
             "anyOf": [
               {
@@ -38893,13 +40174,37 @@
             "title": "Status",
             "type": "string"
           },
+          "step": {
+            "anyOf": [
+              {
+                "enum": [
+                  "new",
+                  "offer",
+                  "yes",
+                  "live"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step"
+          },
           "updated_at": {
             "title": "Updated At",
             "type": "string"
           },
           "website": {
-            "title": "Website",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
           }
         },
         "required": [
@@ -38907,9 +40212,6 @@
           "created_at",
           "updated_at",
           "status",
-          "website",
-          "contact_name",
-          "email",
           "locale"
         ],
         "title": "ProspectOut",
@@ -49035,6 +50337,33 @@
         "title": "StayEstimateError",
         "type": "object"
       },
+      "StepIn": {
+        "additionalProperties": false,
+        "properties": {
+          "step": {
+            "anyOf": [
+              {
+                "enum": [
+                  "new",
+                  "offer",
+                  "yes",
+                  "live"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step"
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "title": "StepIn",
+        "type": "object"
+      },
       "StripeConnectReturnIn": {
         "properties": {
           "state": {
@@ -50095,6 +51424,287 @@
           "idempotency_key"
         ],
         "title": "TakeIn",
+        "type": "object"
+      },
+      "TaskIn": {
+        "additionalProperties": false,
+        "properties": {
+          "dev_ref": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dev Ref"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "title": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "turn": {
+            "default": "ok",
+            "enum": [
+              "ok",
+              "customer",
+              "development"
+            ],
+            "title": "Turn",
+            "type": "string"
+          },
+          "wait_days": {
+            "default": 5,
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Wait Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "TaskIn",
+        "type": "object"
+      },
+      "TaskOut": {
+        "additionalProperties": true,
+        "properties": {
+          "auto_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "questionnaire_idle",
+                  "offer_expiring",
+                  "answers_sent",
+                  "offer_no_reply"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auto Kind"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "dev_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dev Ref"
+          },
+          "dev_state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "in_progress",
+                  "closed",
+                  "closed_unmerged"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dev State"
+          },
+          "done_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done At"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "prospect_id": {
+            "title": "Prospect Id",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "done"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "turn": {
+            "enum": [
+              "ok",
+              "customer",
+              "development"
+            ],
+            "title": "Turn",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "wait_days": {
+            "default": 5,
+            "title": "Wait Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "prospect_id",
+          "title",
+          "turn",
+          "state",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "TaskOut",
+        "type": "object"
+      },
+      "TaskPatchIn": {
+        "additionalProperties": false,
+        "properties": {
+          "dev_ref": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dev Ref"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "done"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "turn": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ok",
+                  "customer",
+                  "development"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turn"
+          },
+          "wait_days": {
+            "anyOf": [
+              {
+                "maximum": 365.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wait Days"
+          }
+        },
+        "title": "TaskPatchIn",
         "type": "object"
       },
       "TaxRateCheck": {
@@ -61293,6 +62903,23 @@
               "description": "false = only not-yet-notified",
               "title": "Notified"
             }
+          },
+          {
+            "description": "intake (default) = the landr.de offer form only",
+            "in": "query",
+            "name": "origin",
+            "required": false,
+            "schema": {
+              "default": "intake",
+              "description": "intake (default) = the landr.de offer form only",
+              "enum": [
+                "intake",
+                "manual",
+                "all"
+              ],
+              "title": "Origin",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -61420,6 +63047,142 @@
         ]
       }
     },
+    "/api/landr-staff/prospects/opportunities": {
+      "get": {
+        "description": "Every customer with its materials and tasks in one call (batched reads, no writes).",
+        "operationId": "list_opportunities",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Archived",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "intake rows still in draft",
+            "in": "query",
+            "name": "include_drafts",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "intake rows still in draft",
+              "title": "Include Drafts",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "focus on one customer",
+            "in": "query",
+            "name": "prospect_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "focus on one customer",
+              "title": "Prospect Id"
+            }
+          },
+          {
+            "description": "recent = open plus done in the last 30 days",
+            "in": "query",
+            "name": "tasks",
+            "required": false,
+            "schema": {
+              "default": "recent",
+              "description": "recent = open plus done in the last 30 days",
+              "enum": [
+                "recent",
+                "open"
+              ],
+              "title": "Tasks",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpportunitiesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Opportunities",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      },
+      "post": {
+        "description": "'We have a new customer': a hand-made row (origin manual), never built or expired.\n\nPossible duplicates (same email, website domain or company) answer 409 with the\nmatches and write nothing; ``force`` creates it anyway.",
+        "operationId": "create_opportunity_customer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "possible_duplicates / offer_number_taken / slug_taken"
+          },
+          "422": {
+            "description": "offer_number_out_of_range and validation errors"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Opportunity Customer",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      }
+    },
     "/api/landr-staff/prospects/{prospect_id}": {
       "get": {
         "operationId": "get_prospect",
@@ -61462,6 +63225,62 @@
           }
         ],
         "summary": "Get Prospect",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      },
+      "patch": {
+        "description": "Edit contact fields, language, slug, offer-sent date; offer number and valid-until on\nhand-made customers only (409 ``prospect_intake_offer``). Sends only changed fields.",
+        "operationId": "update_opportunity_customer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerPatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Opportunity Customer",
         "tags": [
           "landr-staff-prospects"
         ]
@@ -61525,6 +63344,54 @@
         ]
       }
     },
+    "/api/landr-staff/prospects/{prospect_id}/archive": {
+      "post": {
+        "description": "Hide a customer from the board. Hand-made rows always; intake rows only once the\npipeline is done with them (won, lost, rejected, expired), else 409 ``prospect_active``.",
+        "operationId": "archive_opportunity_customer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Opportunity Customer",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      }
+    },
     "/api/landr-staff/prospects/{prospect_id}/build-result": {
       "post": {
         "description": "Watcher: building -> offer_ready (expires in 30 days), or back to approved with the log.",
@@ -61578,6 +63445,70 @@
           }
         ],
         "summary": "Build Result",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      }
+    },
+    "/api/landr-staff/prospects/{prospect_id}/events": {
+      "get": {
+        "description": "The customer's timeline, newest first.",
+        "operationId": "list_opportunity_events",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EventOut"
+                  },
+                  "title": "Response List Opportunity Events",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Opportunity Events",
         "tags": [
           "landr-staff-prospects"
         ]
@@ -61726,6 +63657,177 @@
         ]
       }
     },
+    "/api/landr-staff/prospects/{prospect_id}/materials": {
+      "post": {
+        "description": "A typed link. A questionnaire on this API's own tier must be the FK\n(``questionnaire_id``); ``tier`` + ``foreign_id`` only for another tier.",
+        "operationId": "add_opportunity_material",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Opportunity Material",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      }
+    },
+    "/api/landr-staff/prospects/{prospect_id}/materials/{material_id}": {
+      "delete": {
+        "operationId": "delete_opportunity_material",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "material_id",
+            "required": true,
+            "schema": {
+              "title": "Material Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Opportunity Material",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      },
+      "patch": {
+        "operationId": "update_opportunity_material",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "material_id",
+            "required": true,
+            "schema": {
+              "title": "Material Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialPatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Opportunity Material",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      }
+    },
     "/api/landr-staff/prospects/{prospect_id}/notified": {
       "post": {
         "description": "Watcher: ok has been told about this prospect (sets notified_at once; idempotent).",
@@ -61826,6 +63928,352 @@
           }
         ],
         "summary": "Reject Prospect",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      }
+    },
+    "/api/landr-staff/prospects/{prospect_id}/step": {
+      "put": {
+        "description": "Staff step override (null = back to the status mapping). Lasts until the status\nchanges (DB trigger). 'lost' stays lost: 409 ``prospect_lost``.",
+        "operationId": "set_opportunity_step",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StepIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Opportunity Step",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      }
+    },
+    "/api/landr-staff/prospects/{prospect_id}/tasks": {
+      "post": {
+        "description": "A hand-made task (auto_kind and dev_state are not settable here). Attaching a bd\nticket is this route with ``turn='development'`` and ``dev_ref``.",
+        "operationId": "add_opportunity_task",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Opportunity Task",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      }
+    },
+    "/api/landr-staff/prospects/{prospect_id}/tasks/auto": {
+      "post": {
+        "description": "At most one OPEN task per (customer, auto_kind): 201 created, 200 the open one.",
+        "operationId": "add_opportunity_auto_task",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoTaskIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoTaskOut"
+                }
+              }
+            },
+            "description": "an open task of this kind exists"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoTaskOut"
+                }
+              }
+            },
+            "description": "created"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Opportunity Auto Task",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      }
+    },
+    "/api/landr-staff/prospects/{prospect_id}/tasks/{task_id}": {
+      "delete": {
+        "description": "Hand-made tasks only; a rule's task is closed, not deleted (409 ``auto_task``).",
+        "operationId": "delete_opportunity_task",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Opportunity Task",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      },
+      "patch": {
+        "description": "Edit a task; ``state`` done writes one task_done event, open clears done_at\n(409 ``auto_task_open`` when an open task of that auto kind exists).",
+        "operationId": "update_opportunity_task",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskPatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Opportunity Task",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      }
+    },
+    "/api/landr-staff/prospects/{prospect_id}/unarchive": {
+      "post": {
+        "operationId": "unarchive_opportunity_customer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unarchive Opportunity Customer",
         "tags": [
           "landr-staff-prospects"
         ]
