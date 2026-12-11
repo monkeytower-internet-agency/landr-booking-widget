@@ -33397,10 +33397,13 @@ export interface components {
         PublicBookingOffer: {
             /** Amount Due */
             amount_due?: string | null;
+            /** Balance Due Date */
+            balance_due_date?: string | null;
             /** Booking Id */
             booking_id: string;
             /** Cancellation Deadline */
             cancellation_deadline?: string | null;
+            charge_plan?: components["schemas"]["ChargePlanOut"] | null;
             customer: components["schemas"]["OfferCustomer"];
             /** Customer Semantic State */
             customer_semantic_state: string;
