@@ -53214,6 +53214,18 @@
             "title": "Delete For Good",
             "type": "boolean"
           },
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
           "ids": {
             "items": {
               "format": "uuid",

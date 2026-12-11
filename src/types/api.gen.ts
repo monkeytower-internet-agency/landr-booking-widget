@@ -37364,6 +37364,8 @@ export interface components {
              * @default false
              */
             delete_for_good: boolean;
+            /** Due Date */
+            due_date?: string | null;
             /** Ids */
             ids: string[];
             /** Priority */
