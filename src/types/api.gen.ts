@@ -2680,6 +2680,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/prospects/opportunities/evaluate-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Evaluate Opportunity Rules
+         * @description Watcher, every tick: the four task rules create and close auto tasks (landr-p2obp.3).
+         *
+         *     Idempotent (one open task per customer and kind), writes only tasks and task_done events,
+         *     sends nothing to a customer. ``created`` lists the new tasks (the watcher pushes once per
+         *     entry); ``board_live`` False means the watcher still writes its own Needs-you rows.
+         */
+        post: operations["evaluate_opportunity_rules"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/opportunities/tasks-pushed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Opportunity Tasks Pushed
+         * @description Watcher: these rule-made tasks were pushed; they leave ``pending_push`` (idempotent).
+         */
+        post: operations["opportunity_tasks_pushed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/prospects/{prospect_id}": {
         parameters: {
             query?: never;
@@ -24675,6 +24719,43 @@ export interface components {
             /** Selected Days */
             selected_days?: string[] | null;
         };
+        /** EvaluateRulesIn */
+        EvaluateRulesIn: {
+            /**
+             * Prospect Id
+             * @description evaluate one customer only
+             */
+            prospect_id?: string | null;
+        };
+        /** EvaluateRulesOut */
+        EvaluateRulesOut: {
+            /**
+             * Answers Covered
+             * @description transmitted questionnaire ids the answers_sent rule covers
+             */
+            answers_covered?: string[];
+            /** Board Live */
+            board_live: boolean;
+            /** Closed */
+            closed: components["schemas"]["RuleTaskOut"][];
+            /** Created */
+            created: components["schemas"]["RuleTaskOut"][];
+            /**
+             * Errors
+             * @default 0
+             */
+            errors: number;
+            /**
+             * Pending Push
+             * @description open rule-made tasks not yet acknowledged as pushed
+             */
+            pending_push?: components["schemas"]["RuleTaskOut"][];
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "dev" | "staging" | "prod";
+        };
         /**
          * EvaluatedLine
          * @description One request line: may it be booked (a top-level line: its product's
@@ -34647,6 +34728,22 @@ export interface components {
             /** Value */
             value: unknown;
         };
+        /** RuleTaskOut */
+        RuleTaskOut: {
+            /**
+             * Auto Kind
+             * @enum {string}
+             */
+            auto_kind: "questionnaire_idle" | "offer_expiring" | "answers_sent" | "offer_no_reply";
+            /** Customer */
+            customer: string;
+            /** Prospect Id */
+            prospect_id: string;
+            /** Task Id */
+            task_id: string;
+            /** Title */
+            title?: string | null;
+        };
         /** RunIn */
         RunIn: {
             /**
@@ -36605,6 +36702,11 @@ export interface components {
             turn?: ("ok" | "customer" | "development") | null;
             /** Wait Days */
             wait_days?: number | null;
+        };
+        /** TasksPushedIn */
+        TasksPushedIn: {
+            /** Task Ids */
+            task_ids: string[];
         };
         /**
          * TaxRateCheck
@@ -42684,6 +42786,74 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    evaluate_opportunity_rules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EvaluateRulesIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluateRulesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    opportunity_tasks_pushed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TasksPushedIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

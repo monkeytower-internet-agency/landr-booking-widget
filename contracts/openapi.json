@@ -16097,6 +16097,85 @@
         "title": "EvaluateLineIn",
         "type": "object"
       },
+      "EvaluateRulesIn": {
+        "additionalProperties": false,
+        "properties": {
+          "prospect_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "evaluate one customer only",
+            "title": "Prospect Id"
+          }
+        },
+        "title": "EvaluateRulesIn",
+        "type": "object"
+      },
+      "EvaluateRulesOut": {
+        "properties": {
+          "answers_covered": {
+            "description": "transmitted questionnaire ids the answers_sent rule covers",
+            "items": {
+              "type": "string"
+            },
+            "title": "Answers Covered",
+            "type": "array"
+          },
+          "board_live": {
+            "title": "Board Live",
+            "type": "boolean"
+          },
+          "closed": {
+            "items": {
+              "$ref": "#/components/schemas/RuleTaskOut"
+            },
+            "title": "Closed",
+            "type": "array"
+          },
+          "created": {
+            "items": {
+              "$ref": "#/components/schemas/RuleTaskOut"
+            },
+            "title": "Created",
+            "type": "array"
+          },
+          "errors": {
+            "default": 0,
+            "title": "Errors",
+            "type": "integer"
+          },
+          "pending_push": {
+            "description": "open rule-made tasks not yet acknowledged as pushed",
+            "items": {
+              "$ref": "#/components/schemas/RuleTaskOut"
+            },
+            "title": "Pending Push",
+            "type": "array"
+          },
+          "tier": {
+            "enum": [
+              "dev",
+              "staging",
+              "prod"
+            ],
+            "title": "Tier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tier",
+          "board_live",
+          "created",
+          "closed"
+        ],
+        "title": "EvaluateRulesOut",
+        "type": "object"
+      },
       "EvaluatedLine": {
         "description": "One request line: may it be booked (a top-level line: its product's\neligibility_rules; a child line: does its parent line offer it), and the\noffers it shows. ``eligibility_reason_key`` (null when eligible):\n``attribute_missing.<key>``, ``guest_attr.<key>``, ``guest_attr_all.<key>``,\n``<cond>``, ``no_rule_matched``, ``not_offered`` or ``invalid_rules``.",
         "properties": {
@@ -46131,6 +46210,51 @@
         "title": "RuleItem",
         "type": "object"
       },
+      "RuleTaskOut": {
+        "properties": {
+          "auto_kind": {
+            "enum": [
+              "questionnaire_idle",
+              "offer_expiring",
+              "answers_sent",
+              "offer_no_reply"
+            ],
+            "title": "Auto Kind",
+            "type": "string"
+          },
+          "customer": {
+            "title": "Customer",
+            "type": "string"
+          },
+          "prospect_id": {
+            "title": "Prospect Id",
+            "type": "string"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "prospect_id",
+          "customer",
+          "auto_kind",
+          "task_id"
+        ],
+        "title": "RuleTaskOut",
+        "type": "object"
+      },
       "RunIn": {
         "properties": {
           "in_advance": {
@@ -51705,6 +51829,25 @@
           }
         },
         "title": "TaskPatchIn",
+        "type": "object"
+      },
+      "TasksPushedIn": {
+        "additionalProperties": false,
+        "properties": {
+          "task_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Task Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "task_ids"
+        ],
+        "title": "TasksPushedIn",
         "type": "object"
       },
       "TaxRateCheck": {
@@ -63178,6 +63321,111 @@
           }
         ],
         "summary": "Create Opportunity Customer",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      }
+    },
+    "/api/landr-staff/prospects/opportunities/evaluate-rules": {
+      "post": {
+        "description": "Watcher, every tick: the four task rules create and close auto tasks (landr-p2obp.3).\n\nIdempotent (one open task per customer and kind), writes only tasks and task_done events,\nsends nothing to a customer. ``created`` lists the new tasks (the watcher pushes once per\nentry); ``board_live`` False means the watcher still writes its own Needs-you rows.",
+        "operationId": "evaluate_opportunity_rules",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/EvaluateRulesIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluateRulesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Evaluate Opportunity Rules",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      }
+    },
+    "/api/landr-staff/prospects/opportunities/tasks-pushed": {
+      "post": {
+        "description": "Watcher: these rule-made tasks were pushed; they leave ``pending_push`` (idempotent).",
+        "operationId": "opportunity_tasks_pushed",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TasksPushedIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "title": "Response Opportunity Tasks Pushed",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Opportunity Tasks Pushed",
         "tags": [
           "landr-staff-prospects"
         ]
