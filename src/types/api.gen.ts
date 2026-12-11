@@ -29126,8 +29126,15 @@ export interface components {
             can_collect: boolean;
             /** Currency */
             currency: string;
+            /**
+             * Deposit Paid
+             * @default false
+             */
+            deposit_paid: boolean;
             /** Participant Count */
             participant_count: number;
+            /** Rest Due Date */
+            rest_due_date?: string | null;
         };
         /** OnboardingCallConfig */
         OnboardingCallConfig: {

@@ -28320,9 +28320,25 @@
             "title": "Currency",
             "type": "string"
           },
+          "deposit_paid": {
+            "default": false,
+            "title": "Deposit Paid",
+            "type": "boolean"
+          },
           "participant_count": {
             "title": "Participant Count",
             "type": "integer"
+          },
+          "rest_due_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rest Due Date"
           }
         },
         "required": [
