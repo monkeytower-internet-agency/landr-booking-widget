@@ -692,6 +692,7 @@ export const it: Bundle = {
   amountDueLabel: 'Importo dovuto',
   nothingDueNow: 'Nulla da pagare ora',
   depositLabelTemplate: 'Caparra ({n} %)',
+  depositLabel: 'Caparra',
   chargePayNow: 'Paga ora',
   chargePayOnSite: 'Paga sul posto',
   chargeRestBy: 'Saldo entro il {date}',

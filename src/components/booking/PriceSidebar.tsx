@@ -411,7 +411,7 @@ function BookingOverviewBody({
       {operator.length > 0 ? (
         <section data-testid="price-sidebar-operator-section">
           <h4 className="mb-1 text-sm font-semibold text-foreground">
-            {tr(payDirectly ? 'yourPriceHeading' : 'youPayNowHeading', locale)}
+            {tr(payDirectly || chargeLines ? 'yourPriceHeading' : 'youPayNowHeading', locale)}
           </h4>
           <ul className="space-y-2 text-sm">
             {operator.map((li, liIdx) => (
@@ -976,7 +976,12 @@ export default function PriceSidebar(props: Props) {
   // customer sees it exists without conflating it into the checkout
   // number. landr-nva1a.4: falls back to operator_total on an older API
   // deploy that doesn't return amount_due yet.
-  const bookingTotalLabel = visible.data
+  // Smart deposit: with a pay-now / rest plan the bar names what is paid now
+  // (the plan's amount), never the whole total next to a pay-now figure.
+  const mobileAmountLabel = chargeLines ? chargeLines.nowLabel : tr('amountDueLabel', locale)
+  const bookingTotalLabel = chargeLines
+    ? chargeLines.nowAmount
+    : visible.data
     ? formatMoney(
         visible.data.amount_due ?? visible.data.operator_total,
         visible.data.currency,
@@ -1107,7 +1112,7 @@ export default function PriceSidebar(props: Props) {
         >
           <span className="flex min-w-0 flex-col">
             <span className="text-xs font-medium text-muted-foreground">
-              {tr('amountDueLabel', locale)}
+              {mobileAmountLabel}
             </span>
             <span
               className="text-lg font-semibold tabular-nums text-foreground"

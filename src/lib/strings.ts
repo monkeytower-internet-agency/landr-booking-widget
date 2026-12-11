@@ -732,6 +732,7 @@ export type Bundle = {
   // landr-k9pji.5 — deposit_percent operators (API landr-k9pji.4): shown
   // once POST /initiate reports an `amount` below the full balance.
   depositLabelTemplate: string
+  depositLabel: string
   depositRemainderNote: string
   continueToStripeLabel: string
   yourShareOfThisBooking: string
@@ -1933,6 +1934,7 @@ const en: Bundle = {
   amountDueLabel: 'Amount due',
   nothingDueNow: 'Nothing due now',
   depositLabelTemplate: 'Deposit ({n} %)',
+  depositLabel: 'Deposit',
   depositRemainderNote: 'The rest is due later.',
   continueToStripeLabel: 'Continue to payment',
   yourShareOfThisBooking: 'Your share of this booking',

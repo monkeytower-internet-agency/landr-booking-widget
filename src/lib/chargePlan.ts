@@ -23,6 +23,12 @@ export interface ChargePlanLines {
   reason: string | null
 }
 
+/** "Rest by <date>" when the rest is collected before arrival, else "Pay on site". */
+export function restDueLabel(restByDate: string | null | undefined, locale?: string): string {
+  const t = pickBundle(locale)
+  return restByDate ? fmt(t.chargeRestBy, { date: restByDate }) : t.chargePayOnSite
+}
+
 /** Smart deposit is in use when the operator has a minimum or a round step. */
 export function smartDepositOn(
   terms: { deposit_min_amount?: number | string | null; deposit_round_step?: number | null } | null | undefined,
@@ -65,7 +71,7 @@ export function chargePlanLines(
   return {
     nowLabel: t.chargePayNow,
     nowAmount: money(now),
-    restLabel: beforeArrival ? fmt(t.chargeRestBy, { date: opts.restByDate as string }) : t.chargePayOnSite,
+    restLabel: restDueLabel(opts.restByDate, opts.locale),
     restAmount: money(rest),
     reason,
   }
