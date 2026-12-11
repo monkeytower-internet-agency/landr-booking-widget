@@ -53300,6 +53300,62 @@
         "title": "TicketChangesOut",
         "type": "object"
       },
+      "TicketView": {
+        "properties": {
+          "id": {
+            "pattern": "^[A-Za-z0-9_-]{1,40}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "state": {
+            "maxLength": 4000,
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "state"
+        ],
+        "title": "TicketView",
+        "type": "object"
+      },
+      "TicketViewsBody": {
+        "properties": {
+          "default_id": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Id"
+          },
+          "views": {
+            "items": {
+              "$ref": "#/components/schemas/TicketView"
+            },
+            "maxItems": 30,
+            "title": "Views",
+            "type": "array"
+          }
+        },
+        "required": [
+          "views"
+        ],
+        "title": "TicketViewsBody",
+        "type": "object"
+      },
       "TierListingOut": {
         "description": "Marketing-site listing flag per tier (landr-36j1n); null = unknown.",
         "properties": {
@@ -79082,6 +79138,80 @@
         "summary": "Patch My Profile",
         "tags": [
           "staff-profile"
+        ]
+      }
+    },
+    "/api/staff/me/ticket-views": {
+      "get": {
+        "operationId": "get_ticket_views",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Ticket Views",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Ticket Views",
+        "tags": [
+          "user-ui-prefs"
+        ]
+      },
+      "put": {
+        "operationId": "put_ticket_views",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketViewsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Ticket Views",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Ticket Views",
+        "tags": [
+          "user-ui-prefs"
         ]
       }
     },
