@@ -6248,6 +6248,38 @@
         "title": "BulkAdjustOut",
         "type": "object"
       },
+      "BulkCommissionScopeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "category_id": {
+            "title": "Category Id",
+            "type": "string"
+          },
+          "commission_scope": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commission Scope"
+          },
+          "only_untagged": {
+            "default": false,
+            "title": "Only Untagged",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "commission_scope",
+          "category_id"
+        ],
+        "title": "BulkCommissionScopeIn",
+        "type": "object"
+      },
       "BulkReminderIn": {
         "properties": {
           "booking_ids": {
@@ -8898,6 +8930,29 @@
         "title": "ColorIn",
         "type": "object"
       },
+      "CommissionScopeIn": {
+        "additionalProperties": false,
+        "description": "``commission_scope`` is required (no default): an empty body is a 422, never\na silent no-op. null clears the type (the product pays the default rate).",
+        "properties": {
+          "commission_scope": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commission Scope"
+          }
+        },
+        "required": [
+          "commission_scope"
+        ],
+        "title": "CommissionScopeIn",
+        "type": "object"
+      },
       "CommunicationLanguagePatch": {
         "properties": {
           "guide": {
@@ -9881,6 +9936,18 @@
               }
             ],
             "title": "Commission Rate"
+          },
+          "rate_scope": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Scope"
           },
           "valid_from": {
             "format": "date",
@@ -61960,6 +62027,53 @@
           "landr-staff-plan-terms"
         ]
       },
+      "get": {
+        "operationId": "get_contract_terms",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Contract Terms",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Contract Terms",
+        "tags": [
+          "landr-staff-plan-terms"
+        ]
+      },
       "put": {
         "operationId": "put_contract_terms",
         "parameters": [
@@ -62246,6 +62360,182 @@
         "summary": "Post Go Live Revert",
         "tags": [
           "landr-staff-go-live"
+        ]
+      }
+    },
+    "/api/landr-staff/operators/{operator_id}/products/commission-scope/bulk": {
+      "post": {
+        "operationId": "set_commission_scope_bulk",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkCommissionScopeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Set Commission Scope Bulk",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Commission Scope Bulk",
+        "tags": [
+          "landr-staff-product-commission-scope"
+        ]
+      }
+    },
+    "/api/landr-staff/operators/{operator_id}/products/commission-scopes": {
+      "get": {
+        "operationId": "list_commission_scopes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Commission Scopes",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Commission Scopes",
+        "tags": [
+          "landr-staff-product-commission-scope"
+        ]
+      }
+    },
+    "/api/landr-staff/operators/{operator_id}/products/{product_id}/commission-scope": {
+      "put": {
+        "operationId": "set_commission_scope",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "title": "Product Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommissionScopeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Set Commission Scope",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Commission Scope",
+        "tags": [
+          "landr-staff-product-commission-scope"
         ]
       }
     },
