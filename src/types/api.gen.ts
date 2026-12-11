@@ -2680,6 +2680,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/prospects/opportunities/dev-refs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Opportunity Dev Refs
+         * @description Watcher: the bd ids whose state it has to report (landr-p2obp.5).
+         */
+        get: operations["opportunity_dev_refs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/opportunities/dev-sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Opportunity Dev Sync
+         * @description Watcher: bd ticket states -> task dev_state (closed with a merge turns the row done,
+         *     a reopened ticket reopens it) and the open tickets per customer slug (attach offers).
+         */
+        post: operations["opportunity_dev_sync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/prospects/opportunities/evaluate-rules": {
         parameters: {
             query?: never;
@@ -24247,6 +24288,66 @@ export interface components {
             /** Steps */
             steps?: components["schemas"]["FlowStepDef"][];
         };
+        /** DevCandidateIn */
+        DevCandidateIn: {
+            /** Customer */
+            customer: string;
+            /** Gh Issue */
+            gh_issue?: number | null;
+            /** Id */
+            id: string;
+            /**
+             * State
+             * @default open
+             * @enum {string}
+             */
+            state: "open" | "in_progress";
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+        };
+        /**
+         * DevSyncIn
+         * @description The watcher's bd report. ``candidates`` None = leave the attach offers as they are.
+         */
+        DevSyncIn: {
+            /** Candidates */
+            candidates?: components["schemas"]["DevCandidateIn"][] | null;
+            /** Tickets */
+            tickets?: components["schemas"]["DevTicketIn"][];
+        };
+        /** DevSyncOut */
+        DevSyncOut: {
+            /** Customers Changed */
+            customers_changed?: number | null;
+            /** Done */
+            done: number;
+            /** Reopened */
+            reopened: number;
+            /**
+             * Unknown Slugs
+             * @default []
+             */
+            unknown_slugs: string[];
+            /** Updated */
+            updated: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** DevTicketIn */
+        DevTicketIn: {
+            /** Gh Issue */
+            gh_issue?: number | null;
+            /** Id */
+            id: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "in_progress" | "closed" | "closed_unmerged";
+        };
         /** DevToStagingIn */
         DevToStagingIn: {
             /**
@@ -36793,6 +36894,8 @@ export interface components {
             created_at: string;
             /** Created By */
             created_by?: string | null;
+            /** Dev Issue */
+            dev_issue?: number | null;
             /** Dev Ref */
             dev_ref?: string | null;
             /** Dev State */
@@ -42991,6 +43094,61 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    opportunity_dev_refs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string[];
+                    };
+                };
+            };
+        };
+    };
+    opportunity_dev_sync: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DevSyncIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DevSyncOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
