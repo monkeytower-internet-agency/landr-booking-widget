@@ -8077,6 +8077,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/bookings/{booking_id}/deposit-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Booking Deposit Change Collect
+         * @description landr-5h28p.7: store the extra deposit the operator picked and send the
+         *     payment link, for a booking whose total already rose. 409
+         *     ``deposit_choice_not_applied`` when the choice does not apply, an extra
+         *     request is already open, or the amount no longer fits the unpaid rest: never
+         *     a second request.
+         */
+        post: operations["staff_booking_deposit_change_collect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/bookings/{booking_id}/deposit-change-options": {
         parameters: {
             query?: never;
@@ -24190,6 +24214,8 @@ export interface components {
             applicable: boolean;
             /** Currency */
             currency?: string | null;
+            /** Delta */
+            delta?: string | null;
             /** New Total */
             new_total?: string | null;
             /**
@@ -24201,6 +24227,25 @@ export interface components {
             paid?: string | null;
             /** Rest */
             rest?: string | null;
+        };
+        /**
+         * DepositCollectIn
+         * @description landr-5h28p.7: collect another deposit AFTER an edit already saved (the
+         *     guest-attribute edit leaves the rest as it is and asks).
+         */
+        DepositCollectIn: {
+            /** Deposit Amount */
+            deposit_amount: number | string;
+            /**
+             * Deposit Choice
+             * @constant
+             */
+            deposit_choice: "collect";
+        };
+        /** DepositCollectOut */
+        DepositCollectOut: {
+            /** Payment Request Sent */
+            payment_request_sent: boolean;
         };
         /**
          * DerivedCut
@@ -26114,6 +26159,12 @@ export interface components {
         };
         /** GuestAttributesOut */
         GuestAttributesOut: {
+            deposit_change?: components["schemas"]["DepositChangeOut"] | null;
+            /**
+             * Deposit Choice Needed
+             * @default false
+             */
+            deposit_choice_needed: boolean;
             /** Guest Attributes */
             guest_attributes: {
                 [key: string]: unknown;
@@ -26152,6 +26203,10 @@ export interface components {
             attributes: {
                 [key: string]: unknown;
             };
+            /** Deposit Amount */
+            deposit_amount?: number | string | null;
+            /** Deposit Choice */
+            deposit_choice?: ("ask" | "leave" | "collect") | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -51930,6 +51985,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChangeNotificationsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_booking_deposit_change_collect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepositCollectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepositCollectOut"];
                 };
             };
             /** @description Validation Error */

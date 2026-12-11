@@ -14170,6 +14170,17 @@
             ],
             "title": "Currency"
           },
+          "delta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta"
+          },
           "new_total": {
             "anyOf": [
               {
@@ -14216,6 +14227,48 @@
           "applicable"
         ],
         "title": "DepositChangeOut",
+        "type": "object"
+      },
+      "DepositCollectIn": {
+        "description": "landr-5h28p.7: collect another deposit AFTER an edit already saved (the\nguest-attribute edit leaves the rest as it is and asks).",
+        "properties": {
+          "deposit_amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              }
+            ],
+            "title": "Deposit Amount"
+          },
+          "deposit_choice": {
+            "const": "collect",
+            "title": "Deposit Choice",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deposit_choice",
+          "deposit_amount"
+        ],
+        "title": "DepositCollectIn",
+        "type": "object"
+      },
+      "DepositCollectOut": {
+        "properties": {
+          "payment_request_sent": {
+            "title": "Payment Request Sent",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "payment_request_sent"
+        ],
+        "title": "DepositCollectOut",
         "type": "object"
       },
       "DerivedCut": {
@@ -19517,6 +19570,21 @@
       },
       "GuestAttributesOut": {
         "properties": {
+          "deposit_change": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DepositChangeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "deposit_choice_needed": {
+            "default": false,
+            "title": "Deposit Choice Needed",
+            "type": "boolean"
+          },
           "guest_attributes": {
             "additionalProperties": true,
             "title": "Guest Attributes",
@@ -19593,6 +19661,38 @@
             "maxProperties": 32,
             "title": "Attributes",
             "type": "object"
+          },
+          "deposit_amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Amount"
+          },
+          "deposit_choice": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ask",
+                  "leave",
+                  "collect"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Choice"
           }
         },
         "required": [
@@ -78394,6 +78494,64 @@
         "summary": "Get Change Notifications",
         "tags": [
           "staff-bookings-change-notifications"
+        ]
+      }
+    },
+    "/api/staff/bookings/{booking_id}/deposit-change": {
+      "post": {
+        "description": "landr-5h28p.7: store the extra deposit the operator picked and send the\npayment link, for a booking whose total already rose. 409\n``deposit_choice_not_applied`` when the choice does not apply, an extra\nrequest is already open, or the amount no longer fits the unpaid rest: never\na second request.",
+        "operationId": "staff_booking_deposit_change_collect",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepositCollectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepositCollectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Booking Deposit Change Collect",
+        "tags": [
+          "staff-bookings"
         ]
       }
     },
