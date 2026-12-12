@@ -56,8 +56,10 @@ function renderSidebar(extra: {
   payDirectly?: boolean
   operatorName?: string | null
   paymentTerms?: React.ComponentProps<typeof PriceSidebar>['paymentTerms']
+  estimate?: EstimateResponse
 }) {
-  vi.spyOn(client, 'estimateBookingPrice').mockResolvedValue(ESTIMATE)
+  const { estimate, ...props } = extra
+  vi.spyOn(client, 'estimateBookingPrice').mockResolvedValue(estimate ?? ESTIMATE)
   render(
     <PriceSidebar
       operatorToken="tok"
@@ -66,7 +68,7 @@ function renderSidebar(extra: {
       participantCount={1}
       accommodationRooms={[]}
       offerPicks={[]}
-      {...extra}
+      {...props}
     />,
   )
 }
@@ -150,5 +152,70 @@ describe('PriceSidebar: payment terms before booking', () => {
       expect(screen.getByTestId('price-sidebar-desktop')).toHaveTextContent('120')
     })
     expect(screen.queryByTestId('price-sidebar-payment-terms')).not.toBeInTheDocument()
+  })
+
+  it('with the pay-now block shown, the percent sentence is dropped and non-refundable stays', async () => {
+    renderSidebar({
+      estimate: {
+        ...ESTIMATE,
+        charge_plan: {
+          amount_now: '30.00', rest_amount: '90.00', is_deposit: true,
+          deposit_percent: 10, adjusted: 'rounding', currency: 'EUR',
+        },
+      },
+      paymentTerms: {
+        payment_methods: ['bank_transfer'],
+        deposit_percent: 10,
+        deposit_refundable: false,
+        deposit_round_step: 10,
+        balance_due_days_before_arrival: 30,
+      },
+    })
+    await waitFor(() => {
+      expect(screen.getAllByTestId('price-sidebar-charge-plan').length).toBeGreaterThan(0)
+    })
+    const desktop = screen.getByTestId('price-sidebar-desktop')
+    expect(desktop).toHaveTextContent(/Pay now/)
+    expect(desktop).toHaveTextContent(/Rest by/)
+    expect(desktop).not.toHaveTextContent(/10% deposit today/)
+    expect(desktop).toHaveTextContent('The deposit is non-refundable.')
+  })
+})
+
+describe('PriceSidebar: deposit top block (landr-21f4f)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  const PLAN = {
+    amount_now: '30.00', rest_amount: '90.00', is_deposit: true,
+    deposit_percent: 25, adjusted: 'none' as const, currency: 'EUR',
+  }
+  const TERMS = {
+    payment_methods: ['online'] as const,
+    deposit_percent: 25,
+    deposit_round_step: 10,
+    balance_due_days_before_arrival: 30,
+  }
+
+  it('does not say "You pay now" over the full total when a deposit plan is shown', async () => {
+    renderSidebar({ estimate: { ...ESTIMATE, charge_plan: PLAN }, paymentTerms: TERMS })
+    await waitFor(() => {
+      expect(screen.getAllByTestId('price-sidebar-charge-plan').length).toBeGreaterThan(0)
+    })
+    const op = screen.getByTestId('price-sidebar-desktop')
+    expect(op).not.toHaveTextContent('You pay now')
+    expect(screen.getByTestId('price-sidebar-mobile-toggle')).toHaveTextContent('Pay now')
+    expect(screen.getByTestId('price-sidebar-mobile-toggle')).toHaveTextContent('30.00')
+    expect(screen.getByTestId('price-sidebar-mobile-toggle')).not.toHaveTextContent('120.00')
+  })
+
+  it('keeps today\'s top block without a deposit plan', async () => {
+    renderSidebar({})
+    await waitFor(() => {
+      expect(screen.getAllByTestId('price-sidebar-amount-due').length).toBeGreaterThan(0)
+    })
+    expect(screen.getByTestId('price-sidebar-desktop')).toHaveTextContent('You pay now')
+    expect(screen.getByTestId('price-sidebar-mobile-toggle')).toHaveTextContent('120.00')
   })
 })

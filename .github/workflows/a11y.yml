@@ -29,7 +29,6 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-          cache: npm
 
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
@@ -43,4 +42,4 @@ jobs:
         with:
           name: widget-a11y-report
           path: playwright-report/
-          retention-days: 7
+          retention-days: 2

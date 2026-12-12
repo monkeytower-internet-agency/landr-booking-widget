@@ -95,6 +95,7 @@ import { PassCheckoutStep } from '@/components/booking/PassCheckoutStep'
 import { MultiDayStep } from '@/components/booking/MultiDayStep'
 import { PickupLocationPicker } from '@/components/booking/PickupLocationPicker'
 import { childAgesFromRoster, hasOccupancyPricing } from '@/components/booking/occupancyPricing'
+import { smartDepositOn } from '@/lib/chargePlan'
 import PriceSidebar, { type CalculatedTotal } from '@/components/booking/PriceSidebar'
 import {
   bookingLanguageOffer,
@@ -4412,6 +4413,7 @@ function BookingFlowApp() {
               productKind={step.productKind}
               operatorName={operatorSettings.name ?? null}
               contactEmail={operatorSettings.contact_email ?? null}
+              smartDeposit={smartDepositOn(operatorSettings)}
             />
             {/* landr-atwy: the account-link prompt creates a real LANDR
                 account, so it only shows when the operator opts in. */}

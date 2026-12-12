@@ -60,6 +60,8 @@ import {
 } from '@/lib/strings'
 import { formatHoldDeadline, formatRequestDeadline } from '@/lib/seatHold'
 import { paysDirectly } from '@/lib/paymentMode'
+import { chargePlanLines } from '@/lib/chargePlan'
+import { ChargePlanBlock } from './ChargePlanBlock'
 
 interface Props {
   response: SubmitBookingResponse
@@ -98,6 +100,11 @@ interface Props {
    * participant wording.
    */
   productKind?: ProductKind | null
+  /**
+   * landr-5h28p.3: the operator uses Smart deposit (a minimum or a round step),
+   * so a deposit shows "Pay now / Pay on site" instead of today's wording.
+   */
+  smartDeposit?: boolean
 }
 
 /**
@@ -869,13 +876,14 @@ function paymentModeNote(response: SubmitBookingResponse, locale?: string): stri
 function paymentTermsNote(
   response: SubmitBookingResponse,
   locale?: string,
+  omitPercent = false,
 ): string | null {
   const t = pickBundle(locale)
   const methods = response.payment_methods ?? (response.payment_mode ? [response.payment_mode] : [])
   const upfront = methods.includes('online') || methods.includes('bank_transfer')
   if (!upfront || response.deposit_percent == null) return null
   const parts: string[] = []
-  if (response.balance_due_date) {
+  if (response.balance_due_date && !omitPercent) {
     parts.push(
       fmt(t.depositTodayRestBy, {
         percent: response.deposit_percent,
@@ -1077,6 +1085,7 @@ export function Confirmation({
   operatorName = null,
   contactEmail = null,
   productKind = null,
+  smartDeposit = false,
 }: Props) {
   const locale = browserLocale()
   /**
@@ -1146,6 +1155,13 @@ export function Confirmation({
   // A EUR 0 booking has nothing to pay: no payment note ("pay on site",
   // "payment link on its way") applies to it.
   const isFreeBooking = summary !== null && Number(summary.grand_total) === 0
+  // landr-5h28p.3: pay now / rest (+ reason) from the API's charge plan; the rest
+  // is "by <date>" when the operator collects it before arrival.
+  const chargeLines = chargePlanLines(response.charge_plan, {
+    smartOn: smartDeposit,
+    restByDate: response.balance_due_date ? formatDayLabel(response.balance_due_date, locale) : null,
+    locale,
+  })
 
   // A request held over the operator's monthly cap is received, not confirmed
   // and not an error. Customer-facing only: staff keep their own screen.
@@ -1360,10 +1376,13 @@ export function Confirmation({
             {tr('awaitingOperatorConfirmation', locale)}
           </p>
         )}
-        {!isFreeBooking && paymentTermsNote(response, locale) ? (
+        {!isFreeBooking && paymentTermsNote(response, locale, chargeLines !== null) ? (
           <p className="text-sm" data-testid="confirmation-payment-terms">
-            {paymentTermsNote(response, locale)}
+            {paymentTermsNote(response, locale, chargeLines !== null)}
           </p>
+        ) : null}
+        {!isFreeBooking && chargeLines ? (
+          <ChargePlanBlock lines={chargeLines} testId="confirmation-charge-plan" />
         ) : null}
 
         {/* landr-otml0.4 (D5, D11): one "send their booking link" card per

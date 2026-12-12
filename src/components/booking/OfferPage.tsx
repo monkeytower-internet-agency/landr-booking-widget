@@ -28,8 +28,11 @@ import {
 } from '@/components/ui/card'
 import { browserLocale, configureCustomerLocale, resolveCustomerStageLabel } from '@/lib/locale'
 import { fmt, partyTr, pickBundle, plural, tr } from '@/lib/strings'
-import type { ProductKind } from '@/api/types'
+import type { ChargePlan, ProductKind } from '@/api/types'
+import { chargePlanLines, restDueLabel } from '@/lib/chargePlan'
 import { formatCurrency } from './accommodationCalc'
+import { ChargePlanBlock } from './ChargePlanBlock'
+import { formatDayLabel } from './dateLabel'
 import { CustomerDetailsForm } from './CustomerDetailsForm'
 import { collectForms } from './customerDetails'
 import {
@@ -299,6 +302,9 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
   const [depositPreview, setDepositPreview] = useState<{
     amount: number
     checkoutUrl: string
+    /** landr-5h28p.3: the pay-now / rest split from the same /pay response. */
+    plan: ChargePlan | null
+    restByDate: string | null
   } | null>(null)
 
   // landr-bo0wd.5 — offer v3 flow, derived from the server's flags. All
@@ -499,7 +505,21 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
       // against float noise making a full charge look like a deposit.
       const remaining = mode === 'pay' && offer ? chargeRemaining(offer.totals) : null
       if (resp.amount != null && remaining != null && resp.amount < remaining - 0.005) {
-        setDepositPreview({ amount: resp.amount, checkoutUrl: resp.checkout_url })
+        setDepositPreview({
+          amount: resp.amount,
+          checkoutUrl: resp.checkout_url,
+          plan:
+            resp.rest_amount != null
+              ? {
+                  amount_now: String(resp.amount),
+                  rest_amount: resp.rest_amount,
+                  is_deposit: true,
+                  adjusted: resp.adjusted ?? 'none',
+                  currency: resp.currency,
+                }
+              : null,
+          restByDate: resp.balance_due_date ? formatDayLabel(resp.balance_due_date, locale) : null,
+        })
         setStatus('ready')
         return
       }
@@ -821,6 +841,40 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
   // reproduces the pre-fix (whole-total) behavior rather than rendering a
   // broken figure. Same definition the ?paid=1 settled check uses (landr-6l7y).
   const chargeAmount = chargeRemaining(totals)
+  // landr-5h28p.3: a rule moved the deposit (the pay page has no operator settings, so
+  // the plan's own marker decides): show pay now / rest and the one short reason.
+  const depositChargeLines = depositPreview
+    ? chargePlanLines(depositPreview.plan, {
+        smartOn: false,
+        restByDate: depositPreview.restByDate,
+        locale,
+      })
+    : null
+  // landr-21f4f: before "Pay now" the booking's own plan (when the API sends it) shows
+  // the same pay-now / rest lines. It applies only while it still matches what is owed:
+  // once the deposit is paid the balance is the rest and the plan no longer describes it.
+  const offerPlan = offer.charge_plan ?? null
+  const offerRestByDate = offer.balance_due_date ? formatDayLabel(offer.balance_due_date, locale) : null
+  const planStillOpen =
+    mode === 'pay' &&
+    !depositPreview &&
+    offerPlan?.is_deposit === true &&
+    Math.abs(Number(offerPlan.amount_now) + Number(offerPlan.rest_amount) - chargeAmount) < 0.005 &&
+    Number(offerPlan.amount_now) < chargeAmount - 0.005
+  const offerChargeLines = planStillOpen
+    ? chargePlanLines(offerPlan, { smartOn: true, restByDate: offerRestByDate, locale })
+    : null
+  // After the deposit is paid: say when or where the rest is due.
+  const restDueRow =
+    mode === 'pay' &&
+    !depositPreview &&
+    !planStillOpen &&
+    chargeAmount > 0 &&
+    (offerRestByDate != null || offerPlan?.is_deposit === true)
+      ? restDueLabel(offerRestByDate, locale)
+      : null
+  // The percent is shown only when the amount is exactly that percent (no minimum or rounding).
+  const depositExact = (depositPreview?.plan?.adjusted ?? 'none') === 'none'
   // The booking-wide gross counts the performer money too; the totals this
   // page quotes (offer-mode Total, "total booking value") leave it out.
   const bookingTotal = totals.gross_total - (totals.performer_gross_total ?? 0)
@@ -1732,16 +1786,32 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
                   {depositPreview && (
                     <tr data-testid="offer-deposit-amount">
                       <td className="px-4 py-1 text-muted-foreground">
-                        {tr('depositLabelTemplate', locale).replace(
-                          '{n}',
-                          String(Math.round((depositPreview.amount / chargeAmount) * 100)),
-                        )}
+                        {depositExact
+                          ? tr('depositLabelTemplate', locale).replace(
+                              '{n}',
+                              String(Math.round((depositPreview.amount / chargeAmount) * 100)),
+                            )
+                          : tr('depositLabel', locale)}
                       </td>
                       <td
                         className="px-4 py-1 text-right tabular-nums"
                         data-testid="offer-deposit-amount-value"
                       >
                         {formatCurrency(depositPreview.amount, currencyCode, locale)}
+                      </td>
+                    </tr>
+                  )}
+                  {restDueRow && (
+                    <tr data-testid="offer-rest-due-row">
+                      <td colSpan={2} className="px-4 py-1 text-muted-foreground" data-testid="offer-rest-due">
+                        {restDueRow}
+                      </td>
+                    </tr>
+                  )}
+                  {(depositChargeLines ?? offerChargeLines) && (
+                    <tr data-testid="offer-charge-plan-row">
+                      <td colSpan={2} className="px-4 py-1">
+                        <ChargePlanBlock lines={(depositChargeLines ?? offerChargeLines)!} testId="offer-charge-plan" />
                       </td>
                     </tr>
                   )}

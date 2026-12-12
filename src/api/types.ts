@@ -723,6 +723,12 @@ export interface OperatorSettings {
   deposit_refundable?: boolean
   balance_due_days_before_arrival?: number | null
   /**
+   * Smart deposit (landr-5h28p): the minimum deposit and the round step of the
+   * rest. The step is only exposed while the Power-up is on. Absent = off.
+   */
+  deposit_min_amount?: number | string | null
+  deposit_round_step?: number | null
+  /**
    * Whether the operator has a voucher a guest could redeem right now. Only an
    * explicit `false` hides the checkout's voucher-code field (a `?voucher=`
    * link still keeps it). Optional for rolling deploy — an older API sends no
@@ -1829,6 +1835,8 @@ export interface BookingCalendarEvent {
 }
 
 export interface SubmitBookingResponse {
+  /** landr-5h28p.3: what is paid now and the rest (deposit bookings only). */
+  charge_plan?: ChargePlan | null
   booking_id: string
   /** present when the cart held a pass — one QR ticket per guest. */
   pass_tickets?: PassTicket[]
@@ -2500,6 +2508,21 @@ export interface MultiDaySavings {
 }
 
 /**
+ * landr-5h28p: what the guest pays now and the rest, computed by the API from the
+ * operator's deposit rules (estimate, submit and /pay responses).
+ */
+export interface ChargePlan {
+  /** Decimal string. */
+  amount_now: string
+  /** Decimal string. */
+  rest_amount: string
+  is_deposit: boolean
+  deposit_percent?: number | null
+  adjusted?: 'none' | 'minimum' | 'rounding' | 'both'
+  currency?: string | null
+}
+
+/**
  * landr-y3oj.3 codegen note: NOT sourced from the generated
  * `components['schemas']['EstimateResponse']` (src/types/api.gen.ts). The
  * Python model has `model_config = {"extra": "allow"}`, so
@@ -2511,6 +2534,8 @@ export interface MultiDaySavings {
  * above). Codegen gap, not something to paper over.
  */
 export interface EstimateResponse {
+  /** landr-5h28p.3: the pay-now / rest split for this cart; absent/null when no deposit applies. */
+  charge_plan?: ChargePlan | null
   line_items: EstimateLineItem[]
   /** Decimal string. Sum of line_items where paid_to='operator'. */
   operator_total: string
