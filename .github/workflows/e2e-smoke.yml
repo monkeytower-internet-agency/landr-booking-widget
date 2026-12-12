@@ -53,7 +53,6 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false  # landr-3itkc: no ~/.npm restore/save on persistent runners
-          cache: npm
 
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
@@ -81,4 +80,4 @@ jobs:
         with:
           name: widget-e2e-smoke-report
           path: playwright-report/
-          retention-days: 7
+          retention-days: 2
