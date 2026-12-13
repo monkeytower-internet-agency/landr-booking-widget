@@ -10580,6 +10580,13 @@ export interface paths {
          *     above use — a booking outside this operator is a 404, a participant
          *     outside this booking is a 422 — so this endpoint cannot drift into a
          *     laxer check than its siblings.
+         *
+         *     landr-qwamg.1: when an owner / admin / staff member changes the language
+         *     and a booking line's product charges a guide-language surcharge, that
+         *     line is re-priced and the balance settled; the answer then carries
+         *     `repriced`, `reprice_skipped`, `deposit_choice_needed` and
+         *     `deposit_change` (the guest-attribute edit's fields). A field or
+         *     performer caller changes the language without moving money.
          */
         patch: operations["staff_patch_participant_language"];
         trace?: never;
@@ -25148,6 +25155,8 @@ export interface components {
             locale?: string | null;
             /** Main Line Id */
             main_line_id?: string | null;
+            /** Participant Languages */
+            participant_languages?: string[] | null;
             /**
              * Participants Count
              * @default 1
@@ -26433,6 +26442,21 @@ export interface components {
             /** Deposit Choice */
             deposit_choice?: ("ask" | "leave" | "collect") | null;
         };
+        /**
+         * GuideLanguageSurchargeIn
+         * @description landr-qwamg.1: one language's surcharge, in the product's price
+         *     currency (cents, like cleaning_fee_cents). Mirrors the DB CHECK
+         *     products_guide_language_surcharges_shape.
+         */
+        GuideLanguageSurchargeIn: {
+            /** Amount Cents */
+            amount_cents: number;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "person" | "booking";
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -27383,6 +27407,10 @@ export interface components {
          *     pattern on `MyLanguageIn` exists for.
          */
         LanguagePatchIn: {
+            /** Deposit Amount */
+            deposit_amount?: number | string | null;
+            /** Deposit Choice */
+            deposit_choice?: ("ask" | "leave" | "collect") | null;
             /** Language */
             language: string | null;
         };
@@ -29904,6 +29932,12 @@ export interface components {
                 [key: string]: string;
             } | null;
             event_window?: components["schemas"]["EventWindow"] | null;
+            /** Guide Language Surcharges */
+            guide_language_surcharges?: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
             /** Guide Languages */
             guide_languages?: string[] | null;
             /** Images */
@@ -31819,6 +31853,12 @@ export interface components {
             special_price_note?: string | null;
             /** Subtotal Before Savings */
             subtotal_before_savings?: string | null;
+            /** Subtotal Before Surcharges */
+            subtotal_before_surcharges?: string | null;
+            /** Surcharges */
+            surcharges?: components["schemas"]["SavingLineOut"][] | null;
+            /** Surcharges Total */
+            surcharges_total?: string | null;
         } & {
             [key: string]: unknown;
         };
@@ -32658,6 +32698,10 @@ export interface components {
             event_horizon_n: number;
             /** Event Start Weekday */
             event_start_weekday?: number | null;
+            /** Guide Language Surcharges */
+            guide_language_surcharges?: {
+                [key: string]: components["schemas"]["GuideLanguageSurchargeIn"];
+            } | null;
             /** Guide Languages */
             guide_languages?: string[] | null;
             /** Hotel Location Id */
@@ -32939,6 +32983,10 @@ export interface components {
             event_horizon_n?: number | null;
             /** Event Start Weekday */
             event_start_weekday?: number | null;
+            /** Guide Language Surcharges */
+            guide_language_surcharges?: {
+                [key: string]: components["schemas"]["GuideLanguageSurchargeIn"];
+            } | null;
             /** Guide Languages */
             guide_languages?: string[] | null;
             /** Hotel Location Id */
