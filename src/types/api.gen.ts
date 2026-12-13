@@ -6241,6 +6241,35 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/operators/{token}/contact-message": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Contact Message
+         * @description Mail the operator a message from a customer website's contact form
+         *     (landr-jysci.15).
+         *
+         *     Body: ``application/x-www-form-urlencoded`` (a CORS simple request, so a
+         *     script on any customer origin needs no preflight) or JSON. Fields: name,
+         *     email, message (required); phone, language, page_url (optional); website
+         *     (honeypot, must stay empty). 200 {"ok": true} once queued; 404 unknown
+         *     token; 422 invalid fields / operator without a public contact email; 429
+         *     over the cap; 502 queueing failed. Every response carries
+         *     ``Access-Control-Allow-Origin: *``.
+         */
+        post: operations["submit_contact_message"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/operators/{token}/group-inquiry": {
         parameters: {
             query?: never;
@@ -12361,6 +12390,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/holded/early-contact-failures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Early Contact Failures
+         * @description Contacts whose early Holded contact failed and is parked until a
+         *     manual retry, newest first.
+         */
+        get: operations["list_early_contact_failures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/holded/early-contact-failures/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry Early Contact Failures
+         * @description Manual retry of parked early contacts, synchronously. Every id must be
+         *     a parked contact of this operator (otherwise 404, nothing runs). Failures
+         *     re-park with the new error; successes clear the park.
+         */
+        post: operations["retry_early_contact_failures"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/holded/id-type-todos": {
         parameters: {
             query?: never;
@@ -12511,6 +12583,27 @@ export interface paths {
          *     instead of proceeding on a stale view of the row.
          */
         post: operations["retry_holded_invoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/holded/plan-changed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Holded Plan Changed
+         * @description Someone said the Holded plan changed: ask Holded once (one billed call)
+         *     for the real usage and limit, store it and stamp ``plan_changed_at``.
+         */
+        post: operations["holded_plan_changed"];
         delete?: never;
         options?: never;
         head?: never;
@@ -19966,10 +20059,14 @@ export interface components {
         ApiBudget: {
             /** Checked At */
             checked_at: string;
+            /** Holded Checked At */
+            holded_checked_at?: string | null;
             /** Limit */
             limit: number;
             /** Period */
             period: string;
+            /** Plan Changed At */
+            plan_changed_at?: string | null;
             /** Used */
             used: number;
         };
@@ -24786,6 +24883,45 @@ export interface components {
         DriverIn: {
             /** Driver Provider Id */
             driver_provider_id?: string | null;
+        };
+        /** EarlyContactFailure */
+        EarlyContactFailure: {
+            /** Contact Id */
+            contact_id: string;
+            /** Country */
+            country: string | null;
+            /** Email */
+            email: string | null;
+            /** Error */
+            error: string | null;
+            /** Failed At */
+            failed_at: string;
+            /** Name */
+            name: string | null;
+        };
+        /** EarlyContactFailuresResponse */
+        EarlyContactFailuresResponse: {
+            /** Items */
+            items: components["schemas"]["EarlyContactFailure"][];
+        };
+        /** EarlyContactRetryRequest */
+        EarlyContactRetryRequest: {
+            /** Contact Ids */
+            contact_ids: string[];
+        };
+        /** EarlyContactRetryResponse */
+        EarlyContactRetryResponse: {
+            /** Results */
+            results: components["schemas"]["EarlyContactRetryResult"][];
+        };
+        /** EarlyContactRetryResult */
+        EarlyContactRetryResult: {
+            /** Contact Id */
+            contact_id: string;
+            /** Error */
+            error?: string | null;
+            /** Ok */
+            ok: boolean;
         };
         /**
          * EligibilityReasonParams
@@ -31125,6 +31261,15 @@ export interface components {
             interval: "monthly" | "annual";
             /** Package Slug */
             package_slug: string;
+        };
+        /** PlanChangedResponse */
+        PlanChangedResponse: {
+            api_budget?: components["schemas"]["ApiBudget"] | null;
+            /**
+             * Holded Not Connected
+             * @default false
+             */
+            holded_not_connected: boolean;
         };
         /** PlaygroundInviteIn */
         PlaygroundInviteIn: {
@@ -49585,6 +49730,37 @@ export interface operations {
             };
         };
     };
+    submit_contact_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     submit_group_inquiry: {
         parameters: {
             query?: never;
@@ -60300,6 +60476,72 @@ export interface operations {
             };
         };
     };
+    list_early_contact_failures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarlyContactFailuresResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_early_contact_failures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EarlyContactRetryRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarlyContactRetryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_id_type_todos: {
         parameters: {
             query?: never;
@@ -60465,6 +60707,44 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    holded_plan_changed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanChangedResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Holded could not be asked. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

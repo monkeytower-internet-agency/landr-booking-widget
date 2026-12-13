@@ -1469,6 +1469,17 @@
             "title": "Checked At",
             "type": "string"
           },
+          "holded_checked_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holded Checked At"
+          },
           "limit": {
             "title": "Limit",
             "type": "integer"
@@ -1476,6 +1487,17 @@
           "period": {
             "title": "Period",
             "type": "string"
+          },
+          "plan_changed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Changed At"
           },
           "used": {
             "title": "Used",
@@ -15041,6 +15063,152 @@
           }
         },
         "title": "DriverIn",
+        "type": "object"
+      },
+      "EarlyContactFailure": {
+        "properties": {
+          "contact_id": {
+            "title": "Contact Id",
+            "type": "string"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "failed_at": {
+            "title": "Failed At",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "contact_id",
+          "name",
+          "email",
+          "country",
+          "failed_at",
+          "error"
+        ],
+        "title": "EarlyContactFailure",
+        "type": "object"
+      },
+      "EarlyContactFailuresResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EarlyContactFailure"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "EarlyContactFailuresResponse",
+        "type": "object"
+      },
+      "EarlyContactRetryRequest": {
+        "properties": {
+          "contact_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "title": "Contact Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "contact_ids"
+        ],
+        "title": "EarlyContactRetryRequest",
+        "type": "object"
+      },
+      "EarlyContactRetryResponse": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/EarlyContactRetryResult"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "title": "EarlyContactRetryResponse",
+        "type": "object"
+      },
+      "EarlyContactRetryResult": {
+        "properties": {
+          "contact_id": {
+            "title": "Contact Id",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "contact_id",
+          "ok"
+        ],
+        "title": "EarlyContactRetryResult",
         "type": "object"
       },
       "EligibilityReasonParams": {
@@ -33999,6 +34167,27 @@
           "package_slug"
         ],
         "title": "PlanChangeIn",
+        "type": "object"
+      },
+      "PlanChangedResponse": {
+        "properties": {
+          "api_budget": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApiBudget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "holded_not_connected": {
+            "default": false,
+            "title": "Holded Not Connected",
+            "type": "boolean"
+          }
+        },
+        "title": "PlanChangedResponse",
         "type": "object"
       },
       "PlaygroundInviteIn": {
@@ -74186,6 +74375,47 @@
         ]
       }
     },
+    "/api/public/operators/{token}/contact-message": {
+      "post": {
+        "description": "Mail the operator a message from a customer website's contact form\n(landr-jysci.15).\n\nBody: ``application/x-www-form-urlencoded`` (a CORS simple request, so a\nscript on any customer origin needs no preflight) or JSON. Fields: name,\nemail, message (required); phone, language, page_url (optional); website\n(honeypot, must stay empty). 200 {\"ok\": true} once queued; 404 unknown\ntoken; 422 invalid fields / operator without a public contact email; 429\nover the cap; 502 queueing failed. Every response carries\n``Access-Control-Allow-Origin: *``.",
+        "operationId": "submit_contact_message",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Contact Message",
+        "tags": [
+          "public-operators"
+        ]
+      }
+    },
     "/api/public/operators/{token}/group-inquiry": {
       "post": {
         "description": "Email the operator's public_contact_email with a larger-group\ninquiry from the booking widget (landr-ehye).\n\nReturns 200 {\"ok\": true} once the email is queued. When the operator has\nNOT set a public_contact_email, returns 422 with a clear detail so the\nwidget falls back to its bundled mailto. 404 on an unknown widget_token\n(enumeration-closed, like every other public operator endpoint).\n\nRate-limited (landr-v5mq): max 5 inquiries/hour per token+IP, and\n20 inquiries/hour per token across all IPs. Returns 429 when exceeded.\nThe counter is DB-backed (inquiry_rate_limits table) so it works correctly\nacross multiple GCP Cloud Run instances.",
@@ -93223,6 +93453,112 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/holded/early-contact-failures": {
+      "get": {
+        "description": "Contacts whose early Holded contact failed and is parked until a\nmanual retry, newest first.",
+        "operationId": "list_early_contact_failures",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EarlyContactFailuresResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Early Contact Failures",
+        "tags": [
+          "staff-holded-invoicing"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/holded/early-contact-failures/retry": {
+      "post": {
+        "description": "Manual retry of parked early contacts, synchronously. Every id must be\na parked contact of this operator (otherwise 404, nothing runs). Failures\nre-park with the new error; successes clear the park.",
+        "operationId": "retry_early_contact_failures",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EarlyContactRetryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EarlyContactRetryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Retry Early Contact Failures",
+        "tags": [
+          "staff-holded-invoicing"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/holded/id-type-todos": {
       "get": {
         "description": "Contacts already created in Holded whose ID Type the operator still has\nto set there. Empty when the power-up is off.",
@@ -93528,6 +93864,57 @@
           }
         ],
         "summary": "Retry Holded Invoice",
+        "tags": [
+          "staff-holded-invoicing"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/holded/plan-changed": {
+      "post": {
+        "description": "Someone said the Holded plan changed: ask Holded once (one billed call)\nfor the real usage and limit, store it and stamp ``plan_changed_at``.",
+        "operationId": "holded_plan_changed",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanChangedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "description": "Holded could not be asked."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Holded Plan Changed",
         "tags": [
           "staff-holded-invoicing"
         ]
