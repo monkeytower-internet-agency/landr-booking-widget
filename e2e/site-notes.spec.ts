@@ -179,14 +179,14 @@ test.describe('website notes', () => {
     await openWithLink(page)
     expect(page.url()).toBe(DEMO)
     expect(await page.evaluate(() => sessionStorage.getItem('landr.site'))).toBe(`d~${LINK}`)
-    expect(store.sessionBodies[0]).toEqual({ code: LINK, origin: SITE_ORIGIN })
+    await expect.poll(() => store.sessionBodies[0]).toEqual({ code: LINK, origin: SITE_ORIGIN })
     await startNotes(page)
     await pinTextNote(page, store, 'Bitte "Touren" fett schreiben')
     expect(page.url()).toBe(DEMO)
     await expect(markers(page)).toHaveText(['1'])
   })
 
-  test('replace a picture, reload keeps both notes and the preview, then send', async ({ page, context }) => {
+  test('replace a picture, reload keeps both notes and the preview, then send', async ({ page, context, browserName }) => {
     const store = await mockApi(context)
     await openWithLink(page)
     await startNotes(page)
@@ -210,7 +210,9 @@ test.describe('website notes', () => {
     await expect(page.locator('picture img')).toHaveAttribute('src', /^blob:/)
     const picNote = [...store.notes.values()].find((n) => n.kind === 'picture')!
     expect(picNote.files).toHaveLength(1)
-    expect(picNote.files[0]!.body.equals(PNG)).toBe(true)
+    expect(picNote.files[0]!.original_name).toBe('neues-boot.png')
+    // WebKit does not hand Blob request bodies to route handlers; Chromium does.
+    if (browserName === 'chromium') expect(picNote.files[0]!.body.equals(PNG)).toBe(true)
     await expect(markers(page)).toHaveText(['1', '2'])
 
     await page.reload()
