@@ -27188,6 +27188,8 @@ export interface components {
             customer_contact_id?: string | null;
             /** Customer Name */
             customer_name: string | null;
+            /** Customer Number */
+            customer_number?: string | null;
             /** External Reference */
             external_reference: string | null;
             /** Failure Reason */

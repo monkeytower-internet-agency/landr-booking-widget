@@ -22063,6 +22063,17 @@
             ],
             "title": "Customer Name"
           },
+          "customer_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Number"
+          },
           "external_reference": {
             "anyOf": [
               {
