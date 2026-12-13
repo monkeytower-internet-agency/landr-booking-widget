@@ -60,6 +60,8 @@ export interface UseBookingEstimateArgs {
   childAges?: readonly number[]
   /** The party (refs + answered attributes), for the offer lines. */
   guests?: readonly OfferEvaluateGuest[]
+  /** landr-qwamg: one language code per guided participant answered so far (guide-language surcharge). */
+  participantLanguages?: readonly string[]
   enabled?: boolean
   /** Debounce in ms (default 300). */
   debounceMs?: number
@@ -101,6 +103,7 @@ export function useBookingEstimate(
     voucherCode,
     childAges,
     guests,
+    participantLanguages,
     enabled = true,
     debounceMs = 300,
   } = args
@@ -133,8 +136,11 @@ export function useBookingEstimate(
       // name their guests and parent and the server attaches what it attaches.
       ...(guests && guests.length > 0 ? { guests: [...guests] } : {}),
       ...(addonLines.some((l) => l.offer_id) ? { main_line_id: MAIN_LINE_ID } : {}),
+      ...(participantLanguages && participantLanguages.length > 0
+        ? { participant_languages: [...participantLanguages] }
+        : {}),
     }),
-    [selectedDays, participantCount, addonLines, availabilityId, slotStartTime, voucher, childAges, guests],
+    [selectedDays, participantCount, addonLines, availabilityId, slotStartTime, voucher, childAges, guests, participantLanguages],
   )
 
   const liveKey = useMemo(

@@ -405,3 +405,19 @@ function buildTotalDaysTierExplanation(
   }
   return lines
 }
+
+/**
+ * landr-qwamg: "+US$ 5 per person" next to a guide language, or null when the
+ * product charges nothing extra for it (also for a malformed entry).
+ */
+export function guideSurchargeLabel(
+  surcharge: { amount_cents: number; unit: 'person' | 'booking' } | undefined,
+  currency: string,
+  locale?: string,
+): string | null {
+  if (!surcharge || !Number.isFinite(surcharge.amount_cents) || surcharge.amount_cents <= 0) return null
+  const amount = (surcharge.amount_cents / 100).toFixed(2)
+  const money = formatMoney(amount, currency, locale)
+  const key = surcharge.unit === 'booking' ? 'guideSurchargePerBookingTemplate' : 'guideSurchargePerPersonTemplate'
+  return tr(key, locale).replace('{amount}', money)
+}
