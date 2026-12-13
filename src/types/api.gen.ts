@@ -3167,6 +3167,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/prospects/{prospect_id}/shared-drive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Shared Drive
+         * @description 'Create shared drive': also the retry. Repeating it returns the same drive.
+         */
+        post: operations["create_shared_drive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/{prospect_id}/shared-drive/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Link Shared Drive
+         * @description 'Link existing drive <id>': retry and backfill.
+         */
+        post: operations["link_shared_drive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/prospects/{prospect_id}/step": {
         parameters: {
             query?: never;
@@ -20398,7 +20438,7 @@ export interface components {
              * Auto Kind
              * @enum {string}
              */
-            auto_kind: "questionnaire_idle" | "offer_expiring" | "answers_sent" | "offer_no_reply";
+            auto_kind: "questionnaire_idle" | "offer_expiring" | "answers_sent" | "offer_no_reply" | "drive_google_account" | "drive_create_failed";
             /** Due On */
             due_on?: string | null;
             /** Title */
@@ -24730,6 +24770,11 @@ export interface components {
             /** Hint */
             hint?: string | null;
         };
+        /** DriveLinkIn */
+        DriveLinkIn: {
+            /** Drive Id */
+            drive_id: string;
+        };
         /** DriverIn */
         DriverIn: {
             /** Driver Provider Id */
@@ -27984,7 +28029,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "offer_page" | "mock" | "sample_page" | "questionnaire" | "trial_account" | "mail_guide";
+            kind: "offer_page" | "mock" | "sample_page" | "questionnaire" | "trial_account" | "mail_guide" | "shared_drive";
             /** Label */
             label?: string | null;
             /** Questionnaire Id */
@@ -28010,7 +28055,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "offer_page" | "mock" | "sample_page" | "questionnaire" | "trial_account" | "mail_guide";
+            kind: "offer_page" | "mock" | "sample_page" | "questionnaire" | "trial_account" | "mail_guide" | "shared_drive";
             /** Label */
             label?: string | null;
             /** Prospect Id */
@@ -35321,7 +35366,7 @@ export interface components {
              * Auto Kind
              * @enum {string}
              */
-            auto_kind: "questionnaire_idle" | "offer_expiring" | "answers_sent" | "offer_no_reply";
+            auto_kind: "questionnaire_idle" | "offer_expiring" | "answers_sent" | "offer_no_reply" | "drive_google_account" | "drive_create_failed";
             /** Customer */
             customer: string;
             /** Prospect Id */
@@ -37244,7 +37289,7 @@ export interface components {
         /** TaskOut */
         TaskOut: {
             /** Auto Kind */
-            auto_kind?: ("questionnaire_idle" | "offer_expiring" | "answers_sent" | "offer_no_reply") | null;
+            auto_kind?: ("questionnaire_idle" | "offer_expiring" | "answers_sent" | "offer_no_reply" | "drive_google_account" | "drive_create_failed") | null;
             /** Created At */
             created_at: string;
             /** Created By */
@@ -44381,6 +44426,114 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    create_shared_drive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialOut"];
+                };
+            };
+            /** @description drive_busy */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description drive_create_failed */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description shared_drive_off (not production / not configured) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    link_shared_drive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DriveLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialOut"];
+                };
+            };
+            /** @description drive_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description drive_already_linked / drive_busy */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description shared_drive_off */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -2525,7 +2525,9 @@
               "questionnaire_idle",
               "offer_expiring",
               "answers_sent",
-              "offer_no_reply"
+              "offer_no_reply",
+              "drive_google_account",
+              "drive_create_failed"
             ],
             "title": "Auto Kind",
             "type": "string"
@@ -15006,6 +15008,23 @@
         "title": "DraftIn",
         "type": "object"
       },
+      "DriveLinkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "drive_id": {
+            "maxLength": 100,
+            "minLength": 5,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Drive Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "drive_id"
+        ],
+        "title": "DriveLinkIn",
+        "type": "object"
+      },
       "DriverIn": {
         "properties": {
           "driver_provider_id": {
@@ -24499,7 +24518,8 @@
               "sample_page",
               "questionnaire",
               "trial_account",
-              "mail_guide"
+              "mail_guide",
+              "shared_drive"
             ],
             "title": "Kind",
             "type": "string"
@@ -24629,7 +24649,8 @@
               "sample_page",
               "questionnaire",
               "trial_account",
-              "mail_guide"
+              "mail_guide",
+              "shared_drive"
             ],
             "title": "Kind",
             "type": "string"
@@ -47035,7 +47056,9 @@
               "questionnaire_idle",
               "offer_expiring",
               "answers_sent",
-              "offer_no_reply"
+              "offer_no_reply",
+              "drive_google_account",
+              "drive_create_failed"
             ],
             "title": "Auto Kind",
             "type": "string"
@@ -52449,7 +52472,9 @@
                   "questionnaire_idle",
                   "offer_expiring",
                   "answers_sent",
-                  "offer_no_reply"
+                  "offer_no_reply",
+                  "drive_google_account",
+                  "drive_create_failed"
                 ],
                 "type": "string"
               },
@@ -65960,6 +65985,130 @@
           }
         ],
         "summary": "Mark Opportunity Seen",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      }
+    },
+    "/api/landr-staff/prospects/{prospect_id}/shared-drive": {
+      "post": {
+        "description": "'Create shared drive': also the retry. Repeating it returns the same drive.",
+        "operationId": "create_shared_drive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "drive_busy"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "description": "drive_create_failed"
+          },
+          "503": {
+            "description": "shared_drive_off (not production / not configured)"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Shared Drive",
+        "tags": [
+          "landr-staff-prospects"
+        ]
+      }
+    },
+    "/api/landr-staff/prospects/{prospect_id}/shared-drive/link": {
+      "post": {
+        "description": "'Link existing drive <id>': retry and backfill.",
+        "operationId": "link_shared_drive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DriveLinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "drive_not_found"
+          },
+          "409": {
+            "description": "drive_already_linked / drive_busy"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "shared_drive_off"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Link Shared Drive",
         "tags": [
           "landr-staff-prospects"
         ]
