@@ -25903,7 +25903,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "message_out" | "message_in" | "note" | "step_change" | "material_added" | "task_done" | "answers_changed";
+            kind: "message_out" | "message_in" | "note" | "step_change" | "material_added" | "task_done" | "answers_changed" | "drive_invited" | "site_notes";
             /**
              * Manual
              * @default false
