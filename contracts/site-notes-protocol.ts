@@ -143,6 +143,8 @@ export type PageToPanel =
   | { t: 'send' }
   /** The note whose card is open (null: none). The panel shows its file button for picture and page notes. */
   | { t: 'focus'; note: SiteNote | null }
+  /** Save everything waiting now (the page is about to be left); answered by `flushed`. */
+  | { t: 'flush' }
 
 // ---------------------------------------------------------------------------
 // Panel → page
@@ -159,11 +161,17 @@ export type PanelToPage =
   | { t: 'previewFailed'; noteId: string; fileId: string; name: string }
   /** A file the panel uploaded for a note (so the page lists it before its preview arrives). */
   | { t: 'file'; noteId: string; file: NoteFile }
-  | { t: 'sent'; count: number }
+  /** Absenden went through: exactly these notes are handed in now (count = ids.length). */
+  | { t: 'sent'; count: number; ids: string[] }
+  /** Everything waiting at the page's `flush` has been sent (or given up on). */
+  | { t: 'flushed' }
+  /** An upload for a note started (running) or ended. */
+  | { t: 'uploading'; noteId: string; running: boolean }
   | { t: 'gone' }
   | { t: 'unreachable' }
   | { t: 'busy' }
-  | { t: 'limit'; kind: LimitKind }
+  /** A limit answer; noteId names the draft held back by it (it stays a local draft). */
+  | { t: 'limit'; kind: LimitKind; noteId?: string }
   /** Height the panel needs inside the card, in CSS px (0 = hide). */
   | { t: 'size'; height: number }
 
@@ -245,6 +253,7 @@ export function isPageToPanel(v: unknown): v is PageToPanel {
     case 'removeFile':
       return isId(v.noteId) && isId(v.fileId)
     case 'send':
+    case 'flush':
       return true
     case 'focus':
       return v.note === null || isSiteNote(v.note)
@@ -277,13 +286,17 @@ export function isPanelToPage(v: unknown): v is PanelToPage {
     case 'file':
       return isId(v.noteId) && isNoteFile(v.file)
     case 'sent':
-      return isNum(v.count) && v.count >= 0
+      return isNum(v.count) && v.count >= 0 && Array.isArray(v.ids) && v.ids.length <= 1000 && v.ids.every(isId)
+    case 'flushed':
+      return true
+    case 'uploading':
+      return isId(v.noteId) && typeof v.running === 'boolean'
     case 'gone':
     case 'unreachable':
     case 'busy':
       return true
     case 'limit':
-      return v.kind === 'tooLarge' || v.kind === 'tooMany'
+      return (v.kind === 'tooLarge' || v.kind === 'tooMany') && (v.noteId === undefined || isId(v.noteId))
     case 'size':
       return isNum(v.height) && v.height >= 0 && v.height <= 2000
     default:

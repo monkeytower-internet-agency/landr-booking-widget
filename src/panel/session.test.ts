@@ -166,3 +166,47 @@ describe('session exchange', () => {
     await vi.waitFor(() => expect(postSpy.mock.calls.some((c) => c[0].t === 'saveState' && c[0].state === 'saved')).toBe(true))
   })
 })
+
+describe('saving before the page is left, and what Absenden hands in', () => {
+  async function ready() {
+    deliver(hello())
+    await vi.waitFor(() => expect(sentTypes()).toContain('ready'))
+  }
+
+  it('flush sends a waiting PUT at once with keepalive, then answers flushed', async () => {
+    routes['PUT /notes/n1'] = () => json({})
+    await ready()
+    deliver({ t: 'upsert', note: draft({ id: 'n1', body: 'gerade getippt' }) })
+    deliver({ t: 'flush' })
+    await vi.waitFor(() => expect(sentTypes()).toContain('flushed'))
+    const puts = calls('PUT', '/notes/n1')
+    expect(puts).toHaveLength(1)
+    expect(puts[0]![1].keepalive).toBe(true)
+  })
+
+  it("the panel's own pagehide sends waiting PUTs with keepalive", async () => {
+    routes['PUT /notes/n2'] = () => json({})
+    await ready()
+    deliver({ t: 'upsert', note: draft({ id: 'n2' }) })
+    window.dispatchEvent(new Event('pagehide'))
+    await vi.waitFor(() => expect(calls('PUT', '/notes/n2')).toHaveLength(1))
+    expect(calls('PUT', '/notes/n2')[0]![1].keepalive).toBe(true)
+  })
+
+  it('a draft held back by a 413 is not sent and not counted', async () => {
+    routes['PUT /notes/ok1'] = () => json({})
+    routes['PUT /notes/big1'] = () => json({ error: 'body_too_long' }, 413)
+    routes['POST /send'] = () => json({ sent: 1 })
+    await ready()
+    deliver({ t: 'upsert', note: draft({ id: 'ok1' }) })
+    deliver({ t: 'upsert', note: draft({ id: 'big1', body: 'x'.repeat(3000) }) })
+    deliver({ t: 'flush' })
+    await vi.waitFor(() => expect(postSpy.mock.calls.some((c) => c[0].t === 'limit' && c[0].noteId === 'big1')).toBe(true))
+    routes['POST /session'] = () =>
+      json({ session: SESSION, site: { name: 'Demo' }, notes: [draft({ id: 'ok1', state: 'sent' })], limits: {} })
+    deliver({ t: 'send' })
+    await vi.waitFor(() => expect(sentTypes()).toContain('sent'))
+    expect(postSpy.mock.calls.find((c) => c[0].t === 'sent')![0]).toEqual({ t: 'sent', count: 1, ids: ['ok1'] })
+  })
+})
+

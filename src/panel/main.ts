@@ -44,6 +44,7 @@ function show(note: SiteNote | null, lang: UiLang) {
 
 const panel = createPanel({
   win: window,
+  doc: document,
   parent: window.parent,
   apiBase: apiBase(),
   onFocus: show,

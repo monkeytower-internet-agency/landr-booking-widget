@@ -7,7 +7,6 @@ import { resolveUiLang } from '../../contracts/site-notes-protocol'
 import type { UiLang } from '../../contracts/site-notes-protocol'
 
 const de = {
-  title: 'Bilder für eure Wünsche',
   choosePicture: 'Neues Bild wählen',
   chooseOther: 'Anderes Bild wählen',
   attachPicture: 'Bild anhängen',
@@ -17,13 +16,11 @@ const de = {
   wrongType: 'Bitte wählt ein Bild als JPG, PNG oder WebP.',
   pickAgain: 'Bitte wählt das Bild noch einmal.',
   tooMany: 'Für heute sind genug Bilder da. Morgen geht es weiter.',
-  connecting: 'Einen Moment …',
 }
 
 export type PanelStrings = typeof de
 
 const en: PanelStrings = {
-  title: 'Pictures for your wishes',
   choosePicture: 'Pick a new picture',
   chooseOther: 'Pick another picture',
   attachPicture: 'Attach a picture',
@@ -33,11 +30,9 @@ const en: PanelStrings = {
   wrongType: 'Please pick a JPG, PNG or WebP picture.',
   pickAgain: 'Please pick the picture once more.',
   tooMany: 'That is plenty of pictures for today. Carry on tomorrow.',
-  connecting: 'One moment …',
 }
 
 const es: PanelStrings = {
-  title: 'Imágenes para vuestros deseos',
   choosePicture: 'Elegir imagen nueva',
   chooseOther: 'Elegir otra imagen',
   attachPicture: 'Adjuntar imagen',
@@ -47,11 +42,9 @@ const es: PanelStrings = {
   wrongType: 'Elegid una imagen JPG, PNG o WebP.',
   pickAgain: 'Elegid la imagen una vez más.',
   tooMany: 'Por hoy ya hay muchas imágenes. Mañana seguimos.',
-  connecting: 'Un momento …',
 }
 
 const fr: PanelStrings = {
-  title: 'Images pour vos souhaits',
   choosePicture: 'Choisir une nouvelle image',
   chooseOther: 'Choisir une autre image',
   attachPicture: 'Joindre une image',
@@ -61,7 +54,6 @@ const fr: PanelStrings = {
   wrongType: 'Choisissez une image JPG, PNG ou WebP.',
   pickAgain: 'Choisissez l’image encore une fois.',
   tooMany: 'C’est déjà beaucoup d’images pour aujourd’hui. On continue demain.',
-  connecting: 'Un instant …',
 }
 
 export const PANEL_STRINGS: Record<UiLang, PanelStrings> = { de, en, es, fr }

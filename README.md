@@ -155,8 +155,20 @@ only then adds `<script src="<host>/site.js">`; without a link (and without
 sessionStorage `landr.site`) the page requests nothing. `site.js` reads the
 value, removes it from the address bar, keeps `<t>~<code>` in sessionStorage
 `landr.site` for the tab, and hands only `<code>` on. It never picks a host or
-API from the letter. `public/demo/site-notes.html` carries a working copy of
-the loader line.
+API from the letter.
+
+**The line customer sites copy** is `src/site/inline-loader.js`, verbatim, in an
+inline `<script>` in the `<head>` of every page. `src/site/inline-loader.test.ts`
+runs it (tier letters, malformed values, the sessionStorage-only start) and checks
+that the demo pages carry it unchanged. The demo pages set
+`window.LANDR_SITE_HOSTS` first on loopback hosts only; on the dev server
+`/site.js` is a shim that loads the loader source.
+
+**Notes mode and the site menu.** In notes mode a tap on page content opens a
+note; taps inside `nav`, `[role="navigation"]`, `header`, `footer` or
+`[data-landr-nav]` (outside marked blocks) keep working, and with unsaved
+changes a menu link first lets the panel save (up to 3 s). Notes mode is kept
+in sessionStorage `landr.site.mode` across pages.
 
 **The seam.** A site code is `s1.<purpose>.<site>.<expiry>.<version>.<sig>`.
 `src/site/boot.ts` has one switch, `modules: Partial<Record<SitePurpose,
@@ -167,6 +179,6 @@ that map and nothing else: same loader line, same code family.
 
 **Try it locally.** `npm run dev -- --port 5175 --host`, then open
 `http://127.0.0.1:5175/demo/site-notes.html#landr=d~<code>`: the page loads
-the loader and panel from `localhost:5175`, so page and widget host are two
+`/site.js` and the panel from `localhost:5175`, so page and widget host are two
 origins as on a real site. The e2e test `e2e/site-notes.spec.ts` runs the same
 page against a mocked API.

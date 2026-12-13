@@ -19,6 +19,8 @@ import type { UploadOutcome } from './upload'
 export interface PanelDeps {
   /** Where messages arrive (the panel's own window). */
   win: Pick<Window, 'addEventListener' | 'removeEventListener'>
+  /** The panel's document (its own page-leave signal); optional in tests. */
+  doc?: Pick<Document, 'addEventListener' | 'removeEventListener' | 'visibilityState'>
   /** The page that opened the panel (window.parent). */
   parent: Pick<Window, 'postMessage'>
   apiBase: string
@@ -47,6 +49,7 @@ export function createPanel(d: PanelDeps): Panel {
   let focused: SiteNote | null = null
   const notes = new Map<string, SiteNote>()
   const removals = new Set<Promise<void>>()
+  const uploads = new Set<Promise<unknown>>()
 
   const api: Api = createApi({ base: d.apiBase, fetchImpl: d.fetchImpl, token: () => token })
 
@@ -57,7 +60,7 @@ export function createPanel(d: PanelDeps): Panel {
   const autosave = createAutosave(api, {
     onState: (noteId, state) => post({ t: 'saveState', noteId, state }),
     onGone: () => post({ t: 'gone' }),
-    onLimit: (kind) => post({ t: 'limit', kind }),
+    onLimit: (kind, noteId) => post({ t: 'limit', kind, noteId }),
   })
 
   async function refetch(): Promise<SiteNote[] | null> {
@@ -74,7 +77,11 @@ export function createPanel(d: PanelDeps): Panel {
   const sender = createSender({
     api,
     autosave,
-    draftIds: () => Array.from(notes.values()).filter((n) => n.state === 'draft').map((n) => n.id),
+    // Drafts held back by a limit are not on the server: they are not sent and not counted.
+    draftIds: () =>
+      Array.from(notes.values())
+        .filter((n) => n.state === 'draft' && !autosave.isHeld(n.id))
+        .map((n) => n.id),
     settleRemovals: async () => {
       await Promise.all(Array.from(removals))
     },
@@ -84,7 +91,7 @@ export function createPanel(d: PanelDeps): Panel {
         const n = notes.get(id)
         if (n) n.state = 'sent'
       }
-      post({ t: 'sent', count })
+      post({ t: 'sent', count, ids })
     },
     onGone: () => post({ t: 'gone' }),
     onBusy: () => post({ t: 'busy' }),
@@ -137,6 +144,18 @@ export function createPanel(d: PanelDeps): Panel {
 
   const fields = (n: SiteNote): NoteFields => n
 
+  /** Send every waiting save now (keepalive: it may outlive the page) and wait for running uploads. */
+  async function flushAll(): Promise<void> {
+    if (!token) return
+    await Promise.all([autosave.flush(undefined, { keepalive: true }), ...Array.from(uploads)])
+  }
+
+  // The panel is unloaded together with the page: save on its own page-leave signals too.
+  const onLeave = () => void flushAll()
+  const onVisibility = () => {
+    if (d.doc?.visibilityState === 'hidden') void flushAll()
+  }
+
   function onPageMessage(msg: PageToPanel) {
     switch (msg.t) {
       case 'hello':
@@ -175,6 +194,9 @@ export function createPanel(d: PanelDeps): Panel {
       case 'send':
         if (token) void sender.send()
         return
+      case 'flush':
+        void flushAll().then(() => post({ t: 'flushed' }))
+        return
       case 'focus':
         focused = msg.note ? (notes.get(msg.note.id) ?? msg.note) : null
         if (focused && msg.note) focused = { ...focused, ...msg.note, files: focused.files ?? msg.note.files ?? [] }
@@ -197,6 +219,8 @@ export function createPanel(d: PanelDeps): Panel {
   }
 
   d.win.addEventListener('message', onMessage as EventListener)
+  d.win.addEventListener('pagehide', onLeave)
+  d.doc?.addEventListener('visibilitychange', onVisibility)
 
   return {
     origin: () => origin,
@@ -204,7 +228,16 @@ export function createPanel(d: PanelDeps): Panel {
     async pick(file) {
       const n = focused
       if (!n || !token) return null
-      const out = await uploader.upload(n.id, file)
+      post({ t: 'uploading', noteId: n.id, running: true })
+      const job = uploader.upload(n.id, file)
+      uploads.add(job)
+      let out: UploadOutcome
+      try {
+        out = await job
+      } finally {
+        uploads.delete(job)
+        post({ t: 'uploading', noteId: n.id, running: false })
+      }
       if (out.ok) {
         const cur = notes.get(n.id) ?? n
         cur.files = [...(cur.files ?? []).filter((f) => f.id !== out.file.id), out.file]
@@ -219,6 +252,8 @@ export function createPanel(d: PanelDeps): Panel {
     dispose() {
       autosave.stop()
       d.win.removeEventListener('message', onMessage as EventListener)
+      d.win.removeEventListener('pagehide', onLeave)
+      d.doc?.removeEventListener('visibilitychange', onVisibility)
     },
   }
 }

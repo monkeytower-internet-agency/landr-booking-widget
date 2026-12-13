@@ -63,13 +63,34 @@ function panelWithoutPreloadPolyfill(): Plugin {
   }
 }
 
+// Website notes, dev server only: /site.js answers with a tiny classic shim that
+// loads the loader source as a module, so demo pages (and e2e) use the same
+// loader line as customer sites.
+function siteJsDevShim(): Plugin {
+  return {
+    name: 'landr-site-js-dev-shim',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url?.split('?')[0] !== '/site.js') return next()
+        const host = req.headers.host ?? 'localhost'
+        res.setHeader('Content-Type', 'text/javascript')
+        res.setHeader('Access-Control-Allow-Origin', '*')
+        res.end(
+          `;(function(){var s=document.createElement('script');s.type='module';s.src=${JSON.stringify(`http://${host}/src/site/loader.ts`)};document.head.appendChild(s)})()`,
+        )
+      })
+    },
+  }
+}
+
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(version),
     __BUILD_ID__: JSON.stringify(buildId),
     __BUILD_TIME__: JSON.stringify(buildTime),
   },
-  plugins: [react(), tailwindcss(), emitVersionFile(), panelWithoutPreloadPolyfill()],
+  plugins: [react(), tailwindcss(), emitVersionFile(), panelWithoutPreloadPolyfill(), siteJsDevShim()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

@@ -65,7 +65,7 @@ describe('site loader', () => {
     expect(start).toHaveBeenCalledWith({ code: OPEN, widgetOrigin: 'https://bw.example', lang: 'en' })
   })
 
-  it('ignores a letter that does not fit this build (no check against the tier)', () => {
+  it('site.js does not check the tier letter: any letter hands the code on', () => {
     setUrl(`/#landr=x~${LINK}`)
     expect(boot('https://bw.example')).toBe('notes_link')
   })

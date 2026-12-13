@@ -14,35 +14,34 @@
       /* A site style that must not reach the notes UI. */
       button { background: lime !important; font-family: "Comic Sans MS", cursive !important; }
     </style>
-    <!-- The site loader line, as on our customer sites: nothing is requested
-         unless the address carries #landr=<t>~<code> or this tab already has
-         one (sessionStorage landr.site). <t> names the Landr tier that issued
-         the code. On a local dev server the loader comes from the other
-         loopback name, so page and widget host are two real origins. -->
+    <!-- Demo only: on a local dev server the widget host is the other loopback
+         name (two real origins), and /site.js there is a dev shim. -->
     <script>
-      ;(function () {
-        var m = /(?:^#|&)landr=([a-z])~[A-Za-z0-9._-]{10,600}(?:&|$)/.exec(location.hash)
-        var t = m && m[1]
-        if (!t) {
-          try {
-            var s = /^([a-z])~[A-Za-z0-9._-]{10,600}$/.exec(sessionStorage.getItem('landr.site') || '')
-            t = s && s[1]
-          } catch (e) {}
-        }
-        if (!t) return
-        var el = document.createElement('script')
-        var local = location.hostname === '127.0.0.1' || location.hostname === 'localhost'
-        if (local) {
-          var other = location.hostname === '127.0.0.1' ? 'localhost' : '127.0.0.1'
-          el.type = 'module'
-          el.src = location.protocol + '//' + other + ':' + location.port + '/src/site/loader.ts'
-        } else {
-          var hosts = { p: 'https://bw.landr.de', s: 'https://bw-staging.landr.de', d: 'https://bw-dev.landr.de' }
-          if (!hosts[t]) return
-          el.src = hosts[t] + '/site.js'
-        }
-        document.head.appendChild(el)
-      })()
+      if (location.hostname === '127.0.0.1') window.LANDR_SITE_HOSTS = { d: location.protocol + '//localhost:' + location.port }
+      else if (location.hostname === 'localhost') window.LANDR_SITE_HOSTS = { d: location.protocol + '//127.0.0.1:' + location.port }
+    </script>
+    <!-- The site loader line (src/site/inline-loader.js, verbatim). -->
+    <script>
+/* Landr site loader line: customer sites copy this file verbatim into an inline <script>.
+   Nothing is requested unless the address carries #landr=<t>~<code> or this tab already
+   has one in sessionStorage "landr.site"; <t> names the Landr tier that issued the code. */
+;(function () {
+  var hosts = window.LANDR_SITE_HOSTS || { p: 'https://bw.landr.de', s: 'https://bw-staging.landr.de', d: 'https://bw-dev.landr.de' }
+  var value = null
+  var m = /(?:^#|&)landr=([^&]*)/.exec(location.hash)
+  if (m) {
+    try { value = decodeURIComponent(m[1]) } catch (e) { value = null }
+  } else {
+    try { value = sessionStorage.getItem('landr.site') } catch (e) { value = null }
+  }
+  var t = /^([a-z])~(.+)$/.exec(value || '')
+  var host = t && Object.prototype.hasOwnProperty.call(hosts, t[1]) ? hosts[t[1]] : null
+  if (!host) return
+  var el = document.createElement('script')
+  el.src = host + '/site.js'
+  el.async = true
+  document.head.appendChild(el)
+})()
     </script>
   </head>
   <body>

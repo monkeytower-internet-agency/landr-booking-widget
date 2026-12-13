@@ -30,6 +30,8 @@ import type { PageStrings } from './strings'
 import { STYLE } from './style'
 
 export const UNDO_MS = 6000
+/** A menu tap with unsaved changes waits this long for the panel, then navigates anyway. */
+export const LEAVE_WAIT_MS = 3000
 const DEFAULT_MAX_BODY = 4000
 
 type Sheet = 'closed' | 'bar' | 'card' | 'list'
@@ -55,6 +57,8 @@ export interface NotesUiOptions {
   post: (msg: PageToPanel) => void
   /** Reconnect the panel (reload it and say hello again). */
   reconnect: () => void
+  /** Leave the page for `url` (tests replace it). */
+  navigate?: (url: string) => void
   /** Panel URL for the iframe; omitted in tests (no iframe then). */
   panelUrl?: string
 }
@@ -95,6 +99,11 @@ export function createNotesUi(opts: NotesUiOptions): NotesUi {
   let limits: Limits = {}
   let editing: SiteNote | null = null
   let sending = false
+  /** Drafts handed to the panel by Absenden: read-only until the answer. */
+  let sendingIds: Set<string> | null = null
+  const uploads = new Set<string>()
+  const held = new Map<string, LimitKind>()
+  let flushWaiters: (() => void)[] = []
   let panelHeight = 0
   let hovered: Element | null = null
   let markersKey = ''
@@ -164,6 +173,7 @@ export function createNotesUi(opts: NotesUiOptions): NotesUi {
   const visibleNotes = () => notes.filter((n) => n.page_path === path())
   const drafts = () => notes.filter((n) => n.state === 'draft')
   const isOpen = (n: SiteNote) => n.state === 'draft' && !gone
+  const editable = (n: SiteNote) => isOpen(n) && !sendingIds?.has(n.id)
   const numberOf = (n: SiteNote) => visibleNotes().indexOf(n) + 1
 
   function targetFor(n: SiteNote): Element | null {
@@ -174,7 +184,8 @@ export function createNotesUi(opts: NotesUiOptions): NotesUi {
   }
 
   function upsert(n: SiteNote) {
-    if (!isOpen(n)) return
+    if (!editable(n)) return
+    held.delete(n.id)
     saveStates.set(n.id, 'saving')
     opts.post({ t: 'upsert', note: n })
   }
@@ -196,7 +207,66 @@ export function createNotesUi(opts: NotesUiOptions): NotesUi {
       hovered = el
       placeOutline()
     },
+    (a) => leaveVia(a),
   )
+
+  // ---------------------------------------------------------------- leaving the page
+  /** Unsaved text, a save being retried, a removal not yet handed over, or an upload running. */
+  function hasPending(): boolean {
+    if (undo || uploads.size > 0) return true
+    for (const n of notes) {
+      if (n.state !== 'draft' || held.has(n.id)) continue
+      const st = saveStates.get(n.id)
+      if (st === 'saving' || st === 'retrying') return true
+    }
+    return false
+  }
+
+  /** Ask the panel to save everything now; resolves on `flushed` or after LEAVE_WAIT_MS. */
+  function flushPanel(): Promise<void> {
+    commitUndo()
+    return new Promise((resolve) => {
+      const timer = setTimeout(done, LEAVE_WAIT_MS)
+      function done() {
+        clearTimeout(timer)
+        flushWaiters = flushWaiters.filter((w) => w !== done)
+        resolve()
+      }
+      flushWaiters.push(done)
+      opts.post({ t: 'flush' })
+    })
+  }
+
+  /**
+   * A menu link tapped in notes mode. With nothing waiting it navigates as
+   * usual (returns false). Otherwise the tap is held, the panel saves, and
+   * then (or after 3 s) the page goes to the link.
+   */
+  function leaveVia(a: HTMLAnchorElement): boolean {
+    if (!ready || gone || !hasPending()) return false
+    let url: URL
+    try {
+      url = new URL(a.href, doc.baseURI)
+    } catch {
+      return false
+    }
+    const here = win.location
+    if (url.origin === here.origin && url.pathname === here.pathname && url.search === here.search && url.hash) return false
+    const go = opts.navigate ?? ((u: string) => win.location.assign(u))
+    void flushPanel().then(() => go(url.href))
+    return true
+  }
+
+  const onPageHide = () => {
+    if (!ready || gone) return
+    commitUndo()
+    opts.post({ t: 'flush' })
+  }
+  const onVisibility = () => {
+    if (doc.visibilityState === 'hidden') onPageHide()
+  }
+  win.addEventListener('pagehide', onPageHide)
+  doc.addEventListener('visibilitychange', onVisibility)
 
   function syncCapture() {
     capture.setActive(ready && !gone && (sheet === 'bar' || sheet === 'card'))
@@ -354,6 +424,7 @@ export function createNotesUi(opts: NotesUiOptions): NotesUi {
     if (sending || gone || drafts().length === 0) return
     commitUndo()
     sending = true
+    sendingIds = new Set(drafts().map((n) => n.id))
     opts.post({ t: 'send' })
     render()
   }
@@ -433,16 +504,33 @@ export function createNotesUi(opts: NotesUiOptions): NotesUi {
       case 'previewFailed':
         tiles.set(msg.fileId, { state: 'failed', name: msg.name })
         break
-      case 'sent':
+      case 'sent': {
         sending = false
-        for (const n of notes) if (n.state === 'draft') n.state = 'sent'
-        status = { k: 'sent', n: msg.count }
-        announce(fill(t.sentDone, { n: msg.count }))
+        sendingIds = null
+        // Only what the panel reports as handed in; held drafts and drafts made meanwhile stay drafts.
+        const ids = new Set(msg.ids)
+        for (const n of notes) if (n.state === 'draft' && ids.has(n.id)) n.state = 'sent'
+        if (msg.count > 0) {
+          status = { k: 'sent', n: msg.count }
+          announce(fill(t.sentDone, { n: msg.count }))
+        }
         if (sheet === 'closed') sheet = 'list'
+        break
+      }
+      case 'flushed': {
+        const waiting = flushWaiters
+        flushWaiters = []
+        waiting.forEach((w) => w())
+        break
+      }
+      case 'uploading':
+        if (msg.running) uploads.add(msg.noteId)
+        else uploads.delete(msg.noteId)
         break
       case 'gone':
         gone = true
         sending = false
+        sendingIds = null
         status = { k: 'gone' }
         focusPanel(null)
         editing = null
@@ -450,16 +538,19 @@ export function createNotesUi(opts: NotesUiOptions): NotesUi {
         break
       case 'unreachable':
         sending = false
+        sendingIds = null
         status = { k: 'unreachable' }
         if (sheet === 'closed') sheet = 'bar'
         break
       case 'busy':
         sending = false
+        sendingIds = null
         status = { k: 'busy' }
         if (sheet === 'closed') sheet = 'bar'
         break
       case 'limit':
         status = { k: 'limit', kind: msg.kind }
+        if (msg.noteId) held.set(msg.noteId, msg.kind)
         break
       case 'size':
         panelHeight = msg.height
@@ -521,6 +612,9 @@ export function createNotesUi(opts: NotesUiOptions): NotesUi {
 
   function saveLabel(n: SiteNote): string {
     if (n.state !== 'draft') return t.sentLabel
+    const h = held.get(n.id)
+    if (h) return h === 'tooLarge' ? t.heldTooLarge : t.heldTooMany
+    if (sendingIds?.has(n.id)) return t.sending
     const s = saveStates.get(n.id)
     if (s === 'saving') return t.saving
     if (s === 'retrying') return t.retrying
@@ -558,7 +652,7 @@ export function createNotesUi(opts: NotesUiOptions): NotesUi {
       },
     })
     area.value = n.body
-    if (!isOpen(n)) area.readOnly = true
+    if (!editable(n)) area.readOnly = true
     const saveLine = h('span', { class: 'save', attrs: { 'data-save': '' }, text: saveLabel(n) })
     const files = n.files ?? []
     const num = notes.includes(n) ? numberOf(n) : visibleNotes().length + 1
@@ -598,7 +692,7 @@ export function createNotesUi(opts: NotesUiOptions): NotesUi {
         notFound ? h('span', { class: 'tag', text: t.notFound }) : null,
         h('span', { class: 'save', text: saveLabel(n) }),
       ]),
-      isOpen(n)
+      editable(n)
         ? h('div', { class: 'row-actions' }, [
             btn(t.edit, () => openCard(n), 'btn link small'),
             btn(t.remove, () => removeNote(n), 'btn link small'),
@@ -631,7 +725,7 @@ export function createNotesUi(opts: NotesUiOptions): NotesUi {
       buttons.push(btn(t.done, closeAll, 'btn primary'))
     } else if (sheet === 'card' && editing) {
       const n = editing
-      if (notes.includes(n) && isOpen(n)) buttons.push(btn(t.remove, () => removeNote(n)))
+      if (notes.includes(n) && editable(n)) buttons.push(btn(t.remove, () => removeNote(n)))
       buttons.push(btn(t.done, closeCard, 'btn primary'))
     } else if (sheet === 'list') {
       const sendBtn = btn(sending ? t.sending : t.send, send, 'btn primary', { 'data-send': '' })
@@ -814,6 +908,8 @@ export function createNotesUi(opts: NotesUiOptions): NotesUi {
       vv?.removeEventListener('scroll', onViewport)
       win.removeEventListener('resize', relayout)
       win.removeEventListener('load', relayout)
+      win.removeEventListener('pagehide', onPageHide)
+      doc.removeEventListener('visibilitychange', onVisibility)
       ro?.disconnect()
       if (undo) clearTimeout(undo.timer)
       host.remove()

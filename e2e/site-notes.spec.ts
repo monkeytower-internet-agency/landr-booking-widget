@@ -44,6 +44,8 @@ interface Store {
   sessionBodies: { code: string; origin: string }[]
   fail: { session?: number; put?: number }
   sends: number
+  /** Order of PUT bodies and page navigations, for the save-before-leave check. */
+  log: string[]
 }
 
 const cors = {
@@ -57,7 +59,7 @@ function publicNote(n: StoredNote) {
 }
 
 async function mockApi(context: BrowserContext): Promise<Store> {
-  const store: Store = { notes: new Map(), sessionBodies: [], fail: {}, sends: 0 }
+  const store: Store = { notes: new Map(), sessionBodies: [], fail: {}, sends: 0, log: [] }
   let fileSeq = 0
   await context.route(`${API}/**`, async (route: Route) => {
     const req = route.request()
@@ -90,6 +92,7 @@ async function mockApi(context: BrowserContext): Promise<Store> {
         const prev = store.notes.get(id)
         if (prev && prev.state !== 'draft') return json({ error: 'note_sent' }, 409)
         const note: StoredNote = { ...(req.postDataJSON() as object), id, state: 'draft', files: prev?.files ?? [] }
+        store.log.push(`put:${String(note.body)}`)
         store.notes.set(id, note)
         return json(publicNote(note))
       }
@@ -244,6 +247,23 @@ test.describe('website notes', () => {
     await sheetButton(page, 'Absenden').click()
     await expect(page.locator('[data-landr-notes] [data-status="sent"]')).toContainText('Eure 1 Wünsche sind bei uns')
     expect(store.sends).toBe(1)
+  })
+
+  test('a menu link tapped right after typing saves the text before the page changes', async ({ page, context }) => {
+    const store = await mockApi(context)
+    page.on('request', (r) => {
+      if (r.isNavigationRequest() && r.url().endsWith('/demo/site-notes-2.html')) store.log.push('nav')
+    })
+    await openWithLink(page)
+    await startNotes(page)
+    await page.getByText('Mit dem Kajak durch die Mangroven').click()
+    await page.locator('[data-landr-notes] textarea').fill('Gerade getippt, sofort weiter')
+    // Well within the 1 s autosave delay.
+    await page.locator('nav').getByRole('link', { name: 'Touren' }).click()
+    await page.waitForURL(`${SITE_ORIGIN}/demo/site-notes-2.html`)
+    const put = store.log.indexOf('put:Gerade getippt, sofort weiter')
+    expect(put).toBeGreaterThanOrEqual(0)
+    expect(put).toBeLessThan(store.log.indexOf('nav'))
   })
 
   test('a link that no longer works shows one card and the drafts stay', async ({ page, context }) => {

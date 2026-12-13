@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { PAGE_STRINGS, pageStrings } from '../site/notes/strings'
 import { PANEL_STRINGS, panelStrings } from './strings'
 
-const FORBIDDEN = /fehler|problem|error|erreur|falló|fallo|échec/i
+const FORBIDDEN = /fehler|problem|error|erreur|falló|fallo|échec|nicht gefunden|not found|introuvable|no encontrado/i
 
 describe.each([
   ['page', PAGE_STRINGS, pageStrings],

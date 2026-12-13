@@ -6,7 +6,8 @@
  *    for that block or picture and never follows a link;
  * 3. otherwise inside the site's menu (nav, [role="navigation"], header,
  *    footer, [data-landr-nav]): passes through, so links navigate and the
- *    mobile menu button opens the menu;
+ *    mobile menu button opens the menu. Only when `onMenuLink` takes a link
+ *    (unsaved changes: save first, then go) is the tap held back;
  * 4. anything else: opens a note and never follows a link, submits a form or
  *    reaches the site's own handlers.
  */
@@ -27,6 +28,17 @@ export function isMenuTap(el: Element): boolean {
   return !el.closest(MARKED) && !!el.closest(SITE_MENU)
 }
 
+/** A same-tab, unmodified primary click on a link (one the browser would follow here). */
+function plainLinkClick(e: Event, el: Element): boolean {
+  const a = el.closest('a[href]')
+  if (!(a instanceof HTMLAnchorElement) || e.defaultPrevented) return false
+  const m = e as MouseEvent
+  if (m.button !== 0 || m.ctrlKey || m.metaKey || m.shiftKey || m.altKey) return false
+  if (a.hasAttribute('download')) return false
+  const target = a.getAttribute('target')
+  return !target || target === '_self'
+}
+
 function elementOf(t: EventTarget | null): Element | null {
   return t instanceof Element ? t : t instanceof Node ? t.parentElement : null
 }
@@ -36,6 +48,7 @@ export function installCapture(
   host: Element,
   onPick: (el: Element) => void,
   onHover?: (el: Element | null) => void,
+  onMenuLink?: (a: HTMLAnchorElement) => boolean,
 ): Capture {
   let active = false
 
@@ -44,7 +57,17 @@ export function installCapture(
   const block = (e: Event) => {
     if (!active || ours(e)) return
     const el = elementOf(e.target)
-    if (el && isMenuTap(el)) return
+    if (el && isMenuTap(el)) {
+      if (e.type === 'click' && onMenuLink && plainLinkClick(e, el)) {
+        const a = el.closest('a[href]') as HTMLAnchorElement
+        if (onMenuLink(a)) {
+          e.preventDefault()
+          e.stopPropagation()
+          e.stopImmediatePropagation()
+        }
+      }
+      return
+    }
     e.preventDefault()
     e.stopPropagation()
     e.stopImmediatePropagation()

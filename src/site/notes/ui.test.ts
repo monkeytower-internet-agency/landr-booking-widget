@@ -2,12 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { PageToPanel, SiteNote } from '../../../contracts/site-notes-protocol'
 import { encodeAnchor } from './resolve'
-import { UNDO_MS, createNotesUi } from './ui'
+import { LEAVE_WAIT_MS, UNDO_MS, createNotesUi } from './ui'
 import type { NotesUi } from './ui'
 
 let ui: NotesUi
 let posted: PageToPanel[]
 let reconnect: ReturnType<typeof vi.fn>
+let navigate: ReturnType<typeof vi.fn>
 
 const q = <E extends Element = HTMLElement>(sel: string) => ui.root.querySelector<E>(sel)
 const qa = (sel: string) => Array.from(ui.root.querySelectorAll<HTMLElement>(sel))
@@ -34,7 +35,12 @@ function note(over: Partial<SiteNote> = {}): SiteNote {
 }
 
 function start(notes: SiteNote[] = []) {
-  ui = createNotesUi({ lang: 'de', post: (m) => posted.push(m), reconnect: reconnect as unknown as () => void })
+  ui = createNotesUi({
+    lang: 'de',
+    post: (m) => posted.push(m),
+    reconnect: reconnect as unknown as () => void,
+    navigate: navigate as unknown as (url: string) => void,
+  })
   ui.handle({ t: 'ready', site: { name: 'Demo' }, notes, limits: { max_body: 4000 } })
 }
 
@@ -48,6 +54,7 @@ beforeEach(() => {
   window.history.replaceState(null, '', '/')
   posted = []
   reconnect = vi.fn()
+  navigate = vi.fn()
   document.body.innerHTML = `
     <section data-landr-id="home:intro"><p>Intro text</p></section>
     <a id="link" href="/elsewhere"><p id="in-link">Linked paragraph</p></a>
@@ -219,7 +226,7 @@ describe('list, remove and undo', () => {
     start([note({ anchor: encodeAnchor({ id: 'home:removed' }, 390) })])
     button('Wünsche')!.click()
     button('Liste')!.click()
-    expect(text()).toContain('Stelle nicht gefunden')
+    expect(text()).toContain('Steht jetzt woanders: euer Wunsch kommt trotzdem bei uns an')
     expect(q('[data-page-markers] [data-marker="1"][data-not-found]')).not.toBeNull()
   })
 
@@ -252,7 +259,8 @@ describe('send flow', () => {
     q<HTMLButtonElement>('[data-send]')!.click()
     q<HTMLButtonElement>('[data-send]')!.click()
     expect(posted.filter((m) => m.t === 'send')).toHaveLength(1)
-    ui.handle({ t: 'sent', count: 1 })
+    const sentId = q('[data-note]')!.getAttribute('data-note') as string
+    ui.handle({ t: 'sent', count: 1, ids: [sentId] })
     expect(text()).toContain('Eure 1 Wünsche sind bei uns')
     expect(q('.rows:not(.sent)')).toBeNull()
     expect(q('[data-state="sent"]')).not.toBeNull()
@@ -276,7 +284,113 @@ describe('send flow', () => {
     button('Wünsche')!.click()
     expect(text()).toContain('Bitte kürzt den Text auf höchstens 4000 Zeichen')
     ui.handle({ t: 'limit', kind: 'tooMany' })
-    expect(text()).toContain('Für heute sind genug Wünsche da')
+    expect(text()).toContain('Für heute ist die Zahl der Wünsche erreicht')
+  })
+})
+
+describe('send: only what the panel reports as handed in', () => {
+  it('a draft held back by a 413 stays an editable draft and is not counted', () => {
+    const a = note({ body: 'kurz' })
+    const b = note({ body: 'sehr lang', anchor: encodeAnchor({ id: 'home:other' }, 390) })
+    start([a, b])
+    ui.handle({ t: 'limit', kind: 'tooLarge', noteId: b.id })
+    button('Wünsche')!.click()
+    button('Liste')!.click()
+    expect(q(`[data-note="${b.id}"]`)!.textContent).toContain('noch nicht gespeichert: bitte kürzen')
+    q<HTMLButtonElement>('[data-send]')!.click()
+    ui.handle({ t: 'sent', count: 1, ids: [a.id] })
+    expect(q(`[data-note="${a.id}"]`)!.getAttribute('data-state')).toBe('sent')
+    expect(q(`[data-note="${b.id}"]`)!.getAttribute('data-state')).toBe('draft')
+    expect(text()).toContain('Eure 1 Wünsche sind bei uns')
+    // Still editable, with its card.
+    qa(`[data-note="${b.id}"] button`).find((x) => x.textContent === 'Bearbeiten')!.click()
+    expect(q<HTMLTextAreaElement>('textarea')!.readOnly).toBe(false)
+  })
+
+  it('a draft created while sending stays a draft; drafts in the send are read-only meanwhile', () => {
+    const a = note({ body: 'erster' })
+    start([a])
+    button('Wünsche')!.click()
+    button('Liste')!.click()
+    q<HTMLButtonElement>('[data-send]')!.click()
+    expect(qa(`[data-note="${a.id}"] button`)).toHaveLength(0)
+    button('Schließen')!.click()
+    document.querySelector('#in-link')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+    typeInto(q<HTMLTextAreaElement>('textarea')!, 'neu während des Sendens')
+    const created = lastOf('upsert')!.note
+    button('Fertig')!.click()
+    ui.handle({ t: 'sent', count: 1, ids: [a.id] })
+    button('Liste')!.click()
+    expect(q(`[data-note="${created.id}"]`)!.getAttribute('data-state')).toBe('draft')
+    expect(q(`[data-note="${a.id}"]`)!.getAttribute('data-state')).toBe('sent')
+  })
+
+  it('nothing handed in: no success text', () => {
+    start([note()])
+    ui.handle({ t: 'sent', count: 0, ids: [] })
+    button('Wünsche')!.click()
+    expect(text()).not.toContain('sind bei uns')
+  })
+})
+
+describe('leaving the page saves first (AC-04)', () => {
+  it('a menu link tapped right after typing waits for the panel to save, then navigates', () => {
+    vi.useFakeTimers()
+    start()
+    button('Wünsche')!.click()
+    document.querySelector('section p')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+    typeInto(q<HTMLTextAreaElement>('textarea')!, 'gerade getippt')
+    const ev = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 })
+    document.getElementById('menu')!.dispatchEvent(ev)
+    expect(ev.defaultPrevented).toBe(true)
+    expect(lastOf('flush')).toEqual({ t: 'flush' })
+    expect(posted.map((m) => m.t).lastIndexOf('upsert')).toBeLessThan(posted.map((m) => m.t).lastIndexOf('flush'))
+    expect(navigate).not.toHaveBeenCalled()
+    ui.handle({ t: 'flushed' })
+    return Promise.resolve().then(() => {
+      expect(navigate).toHaveBeenCalledWith('http://localhost:3000/touren/')
+    })
+  })
+
+  it('navigates anyway after 3 s without an answer', async () => {
+    vi.useFakeTimers()
+    start()
+    button('Wünsche')!.click()
+    document.querySelector('section p')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+    typeInto(q<HTMLTextAreaElement>('textarea')!, 'x')
+    document.getElementById('menu')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+    await vi.advanceTimersByTimeAsync(LEAVE_WAIT_MS)
+    expect(navigate).toHaveBeenCalledTimes(1)
+  })
+
+  it('with everything saved, a menu link is not held', () => {
+    const n = note()
+    start([n])
+    ui.handle({ t: 'saveState', noteId: n.id, state: 'saved' })
+    button('Wünsche')!.click()
+    const ev = new MouseEvent('click', { bubbles: true, cancelable: true })
+    document.getElementById('menu')!.dispatchEvent(ev)
+    expect(ev.defaultPrevented).toBe(false)
+    expect(lastOf('flush')).toBeUndefined()
+  })
+
+  it('an upload running holds the menu link too', () => {
+    start()
+    ui.handle({ t: 'uploading', noteId: 'n1', running: true })
+    button('Wünsche')!.click()
+    const ev = new MouseEvent('click', { bubbles: true, cancelable: true })
+    document.getElementById('menu')!.dispatchEvent(ev)
+    expect(ev.defaultPrevented).toBe(true)
+  })
+
+  it('pagehide and a hidden tab ask the panel to save now', () => {
+    start()
+    window.dispatchEvent(new Event('pagehide'))
+    expect(posted.filter((m) => m.t === 'flush')).toHaveLength(1)
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' })
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(posted.filter((m) => m.t === 'flush')).toHaveLength(2)
+    delete (document as { visibilityState?: unknown }).visibilityState
   })
 })
 

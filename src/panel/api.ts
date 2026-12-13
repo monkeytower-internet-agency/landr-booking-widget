@@ -24,7 +24,8 @@ export function classify(status: number): ApiFail {
 
 export interface Api {
   session(code: string, origin: string): Promise<ApiResult<SessionResponse>>
-  putNote(id: string, fields: NoteFields): Promise<ApiResult<unknown>>
+  /** keepalive: the request may outlive the page (sent on page leave). */
+  putNote(id: string, fields: NoteFields, opts?: { keepalive?: boolean }): Promise<ApiResult<unknown>>
   deleteNote(id: string): Promise<ApiResult<unknown>>
   uploadFile(noteId: string, file: Blob, name: string): Promise<ApiResult<FileResponse>>
   deleteFile(noteId: string, fileId: string): Promise<ApiResult<unknown>>
@@ -62,7 +63,7 @@ export function createApi(o: ApiOptions): Api {
   async function call<T>(
     method: string,
     path: string,
-    init: { json?: unknown; body?: Blob; contentType?: string; auth?: boolean } = {},
+    init: { json?: unknown; body?: Blob; contentType?: string; auth?: boolean; keepalive?: boolean } = {},
     read: (res: Response) => Promise<T | null> = async (res) => (await res.json().catch(() => null)) as T | null,
   ): Promise<ApiResult<T>> {
     const headers: Record<string, string> = {}
@@ -81,7 +82,9 @@ export function createApi(o: ApiOptions): Api {
     }
     let res: Response
     try {
-      res = await doFetch(root + path, { method, headers, body, credentials: 'omit', cache: 'no-store' })
+      const req: RequestInit = { method, headers, body, credentials: 'omit', cache: 'no-store' }
+      if (init.keepalive) req.keepalive = true
+      res = await doFetch(root + path, req)
     } catch {
       return { ok: false, status: 0, fail: 'unreachable' }
     }
@@ -124,7 +127,8 @@ export function createApi(o: ApiOptions): Api {
         },
       }
     },
-    putNote: (id, fields) => call('PUT', `/notes/${encodeURIComponent(id)}`, { json: toFields(fields) }, empty),
+    putNote: (id, fields, opts) =>
+      call('PUT', `/notes/${encodeURIComponent(id)}`, { json: toFields(fields), keepalive: opts?.keepalive }, empty),
     deleteNote: (id) => call('DELETE', `/notes/${encodeURIComponent(id)}`, {}, empty),
     async uploadFile(noteId, file, name) {
       const q = `?name=${encodeURIComponent(name.slice(0, 200))}`

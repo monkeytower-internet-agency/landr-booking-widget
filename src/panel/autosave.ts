@@ -17,7 +17,7 @@ export function backoff(attempt: number): number {
 export interface AutosaveHooks {
   onState(noteId: string, state: SaveState): void
   onGone(): void
-  onLimit(kind: LimitKind): void
+  onLimit(kind: LimitKind, noteId: string): void
 }
 
 interface Entry {
@@ -35,8 +35,13 @@ interface Entry {
 export interface Autosave {
   /** A change from the page: save it about a second from now. */
   schedule(id: string, fields: NoteFields): void
-  /** Save now whatever is waiting (for `id`, or all) and wait for it. True when all of it is on the server. */
-  flush(id?: string): Promise<boolean>
+  /**
+   * Save now whatever is waiting (for `id`, or all) and wait for it. True when
+   * all of it is on the server. keepalive: the PUTs may outlive the page.
+   */
+  flush(id?: string, opts?: { keepalive?: boolean }): Promise<boolean>
+  /** Held back by a 413 / 429: not on the server with its current text. */
+  isHeld(id: string): boolean
   /** Forget a note (it was removed); resolves once a save already on its way has landed. */
   cancel(id: string): Promise<void>
   /** Ever saved, or known from the server: a DELETE makes sense. */
@@ -51,7 +56,7 @@ export function createAutosave(api: Api, hooks: AutosaveHooks): Autosave {
   const known = new Set<string>()
   let stopped = false
 
-  function run(id: string): Promise<void> {
+  function run(id: string, keepalive = false): Promise<void> {
     const e = entries.get(id)
     if (!e || stopped) return Promise.resolve()
     clearTimeout(e.timer)
@@ -63,7 +68,7 @@ export function createAutosave(api: Api, hooks: AutosaveHooks): Autosave {
     e.dirty = false
     const fields = e.fields
     hooks.onState(id, 'saving')
-    e.inflight = api.putNote(id, fields).then((r) => {
+    e.inflight = api.putNote(id, fields, keepalive ? { keepalive } : undefined).then((r) => {
       e.inflight = undefined
       if (r.ok) known.add(id)
       if (stopped || entries.get(id) !== e) return
@@ -82,7 +87,7 @@ export function createAutosave(api: Api, hooks: AutosaveHooks): Autosave {
       }
       if (r.fail === 'tooLarge' || r.fail === 'tooMany') {
         e.held = true
-        hooks.onLimit(r.fail)
+        hooks.onLimit(r.fail, id)
         return
       }
       if (r.fail === 'conflict') {
@@ -112,7 +117,8 @@ export function createAutosave(api: Api, hooks: AutosaveHooks): Autosave {
       if (e.inflight) return
       e.timer = setTimeout(() => void run(id), DEBOUNCE_MS)
     },
-    async flush(id) {
+    async flush(id, opts) {
+      const keepalive = opts?.keepalive === true
       const ids = id ? [id] : Array.from(entries.keys())
       for (let round = 0; round < 3; round += 1) {
         await Promise.all(
@@ -120,7 +126,7 @@ export function createAutosave(api: Api, hooks: AutosaveHooks): Autosave {
             const e = entries.get(x)
             if (!e || e.held) return undefined
             if (e.inflight) return e.inflight
-            if (e.dirty || e.timer) return run(x)
+            if (e.dirty || e.timer) return run(x, keepalive)
             return undefined
           }),
         )
@@ -144,6 +150,7 @@ export function createAutosave(api: Api, hooks: AutosaveHooks): Autosave {
       if (e?.inflight) await e.inflight
     },
     known: (id) => known.has(id),
+    isHeld: (id) => entries.get(id)?.held === true,
     markKnown: (id) => void known.add(id),
     isStopped: () => stopped,
     stop() {
