@@ -506,6 +506,12 @@ export interface Product {
    */
   guide_languages?: components['schemas']['OperatorProduct']['guide_languages']
   /**
+   * landr-qwamg: the extra the guide charges for a language, keyed by ISO code
+   * (only codes in `guide_languages`), in the product's currency. Absent or `{}`
+   * = no surcharges (an older API never sends it).
+   */
+  guide_language_surcharges?: Record<string, GuideLanguageSurcharge>
+  /**
    * landr-hdk4y.2: the second-guiding-language question (landr-hdk4y.1). Served
    * by the public products endpoint ONLY for an operator with the feature; every
    * other product reads `off` (or absent on an older API), so no widget UI for it
@@ -2404,6 +2410,12 @@ export interface EstimateAddonLine extends OfferLineWire {
   selected_days?: string[]
 }
 
+/** landr-qwamg: one language's guide surcharge on a product. */
+export interface GuideLanguageSurcharge {
+  amount_cents: number
+  unit: 'person' | 'booking'
+}
+
 export interface EstimateRequestBody {
   selected_days: string[]
   participants_count: number
@@ -2441,6 +2453,12 @@ export interface EstimateRequestBody {
   guests?: OfferEvaluateGuest[]
   /** The main line's id in the cart tree (`main`): the parent of top-level offer lines. */
   main_line_id?: string
+  /**
+   * landr-qwamg: one language code per guided participant answered so far, so
+   * the API adds the guide-language surcharge. Omitted when nobody is assigned
+   * (an older API ignores it).
+   */
+  participant_languages?: string[]
 }
 
 /**
