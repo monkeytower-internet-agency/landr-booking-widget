@@ -28642,17 +28642,14 @@
       "OneHopShipIn": {
         "properties": {
           "expected_sha": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Expected Sha"
+            "minLength": 7,
+            "title": "Expected Sha",
+            "type": "string"
           }
         },
+        "required": [
+          "expected_sha"
+        ],
         "title": "OneHopShipIn",
         "type": "object"
       },

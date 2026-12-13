@@ -29449,7 +29449,7 @@ export interface components {
         /** OneHopShipIn */
         OneHopShipIn: {
             /** Expected Sha */
-            expected_sha?: string | null;
+            expected_sha: string;
         };
         /**
          * OperatorDetails
