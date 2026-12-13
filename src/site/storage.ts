@@ -53,3 +53,23 @@ export function storedLink(): SiteLink | null {
     return null
   }
 }
+
+/** sessionStorage `landr.site.mode`: notes mode stays on across the pages of the visit. */
+export const MODE_KEY = 'landr.site.mode'
+
+export function storeMode(on: boolean): void {
+  try {
+    if (on) storage()?.setItem(MODE_KEY, 'notes')
+    else storage()?.removeItem(MODE_KEY)
+  } catch {
+    // Storage blocked: the mode then ends with this page.
+  }
+}
+
+export function storedMode(): boolean {
+  try {
+    return storage()?.getItem(MODE_KEY) === 'notes'
+  } catch {
+    return false
+  }
+}

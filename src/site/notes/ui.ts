@@ -20,6 +20,7 @@ import type {
   SiteNote,
   UiLang,
 } from '../../../contracts/site-notes-protocol'
+import { storeMode, storedMode } from '../storage'
 import { installCapture } from './capture'
 import type { Capture } from './capture'
 import * as preview from './preview'
@@ -140,7 +141,12 @@ export function createNotesUi(opts: NotesUiOptions): NotesUi {
   const layer = h('div', { class: 'layer' })
   const outline = h('div', { class: 'outline', attrs: { 'aria-hidden': 'true' } })
   const spacer = h('div', { class: 'spacer', attrs: { 'aria-hidden': 'true' } })
-  const pill = h('button', { class: 'pill', attrs: { type: 'button', 'aria-label': t.pillOpen }, on: { click: () => openBar() } })
+  // The pill stays visible in notes mode (above the bar) and switches the mode on and off.
+  const pill = h('button', {
+    class: 'pill',
+    attrs: { type: 'button', 'aria-pressed': 'false' },
+    on: { click: () => (sheet === 'closed' ? openBar() : closeAll()) },
+  })
   const content = h('div', { class: 'content' })
   const slot = h('div', { class: 'slot' })
   const footer = h('div', { class: 'footer' })
@@ -200,10 +206,12 @@ export function createNotesUi(opts: NotesUiOptions): NotesUi {
   function openBar() {
     if (sheet === 'closed') status = status?.k === 'sent' ? null : status
     sheet = 'bar'
+    storeMode(true)
     render()
   }
 
   function closeAll() {
+    storeMode(false)
     focusPanel(null)
     editing = null
     sheet = 'closed'
@@ -394,7 +402,8 @@ export function createNotesUi(opts: NotesUiOptions): NotesUi {
         }
         // Drafts kept on the page while the panel was away go back to it.
         for (const n of localOnly) upsert(n)
-        if (sheet === 'closed' && status === null) sheet = 'closed'
+        // Notes mode stays on across the pages of the visit.
+        if (sheet === 'closed' && storedMode()) sheet = 'bar'
         break
       }
       case 'session':
@@ -564,6 +573,7 @@ export function createNotesUi(opts: NotesUiOptions): NotesUi {
         h('label', { class: 'label', text: t.bodyLabel, attrs: { for: id } }),
         area,
         n.kind === 'picture' && isOpen(n) && files.length === 0 ? h('p', { class: 'hint', text: t.pictureHint }) : null,
+        n.kind === 'page' && isOpen(n) ? h('p', { class: 'hint', attrs: { 'data-menu-hint': '' }, text: t.menuHint }) : null,
         n.kind === 'page' && isOpen(n) ? h('p', { class: 'hint', text: t.pageFilesHint }) : null,
         n.kind === 'picture' && swapped.has(n.id)
           ? h('div', { class: 'chips', attrs: { role: 'group', 'aria-label': t.suggestion } }, [
@@ -639,6 +649,7 @@ export function createNotesUi(opts: NotesUiOptions): NotesUi {
     const parts: Child[] = [statusView(), undoView()]
     if (sheet === 'bar') {
       parts.push(h('p', { class: 'hint lead', text: ready ? t.hint : gone ? '' : t.connecting }))
+      if (ready && !gone) parts.push(h('p', { class: 'hint', text: t.modeOn }))
     } else if (sheet === 'card' && editing) {
       parts.push(...cardView(editing))
     } else if (sheet === 'list') {
@@ -716,7 +727,8 @@ export function createNotesUi(opts: NotesUiOptions): NotesUi {
   function render() {
     const count = drafts().length
     pill.replaceChildren(h('span', { text: t.pill }), ...(count ? [h('span', { class: 'count', text: String(count) })] : []))
-    pill.hidden = sheet !== 'closed'
+    pill.hidden = sheet !== 'closed' && sheet !== 'bar'
+    pill.setAttribute('aria-pressed', String(sheet === 'bar'))
     panel.setAttribute('data-sheet', sheet)
     panel.setAttribute('aria-modal', String(sheet === 'card' || sheet === 'list'))
     const showSlot = sheet === 'card' && !!editing && editing.kind !== 'text' && isOpen(editing) && ready
@@ -726,6 +738,8 @@ export function createNotesUi(opts: NotesUiOptions): NotesUi {
     renderFooter()
     renderMarkers()
     placeSpacer()
+    // In notes mode the pill sits just above the bar.
+    pill.style.bottom = sheet === 'bar' ? `${Math.ceil(panel.getBoundingClientRect().height) + 12}px` : ''
     syncCapture()
   }
 

@@ -1,8 +1,14 @@
 /**
  * Website notes: capture-phase listeners for notes mode. While the mode is on,
- * a tap on the page opens a note for what was tapped and never follows a link,
- * submits a form or reaches the site's own handlers. Taps inside our own UI
- * (the shadow host) pass through untouched.
+ * a tap is decided in this order:
+ * 1. inside our own UI (the shadow host): the UI's, untouched;
+ * 2. inside an element with data-landr-id / data-landr-media: opens the note
+ *    for that block or picture and never follows a link;
+ * 3. otherwise inside the site's menu (nav, [role="navigation"], header,
+ *    footer, [data-landr-nav]): passes through, so links navigate and the
+ *    mobile menu button opens the menu;
+ * 4. anything else: opens a note and never follows a link, submits a form or
+ *    reaches the site's own handlers.
  */
 import { targetOf } from './resolve'
 
@@ -13,6 +19,17 @@ export interface Capture {
 }
 
 const BLOCKED = ['click', 'auxclick', 'dblclick', 'submit'] as const
+export const MARKED = '[data-landr-id], [data-landr-media]'
+export const SITE_MENU = 'nav, [role="navigation"], header, footer, [data-landr-nav]'
+
+/** Rule 3: a tap the site's menu keeps (outside any marked block). */
+export function isMenuTap(el: Element): boolean {
+  return !el.closest(MARKED) && !!el.closest(SITE_MENU)
+}
+
+function elementOf(t: EventTarget | null): Element | null {
+  return t instanceof Element ? t : t instanceof Node ? t.parentElement : null
+}
 
 export function installCapture(
   doc: Document,
@@ -26,20 +43,20 @@ export function installCapture(
 
   const block = (e: Event) => {
     if (!active || ours(e)) return
+    const el = elementOf(e.target)
+    if (el && isMenuTap(el)) return
     e.preventDefault()
     e.stopPropagation()
     e.stopImmediatePropagation()
     if (e.type !== 'click') return
-    const t = e.target
-    const el = t instanceof Element ? t : t instanceof Node ? t.parentElement : null
     if (el && el !== doc.documentElement && el !== doc.body) onPick(targetOf(el))
   }
 
   const hover = (e: Event) => {
     if (!active || !onHover) return
     if (ours(e)) return onHover(null)
-    const t = e.target
-    onHover(t instanceof Element && t !== doc.documentElement && t !== doc.body ? targetOf(t) : null)
+    const el = elementOf(e.target)
+    onHover(el && el !== doc.documentElement && el !== doc.body && !isMenuTap(el) ? targetOf(el) : null)
   }
 
   for (const type of BLOCKED) doc.addEventListener(type, block, true)

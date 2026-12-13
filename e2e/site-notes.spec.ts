@@ -137,7 +137,7 @@ async function mockApi(context: BrowserContext): Promise<Store> {
   return store
 }
 
-const pill = (page: Page) => page.getByRole('button', { name: 'Wünsche öffnen' })
+const pill = (page: Page) => page.locator('[data-landr-notes] .pill')
 const sheetButton = (page: Page, name: string | RegExp) => page.locator('[data-landr-notes]').getByRole('button', { name })
 const markers = (page: Page) => page.locator('[data-landr-notes] [data-marker]')
 
@@ -147,7 +147,8 @@ async function openWithLink(page: Page) {
 }
 
 async function startNotes(page: Page) {
-  await pill(page).click()
+  // Notes mode may already be on (it survives reloads and page changes).
+  if ((await pill(page).getAttribute('aria-pressed')) !== 'true') await pill(page).click()
   await expect(page.getByText('Tippt auf einen Text oder ein Bild.')).toBeVisible()
 }
 
@@ -272,15 +273,26 @@ test.describe('website notes', () => {
     expect(store.sessionBodies.every((b) => b.origin === SITE_ORIGIN)).toBe(true)
   })
 
-  test('another page of the site shows only its own notes', async ({ page, context }) => {
+  test('the menu keeps working in notes mode; the next page shows only its own notes, still in notes mode', async ({
+    page,
+    context,
+  }) => {
     const store = await mockApi(context)
     await openWithLink(page)
     await startNotes(page)
     await pinTextNote(page, store, 'Auf der Startseite')
-    await page.goto(`${SITE_ORIGIN}/demo/site-notes-2.html`)
+    // The site menu (nav) is not captured: the link navigates.
+    await page.locator('nav').getByRole('link', { name: 'Touren' }).click()
+    await page.waitForURL(`${SITE_ORIGIN}/demo/site-notes-2.html`)
+    // Notes mode survived the page change: bar and pill are there without a tap.
+    await expect(page.getByText('Tippt auf einen Text oder ein Bild.')).toBeVisible()
     await expect(pill(page)).toBeVisible()
+    await expect(pill(page)).toHaveAttribute('aria-pressed', 'true')
     await expect(markers(page)).toHaveCount(0)
-    await startNotes(page)
+    // A tap on page content still opens a note here.
+    await page.getByText('Sonnenaufgang, Mangroven, Nachttour.').click()
+    await expect(page.locator('[data-landr-notes] [data-card="text"]')).toBeVisible()
+    await sheetButton(page, 'Fertig').click()
     await sheetButton(page, /^Liste/).click()
     await expect(page.getByText('1 weitere auf anderen Seiten')).toBeVisible()
   })

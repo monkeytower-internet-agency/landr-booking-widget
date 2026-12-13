@@ -44,12 +44,16 @@ function typeInto(area: HTMLTextAreaElement, value: string) {
 }
 
 beforeEach(() => {
+  sessionStorage.clear()
   window.history.replaceState(null, '', '/')
   posted = []
   reconnect = vi.fn()
   document.body.innerHTML = `
     <section data-landr-id="home:intro"><p>Intro text</p></section>
     <a id="link" href="/elsewhere"><p id="in-link">Linked paragraph</p></a>
+    <header><nav><a id="menu" href="/touren/">Touren</a><button id="burger" type="button">Menü</button></nav></header>
+    <a id="marked-link" href="/x" data-landr-id="home:teaser"><span id="marked-text">Teaser</span></a>
+    <footer><p id="foot-plain">Impressum</p><p id="foot-marked" data-landr-id="home:footer.text">Kontakt</p></footer>
     <figure data-landr-media="boat.jpg"><img id="boat" src="/boat.jpg" alt="Boat"></figure>`
   let n = 0
   vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => `blob:test-${++n}`), revokeObjectURL: vi.fn() }))
@@ -72,6 +76,55 @@ describe('notes mode', () => {
     expect(linkClick).not.toHaveBeenCalled()
     expect(q('[data-card="text"]')).not.toBeNull()
     expect(q('.quote')!.textContent).toBe('Linked paragraph')
+  })
+
+  it('AC-02: the site menu keeps working in notes mode (nav links, menu button, footer)', () => {
+    start()
+    button('Wünsche')!.click()
+    for (const id of ['menu', 'burger', 'foot-plain']) {
+      const ev = new MouseEvent('click', { bubbles: true, cancelable: true })
+      document.getElementById(id)!.dispatchEvent(ev)
+      expect(ev.defaultPrevented).toBe(false)
+    }
+    expect(q('[data-card]')).toBeNull()
+  })
+
+  it('AC-02: a link inside a marked block is not followed and opens its card, also in the footer', () => {
+    start()
+    button('Wünsche')!.click()
+    const ev = new MouseEvent('click', { bubbles: true, cancelable: true })
+    document.getElementById('marked-text')!.dispatchEvent(ev)
+    expect(ev.defaultPrevented).toBe(true)
+    expect(q('[data-card="text"]')).not.toBeNull()
+    button('Fertig')!.click()
+    const foot = new MouseEvent('click', { bubbles: true, cancelable: true })
+    document.getElementById('foot-marked')!.dispatchEvent(foot)
+    expect(foot.defaultPrevented).toBe(true)
+    expect(q('[data-card="text"]')).not.toBeNull()
+  })
+
+  it('notes mode survives a page change (flag in sessionStorage next to landr.site)', () => {
+    start()
+    button('Wünsche')!.click()
+    expect(sessionStorage.getItem('landr.site.mode')).toBe('notes')
+    ui.dispose()
+    start()
+    expect(q('.sheet')!.getAttribute('data-sheet')).toBe('bar')
+    expect(q('.pill')!.hidden).toBe(false)
+    expect(q('.pill')!.getAttribute('aria-pressed')).toBe('true')
+    const ev = new MouseEvent('click', { bubbles: true, cancelable: true })
+    document.getElementById('in-link')!.dispatchEvent(ev)
+    expect(ev.defaultPrevented).toBe(true)
+    // The pill switches the mode off again, for this and the next pages.
+    q<HTMLButtonElement>('.pill')!.click()
+    expect(sessionStorage.getItem('landr.site.mode')).toBeNull()
+  })
+
+  it('the whole-page card says that menu wishes go there', () => {
+    start()
+    button('Wünsche')!.click()
+    button('Ganze Seite')!.click()
+    expect(q('[data-menu-hint]')!.textContent).toContain('Wünsche zum Menü')
   })
 
   it('outside notes mode the page works as usual', () => {

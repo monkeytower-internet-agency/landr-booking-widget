@@ -8,8 +8,8 @@ import type { UiLang } from '../../../contracts/site-notes-protocol'
 
 const de = {
   pill: 'Wünsche',
-  pillOpen: 'Wünsche öffnen',
   hint: 'Tippt auf einen Text oder ein Bild.',
+  modeOn: 'Notizen an: das Menü führt weiter zu anderen Seiten.',
   connecting: 'Einen Moment, die Wünsche werden geladen …',
   wholePage: 'Ganze Seite',
   list: 'Liste',
@@ -22,6 +22,7 @@ const de = {
   bodyPlaceholder: 'Was soll hier anders werden?',
   pictureHint: 'Wählt unten ein neues Bild, dann seht ihr es gleich hier auf der Seite.',
   pageFilesHint: 'Ihr könnt auch Bilder anhängen.',
+  menuHint: 'Wünsche zum Menü (Wortlaut, Reihenfolge, neue Einträge) schreibt ihr hier hinein.',
   remove: 'Entfernen',
   removed: 'Wunsch entfernt.',
   removeFile: 'Bild entfernen',
@@ -62,8 +63,8 @@ export type PageStrings = typeof de
 
 const en: PageStrings = {
   pill: 'Wishes',
-  pillOpen: 'Open wishes',
   hint: 'Tap a text or a picture.',
+  modeOn: 'Notes on: the menu still takes you to other pages.',
   connecting: 'One moment, loading your wishes …',
   wholePage: 'Whole page',
   list: 'List',
@@ -76,6 +77,7 @@ const en: PageStrings = {
   bodyPlaceholder: 'What should change here?',
   pictureHint: 'Pick a new picture below and you will see it right here on the page.',
   pageFilesHint: 'You can attach pictures too.',
+  menuHint: 'Wishes for the menu (wording, order, new entries) go here.',
   remove: 'Remove',
   removed: 'Wish removed.',
   removeFile: 'Remove picture',
@@ -114,8 +116,8 @@ const en: PageStrings = {
 
 const es: PageStrings = {
   pill: 'Deseos',
-  pillOpen: 'Abrir deseos',
   hint: 'Tocad un texto o una imagen.',
+  modeOn: 'Notas activadas: el menú os lleva a otras páginas.',
   connecting: 'Un momento, cargando vuestros deseos …',
   wholePage: 'Toda la página',
   list: 'Lista',
@@ -128,6 +130,7 @@ const es: PageStrings = {
   bodyPlaceholder: '¿Qué debería cambiar aquí?',
   pictureHint: 'Elegid abajo una imagen nueva y la veréis aquí mismo en la página.',
   pageFilesHint: 'También podéis adjuntar imágenes.',
+  menuHint: 'Los deseos sobre el menú (textos, orden, entradas nuevas) van aquí.',
   remove: 'Quitar',
   removed: 'Deseo quitado.',
   removeFile: 'Quitar imagen',
@@ -166,8 +169,8 @@ const es: PageStrings = {
 
 const fr: PageStrings = {
   pill: 'Souhaits',
-  pillOpen: 'Ouvrir les souhaits',
   hint: 'Touchez un texte ou une image.',
+  modeOn: 'Notes activées : le menu mène toujours aux autres pages.',
   connecting: 'Un instant, vos souhaits se chargent …',
   wholePage: 'Toute la page',
   list: 'Liste',
@@ -180,6 +183,7 @@ const fr: PageStrings = {
   bodyPlaceholder: 'Que faut-il changer ici ?',
   pictureHint: 'Choisissez une nouvelle image ci-dessous, vous la verrez aussitôt sur la page.',
   pageFilesHint: 'Vous pouvez aussi joindre des images.',
+  menuHint: 'Vos souhaits pour le menu (libellés, ordre, nouvelles entrées) vont ici.',
   remove: 'Retirer',
   removed: 'Souhait retiré.',
   removeFile: 'Retirer l’image',
