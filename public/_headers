@@ -6,3 +6,16 @@
 /version.json
   Cache-Control: no-store
   Access-Control-Allow-Origin: *
+
+# Website notes: the shared site loader. Stable name, short cache, loadable
+# from any customer site.
+/site.js
+  Cache-Control: public, max-age=300
+  Access-Control-Allow-Origin: *
+
+# Website notes panel (iframe on customer sites): always the current build.
+/site-notes
+  Cache-Control: no-cache
+
+/site-notes.html
+  Cache-Control: no-cache
