@@ -17351,7 +17351,9 @@
               "step_change",
               "material_added",
               "task_done",
-              "answers_changed"
+              "answers_changed",
+              "drive_invited",
+              "site_notes"
             ],
             "title": "Kind",
             "type": "string"
