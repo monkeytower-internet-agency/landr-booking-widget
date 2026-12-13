@@ -28639,6 +28639,23 @@
         "title": "OnboardingCallPublic",
         "type": "object"
       },
+      "OneHopShipIn": {
+        "properties": {
+          "expected_sha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Sha"
+          }
+        },
+        "title": "OneHopShipIn",
+        "type": "object"
+      },
       "OperatorDetails": {
         "additionalProperties": false,
         "description": "Company profile fields (PATCH operator). Only set fields are applied.",
@@ -63459,6 +63476,66 @@
           }
         ],
         "summary": "Pull Local Worktree",
+        "tags": [
+          "landr-staff-promotions"
+        ]
+      }
+    },
+    "/api/landr-staff/promotions/one-hop/{repo}/live": {
+      "post": {
+        "description": "landr-2w9hj \u2014 merge dev into main for a one-hop component (Onboarding).\n\nApprover-only (it goes live on merge), dev api only (same tier as\ndev-to-staging), never part of a batch run and never automatic.",
+        "operationId": "ship_one_hop",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "repo",
+            "required": true,
+            "schema": {
+              "title": "Repo",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OneHopShipIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Ship One Hop",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ship One Hop",
         "tags": [
           "landr-staff-promotions"
         ]
