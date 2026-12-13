@@ -222,6 +222,8 @@ export const fr: Bundle = {
   languageDropdownPlaceholder: '→ langue…',
   assignToLanguageAriaTemplate: 'Attribuer {name} à une langue',
   everyoneSpeaksTemplate: 'Tout le monde parle {language}',
+  guideSurchargePerPersonTemplate: '+{amount} par personne',
+  guideSurchargePerBookingTemplate: '+{amount} par réservation',
   moveSelectedHereUnassign: 'Déplacer la sélection ici (retirer l’attribution)',
 
   selectPlaceholder: '— sélectionner —',

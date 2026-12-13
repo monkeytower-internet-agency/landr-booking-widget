@@ -121,6 +121,38 @@ describe('PriceBreakdown', () => {
     }
   })
 
+  // landr-qwamg: the guide-language surcharge arrives as an ordinary surcharge row.
+  it('renders a "Guide in French" surcharge row', () => {
+    render(
+      <PriceBreakdown
+        subtotalBeforeSavings="100.00"
+        savings={[]}
+        surcharges={[{ kind: 'surcharge', label: 'Guide in French', amount: '10.00' }]}
+        subtotalBeforeSurcharges="90.00"
+        amountDue="100.00"
+        currency="USD"
+        testIdPrefix="test"
+      />,
+    )
+    expect(screen.getByTestId('test-surcharge')).toHaveTextContent('+ Guide in French')
+    expect(screen.getByTestId('test-surcharge')).toHaveTextContent('10.00')
+    expect(screen.getByTestId('test-amount-due')).toHaveTextContent('100.00')
+  })
+
+  it('renders no surcharge row when the estimate has none', () => {
+    render(
+      <PriceBreakdown
+        subtotalBeforeSavings="90.00"
+        savings={[]}
+        surcharges={[]}
+        amountDue="90.00"
+        currency="USD"
+        testIdPrefix="test"
+      />,
+    )
+    expect(screen.queryByTestId('test-surcharge')).toBeNull()
+  })
+
   it('shows a surcharge with no savings (Subtotal → + surcharge → Amount due)', () => {
     render(
       <PriceBreakdown

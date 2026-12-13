@@ -200,6 +200,8 @@ export const trInformal: Bundle = {
   languageDropdownPlaceholder: '→ dil…',
   assignToLanguageAriaTemplate: '{name} için dil seç',
   everyoneSpeaksTemplate: 'Herkes {language} konuşuyor',
+  guideSurchargePerPersonTemplate: '+{amount} kişi başı',
+  guideSurchargePerBookingTemplate: '+{amount} rezervasyon başı',
   moveSelectedHereUnassign: 'Seçilenleri buraya taşı (atamayı kaldır)',
 
   selectPlaceholder: '— seç —',

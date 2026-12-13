@@ -32,6 +32,24 @@ export default defineConfig([
     },
   },
   {
+    // Website notes: site.js (src/site) and the panel (src/panel) are their own
+    // entries and share no code with the booking widget, so its bundle stays
+    // unchanged and site.js stays small.
+    files: ['src/site/**/*.ts', 'src/panel/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['@/*', '@/**'], message: 'src/site and src/panel share no code with the widget.' },
+            { group: ['react', 'react/*', 'react-dom', 'react-dom/*', 'tailwindcss', 'tailwindcss/*'], message: 'No framework in site.js or the panel.' },
+            { group: ['**/lib/*', '**/components/*', '**/api/*'], message: 'src/site and src/panel share no code with the widget.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // landr-x44uz.3 — tests: also forbid a shared Response in mockResolvedValue.
     files: testFileGlobs,
     rules: {

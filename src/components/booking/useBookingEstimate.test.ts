@@ -242,4 +242,43 @@ describe('useBookingEstimate slot fields (landr-k9pji.25)', () => {
     expect(spy.mock.calls[0][2]).not.toHaveProperty('slot_start_time')
     expect(spy.mock.calls[0][2]).not.toHaveProperty('product_availability_id')
   })
+
+  // landr-qwamg: guide-language surcharge.
+  it('sends participant_languages when given, and re-quotes when a language changes', async () => {
+    const spy = vi.spyOn(client, 'estimateBookingPrice').mockResolvedValue(SAMPLE_ESTIMATE)
+    const { rerender } = renderHook(
+      ({ langs }: { langs: string[] }) =>
+        useBookingEstimate({
+          operatorToken: 'para42',
+          productId: 'p-1',
+          selectedDays: ['2026-05-23'],
+          participantCount: 3,
+          addonLines: [],
+          participantLanguages: langs,
+          debounceMs: 0,
+        }),
+      { initialProps: { langs: ['fr', 'fr', 'en'] } },
+    )
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(1))
+    expect(spy.mock.calls[0]![2]).toMatchObject({ participant_languages: ['fr', 'fr', 'en'] })
+    rerender({ langs: ['fr', 'en', 'en'] })
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(2))
+    expect(spy.mock.calls[1]![2]).toMatchObject({ participant_languages: ['fr', 'en', 'en'] })
+  })
+
+  it('omits participant_languages when nobody is assigned (old body unchanged)', async () => {
+    const spy = vi.spyOn(client, 'estimateBookingPrice').mockResolvedValue(SAMPLE_ESTIMATE)
+    renderHook(() =>
+      useBookingEstimate({
+        operatorToken: 'para42',
+        productId: 'p-1',
+        selectedDays: ['2026-05-23'],
+        participantCount: 1,
+        addonLines: [],
+        participantLanguages: [],
+      }),
+    )
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(1))
+    expect(spy.mock.calls[0]![2]).not.toHaveProperty('participant_languages')
+  })
 })

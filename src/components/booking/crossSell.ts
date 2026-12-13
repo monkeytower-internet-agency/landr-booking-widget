@@ -592,6 +592,8 @@ export function extraEstimateRequests(
     linesFor: (lineId: string) => EstimateAddonLine[]
     guests?: readonly OfferEvaluateGuest[]
   },
+  /** landr-qwamg: the guided participants' languages, so every added tour is quoted with them. */
+  participantLanguages?: readonly string[],
 ): ExtraEstimateRequest[] {
   return lines
     .filter((l) => l.days.length > 0 && (l.mode !== 'slot' || l.slot))
@@ -609,6 +611,9 @@ export function extraEstimateRequests(
           ...(offerLines.length > 0 ? { main_line_id: 'main' } : {}),
           ...(offers?.guests && offers.guests.length > 0 ? { guests: [...offers.guests] } : {}),
           ...(locale ? { locale } : {}),
+          ...(participantLanguages && participantLanguages.length > 0
+            ? { participant_languages: [...participantLanguages] }
+            : {}),
           ...(childAges && childAges.length > 0 && l.product.occupancy_pricing
             ? { child_ages: [...childAges] }
             : {}),

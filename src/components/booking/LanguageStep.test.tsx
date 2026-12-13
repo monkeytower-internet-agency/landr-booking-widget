@@ -620,4 +620,44 @@ describe('LanguageStep — second guiding language (landr-hdk4y.2)', () => {
       vi.unstubAllGlobals()
     }
   })
+
+  // landr-qwamg: the guide-language surcharge shows next to its language only.
+  it('shows the surcharge next to a language that has one, localized in the offer chips and dropdowns', () => {
+    render(
+      <LanguageStep
+        productName="Canoe"
+        participantNames={NAMES}
+        guestFlags={[false, false, false]}
+        offeredLanguages={['en', 'fr', 'de']}
+        guideLanguageSurcharges={{
+          fr: { amount_cents: 500, unit: 'person' },
+          de: { amount_cents: 1500, unit: 'booking' },
+        }}
+        currency="USD"
+        onBack={vi.fn()}
+        onConfirm={vi.fn()}
+      />,
+    )
+    expect(screen.getByTestId('lang-add-surcharge-fr').textContent).toMatch(/\+.*5.*per person/)
+    expect(screen.getByTestId('lang-add-surcharge-de').textContent).toMatch(/\+.*15.*per booking/)
+    expect(screen.queryByTestId('lang-add-surcharge-en')).toBeNull()
+    const opts = Array.from(screen.getByTestId('lang-tray-select-0').querySelectorAll('option')).map(
+      (o) => o.textContent ?? '',
+    )
+    expect(opts.find((t) => t.startsWith('French'))).toMatch(/per person/)
+    expect(opts.find((t) => t.startsWith('English'))).not.toMatch(/\+/)
+    // The open column carries it too.
+    assignVia(0, 'fr')
+    expect(screen.getByTestId('lang-surcharge-fr').textContent).toMatch(/per person/)
+  })
+
+  it('shows no amount anywhere when the product has no surcharges', () => {
+    renderStep()
+    expect(document.querySelector('[data-testid^="lang-add-surcharge-"]')).toBeNull()
+    expect(document.querySelector('[data-testid^="lang-surcharge-"]')).toBeNull()
+    const opts = Array.from(screen.getByTestId('lang-tray-select-0').querySelectorAll('option')).map(
+      (o) => o.textContent ?? '',
+    )
+    expect(opts.join('|')).not.toMatch(/\+|\(/)
+  })
 })

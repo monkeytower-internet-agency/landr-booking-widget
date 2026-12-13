@@ -12,6 +12,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   DEFAULT_OFFERED_LANGUAGES,
   applyLanguageAssignment,
+  guidedParticipantLanguages,
   distinctAssignedLanguages,
   isLanguageAssignmentComplete,
   joinLanguageNames,
@@ -342,5 +343,12 @@ describe('offeredLanguagesForProduct (landr-tk66y)', () => {
     expect(
       offeredLanguagesForProduct({ product_kind: 'stay', guide_languages: ['en', 'de'] }),
     ).toEqual([])
+  })
+})
+
+describe('guidedParticipantLanguages (landr-qwamg)', () => {
+  it('lists the answered participants only, companions excluded, in party order', () => {
+    expect(guidedParticipantLanguages({ 0: 'fr', 1: 'en', 3: 'de' }, 3)).toEqual(['fr', 'en'])
+    expect(guidedParticipantLanguages({}, 2)).toEqual([])
   })
 })

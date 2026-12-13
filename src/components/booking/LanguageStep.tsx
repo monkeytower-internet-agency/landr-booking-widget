@@ -42,6 +42,8 @@ import {
 import { StepBackButton } from '@/components/booking/StepBackButton'
 import { languageStepCue, languageStepGate, secondLanguageGate, tr } from '@/lib/strings'
 import { browserLocale } from '@/lib/locale'
+import { guideSurchargeLabel } from './priceSidebarHelpers'
+import type { GuideLanguageSurcharge } from '@/api/types'
 import { ContinueAction } from './ContinueAction'
 import { CustomerCommentField } from './CustomerCommentField'
 import { HelpDisclosure } from './HelpDisclosure'
@@ -82,6 +84,12 @@ export interface LanguageStepProps {
   guestFlags?: boolean[]
   /** The operator's offered guide languages, already normalised. */
   offeredLanguages: string[]
+  /**
+   * landr-qwamg: the product's guide-language surcharges and its currency; the
+   * amount shows next to each language that has one. Absent = nothing shown.
+   */
+  guideLanguageSurcharges?: Record<string, GuideLanguageSurcharge>
+  currency?: string | null
   /** Restored party-index → language map for back-nav re-entry. */
   initialAssignment?: ParticipantLanguageMap
   /**
@@ -138,6 +146,8 @@ export function LanguageStep({
   participantNames,
   guestFlags = [],
   offeredLanguages,
+  guideLanguageSurcharges,
+  currency,
   initialAssignment,
   secondLanguage,
   initialAccepted,
@@ -148,6 +158,14 @@ export function LanguageStep({
   onConfirm,
 }: LanguageStepProps) {
   const partyCount = participantNames.length
+  const surchargeLabels = useMemo(() => {
+    const out: Record<string, string> = {}
+    for (const [code, s] of Object.entries(guideLanguageSurcharges ?? {})) {
+      const label = guideSurchargeLabel(s, currency ?? 'EUR', browserLocale())
+      if (label) out[code] = label
+    }
+    return out
+  }, [guideLanguageSurcharges, currency])
   const locale = browserLocale()
 
   const [rawAssignment, setRawAssignment] = useState<ParticipantLanguageMap>(() =>
@@ -329,6 +347,7 @@ export function LanguageStep({
 
         <ParticipantLanguageBoard
           offeredLanguages={offeredLanguages}
+          surchargeLabels={surchargeLabels}
           openLanguages={openLanguages}
           participantNames={participantNames}
           guestFlags={guestFlags}

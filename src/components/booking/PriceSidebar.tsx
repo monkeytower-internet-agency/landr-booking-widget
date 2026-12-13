@@ -109,6 +109,8 @@ interface Props {
    */
   offerPicks?: OfferPick[]
   offerMembers?: readonly PartyMember[]
+  /** landr-qwamg: one language code per guided participant answered so far (guide-language surcharge). */
+  participantLanguages?: readonly string[]
   /** The visible estimate's line items, for the offer rows' prices. */
   onLineItemsChange?: (items: EstimateLineItem[] | null) => void
   /**
@@ -732,6 +734,7 @@ export default function PriceSidebar(props: Props) {
     accommodationRooms,
     offerPicks,
     offerMembers,
+    participantLanguages,
     onLineItemsChange,
     slot,
     debounceMs,
@@ -802,6 +805,7 @@ export default function PriceSidebar(props: Props) {
     voucherCode,
     childAges: product.occupancy_pricing ? childAges : undefined,
     guests,
+    participantLanguages,
     enabled: hasSelection,
     debounceMs,
   })
@@ -815,8 +819,8 @@ export default function PriceSidebar(props: Props) {
       extraEstimateRequests(extraLines ?? [], participantCount, requestLocale, childAges, {
         linesFor: (lineId) => extraOfferEstimateLines(lineId, offerPicks ?? [], offerTree, members),
         guests,
-      }),
-    [extraLines, participantCount, requestLocale, childAges, offerPicks, offerTree, members, guests],
+      }, participantLanguages),
+    [extraLines, participantCount, requestLocale, childAges, offerPicks, offerTree, members, guests, participantLanguages],
   )
   const extras = useExtraLineEstimates(operatorToken, extraRequests)
   // The main estimate with every added line folded in. While an added line's
