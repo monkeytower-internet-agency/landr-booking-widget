@@ -197,6 +197,8 @@ export const deInformal: Bundle = {
   languageDropdownPlaceholder: '→ Sprache…',
   assignToLanguageAriaTemplate: '{name} eine Sprache zuordnen',
   everyoneSpeaksTemplate: 'Alle sprechen {language}',
+  guideSurchargePerPersonTemplate: '+{amount} pro Person',
+  guideSurchargePerBookingTemplate: '+{amount} pro Buchung',
   moveSelectedHereUnassign: 'Ausgewählte hierher verschieben (nicht zugeordnet)',
 
   selectPlaceholder: '— auswählen —',

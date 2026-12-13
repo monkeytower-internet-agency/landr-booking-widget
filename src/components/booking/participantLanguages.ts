@@ -654,3 +654,20 @@ export function memberLabel(names: readonly string[], index: number): string {
   const name = (names[index] ?? '').trim()
   return name.length > 0 ? name : `Guest ${index + 1}`
 }
+
+/**
+ * landr-qwamg: the language codes of the guided participants (indices
+ * 0..participantCount-1; companions never guide-speak for pricing) that have
+ * an answer, for the estimate's `participant_languages`. Order is party order.
+ */
+export function guidedParticipantLanguages(
+  assignment: ParticipantLanguageMap,
+  participantCount: number,
+): string[] {
+  const out: string[] = []
+  for (let i = 0; i < participantCount; i += 1) {
+    const code = assignment[i]
+    if (typeof code === 'string' && code) out.push(code)
+  }
+  return out
+}

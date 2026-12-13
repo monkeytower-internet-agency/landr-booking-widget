@@ -260,6 +260,9 @@ export type Bundle = {
   languageDropdownPlaceholder: string
   assignToLanguageAriaTemplate: string
   everyoneSpeaksTemplate: string
+  /** Guide-language surcharge next to a language: "+US$ 5 per person". */
+  guideSurchargePerPersonTemplate: string
+  guideSurchargePerBookingTemplate: string
   moveSelectedHereUnassign: string
 
   // ---- CustomFormStep ----
@@ -1500,6 +1503,8 @@ const en: Bundle = {
   languageDropdownPlaceholder: '→ language…',
   assignToLanguageAriaTemplate: 'Assign {name} to a language',
   everyoneSpeaksTemplate: 'Everyone speaks {language}',
+  guideSurchargePerPersonTemplate: '+{amount} per person',
+  guideSurchargePerBookingTemplate: '+{amount} per booking',
   moveSelectedHereUnassign: 'Move selected here (unassign)',
 
   selectPlaceholder: '— select —',

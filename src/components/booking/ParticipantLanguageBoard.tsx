@@ -75,6 +75,8 @@ import { dndText, keyboardCodes, pointerThenClosestCenter } from './dndA11y'
 interface Props {
   /** ISO 639-1 codes the operator offers, in the operator's own order. */
   offeredLanguages: string[]
+  /** landr-qwamg: "+US$ 5 per person" per language that carries a surcharge. */
+  surchargeLabels?: Record<string, string>
   /** Codes with a visible column right now (already filtered + ordered). */
   openLanguages: string[]
   /**
@@ -186,6 +188,12 @@ function Chip({
   )
 }
 
+/** A language in a <select>: its name plus the surcharge, when it has one. */
+function optionText(code: string, surchargeLabels: Record<string, string>): string {
+  const name = languageName(code, browserLocale())
+  return surchargeLabels[code] ? `${name} (${surchargeLabels[code]})` : name
+}
+
 /** One language column — a droppable, uncapped bucket of name chips. */
 function LanguageColumn({
   code,
@@ -198,8 +206,10 @@ function LanguageColumn({
   onAssign,
   onAssignEveryone,
   onCloseLanguage,
+  surchargeLabel,
 }: {
   code: string
+  surchargeLabel?: string
   memberIndices: number[]
   participantNames: string[]
   guestFlags: boolean[]
@@ -234,6 +244,14 @@ function LanguageColumn({
             {languageFlag(code)}
           </span>
           {languageName(code, browserLocale())}
+          {surchargeLabel ? (
+            <span
+              className="ml-2 text-xs font-normal text-muted-foreground"
+              data-testid={`lang-surcharge-${code}`}
+            >
+              {surchargeLabel}
+            </span>
+          ) : null}
         </span>
         <span className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground tabular-nums">
@@ -308,6 +326,7 @@ function UnassignedTray({
   participantNames,
   guestFlags,
   offeredLanguages,
+  surchargeLabels,
   selectedChip,
   selectId,
   onSelectChip,
@@ -318,6 +337,7 @@ function UnassignedTray({
   participantNames: string[]
   guestFlags: boolean[]
   offeredLanguages: string[]
+  surchargeLabels: Record<string, string>
   selectedChip: number | null
   selectId: string
   onSelectChip: (idx: number) => void
@@ -381,7 +401,7 @@ function UnassignedTray({
                 <option value="">{tr('languageDropdownPlaceholder', locale)}</option>
                 {offeredLanguages.map((code) => (
                   <option key={code} value={code}>
-                    {languageName(code, browserLocale())}
+                    {optionText(code, surchargeLabels)}
                   </option>
                 ))}
               </select>
@@ -423,8 +443,10 @@ function FlagDropChip({
   code,
   ariaLabel,
   onTap,
+  surchargeLabel,
 }: {
   code: string
+  surchargeLabel?: string
   ariaLabel: string
   onTap: () => void
 }) {
@@ -448,12 +470,18 @@ function FlagDropChip({
     >
       <span aria-hidden>{languageFlag(code)}</span>
       {languageName(code, browserLocale())}
+      {surchargeLabel ? (
+        <span className="text-xs font-normal text-muted-foreground" data-testid={`lang-add-surcharge-${code}`}>
+          {surchargeLabel}
+        </span>
+      ) : null}
     </button>
   )
 }
 
 export function ParticipantLanguageBoard({
   offeredLanguages,
+  surchargeLabels = {},
   openLanguages,
   participantNames,
   guestFlags = [],
@@ -619,6 +647,7 @@ export function ParticipantLanguageBoard({
             participantNames={participantNames}
             guestFlags={guestFlags}
             offeredLanguages={offeredLanguages}
+            surchargeLabels={surchargeLabels}
             selectedChip={selectedChip}
             selectId={selectId}
             onSelectChip={(idx) =>
@@ -632,6 +661,7 @@ export function ParticipantLanguageBoard({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {openLanguages.map((code) => (
                 <LanguageColumn
+                  surchargeLabel={surchargeLabels[code]}
                   key={code}
                   code={code}
                   memberIndices={membersOfLanguage(assignment, code, partyCount)}
@@ -666,6 +696,7 @@ export function ParticipantLanguageBoard({
                 <FlagDropChip
                   key={code}
                   code={code}
+                  surchargeLabel={surchargeLabels[code]}
                   ariaLabel={flagTapLabel(
                     resolveFlagTap(code, selectedChip, openLanguages.length),
                     pickedUpName,
@@ -713,7 +744,7 @@ export function ParticipantLanguageBoard({
                       customer never has to visit the chip row first. */}
                   {offeredLanguages.map((code) => (
                     <option key={code} value={code}>
-                      {languageName(code, browserLocale())}
+                      {optionText(code, surchargeLabels)}
                     </option>
                   ))}
                 </select>

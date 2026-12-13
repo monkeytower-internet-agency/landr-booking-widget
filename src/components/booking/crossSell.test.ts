@@ -153,6 +153,16 @@ describe('submit lines', () => {
     ])
   })
 
+  it('quotes every added line with the guided participants\' languages (landr-qwamg)', () => {
+    const line = inheritLine(product('pass'), MAIN_DAYS, 'a')
+    const [withLangs] = extraEstimateRequests([line], 3, undefined, undefined, undefined, ['fr', 'en', 'en'])
+    expect(withLangs!.body.participant_languages).toEqual(['fr', 'en', 'en'])
+    const [without] = extraEstimateRequests([line], 3, undefined, undefined, undefined, [])
+    expect(without!.body).not.toHaveProperty('participant_languages')
+    const [absent] = extraEstimateRequests([line], 3)
+    expect(absent!.body).not.toHaveProperty('participant_languages')
+  })
+
   it('emits line_id / offer_id / parent_line_id when the line came from an offer', () => {
     const line = {
       ...inheritLine(product('pass'), MAIN_DAYS, 'a'),

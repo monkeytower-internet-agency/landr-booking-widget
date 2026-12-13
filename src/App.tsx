@@ -74,6 +74,7 @@ import {
 import { AddressStep } from '@/components/booking/AddressStep'
 import { LanguageStep } from '@/components/booking/LanguageStep'
 import {
+  guidedParticipantLanguages,
   languageStepNeeded,
   offeredLanguagesForProduct as resolveOfferedLanguages,
   productAcceptsAnyLanguage,
@@ -2136,6 +2137,22 @@ function BookingFlowApp() {
     [step.name, liveParticipantCount, liveChildAges, rosterForAges, inlineAnswers],
   )
 
+  // landr-qwamg: the guided participants' languages (companions excluded), so
+  // the estimate adds the guide-language surcharge. Resolved exactly like the
+  // submit's participants[].language: a single-language product auto-fills,
+  // otherwise the customer's own board answers for THIS product. Empty until
+  // the party and languages exist, which sends no field at all.
+  const sidebarParticipantLanguages = useMemo(() => {
+    if (!('participants' in step) || !('product' in step) || !step.participants?.length) return undefined
+    const roster = buildPartyRoster(step.participants, 'companions' in step ? step.companions : undefined)
+    const count = step.participants.length
+    const assignment =
+      singleLanguageAssignment(offeredLanguagesForProduct(step.product), roster.length) ??
+      toIndexKeyed(draftLanguagesForProduct(step.product), roster)
+    const codes = guidedParticipantLanguages(assignment, count)
+    return codes.length > 0 ? codes : undefined
+  }, [step, offeredLanguagesForProduct, draftLanguagesForProduct])
+
   const sidebarInputs = sidebarInputsForStep(
     step,
     step.name === 'pick-selection' && participantsFirstFor(step.product)
@@ -3811,6 +3828,8 @@ function BookingFlowApp() {
                 ? bookingLanguageOffer(productOfferedLanguages(step.product), cartLinesHere)
                 : null) ?? offeredLanguagesForProduct(step.product)
             }
+            guideLanguageSurcharges={step.product.guide_language_surcharges}
+            currency={step.product.currency}
             {...(() => {
               const party = step.participants.map((p) => ({
                 first: p.first_name,
@@ -4481,6 +4500,7 @@ function BookingFlowApp() {
                   ? sidebarOfferMembers(step.participants, step.companions)
                   : undefined
             }
+            participantLanguages={sidebarParticipantLanguages}
             onLineItemsChange={setEstimateItems}
             // landr-k9pji.25: the committed slot prices start-time adjustments
             // (same fields BookingForm submits).

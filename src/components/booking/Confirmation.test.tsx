@@ -188,6 +188,20 @@ function baseSummary(overrides: Partial<BookingSummary> = {}): BookingSummary {
 }
 
 describe('Confirmation — landr-nva1a.4 success-screen summary', () => {
+  // landr-qwamg: the guide-language surcharge row on the confirmation.
+  it('lists a "Guide in French" surcharge row in the price breakdown', () => {
+    const summary = baseSummary({
+      surcharges: [{ kind: 'surcharge', label: 'Guide in French', amount: '10.00' }],
+      surcharges_total: '10.00',
+      subtotal_before_surcharges: '170.00',
+      amount_due: '180.00',
+    })
+    render(<Confirmation response={baseResponse({ summary })} onRestart={vi.fn()} />)
+    const row = screen.getByTestId('confirmation-surcharge')
+    expect(row).toHaveTextContent('Guide in French')
+    expect(row).toHaveTextContent('10.00')
+  })
+
   it('renders exactly today\'s content when summary is absent (graceful degrade)', () => {
     const response = baseResponse()
     render(<Confirmation response={response} onRestart={vi.fn()} />)
