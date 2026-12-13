@@ -16231,6 +16231,22 @@
             ],
             "title": "Main Line Id"
           },
+          "participant_languages": {
+            "anyOf": [
+              {
+                "items": {
+                  "pattern": "^[a-z]{2}$",
+                  "type": "string"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Participant Languages"
+          },
           "participants_count": {
             "default": 1,
             "minimum": 1.0,
@@ -19813,6 +19829,32 @@
         "title": "GuestAttributesPatchIn",
         "type": "object"
       },
+      "GuideLanguageSurchargeIn": {
+        "additionalProperties": false,
+        "description": "landr-qwamg.1: one language's surcharge, in the product's price\ncurrency (cents, like cleaning_fee_cents). Mirrors the DB CHECK\nproducts_guide_language_surcharges_shape.",
+        "properties": {
+          "amount_cents": {
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Amount Cents",
+            "type": "integer"
+          },
+          "unit": {
+            "enum": [
+              "person",
+              "booking"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount_cents",
+          "unit"
+        ],
+        "title": "GuideLanguageSurchargeIn",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -22477,6 +22519,38 @@
       "LanguagePatchIn": {
         "description": "PATCH participant-language body \u2014 one field, and `null` is meaningful.\n\nSame column as `public_today.MyLanguageIn` (`booking_participants.\nlanguage`), and the same clearing semantics: `null` does not mean \"leave\nunchanged\", it means \"no override \u2014 inherit the booking's language again\"\n(20260907010300). So, like `DayUnitPatchIn` above, the key is REQUIRED\n(no default): an empty body `{}` or a typo'd key is a 422 from pydantic's\nown \"field required\" validation, never a silent no-op a caller could\nmistake for a save.\n\nUnlike the public endpoint, this one is NOT restricted to a bare\ntwo-letter code. The column itself has no CHECK \u2014 landr-w9yk8.3's\ndocstring already says \"a BCP-47 tag or free-text language name...\nbecause the staff editor writes whatever an operator types into it\" \u2014\nand an operator correcting a mis-set flag from the board is exactly that\nstaff editor, not the unauthenticated public trust boundary the tighter\npattern on `MyLanguageIn` exists for.",
         "properties": {
+          "deposit_amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Amount"
+          },
+          "deposit_choice": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ask",
+                  "leave",
+                  "collect"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Choice"
+          },
           "language": {
             "anyOf": [
               {
@@ -30553,6 +30627,14 @@
               }
             ]
           },
+          "guide_language_surcharges": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Guide Language Surcharges",
+            "type": "object"
+          },
           "guide_languages": {
             "anyOf": [
               {
@@ -35992,6 +36074,42 @@
               }
             ],
             "title": "Subtotal Before Savings"
+          },
+          "subtotal_before_surcharges": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtotal Before Surcharges"
+          },
+          "surcharges": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SavingLineOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surcharges"
+          },
+          "surcharges_total": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surcharges Total"
           }
         },
         "required": [
@@ -38517,6 +38635,20 @@
             ],
             "title": "Event Start Weekday"
           },
+          "guide_language_surcharges": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/GuideLanguageSurchargeIn"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guide Language Surcharges"
+          },
           "guide_languages": {
             "anyOf": [
               {
@@ -39548,6 +39680,20 @@
               }
             ],
             "title": "Event Start Weekday"
+          },
+          "guide_language_surcharges": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/GuideLanguageSurchargeIn"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guide Language Surcharges"
           },
           "guide_languages": {
             "anyOf": [
@@ -86608,7 +86754,7 @@
     },
     "/api/staff/operators/{operator_id}/bookings/{booking_id}/participants/{participant_id}/language": {
       "patch": {
-        "description": "Set (or clear) a participant's own language override (D4, landr-pdtoe.7).\n\nWrites `booking_participants.language` directly \u2014 the RAW per-participant\noverride, not the day-manifest's EFFECTIVE value (coalesce with the\nbooking's `customer_language`, computed by `staff_day_manifest.py`). A\ntap on the board's language flag opens a picker that calls this, then the\nboard re-reads the manifest to pick up the new effective value \u2014 same\ndivision of labour as the day-unit PATCH above returning the day-state\nrow while the manifest stays the read model for the board.\n\nField-allowed like the day-unit PATCH: correcting a participant's\nlanguage is exactly the kind of on-the-spot fix a driver or guide makes\nfrom the board, not something that needs owner/admin.\n\nScoped with the same `_scope_booking_and_participant` the PUT/PATCH\nabove use \u2014 a booking outside this operator is a 404, a participant\noutside this booking is a 422 \u2014 so this endpoint cannot drift into a\nlaxer check than its siblings.",
+        "description": "Set (or clear) a participant's own language override (D4, landr-pdtoe.7).\n\nWrites `booking_participants.language` directly \u2014 the RAW per-participant\noverride, not the day-manifest's EFFECTIVE value (coalesce with the\nbooking's `customer_language`, computed by `staff_day_manifest.py`). A\ntap on the board's language flag opens a picker that calls this, then the\nboard re-reads the manifest to pick up the new effective value \u2014 same\ndivision of labour as the day-unit PATCH above returning the day-state\nrow while the manifest stays the read model for the board.\n\nField-allowed like the day-unit PATCH: correcting a participant's\nlanguage is exactly the kind of on-the-spot fix a driver or guide makes\nfrom the board, not something that needs owner/admin.\n\nScoped with the same `_scope_booking_and_participant` the PUT/PATCH\nabove use \u2014 a booking outside this operator is a 404, a participant\noutside this booking is a 422 \u2014 so this endpoint cannot drift into a\nlaxer check than its siblings.\n\nlandr-qwamg.1: when an owner / admin / staff member changes the language\nand a booking line's product charges a guide-language surcharge, that\nline is re-priced and the balance settled; the answer then carries\n`repriced`, `reprice_skipped`, `deposit_choice_needed` and\n`deposit_change` (the guest-attribute edit's fields). A field or\nperformer caller changes the language without moving money.",
         "operationId": "staff_patch_participant_language",
         "parameters": [
           {
