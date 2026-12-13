@@ -132,3 +132,41 @@ established for the (then English-only) widget.
   operator-supplied over the wire (localized server-side / via
   `pickLocalized`) — never hard-coded widget copy, so they never need an
   entry in the bundle.
+
+## Site loader seam (website notes)
+
+The widget host also serves the shared **site loader** for customer sites we
+build. It is a separate entry and shares no code with the booking widget
+(lint enforces it), so the widget bundle does not change.
+
+| Served file | Source | Built by | Cache |
+| :-- | :-- | :-- | :-- |
+| `/site.js` (stable name) | `src/site/loader.ts` | `vite build -c vite.site.config.ts` | 5 min, `Access-Control-Allow-Origin: *` |
+| `/site-notes.html` (panel iframe) | `site-notes.html` + `src/panel/` | second input of `vite.config.ts` | `no-cache` |
+
+Header rules live in both `public/_headers` (Cloudflare Pages) and
+`firebase.json` (Firebase Hosting). Messages between page and panel are typed
+in `contracts/site-notes-protocol.ts`.
+
+**Link and loader line.** A notes link is `<site>/#landr=<t>~<code>`, `<t>` one
+letter for the Landr tier that issued the code (`p` production, `s` staging,
+`d` dev). The site's inline loader line maps the letter to the widget host and
+only then adds `<script src="<host>/site.js">`; without a link (and without
+sessionStorage `landr.site`) the page requests nothing. `site.js` reads the
+value, removes it from the address bar, keeps `<t>~<code>` in sessionStorage
+`landr.site` for the tab, and hands only `<code>` on. It never picks a host or
+API from the letter. `public/demo/site-notes.html` carries a working copy of
+the loader line.
+
+**The seam.** A site code is `s1.<purpose>.<site>.<expiry>.<version>.<sig>`.
+`src/site/boot.ts` has one switch, `modules: Partial<Record<SitePurpose,
+SiteModule>>`, and one interface, `SiteModule.start(ctx: SiteContext)` with
+`{ code, widgetOrigin, lang }`. Every `notes_*` purpose starts the notes
+module (`src/site/notes/`). A new purpose (the playground) adds its module to
+that map and nothing else: same loader line, same code family.
+
+**Try it locally.** `npm run dev -- --port 5175 --host`, then open
+`http://127.0.0.1:5175/demo/site-notes.html#landr=d~<code>`: the page loads
+the loader and panel from `localhost:5175`, so page and widget host are two
+origins as on a real site. The e2e test `e2e/site-notes.spec.ts` runs the same
+page against a mocked API.
