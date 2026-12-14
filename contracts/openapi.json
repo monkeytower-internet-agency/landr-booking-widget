@@ -17745,6 +17745,11 @@
             "title": "Available Seats",
             "type": "integer"
           },
+          "booking_closed": {
+            "default": false,
+            "title": "Booking Closed",
+            "type": "boolean"
+          },
           "capacity": {
             "title": "Capacity",
             "type": "integer"
@@ -56791,6 +56796,11 @@
             "title": "Active",
             "type": "boolean"
           },
+          "booking_closed": {
+            "default": false,
+            "title": "Booking Closed",
+            "type": "boolean"
+          },
           "capacity": {
             "exclusiveMinimum": 0.0,
             "title": "Capacity",
@@ -56838,6 +56848,17 @@
               }
             ],
             "title": "Active"
+          },
+          "booking_closed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Closed"
           },
           "capacity": {
             "anyOf": [

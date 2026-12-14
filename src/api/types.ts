@@ -179,6 +179,12 @@ export interface FixedDateWindow {
    */
   activity_bookable?: boolean
   accommodation_bookable?: boolean | null
+  /**
+   * The operator closed this date by hand. Optional: absent = false. The seats
+   * then read as taken (see closedWindowsAsFull in client.ts) and the picker
+   * shows "Fully booked" without the waiting-list link.
+   */
+  booking_closed?: boolean
 }
 
 /**

@@ -481,8 +481,23 @@ export async function getFixedDateWindows(
   productId: string,
 ): Promise<FixedDateWindow[]> {
   if (mocksEnabled()) return mockFixedDateWindows()
-  return http<FixedDateWindow[]>(
-    `/api/public/products/${encodeURIComponent(productId)}/fixed-date-windows`,
+  return closedWindowsAsFull(
+    await http<FixedDateWindow[]>(
+      `/api/public/products/${encodeURIComponent(productId)}/fixed-date-windows`,
+    ),
+  )
+}
+
+/**
+ * A window the operator closed by hand (`booking_closed`) has no seats to
+ * offer: every seat rule in the widget derives from capacity - capacity_reserved,
+ * so a closed window is normalised to "full" here, once, at the API boundary.
+ * `booking_closed` stays on the row so the picker can leave out the
+ * waiting-list link. The field is optional: a missing one means false.
+ */
+export function closedWindowsAsFull(windows: FixedDateWindow[]): FixedDateWindow[] {
+  return windows.map((w) =>
+    w.booking_closed === true ? { ...w, capacity_reserved: Math.max(w.capacity_reserved, w.capacity) } : w,
   )
 }
 
@@ -569,8 +584,10 @@ export async function getStaffFixedDateWindows(
 ): Promise<FixedDateWindow[]> {
   if (mocksEnabled()) return mockFixedDateWindows()
   const qs = new URLSearchParams({ staff_session: staffSessionToken })
-  return http<FixedDateWindow[]>(
-    `/api/staff/operators/${encodeURIComponent(operatorId)}/products/${encodeURIComponent(productId)}/fixed-date-window-availability?${qs}`,
+  return closedWindowsAsFull(
+    await http<FixedDateWindow[]>(
+      `/api/staff/operators/${encodeURIComponent(operatorId)}/products/${encodeURIComponent(productId)}/fixed-date-window-availability?${qs}`,
+    ),
   )
 }
 

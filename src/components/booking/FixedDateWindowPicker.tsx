@@ -460,7 +460,7 @@ export function FixedDateWindowPicker({
                       )}
                     </span>
                   </button>
-                  {isFull && waitlistMailto ? (
+                  {isFull && !dateWindow.booking_closed && waitlistMailto ? (
                     <a
                       href={waitlistMailto(dateWindow)}
                       className="mt-1 inline-block px-3 text-sm font-medium text-primary underline underline-offset-2"
