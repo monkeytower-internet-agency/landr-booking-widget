@@ -489,6 +489,23 @@ describe('FixedDateWindowPicker seat-aware windows (landr-rmcsu.7)', () => {
       expect(subject).toMatch(/Aug 4/)
     })
 
+    it('a window closed by the operator shows no waiting-list link', async () => {
+      mocks.getFixedDateWindows.mockResolvedValue([
+        { id: 'w-1', start_date: '2027-07-07', end_date: '2027-07-13', capacity: 8, capacity_reserved: 8, booking_closed: true },
+        { id: 'w-2', start_date: '2027-08-04', end_date: '2027-08-10', capacity: 8, capacity_reserved: 8 },
+      ])
+      render(
+        <FixedDateWindowPicker
+          product={makeProduct()}
+          onConfirm={() => {}}
+          waitlistEmail="wait@example.test"
+        />,
+      )
+      await screen.findAllByText('Fully booked')
+      expect(screen.queryByTestId('fixed-date-window-waitlist-w-1')).toBeNull()
+      expect(screen.getByTestId('fixed-date-window-waitlist-w-2')).toBeInTheDocument()
+    })
+
     it('renders no link without waitlistEmail (old behaviour)', async () => {
       mocks.getFixedDateWindows.mockResolvedValue(full)
       render(<FixedDateWindowPicker product={makeProduct()} onConfirm={() => {}} waitlistEmail={null} />)
