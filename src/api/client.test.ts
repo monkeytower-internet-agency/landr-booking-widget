@@ -364,3 +364,19 @@ describe('listProducts single pickup location skip (landr-zy2wm.2)', () => {
     expect(products.every((p) => !p.auto_pickup_location_id)).toBe(true)
   })
 })
+
+describe('closedWindowsAsFull', () => {
+  it('turns a booking_closed window into a full one and keeps the flag', async () => {
+    const { closedWindowsAsFull } = await import('./client')
+    const base = { id: 'w', start_date: '2027-05-03', end_date: '2027-05-08', capacity: 2, capacity_reserved: 0 }
+    const [closed, open, legacy] = closedWindowsAsFull([
+      { ...base, booking_closed: true },
+      { ...base, id: 'o', booking_closed: false },
+      { ...base, id: 'l' },
+    ])
+    expect(closed.capacity_reserved).toBe(2)
+    expect(closed.booking_closed).toBe(true)
+    expect(open.capacity_reserved).toBe(0)
+    expect(legacy.capacity_reserved).toBe(0)
+  })
+})

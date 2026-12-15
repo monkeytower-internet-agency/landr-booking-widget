@@ -2141,6 +2141,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/promotions/one-hop/{repo}/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ship One Hop
+         * @description landr-2w9hj — merge dev into main for a one-hop component (Onboarding).
+         *
+         *     Approver-only (it goes live on merge), dev api only (same tier as
+         *     dev-to-staging), never part of a batch run and never automatic.
+         */
+        post: operations["ship_one_hop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/promotions/preview-migrations": {
         parameters: {
             query?: never;
@@ -3144,6 +3167,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/prospects/{prospect_id}/shared-drive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Shared Drive
+         * @description 'Create shared drive': also the retry. Repeating it returns the same drive.
+         */
+        post: operations["create_shared_drive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/prospects/{prospect_id}/shared-drive/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Link Shared Drive
+         * @description 'Link existing drive <id>': retry and backfill.
+         */
+        post: operations["link_shared_drive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/prospects/{prospect_id}/step": {
         parameters: {
             query?: never;
@@ -3464,6 +3527,168 @@ export interface paths {
          * @description Renews BOTH credentials: new link token, new entry code, and every code-entry session ends.
          */
         post: operations["staff_sq_rotate_token"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/site-notes/files/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Staff Get File */
+        get: operations["staff_get_file"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/site-notes/notes/{note_id}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Note Done */
+        post: operations["note_done"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/site-notes/notes/{note_id}/drop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Note Drop */
+        post: operations["note_drop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/site-notes/notes/{note_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Note Reopen */
+        post: operations["note_reopen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/site-notes/sites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Sites
+         * @description One customer's site(s) with ``prospect_id`` or ``operator_id``; with no filter every site,
+         *     ordered by name (the pull script resolves a site by name). ``name`` matches exactly, any case.
+         */
+        get: operations["list_sites"];
+        /** Put Site */
+        put: operations["put_site"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/site-notes/sites/{site_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Site
+         * @description The sent notes of the site (``state=sent``, the default; ``done`` / ``dropped`` / ``all`` on
+         *     request, drafts never) with file ids, for the pull script.
+         */
+        get: operations["export_site"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/site-notes/sites/{site_id}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Link */
+        get: operations["get_link"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/site-notes/sites/{site_id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Notes */
+        get: operations["list_notes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/site-notes/sites/{site_id}/rotate-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rotate Link */
+        post: operations["rotate_link"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6178,6 +6403,35 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/operators/{token}/contact-message": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Contact Message
+         * @description Mail the operator a message from a customer website's contact form
+         *     (landr-jysci.15).
+         *
+         *     Body: ``application/x-www-form-urlencoded`` (a CORS simple request, so a
+         *     script on any customer origin needs no preflight) or JSON. Fields: name,
+         *     email, message (required); phone, language, page_url (optional); website
+         *     (honeypot, must stay empty). 200 {"ok": true} once queued; 404 unknown
+         *     token; 422 invalid fields / operator without a public contact email; 429
+         *     over the cap; 502 queueing failed. Every response carries
+         *     ``Access-Control-Allow-Origin: *``.
+         */
+        post: operations["submit_contact_message"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/operators/{token}/group-inquiry": {
         parameters: {
             query?: never;
@@ -7577,6 +7831,109 @@ export interface paths {
         get: operations["slug_availability"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/site-notes/files/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get File */
+        get: operations["get_file"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/site-notes/notes/{note_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Note */
+        put: operations["put_note"];
+        post?: never;
+        /** Delete Note */
+        delete: operations["delete_note"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/site-notes/notes/{note_id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add File */
+        post: operations["add_file"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/site-notes/notes/{note_id}/files/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete File */
+        delete: operations["delete_file"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/site-notes/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send */
+        post: operations["send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/site-notes/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open Session */
+        post: operations["open_session"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10517,6 +10874,13 @@ export interface paths {
          *     above use — a booking outside this operator is a 404, a participant
          *     outside this booking is a 422 — so this endpoint cannot drift into a
          *     laxer check than its siblings.
+         *
+         *     landr-qwamg.1: when an owner / admin / staff member changes the language
+         *     and a booking line's product charges a guide-language surcharge, that
+         *     line is re-priced and the balance settled; the answer then carries
+         *     `repriced`, `reprice_skipped`, `deposit_choice_needed` and
+         *     `deposit_change` (the guest-attribute edit's fields). A field or
+         *     performer caller changes the language without moving money.
          */
         patch: operations["staff_patch_participant_language"];
         trace?: never;
@@ -12291,6 +12655,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/holded/early-contact-failures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Early Contact Failures
+         * @description Contacts whose early Holded contact failed and is parked until a
+         *     manual retry, newest first.
+         */
+        get: operations["list_early_contact_failures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/holded/early-contact-failures/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry Early Contact Failures
+         * @description Manual retry of parked early contacts, synchronously. Every id must be
+         *     a parked contact of this operator (otherwise 404, nothing runs). Failures
+         *     re-park with the new error; successes clear the park.
+         */
+        post: operations["retry_early_contact_failures"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/holded/id-type-todos": {
         parameters: {
             query?: never;
@@ -12441,6 +12848,27 @@ export interface paths {
          *     instead of proceeding on a stale view of the row.
          */
         post: operations["retry_holded_invoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/holded/plan-changed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Holded Plan Changed
+         * @description Someone said the Holded plan changed: ask Holded once (one billed call)
+         *     for the real usage and limit, store it and stamp ``plan_changed_at``.
+         */
+        post: operations["holded_plan_changed"];
         delete?: never;
         options?: never;
         head?: never;
@@ -18188,6 +18616,26 @@ export interface paths {
         patch: operations["staff_shuttle_patch_vehicle"];
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/site-notes/open-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Link
+         * @description The dashboard's "Wünsche zur Website" link of the caller's own operator (15 minutes).
+         */
+        post: operations["open_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/staffing": {
         parameters: {
             query?: never;
@@ -19896,10 +20344,14 @@ export interface components {
         ApiBudget: {
             /** Checked At */
             checked_at: string;
+            /** Holded Checked At */
+            holded_checked_at?: string | null;
             /** Limit */
             limit: number;
             /** Period */
             period: string;
+            /** Plan Changed At */
+            plan_changed_at?: string | null;
             /** Used */
             used: number;
         };
@@ -20375,7 +20827,7 @@ export interface components {
              * Auto Kind
              * @enum {string}
              */
-            auto_kind: "questionnaire_idle" | "offer_expiring" | "answers_sent" | "offer_no_reply";
+            auto_kind: "questionnaire_idle" | "offer_expiring" | "answers_sent" | "offer_no_reply" | "drive_google_account" | "drive_create_failed";
             /** Due On */
             due_on?: string | null;
             /** Title */
@@ -24707,10 +25159,54 @@ export interface components {
             /** Hint */
             hint?: string | null;
         };
+        /** DriveLinkIn */
+        DriveLinkIn: {
+            /** Drive Id */
+            drive_id: string;
+        };
         /** DriverIn */
         DriverIn: {
             /** Driver Provider Id */
             driver_provider_id?: string | null;
+        };
+        /** EarlyContactFailure */
+        EarlyContactFailure: {
+            /** Contact Id */
+            contact_id: string;
+            /** Country */
+            country: string | null;
+            /** Email */
+            email: string | null;
+            /** Error */
+            error: string | null;
+            /** Failed At */
+            failed_at: string;
+            /** Name */
+            name: string | null;
+        };
+        /** EarlyContactFailuresResponse */
+        EarlyContactFailuresResponse: {
+            /** Items */
+            items: components["schemas"]["EarlyContactFailure"][];
+        };
+        /** EarlyContactRetryRequest */
+        EarlyContactRetryRequest: {
+            /** Contact Ids */
+            contact_ids: string[];
+        };
+        /** EarlyContactRetryResponse */
+        EarlyContactRetryResponse: {
+            /** Results */
+            results: components["schemas"]["EarlyContactRetryResult"][];
+        };
+        /** EarlyContactRetryResult */
+        EarlyContactRetryResult: {
+            /** Contact Id */
+            contact_id: string;
+            /** Error */
+            error?: string | null;
+            /** Ok */
+            ok: boolean;
         };
         /**
          * EligibilityReasonParams
@@ -25080,6 +25576,8 @@ export interface components {
             locale?: string | null;
             /** Main Line Id */
             main_line_id?: string | null;
+            /** Participant Languages */
+            participant_languages?: string[] | null;
             /**
              * Participants Count
              * @default 1
@@ -25405,7 +25903,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "message_out" | "message_in" | "note" | "step_change" | "material_added" | "task_done" | "answers_changed";
+            kind: "message_out" | "message_in" | "note" | "step_change" | "material_added" | "task_done" | "answers_changed" | "drive_invited" | "site_notes";
             /**
              * Manual
              * @default false
@@ -25560,6 +26058,11 @@ export interface components {
             activity_bookable: boolean;
             /** Available Seats */
             available_seats: number;
+            /**
+             * Booking Closed
+             * @default false
+             */
+            booking_closed: boolean;
             /** Capacity */
             capacity: number;
             /** Capacity Reserved */
@@ -26365,6 +26868,21 @@ export interface components {
             /** Deposit Choice */
             deposit_choice?: ("ask" | "leave" | "collect") | null;
         };
+        /**
+         * GuideLanguageSurchargeIn
+         * @description landr-qwamg.1: one language's surcharge, in the product's price
+         *     currency (cents, like cleaning_fee_cents). Mirrors the DB CHECK
+         *     products_guide_language_surcharges_shape.
+         */
+        GuideLanguageSurchargeIn: {
+            /** Amount Cents */
+            amount_cents: number;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "person" | "booking";
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -27165,6 +27683,8 @@ export interface components {
             customer_contact_id?: string | null;
             /** Customer Name */
             customer_name: string | null;
+            /** Customer Number */
+            customer_number?: string | null;
             /** External Reference */
             external_reference: string | null;
             /** Failure Reason */
@@ -27313,6 +27833,10 @@ export interface components {
          *     pattern on `MyLanguageIn` exists for.
          */
         LanguagePatchIn: {
+            /** Deposit Amount */
+            deposit_amount?: number | string | null;
+            /** Deposit Choice */
+            deposit_choice?: ("ask" | "leave" | "collect") | null;
             /** Language */
             language: string | null;
         };
@@ -27959,7 +28483,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "offer_page" | "mock" | "sample_page" | "questionnaire" | "trial_account" | "mail_guide";
+            kind: "offer_page" | "mock" | "sample_page" | "questionnaire" | "trial_account" | "mail_guide" | "shared_drive";
             /** Label */
             label?: string | null;
             /** Questionnaire Id */
@@ -27985,7 +28509,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "offer_page" | "mock" | "sample_page" | "questionnaire" | "trial_account" | "mail_guide";
+            kind: "offer_page" | "mock" | "sample_page" | "questionnaire" | "trial_account" | "mail_guide" | "shared_drive";
             /** Label */
             label?: string | null;
             /** Prospect Id */
@@ -29423,6 +29947,11 @@ export interface components {
             /** Widget Token */
             widget_token?: string | null;
         };
+        /** OneHopShipIn */
+        OneHopShipIn: {
+            /** Expected Sha */
+            expected_sha: string;
+        };
         /**
          * OperatorDetails
          * @description Company profile fields (PATCH operator). Only set fields are applied.
@@ -29829,6 +30358,12 @@ export interface components {
                 [key: string]: string;
             } | null;
             event_window?: components["schemas"]["EventWindow"] | null;
+            /** Guide Language Surcharges */
+            guide_language_surcharges?: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
             /** Guide Languages */
             guide_languages?: string[] | null;
             /** Images */
@@ -31017,6 +31552,15 @@ export interface components {
             /** Package Slug */
             package_slug: string;
         };
+        /** PlanChangedResponse */
+        PlanChangedResponse: {
+            api_budget?: components["schemas"]["ApiBudget"] | null;
+            /**
+             * Holded Not Connected
+             * @default false
+             */
+            holded_not_connected: boolean;
+        };
         /** PlaygroundInviteIn */
         PlaygroundInviteIn: {
             /**
@@ -31744,6 +32288,12 @@ export interface components {
             special_price_note?: string | null;
             /** Subtotal Before Savings */
             subtotal_before_savings?: string | null;
+            /** Subtotal Before Surcharges */
+            subtotal_before_surcharges?: string | null;
+            /** Surcharges */
+            surcharges?: components["schemas"]["SavingLineOut"][] | null;
+            /** Surcharges Total */
+            surcharges_total?: string | null;
         } & {
             [key: string]: unknown;
         };
@@ -32583,6 +33133,10 @@ export interface components {
             event_horizon_n: number;
             /** Event Start Weekday */
             event_start_weekday?: number | null;
+            /** Guide Language Surcharges */
+            guide_language_surcharges?: {
+                [key: string]: components["schemas"]["GuideLanguageSurchargeIn"];
+            } | null;
             /** Guide Languages */
             guide_languages?: string[] | null;
             /** Hotel Location Id */
@@ -32864,6 +33418,10 @@ export interface components {
             event_horizon_n?: number | null;
             /** Event Start Weekday */
             event_start_weekday?: number | null;
+            /** Guide Language Surcharges */
+            guide_language_surcharges?: {
+                [key: string]: components["schemas"]["GuideLanguageSurchargeIn"];
+            } | null;
             /** Guide Languages */
             guide_languages?: string[] | null;
             /** Hotel Location Id */
@@ -35291,7 +35849,7 @@ export interface components {
              * Auto Kind
              * @enum {string}
              */
-            auto_kind: "questionnaire_idle" | "offer_expiring" | "answers_sent" | "offer_no_reply";
+            auto_kind: "questionnaire_idle" | "offer_expiring" | "answers_sent" | "offer_no_reply" | "drive_google_account" | "drive_create_failed";
             /** Customer */
             customer: string;
             /** Prospect Id */
@@ -36209,6 +36767,60 @@ export interface components {
             forecasts: components["schemas"]["ForecastItem"][];
             /** Site Id */
             site_id: string;
+        };
+        /** SiteIn */
+        SiteIn: {
+            /** Base Urls */
+            base_urls?: string[] | null;
+            /** Id */
+            id?: string | null;
+            /** Name */
+            name: string;
+            /** Operator Id */
+            operator_id?: string | null;
+            /** Prospect Id */
+            prospect_id?: string | null;
+        };
+        /** SiteNoteIn */
+        SiteNoteIn: {
+            /** Anchor */
+            anchor?: string | null;
+            /** Anchor Label */
+            anchor_label?: string | null;
+            /**
+             * Body
+             * @default
+             */
+            body: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "text" | "picture" | "page";
+            /** Locale */
+            locale?: string | null;
+            /** Page Path */
+            page_path?: string | null;
+            /** Page Url */
+            page_url?: string | null;
+            /** Target Media */
+            target_media?: string | null;
+        };
+        /** SiteNotesLinkOut */
+        SiteNotesLinkOut: {
+            /** Base Url */
+            base_url: string;
+            /** Label */
+            label: string;
+            /** Url */
+            url: string;
+        };
+        /** SiteNotesSessionIn */
+        SiteNotesSessionIn: {
+            /** Code */
+            code: string;
+            /** Origin */
+            origin: string;
         };
         /** SiteWarningPublisherResponse */
         SiteWarningPublisherResponse: {
@@ -37214,7 +37826,7 @@ export interface components {
         /** TaskOut */
         TaskOut: {
             /** Auto Kind */
-            auto_kind?: ("questionnaire_idle" | "offer_expiring" | "answers_sent" | "offer_no_reply") | null;
+            auto_kind?: ("questionnaire_idle" | "offer_expiring" | "answers_sent" | "offer_no_reply" | "drive_google_account" | "drive_create_failed") | null;
             /** Created At */
             created_at: string;
             /** Created By */
@@ -38763,6 +39375,11 @@ export interface components {
              * @default true
              */
             active: boolean;
+            /**
+             * Booking Closed
+             * @default false
+             */
+            booking_closed: boolean;
             /** Capacity */
             capacity: number;
             /**
@@ -38782,6 +39399,8 @@ export interface components {
         WindowPatch: {
             /** Active */
             active?: boolean | null;
+            /** Booking Closed */
+            booking_closed?: boolean | null;
             /** Capacity */
             capacity?: number | null;
             /** End Date */
@@ -38989,6 +39608,8 @@ export interface components {
             };
             /** Id */
             id: string;
+            /** Site Notes Links */
+            site_notes_links?: components["schemas"]["SiteNotesLinkOut"][] | null;
             /** Spec */
             spec: {
                 [key: string]: unknown;
@@ -42831,6 +43452,43 @@ export interface operations {
             };
         };
     };
+    ship_one_hop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                repo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OneHopShipIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     preview_migrations: {
         parameters: {
             query: {
@@ -44317,6 +44975,114 @@ export interface operations {
             };
         };
     };
+    create_shared_drive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialOut"];
+                };
+            };
+            /** @description drive_busy */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description drive_create_failed */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description shared_drive_off (not production / not configured) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    link_shared_drive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DriveLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialOut"];
+                };
+            };
+            /** @description drive_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description drive_already_linked / drive_busy */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description shared_drive_off */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     set_opportunity_step: {
         parameters: {
             query?: never;
@@ -44965,6 +45731,344 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CreatedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_get_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    note_done: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    note_drop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    note_reopen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sites: {
+        parameters: {
+            query?: {
+                prospect_id?: string | null;
+                operator_id?: string | null;
+                name?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_site: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_site: {
+        parameters: {
+            query?: {
+                state?: "sent" | "done" | "dropped" | "all";
+            };
+            header?: never;
+            path: {
+                site_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_notes: {
+        parameters: {
+            query?: {
+                state?: ("sent" | "done" | "dropped") | null;
+            };
+            header?: never;
+            path: {
+                site_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rotate_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -49317,6 +50421,37 @@ export interface operations {
             };
         };
     };
+    submit_contact_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     submit_group_inquiry: {
         parameters: {
             query?: never;
@@ -51460,6 +52595,254 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_file: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_note: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteNoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_note: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_file: {
+        parameters: {
+            query?: {
+                name?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_file: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                note_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteNotesSessionIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -60032,6 +61415,72 @@ export interface operations {
             };
         };
     };
+    list_early_contact_failures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarlyContactFailuresResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_early_contact_failures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EarlyContactRetryRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarlyContactRetryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_id_type_todos: {
         parameters: {
             query?: never;
@@ -60197,6 +61646,44 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    holded_plan_changed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanChangedResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Holded could not be asked. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -72052,6 +73539,39 @@ export interface operations {
                 "application/json": components["schemas"]["VehiclePatch"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
