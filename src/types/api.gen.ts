@@ -26058,11 +26058,6 @@ export interface components {
             activity_bookable: boolean;
             /** Available Seats */
             available_seats: number;
-            /**
-             * Booking Closed
-             * @default false
-             */
-            booking_closed: boolean;
             /** Capacity */
             capacity: number;
             /** Capacity Reserved */
@@ -39375,11 +39370,6 @@ export interface components {
              * @default true
              */
             active: boolean;
-            /**
-             * Booking Closed
-             * @default false
-             */
-            booking_closed: boolean;
             /** Capacity */
             capacity: number;
             /**
@@ -39399,8 +39389,6 @@ export interface components {
         WindowPatch: {
             /** Active */
             active?: boolean | null;
-            /** Booking Closed */
-            booking_closed?: boolean | null;
             /** Capacity */
             capacity?: number | null;
             /** End Date */
