@@ -26058,6 +26058,11 @@ export interface components {
             activity_bookable: boolean;
             /** Available Seats */
             available_seats: number;
+            /**
+             * Booking Closed
+             * @default false
+             */
+            booking_closed: boolean;
             /** Capacity */
             capacity: number;
             /** Capacity Reserved */
@@ -30208,6 +30213,8 @@ export interface components {
             holded_send_mode?: ("manual" | "after_approval") | null;
             /** Holded Transfer Mode */
             holded_transfer_mode?: ("all_finalized" | "only_paid") | null;
+            /** Holded Unconfirmed Id Mode */
+            holded_unconfirmed_id_mode?: ("wait" | "draft") | null;
             /** Hotel Email Locale */
             hotel_email_locale?: string | null;
             /** Invoice Notes */
@@ -39370,6 +39377,11 @@ export interface components {
              * @default true
              */
             active: boolean;
+            /**
+             * Booking Closed
+             * @default false
+             */
+            booking_closed: boolean;
             /** Capacity */
             capacity: number;
             /**
@@ -39389,6 +39401,8 @@ export interface components {
         WindowPatch: {
             /** Active */
             active?: boolean | null;
+            /** Booking Closed */
+            booking_closed?: boolean | null;
             /** Capacity */
             capacity?: number | null;
             /** End Date */
