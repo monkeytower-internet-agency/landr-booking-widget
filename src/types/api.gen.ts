@@ -30213,6 +30213,8 @@ export interface components {
             holded_send_mode?: ("manual" | "after_approval") | null;
             /** Holded Transfer Mode */
             holded_transfer_mode?: ("all_finalized" | "only_paid") | null;
+            /** Holded Unconfirmed Id Mode */
+            holded_unconfirmed_id_mode?: ("wait" | "draft") | null;
             /** Hotel Email Locale */
             hotel_email_locale?: string | null;
             /** Invoice Notes */

@@ -30015,6 +30015,21 @@
             ],
             "title": "Holded Transfer Mode"
           },
+          "holded_unconfirmed_id_mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "wait",
+                  "draft"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holded Unconfirmed Id Mode"
+          },
           "hotel_email_locale": {
             "anyOf": [
               {
