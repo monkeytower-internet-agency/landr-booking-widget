@@ -27695,6 +27695,12 @@ export interface components {
             holded_approve_error?: string | null;
             /** Holded Approve State */
             holded_approve_state?: string | null;
+            /** Holded Payment Error */
+            holded_payment_error?: string | null;
+            /** Holded Payment Recorded At */
+            holded_payment_recorded_at?: string | null;
+            /** Holded Payment State */
+            holded_payment_state?: string | null;
             /** Holded Send State */
             holded_send_state?: string | null;
             /** Holded Sent At */
