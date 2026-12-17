@@ -47852,6 +47852,53 @@
         "title": "Season",
         "type": "object"
       },
+      "SeasonBookingOut": {
+        "properties": {
+          "booking_id": {
+            "title": "Booking Id",
+            "type": "string"
+          },
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "guest_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guest Name"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "confirmed",
+              "finalised"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "booking_id",
+          "start_date",
+          "end_date",
+          "state",
+          "guest_name"
+        ],
+        "title": "SeasonBookingOut",
+        "type": "object"
+      },
       "SeasonIn": {
         "description": "``PUT /resource-types/{id}/season`` \u2014 the Schedule tab's \"Set season\"\nbulk action: one ``in_service`` range for every active resource of the\ntype, or just ``resource_ids`` when the operator narrowed the picker.",
         "properties": {
@@ -47914,6 +47961,42 @@
           "resources"
         ],
         "title": "SeasonOut",
+        "type": "object"
+      },
+      "SeasonOwnerNightOut": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "export_to_platforms": {
+            "title": "Export To Platforms",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "reason",
+          "export_to_platforms"
+        ],
+        "title": "SeasonOwnerNightOut",
         "type": "object"
       },
       "SeasonPartition": {
@@ -47988,6 +48071,38 @@
         "title": "SeasonPlanRow",
         "type": "object"
       },
+      "SeasonPlatformBlockOut": {
+        "properties": {
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "airbnb",
+              "booking",
+              "traumferienwohnungen",
+              "vrbo",
+              "other"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform",
+          "start_date",
+          "end_date"
+        ],
+        "title": "SeasonPlatformBlockOut",
+        "type": "object"
+      },
       "SeasonRef": {
         "description": "Season / own period that priced a line (landr-z59hw.1 trace).",
         "properties": {
@@ -48011,6 +48126,70 @@
           "name"
         ],
         "title": "SeasonRef",
+        "type": "object"
+      },
+      "SeasonUnitOut": {
+        "properties": {
+          "bookings": {
+            "items": {
+              "$ref": "#/components/schemas/SeasonBookingOut"
+            },
+            "title": "Bookings",
+            "type": "array"
+          },
+          "check_in_time": {
+            "title": "Check In Time",
+            "type": "string"
+          },
+          "check_out_time": {
+            "title": "Check Out Time",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner_nights": {
+            "items": {
+              "$ref": "#/components/schemas/SeasonOwnerNightOut"
+            },
+            "title": "Owner Nights",
+            "type": "array"
+          },
+          "platform_blocks": {
+            "items": {
+              "$ref": "#/components/schemas/SeasonPlatformBlockOut"
+            },
+            "title": "Platform Blocks",
+            "type": "array"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "string"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          }
+        },
+        "required": [
+          "product_id",
+          "slug",
+          "name",
+          "check_in_time",
+          "check_out_time",
+          "bookings",
+          "platform_blocks",
+          "owner_nights"
+        ],
+        "title": "SeasonUnitOut",
         "type": "object"
       },
       "SecondLanguageBreakdownOut": {
@@ -51908,6 +52087,22 @@
           "code"
         ],
         "title": "StayEstimateError",
+        "type": "object"
+      },
+      "StaySeasonPlanOut": {
+        "properties": {
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/SeasonUnitOut"
+            },
+            "title": "Units",
+            "type": "array"
+          }
+        },
+        "required": [
+          "units"
+        ],
+        "title": "StaySeasonPlanOut",
         "type": "object"
       },
       "StepIn": {
@@ -117053,6 +117248,88 @@
         "summary": "Get Staffing Day",
         "tags": [
           "staff-staffing"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/stay-season-plan": {
+      "get": {
+        "description": "Every active stay apartment of the operator with its bookings, portal\nblocks and owner blocks in the window (landr-vornh). Read only.",
+        "operationId": "get_stay_season_plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaySeasonPlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Stay Season Plan",
+        "tags": [
+          "staff-resource-calendar-export"
         ]
       }
     },
