@@ -22365,6 +22365,39 @@
             ],
             "title": "Holded Approve State"
           },
+          "holded_payment_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holded Payment Error"
+          },
+          "holded_payment_recorded_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holded Payment Recorded At"
+          },
+          "holded_payment_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holded Payment State"
+          },
           "holded_send_state": {
             "anyOf": [
               {
