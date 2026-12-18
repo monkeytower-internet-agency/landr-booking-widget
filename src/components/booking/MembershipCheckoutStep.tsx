@@ -17,7 +17,7 @@ import { HelpDisclosure } from './HelpDisclosure'
 import { NextAction } from './NextAction'
 import { OptionalReveal } from './OptionalReveal'
 import { StepBackButton } from './StepBackButton'
-import { browserLocale } from '@/lib/locale'
+import { browserLocale, pickLocalized } from '@/lib/locale'
 import { tr } from '@/lib/strings'
 
 /**
@@ -178,7 +178,7 @@ export function MembershipCheckoutStep({ product, onBack, widgetToken }: Props) 
       <StepBackButton onBack={onBack} label={tr('backToProductsLabel', locale)} />
       <CardHeader>
         <CardTitle>{tr('becomeAMember', locale)}</CardTitle>
-        <CardDescription>{product.name}</CardDescription>
+        <CardDescription>{pickLocalized(product.name, product.name_localized, locale)}</CardDescription>
       </CardHeader>
       <CardContent>
         <HelpDisclosure>

@@ -1366,7 +1366,7 @@ export function DetailsStep({
   const trimmedContactEmail = contactEmail?.trim() || ''
   const contactMailto = trimmedContactEmail
     ? `mailto:${trimmedContactEmail}?subject=${encodeURIComponent(
-        `Larger group or custom booking — ${product.name}`,
+        `Larger group or custom booking — ${pickLocalized(product.name, product.name_localized, locale)}`,
       )}`
     : ''
 
@@ -1387,8 +1387,8 @@ export function DetailsStep({
         <CardTitle>{partyTr('participantsTitle', locale, product.product_kind)}</CardTitle>
         <CardDescription>
           {selection
-            ? `${product.name} · ${describeSelection(selection, locale)}`
-            : product.name}
+            ? `${pickLocalized(product.name, product.name_localized, locale)} · ${describeSelection(selection, locale)}`
+            : pickLocalized(product.name, product.name_localized, locale)}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">

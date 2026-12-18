@@ -180,7 +180,7 @@ import {
 } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { browserLocale, browserTimezone } from '@/lib/locale'
+import { browserLocale, browserTimezone, pickLocalized } from '@/lib/locale'
 import { StepBackButton } from './StepBackButton'
 import { isRetryableStatus, logCustomerError } from '@/lib/customerError'
 import { alignFormResponses, parseFormResponseErrors } from './formScopes'
@@ -2449,7 +2449,7 @@ export function BookingForm({
       <CardHeader>
         <CardTitle>{tr('reviewYourBookingTitle', locale)}</CardTitle>
         <CardDescription>
-          {product.name} · {describeSelection(selection, locale)}
+          {pickLocalized(product.name, product.name_localized, locale)} · {describeSelection(selection, locale)}
           {showTimezone ? ` · ${timezone}` : ''}
         </CardDescription>
         {reviewPaymentTerms ? (

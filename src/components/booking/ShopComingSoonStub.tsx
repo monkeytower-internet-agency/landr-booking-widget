@@ -5,7 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { browserLocale } from '@/lib/locale'
+import { browserLocale, pickLocalized } from '@/lib/locale'
 import { shopComingSoonBody, tr, type Bundle } from '@/lib/strings'
 import { StepBackButton } from './StepBackButton'
 
@@ -50,7 +50,7 @@ export function ShopComingSoonStub({ product, onBack }: Props) {
     <Card data-testid="shop-coming-soon-stub">
       <StepBackButton onBack={onBack} label={tr('backToProductsLabel', locale)} />
       <CardHeader>
-        <CardTitle>{product.name}</CardTitle>
+        <CardTitle>{pickLocalized(product.name, product.name_localized, locale)}</CardTitle>
         <CardDescription>{shopComingSoonBody(kindLabel, locale)}</CardDescription>
       </CardHeader>
     </Card>
