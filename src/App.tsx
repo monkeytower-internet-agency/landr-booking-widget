@@ -1,4 +1,5 @@
 import { AlternativeBackButton } from '@/components/booking/AlternativeBackButton'
+import { parseCommentParam, seedCustomerComment } from './lib/commentParam'
 import { PausedGate } from '@/components/booking/PausedGate'
 import { shouldShowVoucherField } from '@/components/booking/voucherField'
 import { DemoBanner, DemoCongrats } from '@/components/booking/DemoMode'
@@ -263,6 +264,7 @@ function readQueryParams() {
       date: null as string | null,
       checkout: null as string | null,
       guests: null as number | null,
+      comment: null as string | null,
     }
   }
   const params = new URLSearchParams(window.location.search)
@@ -294,6 +296,8 @@ function readQueryParams() {
     // never re-read: later URL edits do not change a booking in progress. The
     // campaign is invisible to the customer and resolved server-side.
     voucher: params.get('voucher')?.trim() || null,
+    // `?comment=` prefills the customer note (plain text, capped, editable).
+    comment: parseCommentParam(params.get('comment')),
     campaign: params.get('campaign')?.trim() || null,
     // `?a=<token>` from a sales agent's referral link / QR. Remembered in
     // first-party storage (lib/agentReferral) and sent as `agent_token` on
@@ -539,6 +543,7 @@ function BookingFlowApp() {
     invite,
     contactPageToken,
     voucher: queryVoucher,
+    comment: queryComment,
     campaign: queryCampaign,
     agent: queryAgent,
     startAtDates,
@@ -715,7 +720,7 @@ function BookingFlowApp() {
   // participants / companions / accommodation / declarations) — same data
   // the step itself carries, kept in sync.
   const [bookingDraft, setBookingDraft] = useState<BookingDraft>(
-    () => restoredProgress?.bookingDraft ?? {},
+    () => seedCustomerComment(restoredProgress?.bookingDraft, queryComment),
   )
   const mergeDraft = useCallback((patch: BookingDraft) => {
     setBookingDraft((prev) => mergeDraftPatch(prev, patch))
