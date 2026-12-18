@@ -14560,6 +14560,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/portal-stays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Portal Stays */
+        get: operations["list_portal_stays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/presets": {
         parameters: {
             query?: never;
@@ -31692,6 +31709,32 @@ export interface components {
             token: string;
             /** Url */
             url: string;
+        };
+        /** PortalStayOut */
+        PortalStayOut: {
+            /**
+             * Check In
+             * Format: date
+             */
+            check_in: string;
+            /**
+             * Check Out
+             * Format: date
+             */
+            check_out: string;
+            /** Id */
+            id: string;
+            /** Nights */
+            nights: number;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "airbnb" | "booking" | "traumferienwohnungen" | "vrbo" | "other";
+            /** Product Id */
+            product_id: string;
+            /** Product Name */
+            product_name: string;
         };
         /** PowerUpListOut */
         PowerUpListOut: {
@@ -65481,6 +65524,40 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_portal_stays: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalStayOut"][];
                 };
             };
             /** @description Validation Error */

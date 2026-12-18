@@ -34538,6 +34538,58 @@
         "title": "PortalExportOut",
         "type": "object"
       },
+      "PortalStayOut": {
+        "properties": {
+          "check_in": {
+            "format": "date",
+            "title": "Check In",
+            "type": "string"
+          },
+          "check_out": {
+            "format": "date",
+            "title": "Check Out",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "nights": {
+            "title": "Nights",
+            "type": "integer"
+          },
+          "platform": {
+            "enum": [
+              "airbnb",
+              "booking",
+              "traumferienwohnungen",
+              "vrbo",
+              "other"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "string"
+          },
+          "product_name": {
+            "title": "Product Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "product_id",
+          "product_name",
+          "platform",
+          "check_in",
+          "check_out",
+          "nights"
+        ],
+        "title": "PortalStayOut",
+        "type": "object"
+      },
       "PowerUpListOut": {
         "properties": {
           "can_switch": {
@@ -101829,6 +101881,91 @@
         "summary": "Invite To Playground",
         "tags": [
           "playground-invites"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/portal-stays": {
+      "get": {
+        "operationId": "list_portal_stays",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PortalStayOut"
+                  },
+                  "title": "Response List Portal Stays",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Portal Stays",
+        "tags": [
+          "staff-portal-stays"
         ]
       }
     },
