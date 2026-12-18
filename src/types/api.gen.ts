@@ -18667,6 +18667,10 @@ export interface paths {
          * Get Stay Season Plan
          * @description Every active stay apartment of the operator with its bookings, portal
          *     blocks and owner blocks in the window (landr-vornh). Read only.
+         *
+         *     landr-pa8j3: plus the apartments of every accepted-linked operator where
+         *     the caller holds a writer membership too (checked per linked operator;
+         *     Landr staff bypass).
          */
         get: operations["get_stay_season_plan"];
         put?: never;
@@ -36066,6 +36070,17 @@ export interface components {
              */
             to: string;
         };
+        /** SeasonAccountOut */
+        SeasonAccountOut: {
+            /** Is Current */
+            is_current: boolean;
+            /** Name */
+            name: string;
+            /** Operator Id */
+            operator_id: string;
+            /** Slug */
+            slug: string | null;
+        };
         /** SeasonBookingOut */
         SeasonBookingOut: {
             /** Booking Id */
@@ -36230,6 +36245,10 @@ export interface components {
             check_out_time: string;
             /** Name */
             name: string;
+            /** Operator Id */
+            operator_id: string;
+            /** Operator Name */
+            operator_name: string;
             /** Owner Nights */
             owner_nights: components["schemas"]["SeasonOwnerNightOut"][];
             /** Platform Blocks */
@@ -37528,6 +37547,8 @@ export interface components {
         };
         /** StaySeasonPlanOut */
         StaySeasonPlanOut: {
+            /** Accounts */
+            accounts: components["schemas"]["SeasonAccountOut"][];
             /** Units */
             units: components["schemas"]["SeasonUnitOut"][];
         };
