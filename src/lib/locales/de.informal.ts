@@ -1119,6 +1119,7 @@ export const deInformal: Bundle = {
   eligNights: 'Für diese Anzahl Nächte nicht verfügbar',
   eligSoldOut: 'Für deine Termine ausgebucht',
   eligGeneric: 'Für deine Buchung nicht verfügbar',
+  notBookableForParty: 'Für deine Gruppe nicht buchbar: {reason}',
   offerErrNotEligible: 'Ein Extra in deiner Buchung ist für deine Gruppe nicht verfügbar. Bitte prüfe deine Extras.',
   offerErrProductNotEligible: 'Diese Buchung ist für deine Gruppe nicht verfügbar.',
   offerErrAttributeMissing: 'Bitte beantworte vor dem Bestätigen die Gastfragen.',

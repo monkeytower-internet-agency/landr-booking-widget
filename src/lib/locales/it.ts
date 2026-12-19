@@ -1226,6 +1226,7 @@ export const it: Bundle = {
   eligNights: 'Non disponibile per questo numero di notti',
   eligSoldOut: 'Esaurito per le tue date',
   eligGeneric: 'Non disponibile per la tua prenotazione',
+  notBookableForParty: 'Non prenotabile per il tuo gruppo: {reason}',
   offerErrNotEligible:
     'Un extra della prenotazione non è disponibile per il tuo gruppo. Controlla gli extra.',
   offerErrProductNotEligible: 'Questa prenotazione non è disponibile per il tuo gruppo.',
