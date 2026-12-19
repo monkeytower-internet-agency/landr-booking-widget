@@ -1251,6 +1251,7 @@ export type Bundle = {
   eligNights: string
   eligSoldOut: string
   eligGeneric: string
+  notBookableForParty: string
   offerErrNotEligible: string
   offerErrProductNotEligible: string
   offerErrAttributeMissing: string
@@ -2436,6 +2437,7 @@ const en: Bundle = {
   eligNights: 'Not available for this number of nights',
   eligSoldOut: 'Sold out for your dates',
   eligGeneric: 'Not available for your booking',
+  notBookableForParty: 'Not bookable for your party: {reason}',
   offerErrNotEligible: "One of your extras isn't available for your party. Check your extras.",
   offerErrProductNotEligible: "This booking isn't available for your party.",
   offerErrAttributeMissing: 'Answer the guest questions before confirming.',

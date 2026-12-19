@@ -37,6 +37,28 @@ export function smartDepositOn(
   return terms.deposit_min_amount != null || terms.deposit_round_step != null
 }
 
+/**
+ * The deposit split (pay now / rest) shows when the operator has Smart deposit
+ * rules, or takes a plain percent deposit online (landr-kcly2). A bank-transfer-only
+ * operator keeps the bank-transfer wording: "pay now" is card language.
+ */
+export function showChargeSplit(
+  terms:
+    | {
+        payment_methods?: readonly string[] | null
+        deposit_percent?: number | null
+        deposit_min_amount?: number | string | null
+        deposit_round_step?: number | null
+      }
+    | null
+    | undefined,
+): boolean {
+  if (!terms) return false
+  if (smartDepositOn(terms)) return true
+  const pct = terms.deposit_percent
+  return !!terms.payment_methods?.includes('online') && pct != null && pct > 0 && pct < 100
+}
+
 export interface ChargePlanOptions {
   /** True when the operator has the Smart deposit rules (see smartDepositOn). */
   smartOn: boolean

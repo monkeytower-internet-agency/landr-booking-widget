@@ -33,7 +33,7 @@
  *     discount tags
  */
 import { checkoutPaymentTermsNote, restCollection, type CheckoutPaymentTerms } from '@/lib/paymentTerms'
-import { chargePlanLines, smartDepositOn, type ChargePlan, type ChargePlanLines } from '@/lib/chargePlan'
+import { chargePlanLines, showChargeSplit, type ChargePlan, type ChargePlanLines } from '@/lib/chargePlan'
 import {
   ALTERNATIVE_BACK_SLOT_ID,
   ALTERNATIVES_SLOT_ID,
@@ -61,6 +61,7 @@ import {
   tr,
 } from '@/lib/strings'
 import { EMBEDDED_ATTR } from '@/lib/autoHeight'
+import { eligibilityRefusal } from '@/lib/eligibilityRefusal'
 import { DayChips } from './DayChips'
 import { PerformerPaySections } from './PerformerPaySections'
 import { PriceBreakdown } from './PriceBreakdown'
@@ -72,6 +73,7 @@ import {
   extraOfferEstimateLines,
   guestsWire,
   mainEstimateLines,
+  reasonText,
   type OfferPick,
   type PartyMember,
 } from './offerCart'
@@ -265,6 +267,20 @@ function BookingOverviewBody({
   if (!data && isLoading) {
     return (
       <p className="text-sm text-muted-foreground">{tr('calculatingEllipsis', locale)}</p>
+    )
+  }
+  const refusal = !data ? eligibilityRefusal(error) : null
+  if (refusal) {
+    return (
+      <p
+        role={announceError ? 'alert' : undefined}
+        className="text-sm text-amber-900 dark:text-amber-100"
+        data-testid="price-sidebar-not-eligible"
+      >
+        {fmt(tr('notBookableForParty', locale), {
+          reason: reasonText(refusal.reasonKey, refusal.reasonParams, locale),
+        })}
+      </p>
     )
   }
   if (!data && error) {
@@ -847,7 +863,7 @@ export default function PriceSidebar(props: Props) {
   const chargeLines = rest.atOnce
     ? null
     : chargePlanLines(visible.data?.charge_plan, {
-        smartOn: smartDepositOn(paymentTerms),
+        smartOn: showChargeSplit(paymentTerms),
         restByDate: rest.restByDate,
         locale: browserLocale(),
       })
