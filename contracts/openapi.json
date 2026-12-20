@@ -30297,6 +30297,20 @@
             ],
             "title": "Region"
           },
+          "request_notify_emails": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Notify Emails"
+          },
           "show_premium_teasers": {
             "anyOf": [
               {
