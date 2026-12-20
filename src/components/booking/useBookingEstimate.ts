@@ -27,6 +27,7 @@
  * Sibling .ts file (react-refresh/only-export-components rule — see
  * useDebouncedValue.ts for the rationale).
  */
+import { isProductNotEligible } from '@/lib/eligibilityRefusal'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { estimateBookingPrice } from '@/api/client'
 import type {
@@ -186,6 +187,9 @@ export function useBookingEstimate(
         setIsLoading(false)
       } catch (err) {
         if (cancelled || myId !== requestIdRef.current) return
+        // landr-yzx6h: a refused party (422 product_not_eligible) must not keep the
+        // last price on screen; other failures keep the figure (a blip is not a refusal).
+        if (isProductNotEligible(err)) setData(null)
         setError(err instanceof Error ? err : new Error(String(err)))
         setIsLoading(false)
       }
@@ -219,6 +223,7 @@ export function useBookingEstimate(
         setIsLoading(false)
       } catch (err) {
         if (myId !== requestIdRef.current) return
+        if (isProductNotEligible(err)) setData(null)
         setError(err instanceof Error ? err : new Error(String(err)))
         setIsLoading(false)
       }

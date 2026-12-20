@@ -1125,6 +1125,7 @@ export const tr: Bundle = {
   eligNights: 'Bu gece sayısı için uygun değil',
   eligSoldOut: 'Tarihleriniz için tükendi',
   eligGeneric: 'Rezervasyonunuz için uygun değil',
+  notBookableForParty: 'Grubunuz için rezerve edilemez: {reason}',
   offerErrNotEligible: 'Rezervasyonunuzdaki bir ekstra grubunuz için uygun değil. Ekstralarınızı kontrol edin.',
   offerErrProductNotEligible: 'Bu rezervasyon grubunuz için uygun değil.',
   offerErrAttributeMissing: 'Onaylamadan önce misafir sorularını yanıtlayın.',

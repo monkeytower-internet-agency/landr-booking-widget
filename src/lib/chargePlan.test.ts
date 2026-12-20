@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chargePlanLines, smartDepositOn, type ChargePlan } from './chargePlan'
+import { chargePlanLines, smartDepositOn, showChargeSplit, type ChargePlan } from './chargePlan'
 import { restCollection } from './paymentTerms'
 
 const plan = (over: Partial<ChargePlan> = {}): ChargePlan => ({
@@ -81,5 +81,20 @@ describe('restCollection', () => {
   })
   it('due date already past: the whole amount is asked at once', () => {
     expect(restCollection({ balance_due_days_before_arrival: 30 }, ['2031-01-20'], 'en', '2031-01-10').atOnce).toBe(true)
+  })
+})
+
+describe('showChargeSplit (landr-kcly2)', () => {
+  it('plain percent online shows the split', () => {
+    expect(showChargeSplit({ payment_methods: ['online'], deposit_percent: 30 })).toBe(true)
+  })
+  it('bank-transfer only, 100 %, none, or no terms keep today\'s wording', () => {
+    expect(showChargeSplit({ payment_methods: ['bank_transfer'], deposit_percent: 30 })).toBe(false)
+    expect(showChargeSplit({ payment_methods: ['online'], deposit_percent: 100 })).toBe(false)
+    expect(showChargeSplit({ payment_methods: ['online'], deposit_percent: null })).toBe(false)
+    expect(showChargeSplit(null)).toBe(false)
+  })
+  it('smart deposit rules show it for any method', () => {
+    expect(showChargeSplit({ payment_methods: ['bank_transfer'], deposit_percent: 30, deposit_round_step: 10 })).toBe(true)
   })
 })

@@ -14560,6 +14560,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/portal-stays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Portal Stays */
+        get: operations["list_portal_stays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/presets": {
         parameters: {
             query?: never;
@@ -18648,6 +18665,31 @@ export interface paths {
          * @description Who works what on ``date`` — the dashboard's Staffing strip.
          */
         get: operations["get_staffing_day"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/stay-season-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Stay Season Plan
+         * @description Every active stay apartment of the operator with its bookings, portal
+         *     blocks and owner blocks in the window (landr-vornh). Read only.
+         *
+         *     landr-pa8j3: plus the apartments of every accepted-linked operator where
+         *     the caller holds a writer membership too (checked per linked operator;
+         *     Landr staff bypass).
+         */
+        get: operations["get_stay_season_plan"];
         put?: never;
         post?: never;
         delete?: never;
@@ -27695,6 +27737,12 @@ export interface components {
             holded_approve_error?: string | null;
             /** Holded Approve State */
             holded_approve_state?: string | null;
+            /** Holded Payment Error */
+            holded_payment_error?: string | null;
+            /** Holded Payment Recorded At */
+            holded_payment_recorded_at?: string | null;
+            /** Holded Payment State */
+            holded_payment_state?: string | null;
             /** Holded Send State */
             holded_send_state?: string | null;
             /** Holded Sent At */
@@ -30251,6 +30299,8 @@ export interface components {
             public_contact_email?: string | null;
             /** Region */
             region?: string | null;
+            /** Request Notify Emails */
+            request_notify_emails?: string[] | null;
             /** Show Premium Teasers */
             show_premium_teasers?: boolean | null;
             /** Street */
@@ -31661,6 +31711,32 @@ export interface components {
             token: string;
             /** Url */
             url: string;
+        };
+        /** PortalStayOut */
+        PortalStayOut: {
+            /**
+             * Check In
+             * Format: date
+             */
+            check_in: string;
+            /**
+             * Check Out
+             * Format: date
+             */
+            check_out: string;
+            /** Id */
+            id: string;
+            /** Nights */
+            nights: number;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "airbnb" | "booking" | "traumferienwohnungen" | "vrbo" | "other";
+            /** Product Id */
+            product_id: string;
+            /** Product Name */
+            product_name: string;
         };
         /** PowerUpListOut */
         PowerUpListOut: {
@@ -36039,6 +36115,39 @@ export interface components {
              */
             to: string;
         };
+        /** SeasonAccountOut */
+        SeasonAccountOut: {
+            /** Is Current */
+            is_current: boolean;
+            /** Name */
+            name: string;
+            /** Operator Id */
+            operator_id: string;
+            /** Slug */
+            slug: string | null;
+        };
+        /** SeasonBookingOut */
+        SeasonBookingOut: {
+            /** Booking Id */
+            booking_id: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /** Guest Name */
+            guest_name: string | null;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "pending" | "confirmed" | "finalised";
+        };
         /**
          * SeasonIn
          * @description ``PUT /resource-types/{id}/season`` — the Schedule tab's "Set season"
@@ -36073,6 +36182,20 @@ export interface components {
              * @description The affected resources and their resulting schedule
              */
             resources: components["schemas"]["FanOutResource"][];
+        };
+        /** SeasonOwnerNightOut */
+        SeasonOwnerNightOut: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Export To Platforms */
+            export_to_platforms: boolean;
+            /** Id */
+            id: string;
+            /** Reason */
+            reason: string | null;
         };
         /** SeasonPartition */
         SeasonPartition: {
@@ -36129,6 +36252,24 @@ export interface components {
             /** Unit Ids */
             unit_ids: string[];
         };
+        /** SeasonPlatformBlockOut */
+        SeasonPlatformBlockOut: {
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "airbnb" | "booking" | "traumferienwohnungen" | "vrbo" | "other";
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+        };
         /**
          * SeasonRef
          * @description Season / own period that priced a line (landr-z59hw.1 trace).
@@ -36138,6 +36279,29 @@ export interface components {
             id?: string | null;
             /** Name */
             name: string;
+        };
+        /** SeasonUnitOut */
+        SeasonUnitOut: {
+            /** Bookings */
+            bookings: components["schemas"]["SeasonBookingOut"][];
+            /** Check In Time */
+            check_in_time: string;
+            /** Check Out Time */
+            check_out_time: string;
+            /** Name */
+            name: string;
+            /** Operator Id */
+            operator_id: string;
+            /** Operator Name */
+            operator_name: string;
+            /** Owner Nights */
+            owner_nights: components["schemas"]["SeasonOwnerNightOut"][];
+            /** Platform Blocks */
+            platform_blocks: components["schemas"]["SeasonPlatformBlockOut"][];
+            /** Product Id */
+            product_id: string;
+            /** Slug */
+            slug: string | null;
         };
         /** SecondLanguageBreakdownOut */
         SecondLanguageBreakdownOut: {
@@ -37425,6 +37589,13 @@ export interface components {
             code: string;
             /** Date */
             date?: string | null;
+        };
+        /** StaySeasonPlanOut */
+        StaySeasonPlanOut: {
+            /** Accounts */
+            accounts: components["schemas"]["SeasonAccountOut"][];
+            /** Units */
+            units: components["schemas"]["SeasonUnitOut"][];
         };
         /** StepIn */
         StepIn: {
@@ -65368,6 +65539,40 @@ export interface operations {
             };
         };
     };
+    list_portal_stays: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalStayOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_presets_endpoint: {
         parameters: {
             query?: never;
@@ -73617,6 +73822,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffingDayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_stay_season_plan: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaySeasonPlanOut"];
                 };
             };
             /** @description Validation Error */
