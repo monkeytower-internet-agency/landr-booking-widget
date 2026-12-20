@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { checkoutPaymentTermsNote, restCollection, type CheckoutPaymentTerms } from '@/lib/paymentTerms'
-import { chargePlanLines, smartDepositOn } from '@/lib/chargePlan'
+import { chargePlanLines, showChargeSplit } from '@/lib/chargePlan'
 import { ChargePlanBlock } from '@/components/booking/ChargePlanBlock'
 import {
   HttpError,
@@ -2431,7 +2431,7 @@ export function BookingForm({
   const reviewChargeLines = reviewRest.atOnce
     ? null
     : chargePlanLines(calculatedTotal?.chargePlan, {
-        smartOn: smartDepositOn(paymentTerms),
+        smartOn: showChargeSplit(paymentTerms),
         restByDate: reviewRest.restByDate,
         locale,
       })

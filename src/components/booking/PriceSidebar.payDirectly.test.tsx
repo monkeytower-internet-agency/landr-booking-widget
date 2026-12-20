@@ -219,3 +219,76 @@ describe('PriceSidebar: deposit top block (landr-21f4f)', () => {
     expect(screen.getByTestId('price-sidebar-mobile-toggle')).toHaveTextContent('120.00')
   })
 })
+
+describe('PriceSidebar: plain percent deposit (landr-kcly2)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+  const plan = {
+    amount_now: '36.00', rest_amount: '84.00', is_deposit: true,
+    deposit_percent: 30, adjusted: 'none', currency: 'EUR',
+  } as const
+
+  it('an online operator with a plain 30% deposit shows total, pay now and the rest', async () => {
+    renderSidebar({
+      estimate: { ...ESTIMATE, charge_plan: plan },
+      paymentTerms: { payment_methods: ['online'], deposit_percent: 30, balance_due_days_before_arrival: 30 },
+    })
+    await waitFor(() => {
+      expect(screen.getAllByTestId('price-sidebar-charge-now').length).toBeGreaterThan(0)
+    })
+    const desktop = screen.getByTestId('price-sidebar-desktop')
+    expect(desktop).toHaveTextContent('120')
+    expect(screen.getAllByTestId('price-sidebar-charge-now')[0]).toHaveTextContent('36')
+    expect(screen.getAllByTestId('price-sidebar-charge-rest')[0]).toHaveTextContent('84')
+    expect(desktop).toHaveTextContent(/Rest by/)
+  })
+
+  it('a bank-transfer-only operator keeps its own wording (no pay-now lines)', async () => {
+    renderSidebar({
+      estimate: { ...ESTIMATE, charge_plan: plan },
+      paymentTerms: { payment_methods: ['bank_transfer'], deposit_percent: 30 },
+    })
+    await waitFor(() => {
+      expect(screen.getByTestId('price-sidebar-desktop')).toHaveTextContent('120')
+    })
+    expect(screen.queryByTestId('price-sidebar-charge-now')).not.toBeInTheDocument()
+  })
+})
+
+describe('PriceSidebar: party not eligible (landr-yzx6h)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('clears the old price and names the age limit', async () => {
+    const spy = vi.spyOn(client, 'estimateBookingPrice').mockResolvedValueOnce(ESTIMATE)
+    const { rerender } = render(
+      <PriceSidebar operatorToken="tok" product={PRODUCT} selectedDays={['2031-03-10']}
+        participantCount={1} accommodationRooms={[]} offerPicks={[]} />,
+    )
+    await waitFor(() => {
+      expect(screen.getByTestId('price-sidebar-desktop')).toHaveTextContent('120')
+    })
+    spy.mockRejectedValueOnce(
+      new client.HttpError(
+        422, 'Unprocessable', JSON.stringify({
+          detail: {
+            error: 'product_not_eligible', product_id: 'p', reason_key: 'guest_attr_all.age',
+            reason_params: { op: 'gte', value: 10 },
+          },
+        }),
+      ),
+    )
+    rerender(
+      <PriceSidebar operatorToken="tok" product={PRODUCT} selectedDays={['2031-03-10']}
+        participantCount={2} accommodationRooms={[]} offerPicks={[]} />,
+    )
+    await waitFor(() => {
+      expect(screen.getAllByTestId('price-sidebar-not-eligible').length).toBeGreaterThan(0)
+    })
+    const desktop = screen.getByTestId('price-sidebar-desktop')
+    expect(desktop).toHaveTextContent("Not bookable for your party: This accommodation doesn't accept guests under 10.")
+    expect(desktop).not.toHaveTextContent('120')
+  })
+})

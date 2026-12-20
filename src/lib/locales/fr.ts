@@ -1197,6 +1197,7 @@ export const fr: Bundle = {
   eligNights: 'Non disponible pour ce nombre de nuits',
   eligSoldOut: 'Épuisé pour vos dates',
   eligGeneric: 'Non disponible pour votre réservation',
+  notBookableForParty: 'Non réservable pour votre groupe : {reason}',
   offerErrNotEligible: 'Un extra de votre réservation n’est pas disponible pour votre groupe. Veuillez vérifier vos extras.',
   offerErrProductNotEligible: 'Cette réservation n’est pas disponible pour votre groupe.',
   offerErrAttributeMissing: 'Veuillez répondre aux questions sur les invités avant de confirmer.',
