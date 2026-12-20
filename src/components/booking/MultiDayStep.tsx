@@ -30,7 +30,7 @@ import {
   tr,
   pastStartText,
 } from '@/lib/strings'
-import { browserLocale } from '@/lib/locale'
+import { browserLocale, pickLocalized } from '@/lib/locale'
 import { NextAction } from '@/components/booking/NextAction'
 import { ContinueAction } from '@/components/booking/ContinueAction'
 import { useReportLoaded } from '@/lib/bootSplash'
@@ -348,7 +348,7 @@ export function MultiDayStep({
         <CardHeader>
           <CardTitle>{tr('yourDates', locale)}</CardTitle>
           <CardDescription>
-            {sameDaysAsHostForLabel(host, product.name, locale)}
+            {sameDaysAsHostForLabel(host, pickLocalized(product.name, product.name_localized, locale), locale)}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
@@ -422,7 +422,7 @@ export function MultiDayStep({
       <StepBackButton onBack={onBack} />
       <CardHeader>
         <CardTitle>{tr('pickYourDates', locale)}</CardTitle>
-        <CardDescription>{availableDaysForLabel(product.name, locale)}</CardDescription>
+        <CardDescription>{availableDaysForLabel(pickLocalized(product.name, product.name_localized, locale), locale)}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {stepperShown ? (
@@ -441,7 +441,7 @@ export function MultiDayStep({
             onFewer={stepperShown ? () => decreaseRef.current?.focus() : undefined}
             operatorToken={operatorToken}
             productSlug={product.slug}
-            productName={product.name}
+            productName={pickLocalized(product.name, product.name_localized, locale)}
             contactEmail={contactEmail}
           />
         ) : null}
