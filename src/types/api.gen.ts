@@ -30299,6 +30299,8 @@ export interface components {
             public_contact_email?: string | null;
             /** Region */
             region?: string | null;
+            /** Request Notify Emails */
+            request_notify_emails?: string[] | null;
             /** Show Premium Teasers */
             show_premium_teasers?: boolean | null;
             /** Street */
