@@ -2853,8 +2853,8 @@ export interface paths {
         };
         /**
          * Opportunities New Count
-         * @description The sidebar's "N new": customers changed since the caller opened them (her own actions never
-         *     count). A read, except that her first read stores her "seen up to now" floor.
+         * @description The sidebar's "N new": customers who did something since the caller opened them (staff and
+         *     system writes never count). A read, except that her first read stores her "seen up to now" floor.
          */
         get: operations["opportunities_new_count"];
         put?: never;
@@ -24713,7 +24713,7 @@ export interface components {
             id: string;
             /**
              * Is New
-             * @description changed since the caller last opened her (list route only)
+             * @description she did something since the caller last opened her (list route only)
              * @default false
              */
             is_new: boolean;
@@ -24739,6 +24739,8 @@ export interface components {
             materials: components["schemas"]["MaterialOut"][];
             /** Mock Url */
             mock_url?: string | null;
+            /** @description her newest unseen activity (list route only) */
+            news?: components["schemas"]["NewsOut"] | null;
             /** Notified At */
             notified_at?: string | null;
             /** Offer Number */
@@ -29870,6 +29872,31 @@ export interface components {
             last_name?: string | null;
             /** Phone */
             phone?: string | null;
+        };
+        /**
+         * NewsOut
+         * @description What the customer did: a timeline kind, or ``applied`` for a new application.
+         */
+        NewsOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "answers_changed" | "site_notes" | "message_in" | "applied";
+            /**
+             * Meta
+             * @default {}
+             */
+            meta: {
+                [key: string]: unknown;
+            };
+            /** Text */
+            text?: string | null;
         };
         /**
          * NextStep
