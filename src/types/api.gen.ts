@@ -8503,10 +8503,13 @@ export interface paths {
          *     via ``public_resolve_approval_request_by_token`` (revocation outranks
          *     every other state there — see that RPC's precedence comment).
          *
-         *     With the ``request_id`` of a partner's ask: that ask is sent again instead.
+         *     With the ``request_id`` of a hotel's ask: only that ask is replaced and that
+         *     hotel mailed, at the same stages. With the ``request_id`` of a partner's ask:
+         *     that ask is sent again instead.
          *     404 ``request_not_found`` / ``partner_not_found``, 409 ``already_answered``
-         *     / ``request_changed`` / ``booking_closed``, 403 ``feature_disabled``, 422
-         *     ``partner_has_no_email``, 502 ``partner_request_failed``.
+         *     / ``request_changed`` / ``booking_closed`` / ``reissue_failed_no_responder``,
+         *     403 ``feature_disabled``, 422 ``partner_has_no_email``, 502
+         *     ``partner_request_failed``.
          */
         post: operations["staff_reissue_approval_request"];
         delete?: never;
