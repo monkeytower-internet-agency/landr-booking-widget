@@ -3352,6 +3352,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/setup-points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Landr Staff List Setup Points
+         * @description The numbers of every live account. Kept for 5 minutes; ``?fresh=1``
+         *     runs the checks again.
+         */
+        get: operations["landr_staff_list_setup_points"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/setup-points/{operator_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Landr Staff Get Setup Points
+         * @description The open points of one live account, errors first. Read anew each time.
+         */
+        get: operations["landr_staff_get_setup_points"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/setup-questionnaires": {
         parameters: {
             query?: never;
@@ -20323,6 +20364,17 @@ export interface components {
             plus_menu: {
                 [key: string]: unknown;
             } | unknown[] | null;
+        };
+        /** AccountSetupPoints */
+        AccountSetupPoints: {
+            /** Errors */
+            errors: number;
+            /** Failed */
+            failed: boolean;
+            /** Operator Id */
+            operator_id: string;
+            /** Warnings */
+            warnings: number;
         };
         /** AckOut */
         AckOut: {
@@ -37475,6 +37527,16 @@ export interface components {
              */
             sending_domain: string;
         };
+        /** SetupPointsList */
+        SetupPointsList: {
+            /** Accounts */
+            accounts: components["schemas"]["AccountSetupPoints"][];
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+        };
         /** SetupSpec */
         SetupSpec: {
             customer?: components["schemas"]["Customer"] | null;
@@ -46453,6 +46515,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RevenueOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    landr_staff_list_setup_points: {
+        parameters: {
+            query?: {
+                fresh?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupPointsList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    landr_staff_get_setup_points: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: {
+                            [key: string]: unknown;
+                        }[];
+                    };
                 };
             };
             /** @description Validation Error */
