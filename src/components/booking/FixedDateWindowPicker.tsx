@@ -14,7 +14,7 @@ import {
 } from '@/lib/strings'
 import { PartySizeStepper, SeatFitNotice } from '@/components/booking/PartySize'
 import { usePartySize } from '@/lib/usePartySize'
-import { browserLocale } from '@/lib/locale'
+import { browserLocale, pickLocalized } from '@/lib/locale'
 import { expandWindowDays } from './expandWindowDays'
 import { dateFromIso } from '@/components/booking/dateUtils'
 import { formatWindowRangeLabel } from './dateLabel'
@@ -297,7 +297,7 @@ export function FixedDateWindowPicker({
       <CardHeader>
         <CardTitle>{tr('pickACourseWindow', locale)}</CardTitle>
         <CardDescription>
-          {upcomingWindowsForLabel(product.name, locale)}
+          {upcomingWindowsForLabel(pickLocalized(product.name, product.name_localized, locale), locale)}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -323,7 +323,7 @@ export function FixedDateWindowPicker({
             }
             operatorToken={operatorToken}
             productSlug={product.slug}
-            productName={product.name}
+            productName={pickLocalized(product.name, product.name_localized, locale)}
             contactEmail={contactEmail}
           />
         ) : null}
