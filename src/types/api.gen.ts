@@ -11609,6 +11609,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/command-center": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Command Center
+         * @description The account's choices and the caller's own.
+         */
+        get: operations["get_command_center"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/command-center/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Patch Account Prefs
+         * @description Change what the whole account starts from (owner / Landr staff).
+         */
+        patch: operations["patch_account_prefs"];
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/command-center/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Patch My Prefs
+         * @description Change the caller's own choices in this account.
+         */
+        patch: operations["patch_my_prefs"];
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/commission-rules/{rule_id}": {
         parameters: {
             query?: never;
@@ -19969,6 +20029,31 @@ export interface components {
             /** Zones */
             zones: components["schemas"]["ZoneOut"][];
         };
+        /**
+         * AccountPrefsIn
+         * @description Any subset; a key that is present replaces its value, null clears it.
+         */
+        AccountPrefsIn: {
+            /** Menu Order */
+            menu_order?: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+            /** Plus Menu */
+            plus_menu?: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+        };
+        /** AccountPrefsOut */
+        AccountPrefsOut: {
+            /** Menu Order */
+            menu_order: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+            /** Plus Menu */
+            plus_menu: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+        };
         /** AckOut */
         AckOut: {
             /** Ack Type */
@@ -23224,6 +23309,17 @@ export interface components {
              * @description #RRGGBB, or null to clear (a resource then inherits its type's color)
              */
             color: string | null;
+        };
+        /** CommandCenterOut */
+        CommandCenterOut: {
+            account: components["schemas"]["AccountPrefsOut"];
+            /** Can Edit Account */
+            can_edit_account: boolean;
+            mine: components["schemas"]["MinePrefsOut"];
+            /** Operator Id */
+            operator_id: string;
+            /** Role */
+            role: string;
         };
         /**
          * CommissionScopeIn
@@ -28736,6 +28832,57 @@ export interface components {
             } | null;
             /** Sort Order */
             sort_order?: number | null;
+        };
+        /**
+         * MinePrefsIn
+         * @description Any subset; a key that is present replaces its value, null clears it.
+         *     ``seen`` is merged instead: the keys sent are written into the stored
+         *     object, a key sent as null is removed.
+         */
+        MinePrefsIn: {
+            /** List Prefs */
+            list_prefs?: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+            /** Plus Menu */
+            plus_menu?: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+            /** Push Kinds */
+            push_kinds?: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+            /** Seen */
+            seen?: {
+                [key: string]: unknown;
+            } | null;
+            /** Snooze Hours */
+            snooze_hours?: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+        };
+        /** MinePrefsOut */
+        MinePrefsOut: {
+            /** List Prefs */
+            list_prefs: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+            /** Plus Menu */
+            plus_menu: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+            /** Push Kinds */
+            push_kinds: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+            /** Seen */
+            seen: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+            /** Snooze Hours */
+            snooze_hours: {
+                [key: string]: unknown;
+            } | unknown[] | null;
         };
         /** MissingGuestKeyOut */
         MissingGuestKeyOut: {
@@ -59505,6 +59652,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChecklistTemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_command_center: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandCenterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_account_prefs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountPrefsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandCenterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_my_prefs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MinePrefsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandCenterOut"];
                 };
             };
             /** @description Validation Error */
