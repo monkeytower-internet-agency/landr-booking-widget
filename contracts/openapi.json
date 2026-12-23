@@ -93694,7 +93694,7 @@
     },
     "/api/staff/operators/{operator_id}/config-health": {
       "get": {
-        "description": "Return all active config issues for the operator.\n\nResponse shape::\n\n    {\n        \"issues\": [\n            {\n                \"id\": \"hotel_missing_email\",\n                \"severity\": \"error\",\n                \"title\": \"Hotel has no booking email\",\n                \"message\": \"'Grand Hotel' has no booking email ...\",\n                \"target_route\": \"/settings/resources/hotel\",\n                \"action_label\": \"Fix\",\n                \"dismissible\": true\n            }\n        ]\n    }\n\nlandr-07gzo.10: `dismissible` is False for issue kinds the operator\nshould keep seeing until fixed (currently pickup_point_missing_icon and\nhotel_missing_icon_or_colour) \u2014 the dashboard must not offer a dismiss\ncontrol for those. True for every pre-existing check (unchanged\nbehaviour).\n\nEmpty list means the operator has no active misconfigurations.\nThe dashboard renders nothing when issues is empty.",
+        "description": "Return all active config issues for the operator.\n\nResponse shape::\n\n    {\n        \"issues\": [\n            {\n                \"id\": \"hotel_missing_email\",\n                \"severity\": \"error\",\n                \"title\": \"Hotel has no booking email\",\n                \"message\": \"'Grand Hotel' has no booking email ...\",\n                \"target_route\": \"/settings/resources/hotel\",\n                \"action_label\": \"Fix\",\n                \"dismissible\": true\n            }\n        ]\n    }\n\nlandr-07gzo.10: `dismissible` is False for issue kinds the operator\nshould keep seeing until fixed (currently pickup_point_missing_icon and\nhotel_missing_icon_or_colour) \u2014 the dashboard must not offer a dismiss\ncontrol for those. True for every pre-existing check (unchanged\nbehaviour).\n\nEmpty list means the operator has no active misconfigurations.\nThe dashboard renders nothing when issues is empty.\n\n`scope=setup` answers with the open setup points instead (landr-ky1uy.28):\nthe same issues, but failed emails count only when they belong to no\nbooking or went to the account's own team (`email_failures_no_booking`),\nand a sending address that is not set up is one\n(`email_sender_not_ready`). 403 `feature_disabled` while\n`command_center` is off for the operator.",
         "operationId": "get_config_health",
         "parameters": [
           {
@@ -93704,6 +93704,23 @@
             "schema": {
               "title": "Operator Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "setup",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scope"
             }
           }
         ],

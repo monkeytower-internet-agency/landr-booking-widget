@@ -11886,6 +11886,13 @@ export interface paths {
          *
          *     Empty list means the operator has no active misconfigurations.
          *     The dashboard renders nothing when issues is empty.
+         *
+         *     `scope=setup` answers with the open setup points instead (landr-ky1uy.28):
+         *     the same issues, but failed emails count only when they belong to no
+         *     booking or went to the account's own team (`email_failures_no_booking`),
+         *     and a sending address that is not set up is one
+         *     (`email_sender_not_ready`). 403 `feature_disabled` while
+         *     `command_center` is off for the operator.
          */
         get: operations["get_config_health"];
         put?: never;
@@ -60930,7 +60937,9 @@ export interface operations {
     };
     get_config_health: {
         parameters: {
-            query?: never;
+            query?: {
+                scope?: "setup" | null;
+            };
             header?: never;
             path: {
                 operator_id: string;
