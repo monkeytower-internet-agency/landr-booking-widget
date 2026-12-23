@@ -28189,6 +28189,33 @@ export interface components {
             /** Turnstile Token */
             turnstile_token?: string | null;
         };
+        /**
+         * InvoiceAttention
+         * @description landr-ky1uy.24: transfers that need a person, counted over ALL of the
+         *     account's rows. Each row counts once.
+         */
+        InvoiceAttention: {
+            /**
+             * Approve Failed
+             * @default 0
+             */
+            approve_failed: number;
+            /**
+             * Billing Address
+             * @default 0
+             */
+            billing_address: number;
+            /**
+             * Decision
+             * @default 0
+             */
+            decision: number;
+            /**
+             * Failed
+             * @default 0
+             */
+            failed: number;
+        };
         /** InvoiceRow */
         InvoiceRow: {
             /** Age Days */
@@ -28269,10 +28296,18 @@ export interface components {
              * @default 0
              */
             transferred: number;
+            /**
+             * Waiting Id Type
+             * @default 0
+             */
+            waiting_id_type: number;
         };
         /** InvoicesResponse */
         InvoicesResponse: {
             api_budget?: components["schemas"]["ApiBudget"] | null;
+            attention: components["schemas"]["InvoiceAttention"];
+            /** Connected */
+            connected: boolean;
             /** Rows */
             rows: components["schemas"]["InvoiceRow"][];
             summary: components["schemas"]["InvoiceSummary"];
