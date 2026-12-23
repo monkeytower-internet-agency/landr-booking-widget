@@ -325,6 +325,34 @@
         "title": "AccountPrefsOut",
         "type": "object"
       },
+      "AccountSetupPoints": {
+        "properties": {
+          "errors": {
+            "title": "Errors",
+            "type": "integer"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "boolean"
+          },
+          "operator_id": {
+            "title": "Operator Id",
+            "type": "string"
+          },
+          "warnings": {
+            "title": "Warnings",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "operator_id",
+          "errors",
+          "warnings",
+          "failed"
+        ],
+        "title": "AccountSetupPoints",
+        "type": "object"
+      },
       "AckOut": {
         "properties": {
           "ack_type": {
@@ -50848,6 +50876,28 @@
         "title": "SetupBody",
         "type": "object"
       },
+      "SetupPointsList": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountSetupPoints"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accounts",
+          "checked_at"
+        ],
+        "title": "SetupPointsList",
+        "type": "object"
+      },
       "SetupSpec": {
         "additionalProperties": false,
         "properties": {
@@ -69170,6 +69220,112 @@
         "summary": "Get Revenue Overview",
         "tags": [
           "landr-staff-revenue"
+        ]
+      }
+    },
+    "/api/landr-staff/setup-points": {
+      "get": {
+        "description": "The numbers of every live account. Kept for 5 minutes; ``?fresh=1``\nruns the checks again.",
+        "operationId": "landr_staff_list_setup_points",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "fresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Fresh",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupPointsList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Landr Staff List Setup Points",
+        "tags": [
+          "landr-staff-setup-points"
+        ]
+      }
+    },
+    "/api/landr-staff/setup-points/{operator_id}": {
+      "get": {
+        "description": "The open points of one live account, errors first. Read anew each time.",
+        "operationId": "landr_staff_get_setup_points",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response Landr Staff Get Setup Points",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Landr Staff Get Setup Points",
+        "tags": [
+          "landr-staff-setup-points"
         ]
       }
     },
