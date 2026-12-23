@@ -4323,6 +4323,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/tickets/{ticket_id}/reporter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ticket Reporter */
+        get: operations["get_ticket_reporter"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/auth-methods": {
         parameters: {
             query?: never;
@@ -35556,6 +35573,17 @@ export interface components {
             /** Phone */
             phone?: string | null;
         };
+        /** ReporterOut */
+        ReporterOut: {
+            reporter: components["schemas"]["ReporterRef"] | null;
+        };
+        /** ReporterRef */
+        ReporterRef: {
+            /** Email */
+            email: string | null;
+            /** Id */
+            id: string;
+        };
         /** RequestChannelIn */
         RequestChannelIn: {
             /**
@@ -48431,6 +48459,37 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ticket_reporter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReporterOut"];
                 };
             };
             /** @description Validation Error */

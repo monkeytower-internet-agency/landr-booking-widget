@@ -45360,6 +45360,50 @@
         "title": "ReplacedContactOut",
         "type": "object"
       },
+      "ReporterOut": {
+        "properties": {
+          "reporter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReporterRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "reporter"
+        ],
+        "title": "ReporterOut",
+        "type": "object"
+      },
+      "ReporterRef": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email"
+        ],
+        "title": "ReporterRef",
+        "type": "object"
+      },
       "RequestChannelIn": {
         "properties": {
           "active": {
@@ -72296,6 +72340,54 @@
         "summary": "Reply Draft",
         "tags": [
           "landr-staff-ticket-replies"
+        ]
+      }
+    },
+    "/api/landr-staff/tickets/{ticket_id}/reporter": {
+      "get": {
+        "operationId": "get_ticket_reporter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReporterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Ticket Reporter",
+        "tags": [
+          "landr-staff-tickets-reporter"
         ]
       }
     },
