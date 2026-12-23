@@ -4194,6 +4194,7 @@ function BookingFlowApp() {
           <BookingForm
             widgetToken={token!}
             paymentTerms={operatorSettings}
+            operatorTimezone={operatorSettings.timezone}
             previewToken={previewToken ?? undefined}
             product={step.product}
             selection={step.selection}
