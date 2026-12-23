@@ -12128,6 +12128,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/day-closures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Closures
+         * @description The closings that still hold, first day first.
+         */
+        get: operations["list_closures"];
+        put?: never;
+        /**
+         * Close Days
+         * @description Close the days of the given activities, or of all.
+         */
+        post: operations["close_days"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/day-closures/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview Closure
+         * @description What closing these days would change, and who is booked on them.
+         */
+        get: operations["preview_closure"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/day-closures/{closure_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reopen Closure
+         * @description Undo one closing; days in the past are left as they are.
+         */
+        post: operations["reopen_closure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/day-manifest": {
         parameters: {
             query?: never;
@@ -13882,6 +13946,30 @@ export interface paths {
         put?: never;
         /** Set Operator Logo */
         post: operations["set_operator_logo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/member-homes/{membership_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Member Home
+         * @description The member's home as they see it (owner / Landr staff).
+         */
+        get: operations["get_member_home"];
+        /**
+         * Put Member Home
+         * @description Store the member's home layout (owner / Landr staff).
+         */
+        put: operations["put_member_home"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -19493,6 +19581,11 @@ export interface paths {
          *     entity_type 'widget' on this operator that is shared, or personal and
          *     created by the caller>]}.
          *
+         *     'home' only, while `command_center` is on: when the account's owner or
+         *     Landr staff arranged the caller's layout for them, user_state also has
+         *     `arranged_by` ({name, first_name, landr}, or null when the arranger cannot
+         *     be named) and `arranged_at` (landr-ky1uy.26).
+         *
          *     404 view_not_found for an unknown key, an id on another operator, a View
          *     that is not a dashboard, or someone else's personal dashboard.
          */
@@ -23301,6 +23394,101 @@ export interface components {
         ClaimIn: {
             /** Prospect Id */
             prospect_id?: string | null;
+        };
+        /** ClosableProductOut */
+        ClosableProductOut: {
+            /** Booked People */
+            booked_people: number;
+            /** Bookings */
+            bookings: number;
+            /** Closed Days */
+            closed_days: number;
+            /** Name */
+            name: string;
+            /** Name Localized */
+            name_localized: {
+                [key: string]: unknown;
+            };
+            /** Open Days */
+            open_days: number;
+            /** Product Id */
+            product_id: string;
+        };
+        /** CloseDaysIn */
+        CloseDaysIn: {
+            /**
+             * From
+             * Format: date
+             */
+            from: string;
+            /** Product Ids */
+            product_ids?: string[] | null;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * To
+             * Format: date
+             */
+            to: string;
+        };
+        /** CloseDaysOut */
+        CloseDaysOut: {
+            /** Booked People */
+            booked_people: number;
+            /**
+             * Closed Days
+             * @description Calendar days on which at least one activity was closed.
+             */
+            closed_days: number;
+            closure: components["schemas"]["ClosureOut"];
+        };
+        /** ClosureOut */
+        ClosureOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Name */
+            created_by_name: string | null;
+            /**
+             * From
+             * Format: date
+             */
+            from: string;
+            /** Id */
+            id: string;
+            /** Product Ids */
+            product_ids: string[];
+            /** Reason */
+            reason: string | null;
+            /**
+             * To
+             * Format: date
+             */
+            to: string;
+        };
+        /** ClosurePreviewOut */
+        ClosurePreviewOut: {
+            /**
+             * From
+             * Format: date
+             */
+            from: string;
+            /** Not Closable */
+            not_closable: components["schemas"]["NotClosableProductOut"][];
+            /** Products */
+            products: components["schemas"]["ClosableProductOut"][];
+            /**
+             * To
+             * Format: date
+             */
+            to: string;
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
         };
         /** CloudflareAccessOut */
         CloudflareAccessOut: {
@@ -28768,6 +28956,43 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** MemberHomeIn */
+        MemberHomeIn: {
+            /** Layout */
+            layout: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** MemberHomeOut */
+        MemberHomeOut: {
+            member: components["schemas"]["MemberOut"];
+            /** Screen */
+            screen: {
+                [key: string]: unknown;
+            };
+            /** Widgets */
+            widgets: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** MemberHomeWriteOut */
+        MemberHomeWriteOut: {
+            /** Arranged At */
+            arranged_at: string | null;
+            /** Layout */
+            layout: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** MemberOut */
+        MemberOut: {
+            /** Membership Id */
+            membership_id: string;
+            /** Name */
+            name: string | null;
+            /** Roles */
+            roles: string[];
+        };
         /** MemberProofIn */
         MemberProofIn: {
             /** Email */
@@ -29305,6 +29530,18 @@ export interface components {
             new_stage_code: string;
             /** Previous Stage Code */
             previous_stage_code: string | null;
+        };
+        /** NotClosableProductOut */
+        NotClosableProductOut: {
+            /** Name */
+            name: string;
+            /** Product Id */
+            product_id: string;
+            /**
+             * Reason
+             * @constant
+             */
+            reason: "course_dates";
         };
         /** NotWorkingIn */
         NotWorkingIn: {
@@ -34874,6 +35111,19 @@ export interface components {
             product_addon_id: string;
             /** Product Id */
             product_id: string;
+        };
+        /** ReopenOut */
+        ReopenOut: {
+            /**
+             * Reopened Days
+             * @description Calendar days on which at least one activity was reopened. What somebody changed since the closing is left alone and not counted.
+             */
+            reopened_days: number;
+            /**
+             * Still Closed Days
+             * @description Calendar days of this closing on which another closing keeps at least one activity closed. Such a day can also be in reopened_days.
+             */
+            still_closed_days: number;
         };
         /** ReorderIn */
         ReorderIn: {
@@ -60918,6 +61168,138 @@ export interface operations {
             };
         };
     };
+    list_closures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_days: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseDaysIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CloseDaysOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_closure: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosurePreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_closure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                closure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReopenOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     staff_day_manifest: {
         parameters: {
             query?: {
@@ -64189,6 +64571,74 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_member_home: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                membership_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberHomeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_member_home: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                membership_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberHomeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberHomeWriteOut"];
                 };
             };
             /** @description Validation Error */

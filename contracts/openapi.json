@@ -8956,6 +8956,229 @@
         "title": "ClaimIn",
         "type": "object"
       },
+      "ClosableProductOut": {
+        "properties": {
+          "booked_people": {
+            "title": "Booked People",
+            "type": "integer"
+          },
+          "bookings": {
+            "title": "Bookings",
+            "type": "integer"
+          },
+          "closed_days": {
+            "title": "Closed Days",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "name_localized": {
+            "additionalProperties": true,
+            "title": "Name Localized",
+            "type": "object"
+          },
+          "open_days": {
+            "title": "Open Days",
+            "type": "integer"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id",
+          "name",
+          "name_localized",
+          "open_days",
+          "closed_days",
+          "booked_people",
+          "bookings"
+        ],
+        "title": "ClosableProductOut",
+        "type": "object"
+      },
+      "CloseDaysIn": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "format": "date",
+            "title": "From",
+            "type": "string"
+          },
+          "product_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Ids"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "pattern": "^[^\\x00]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "to": {
+            "format": "date",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "title": "CloseDaysIn",
+        "type": "object"
+      },
+      "CloseDaysOut": {
+        "properties": {
+          "booked_people": {
+            "title": "Booked People",
+            "type": "integer"
+          },
+          "closed_days": {
+            "description": "Calendar days on which at least one activity was closed.",
+            "title": "Closed Days",
+            "type": "integer"
+          },
+          "closure": {
+            "$ref": "#/components/schemas/ClosureOut"
+          }
+        },
+        "required": [
+          "closure",
+          "closed_days",
+          "booked_people"
+        ],
+        "title": "CloseDaysOut",
+        "type": "object"
+      },
+      "ClosureOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "from": {
+            "format": "date",
+            "title": "From",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "product_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Product Ids",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "to": {
+            "format": "date",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "to",
+          "reason",
+          "product_ids",
+          "created_at",
+          "created_by_name"
+        ],
+        "title": "ClosureOut",
+        "type": "object"
+      },
+      "ClosurePreviewOut": {
+        "properties": {
+          "from": {
+            "format": "date",
+            "title": "From",
+            "type": "string"
+          },
+          "not_closable": {
+            "items": {
+              "$ref": "#/components/schemas/NotClosableProductOut"
+            },
+            "title": "Not Closable",
+            "type": "array"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/ClosableProductOut"
+            },
+            "title": "Products",
+            "type": "array"
+          },
+          "to": {
+            "format": "date",
+            "title": "To",
+            "type": "string"
+          },
+          "today": {
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "today",
+          "from",
+          "to",
+          "products",
+          "not_closable"
+        ],
+        "title": "ClosurePreviewOut",
+        "type": "object"
+      },
       "CloudflareAccessOut": {
         "properties": {
           "accounts": {
@@ -25320,6 +25543,121 @@
         "title": "MeetingPointBlock",
         "type": "object"
       },
+      "MemberHomeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "layout": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Layout"
+          }
+        },
+        "required": [
+          "layout"
+        ],
+        "title": "MemberHomeIn",
+        "type": "object"
+      },
+      "MemberHomeOut": {
+        "properties": {
+          "member": {
+            "$ref": "#/components/schemas/MemberOut"
+          },
+          "screen": {
+            "additionalProperties": true,
+            "title": "Screen",
+            "type": "object"
+          },
+          "widgets": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Widgets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "member",
+          "screen",
+          "widgets"
+        ],
+        "title": "MemberHomeOut",
+        "type": "object"
+      },
+      "MemberHomeWriteOut": {
+        "properties": {
+          "arranged_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arranged At"
+          },
+          "layout": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Layout"
+          }
+        },
+        "required": [
+          "layout",
+          "arranged_at"
+        ],
+        "title": "MemberHomeWriteOut",
+        "type": "object"
+      },
+      "MemberOut": {
+        "properties": {
+          "membership_id": {
+            "title": "Membership Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "membership_id",
+          "name",
+          "roles"
+        ],
+        "title": "MemberOut",
+        "type": "object"
+      },
       "MemberProofIn": {
         "properties": {
           "email": {
@@ -27103,6 +27441,30 @@
           "new_semantic_state"
         ],
         "title": "NoShowOut",
+        "type": "object"
+      },
+      "NotClosableProductOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "string"
+          },
+          "reason": {
+            "const": "course_dates",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id",
+          "name",
+          "reason"
+        ],
+        "title": "NotClosableProductOut",
         "type": "object"
       },
       "NotWorkingIn": {
@@ -44408,6 +44770,26 @@
           "product_id"
         ],
         "title": "RentalParentOut",
+        "type": "object"
+      },
+      "ReopenOut": {
+        "properties": {
+          "reopened_days": {
+            "description": "Calendar days on which at least one activity was reopened. What somebody changed since the closing is left alone and not counted.",
+            "title": "Reopened Days",
+            "type": "integer"
+          },
+          "still_closed_days": {
+            "description": "Calendar days of this closing on which another closing keeps at least one activity closed. Such a day can also be in reopened_days.",
+            "title": "Still Closed Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reopened_days",
+          "still_closed_days"
+        ],
+        "title": "ReopenOut",
         "type": "object"
       },
       "ReorderIn": {
@@ -94022,6 +94404,240 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/day-closures": {
+      "get": {
+        "description": "The closings that still hold, first day first.",
+        "operationId": "list_closures",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ClosureOut"
+                  },
+                  "title": "Response List Closures",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Closures",
+        "tags": [
+          "staff-day-closures"
+        ]
+      },
+      "post": {
+        "description": "Close the days of the given activities, or of all.",
+        "operationId": "close_days",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseDaysIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloseDaysOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Days",
+        "tags": [
+          "staff-day-closures"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/day-closures/preview": {
+      "get": {
+        "description": "What closing these days would change, and who is booked on them.",
+        "operationId": "preview_closure",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosurePreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Closure",
+        "tags": [
+          "staff-day-closures"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/day-closures/{closure_id}/reopen": {
+      "post": {
+        "description": "Undo one closing; days in the past are left as they are.",
+        "operationId": "reopen_closure",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "closure_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Closure Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReopenOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reopen Closure",
+        "tags": [
+          "staff-day-closures"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/day-manifest": {
       "get": {
         "operationId": "staff_day_manifest",
@@ -99799,6 +100415,130 @@
         "summary": "Set Operator Logo",
         "tags": [
           "staff-images"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/member-homes/{membership_id}": {
+      "get": {
+        "description": "The member's home as they see it (owner / Landr staff).",
+        "operationId": "get_member_home",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "membership_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Membership Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberHomeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Member Home",
+        "tags": [
+          "staff-member-homes"
+        ]
+      },
+      "put": {
+        "description": "Store the member's home layout (owner / Landr staff).",
+        "operationId": "put_member_home",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "membership_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Membership Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberHomeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberHomeWriteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Member Home",
+        "tags": [
+          "staff-member-homes"
         ]
       }
     },
@@ -120845,7 +121585,7 @@
     },
     "/api/staff/operators/{operator_id}/widget-screens/{ref}": {
       "get": {
-        "description": "One read for a widget screen: the screen and every widget version the\ncaller may see.\n\n`ref` is a screen key ('home', 'booking', 'calendar', 'release') or the id of a\nsaved View with entity_type 'dashboard' that the caller may read. A\nscreen key creates the account's row for that screen on first read.\n\nReturns {\"screen\": <the saved-view row with user_state, whose `layout` is\nthe caller's own layout or null>, \"widgets\": [<every saved-view row with\nentity_type 'widget' on this operator that is shared, or personal and\ncreated by the caller>]}.\n\n404 view_not_found for an unknown key, an id on another operator, a View\nthat is not a dashboard, or someone else's personal dashboard.",
+        "description": "One read for a widget screen: the screen and every widget version the\ncaller may see.\n\n`ref` is a screen key ('home', 'booking', 'calendar', 'release') or the id of a\nsaved View with entity_type 'dashboard' that the caller may read. A\nscreen key creates the account's row for that screen on first read.\n\nReturns {\"screen\": <the saved-view row with user_state, whose `layout` is\nthe caller's own layout or null>, \"widgets\": [<every saved-view row with\nentity_type 'widget' on this operator that is shared, or personal and\ncreated by the caller>]}.\n\n'home' only, while `command_center` is on: when the account's owner or\nLandr staff arranged the caller's layout for them, user_state also has\n`arranged_by` ({name, first_name, landr}, or null when the arranger cannot\nbe named) and `arranged_at` (landr-ky1uy.26).\n\n404 view_not_found for an unknown key, an id on another operator, a View\nthat is not a dashboard, or someone else's personal dashboard.",
         "operationId": "get_widget_screen",
         "parameters": [
           {
