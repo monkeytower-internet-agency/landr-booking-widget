@@ -243,6 +243,88 @@
         "title": "AccountOut",
         "type": "object"
       },
+      "AccountPrefsIn": {
+        "additionalProperties": false,
+        "description": "Any subset; a key that is present replaces its value, null clears it.",
+        "properties": {
+          "menu_order": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Menu Order"
+          },
+          "plus_menu": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plus Menu"
+          }
+        },
+        "title": "AccountPrefsIn",
+        "type": "object"
+      },
+      "AccountPrefsOut": {
+        "properties": {
+          "menu_order": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Menu Order"
+          },
+          "plus_menu": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plus Menu"
+          }
+        },
+        "required": [
+          "menu_order",
+          "plus_menu"
+        ],
+        "title": "AccountPrefsOut",
+        "type": "object"
+      },
       "AckOut": {
         "properties": {
           "ack_type": {
@@ -8952,6 +9034,37 @@
           "color"
         ],
         "title": "ColorIn",
+        "type": "object"
+      },
+      "CommandCenterOut": {
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/AccountPrefsOut"
+          },
+          "can_edit_account": {
+            "title": "Can Edit Account",
+            "type": "boolean"
+          },
+          "mine": {
+            "$ref": "#/components/schemas/MinePrefsOut"
+          },
+          "operator_id": {
+            "title": "Operator Id",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operator_id",
+          "role",
+          "can_edit_account",
+          "account",
+          "mine"
+        ],
+        "title": "CommandCenterOut",
         "type": "object"
       },
       "CommissionScopeIn": {
@@ -25484,6 +25597,183 @@
           }
         },
         "title": "MessageTemplatePatch",
+        "type": "object"
+      },
+      "MinePrefsIn": {
+        "additionalProperties": false,
+        "description": "Any subset; a key that is present replaces its value, null clears it.\n``seen`` is merged instead: the keys sent are written into the stored\nobject, a key sent as null is removed.",
+        "properties": {
+          "list_prefs": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "List Prefs"
+          },
+          "plus_menu": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plus Menu"
+          },
+          "push_kinds": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Push Kinds"
+          },
+          "seen": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seen"
+          },
+          "snooze_hours": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snooze Hours"
+          }
+        },
+        "title": "MinePrefsIn",
+        "type": "object"
+      },
+      "MinePrefsOut": {
+        "properties": {
+          "list_prefs": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "List Prefs"
+          },
+          "plus_menu": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plus Menu"
+          },
+          "push_kinds": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Push Kinds"
+          },
+          "seen": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seen"
+          },
+          "snooze_hours": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snooze Hours"
+          }
+        },
+        "required": [
+          "plus_menu",
+          "snooze_hours",
+          "push_kinds",
+          "list_prefs",
+          "seen"
+        ],
+        "title": "MinePrefsOut",
         "type": "object"
       },
       "MissingGuestKeyOut": {
@@ -91188,6 +91478,170 @@
         "summary": "Put Checklist Template",
         "tags": [
           "staff-operator-checklist-template"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/command-center": {
+      "get": {
+        "description": "The account's choices and the caller's own.",
+        "operationId": "get_command_center",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandCenterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Command Center",
+        "tags": [
+          "staff-command-center"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/command-center/account": {
+      "patch": {
+        "description": "Change what the whole account starts from (owner / Landr staff).",
+        "operationId": "patch_account_prefs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountPrefsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandCenterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch Account Prefs",
+        "tags": [
+          "staff-command-center"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/command-center/mine": {
+      "patch": {
+        "description": "Change the caller's own choices in this account.",
+        "operationId": "patch_my_prefs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MinePrefsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandCenterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch My Prefs",
+        "tags": [
+          "staff-command-center"
         ]
       }
     },
