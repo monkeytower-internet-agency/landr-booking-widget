@@ -26486,6 +26486,46 @@
         "title": "Need",
         "type": "string"
       },
+      "NeedsYouActionOut": {
+        "properties": {
+          "key": {
+            "enum": [
+              "approve",
+              "send_offer",
+              "review_change_request",
+              "remind_hotel",
+              "ask_partner_again",
+              "open_booking",
+              "resend_email",
+              "send_payment_link",
+              "remind_payment",
+              "record_payment",
+              "retry_holded",
+              "open_invoicing",
+              "open_holded_id_types"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          }
+        },
+        "required": [
+          "key",
+          "target_id"
+        ],
+        "title": "NeedsYouActionOut",
+        "type": "object"
+      },
       "NeedsYouIn": {
         "properties": {
           "at": {
@@ -26511,6 +26551,356 @@
           "count"
         ],
         "title": "NeedsYouIn",
+        "type": "object"
+      },
+      "NeedsYouLineOut": {
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/NeedsYouActionOut"
+          },
+          "appeared_at": {
+            "format": "date-time",
+            "title": "Appeared At",
+            "type": "string"
+          },
+          "booking_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Id"
+          },
+          "booking_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Reference"
+          },
+          "contact_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "approval",
+              "reply",
+              "payment",
+              "message",
+              "holded"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "snoozed_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snoozed Until"
+          },
+          "what": {
+            "$ref": "#/components/schemas/NeedsYouWhatOut"
+          },
+          "who": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Who"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "reason",
+          "booking_id",
+          "booking_reference",
+          "contact_id",
+          "who",
+          "what",
+          "since",
+          "appeared_at",
+          "action",
+          "snoozed_until"
+        ],
+        "title": "NeedsYouLineOut",
+        "type": "object"
+      },
+      "NeedsYouOut": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "kinds": {
+            "items": {
+              "enum": [
+                "approval",
+                "reply",
+                "payment",
+                "message",
+                "holded"
+              ],
+              "type": "string"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/NeedsYouLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "operator_id": {
+            "title": "Operator Id",
+            "type": "string"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "operator_id",
+          "generated_at",
+          "kinds",
+          "counts",
+          "truncated",
+          "lines"
+        ],
+        "title": "NeedsYouOut",
+        "type": "object"
+      },
+      "NeedsYouWhatOut": {
+        "description": "Every key is always present, null when it does not apply.",
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "enum": [
+                  "declined",
+                  "confirmed_with_changes"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "mail_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mail Kind"
+          },
+          "more_products": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "More Products"
+          },
+          "participants": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Participants"
+          },
+          "partner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner"
+          },
+          "product": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product"
+          },
+          "recipient": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipient"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          }
+        },
+        "required": [
+          "product",
+          "more_products",
+          "start_date",
+          "end_date",
+          "participants",
+          "partner",
+          "comment",
+          "decision",
+          "mail_kind",
+          "recipient",
+          "count",
+          "amount",
+          "currency",
+          "detail"
+        ],
+        "title": "NeedsYouWhatOut",
         "type": "object"
       },
       "NewContact": {
@@ -43451,6 +43841,18 @@
               }
             ],
             "title": "Reason"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
           }
         },
         "title": "ReissueApprovalRequestIn",
@@ -81370,7 +81772,7 @@
     },
     "/api/staff/bookings/{booking_id}/approval-request/reissue": {
       "post": {
-        "description": "Revoke the live reply-link request and mint + send its replacement.\n\nFlow: 409 ``wrong_stage`` when the booking's current stage is outside\nthe approval stage set; else revoke every live\n(``revoked_at IS NULL``) request row for this booking, then call\n:func:`send_hotel_request` \u2014 which, because no live row remains,\nmints a fresh one via ``ensure_approval_request`` and emails the new\nlink. The old token now resolves to the ``superseded`` terminal state\nvia ``public_resolve_approval_request_by_token`` (revocation outranks\nevery other state there \u2014 see that RPC's precedence comment).",
+        "description": "Revoke the live reply-link request and mint + send its replacement.\n\nFlow: 409 ``wrong_stage`` when the booking's current stage is outside\nthe approval stage set; else revoke every live\n(``revoked_at IS NULL``) request row for this booking, then call\n:func:`send_hotel_request` \u2014 which, because no live row remains,\nmints a fresh one via ``ensure_approval_request`` and emails the new\nlink. The old token now resolves to the ``superseded`` terminal state\nvia ``public_resolve_approval_request_by_token`` (revocation outranks\nevery other state there \u2014 see that RPC's precedence comment).\n\nWith the ``request_id`` of a partner's ask: that ask is sent again instead.\n404 ``request_not_found`` / ``partner_not_found``, 409 ``already_answered``\n/ ``request_changed`` / ``booking_closed``, 403 ``feature_disabled``, 422\n``partner_has_no_email``, 502 ``partner_request_failed``.",
         "operationId": "staff_reissue_approval_request",
         "parameters": [
           {
@@ -100862,6 +101264,73 @@
         "summary": "Delete My Unavailability",
         "tags": [
           "staff-my-availability"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/needs-you": {
+      "get": {
+        "description": "What waits for the caller in this account.",
+        "operationId": "get_account_needs_you",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Landr staff only: answer as somebody with these roles (comma list).",
+            "in": "query",
+            "name": "as_roles",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Landr staff only: answer as somebody with these roles (comma list).",
+              "title": "As Roles"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NeedsYouOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Account Needs You",
+        "tags": [
+          "staff-needs-you"
         ]
       }
     },

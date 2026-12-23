@@ -8485,6 +8485,11 @@ export interface paths {
          *     link. The old token now resolves to the ``superseded`` terminal state
          *     via ``public_resolve_approval_request_by_token`` (revocation outranks
          *     every other state there — see that RPC's precedence comment).
+         *
+         *     With the ``request_id`` of a partner's ask: that ask is sent again instead.
+         *     404 ``request_not_found`` / ``partner_not_found``, 409 ``already_answered``
+         *     / ``request_changed`` / ``booking_closed``, 403 ``feature_disabled``, 422
+         *     ``partner_has_no_email``, 502 ``partner_request_failed``.
          */
         post: operations["staff_reissue_approval_request"];
         delete?: never;
@@ -14251,6 +14256,26 @@ export interface paths {
         post?: never;
         /** Delete My Unavailability */
         delete: operations["delete_my_unavailability"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/needs-you": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Account Needs You
+         * @description What waits for the caller in this account.
+         */
+        get: operations["get_account_needs_you"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -29123,12 +29148,110 @@ export interface components {
          * @enum {string}
          */
         Need: "pickup_locations" | "staff_scheduling" | "resources_equipment" | "partners_hotels" | "multiple_languages" | "payments_online" | "invoicing" | "other";
+        /** NeedsYouActionOut */
+        NeedsYouActionOut: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "approve" | "send_offer" | "review_change_request" | "remind_hotel" | "ask_partner_again" | "open_booking" | "resend_email" | "send_payment_link" | "remind_payment" | "record_payment" | "retry_holded" | "open_invoicing" | "open_holded_id_types";
+            /** Target Id */
+            target_id: string | null;
+        };
         /** NeedsYouIn */
         NeedsYouIn: {
             /** At */
             at?: string | null;
             /** Count */
             count: number;
+        };
+        /** NeedsYouLineOut */
+        NeedsYouLineOut: {
+            action: components["schemas"]["NeedsYouActionOut"];
+            /**
+             * Appeared At
+             * Format: date-time
+             */
+            appeared_at: string;
+            /** Booking Id */
+            booking_id: string | null;
+            /** Booking Reference */
+            booking_reference: string | null;
+            /** Contact Id */
+            contact_id: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "approval" | "reply" | "payment" | "message" | "holded";
+            /** Reason */
+            reason: string;
+            /**
+             * Since
+             * Format: date-time
+             */
+            since: string;
+            /** Snoozed Until */
+            snoozed_until: string | null;
+            what: components["schemas"]["NeedsYouWhatOut"];
+            /** Who */
+            who: string | null;
+        };
+        /** NeedsYouOut */
+        NeedsYouOut: {
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Kinds */
+            kinds: ("approval" | "reply" | "payment" | "message" | "holded")[];
+            /** Lines */
+            lines: components["schemas"]["NeedsYouLineOut"][];
+            /** Operator Id */
+            operator_id: string;
+            /** Truncated */
+            truncated: boolean;
+        };
+        /**
+         * NeedsYouWhatOut
+         * @description Every key is always present, null when it does not apply.
+         */
+        NeedsYouWhatOut: {
+            /** Amount */
+            amount: string | null;
+            /** Comment */
+            comment: string | null;
+            /** Count */
+            count: number | null;
+            /** Currency */
+            currency: string | null;
+            /** Decision */
+            decision: ("declined" | "confirmed_with_changes") | null;
+            /** Detail */
+            detail: string | null;
+            /** End Date */
+            end_date: string | null;
+            /** Mail Kind */
+            mail_kind: string | null;
+            /** More Products */
+            more_products: number | null;
+            /** Participants */
+            participants: number | null;
+            /** Partner */
+            partner: string | null;
+            /** Product */
+            product: string | null;
+            /** Recipient */
+            recipient: string | null;
+            /** Start Date */
+            start_date: string | null;
         };
         /** NewContact */
         NewContact: {
@@ -34580,6 +34703,8 @@ export interface components {
         ReissueApprovalRequestIn: {
             /** Reason */
             reason?: string | null;
+            /** Request Id */
+            request_id?: string | null;
         };
         /** ReissueApprovalRequestOut */
         ReissueApprovalRequestOut: {
@@ -64866,6 +64991,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_account_needs_you: {
+        parameters: {
+            query?: {
+                /** @description Landr staff only: answer as somebody with these roles (comma list). */
+                as_roles?: string | null;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NeedsYouOut"];
                 };
             };
             /** @description Validation Error */
