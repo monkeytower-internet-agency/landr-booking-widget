@@ -51572,6 +51572,112 @@
         "title": "SignoffRelayIn",
         "type": "object"
       },
+      "SignupDeparture": {
+        "properties": {
+          "delay_minutes": {
+            "title": "Delay Minutes",
+            "type": "integer"
+          },
+          "departs_at": {
+            "title": "Departs At",
+            "type": "string"
+          },
+          "destination": {
+            "title": "Destination",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "seat_cap": {
+            "title": "Seat Cap",
+            "type": "integer"
+          },
+          "seated": {
+            "title": "Seated",
+            "type": "integer"
+          },
+          "time_tbc": {
+            "title": "Time Tbc",
+            "type": "boolean"
+          },
+          "waiting": {
+            "title": "Waiting",
+            "type": "integer"
+          },
+          "waiting_signups": {
+            "title": "Waiting Signups",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "departs_at",
+          "delay_minutes",
+          "time_tbc",
+          "destination",
+          "seated",
+          "seat_cap",
+          "waiting",
+          "waiting_signups"
+        ],
+        "title": "SignupDeparture",
+        "type": "object"
+      },
+      "SignupMeetingPoint": {
+        "properties": {
+          "location_id": {
+            "title": "Location Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "location_id",
+          "name"
+        ],
+        "title": "SignupMeetingPoint",
+        "type": "object"
+      },
+      "SignupOptions": {
+        "description": "What the plus menu's picker needs. No rider, no driver, no money.",
+        "properties": {
+          "day_date": {
+            "title": "Day Date",
+            "type": "string"
+          },
+          "departures": {
+            "items": {
+              "$ref": "#/components/schemas/SignupDeparture"
+            },
+            "title": "Departures",
+            "type": "array"
+          },
+          "meeting_points": {
+            "items": {
+              "$ref": "#/components/schemas/SignupMeetingPoint"
+            },
+            "title": "Meeting Points",
+            "type": "array"
+          },
+          "today": {
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "today",
+          "day_date",
+          "meeting_points",
+          "departures"
+        ],
+        "title": "SignupOptions",
+        "type": "object"
+      },
       "SignupRequest": {
         "description": "POST /api/public/signup body.\n\n`name` is the operator/business display name (-> operators.name). `slug` is\nthe desired public handle. `turnstile_token` is the Cloudflare widget's\nclient response token. `password` is the new account password (GoTrue\nenforces its own minimum; we keep a soft floor here). `locale` selects the\nverification-email language (any `public.ui_locales` code or\nbrowser tag such as `es-ES`; bundled en/de/es/tr, else en; defaults en).\n\nBoth field names and their marketing-site aliases are accepted (back-compat):\n  name / operator_name, slug / operator_slug  (landr-oqrz.1)\n\n`preset_key` (optional, landr-k9pji.2) pre-selects the onboarding path,\ne.g. `solo_pilot` from the website's solo landing CTA. One of\n`app/services/onboarding_flow.py` FLOW_KEYS or a live operator-template\nslug (landr-m6tp4.1; stored as that template's preset key), else 422\n`unknown_preset_key`. Blank = not sent. Stored on the operator only; the\nwizard applies the template.\n\n`plan` (optional, landr-243rh.11) is a package *hint*: only `personal` is\nhonoured, anything else is dropped to None (Solo). The package is resolved\nserver-side (see `_resolve_plan_slug`); the client never names a package id.",
         "properties": {
@@ -118538,6 +118644,7 @@
     },
     "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/signups": {
       "post": {
+        "description": "A field member gets a short answer without the fare (landr-ky1uy.42).",
         "operationId": "staff_shuttle_add_signup",
         "parameters": [
           {
@@ -119010,6 +119117,70 @@
           }
         ],
         "summary": "Put Settings",
+        "tags": [
+          "staff-shuttle"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/shuttle/signup-options": {
+      "get": {
+        "description": "The open departures of a day (default today, at most 13 days ahead) with\ntheir free seats, for \"New shuttle booking\".",
+        "operationId": "staff_shuttle_signup_options",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupOptions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Signup Options",
         "tags": [
           "staff-shuttle"
         ]

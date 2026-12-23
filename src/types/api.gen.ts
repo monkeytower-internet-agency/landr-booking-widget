@@ -18588,7 +18588,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Add Signup */
+        /**
+         * Add Signup
+         * @description A field member gets a short answer without the fare (landr-ky1uy.42).
+         */
         post: operations["staff_shuttle_add_signup"];
         delete?: never;
         options?: never;
@@ -18684,6 +18687,27 @@ export interface paths {
         get: operations["staff_shuttle_get_settings"];
         /** Put Settings */
         put: operations["staff_shuttle_put_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/signup-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Signup Options
+         * @description The open departures of a day (default today, at most 13 days ahead) with
+         *     their free seats, for "New shuttle booking".
+         */
+        get: operations["staff_shuttle_signup_options"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -37671,6 +37695,48 @@ export interface components {
             run_id: string;
             /** Signer Email */
             signer_email: string;
+        };
+        /** SignupDeparture */
+        SignupDeparture: {
+            /** Delay Minutes */
+            delay_minutes: number;
+            /** Departs At */
+            departs_at: string;
+            /** Destination */
+            destination: string;
+            /** Id */
+            id: string;
+            /** Seat Cap */
+            seat_cap: number;
+            /** Seated */
+            seated: number;
+            /** Time Tbc */
+            time_tbc: boolean;
+            /** Waiting */
+            waiting: number;
+            /** Waiting Signups */
+            waiting_signups: number;
+        };
+        /** SignupMeetingPoint */
+        SignupMeetingPoint: {
+            /** Location Id */
+            location_id: string;
+            /** Name */
+            name: string;
+        };
+        /**
+         * SignupOptions
+         * @description What the plus menu's picker needs. No rider, no driver, no money.
+         */
+        SignupOptions: {
+            /** Day Date */
+            day_date: string;
+            /** Departures */
+            departures: components["schemas"]["SignupDeparture"][];
+            /** Meeting Points */
+            meeting_points: components["schemas"]["SignupMeetingPoint"][];
+            /** Today */
+            today: string;
         };
         /**
          * SignupRequest
@@ -74674,6 +74740,39 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_signup_options: {
+        parameters: {
+            query?: {
+                day?: string | null;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignupOptions"];
                 };
             };
             /** @description Validation Error */
