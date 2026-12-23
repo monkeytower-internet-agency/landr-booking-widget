@@ -76563,6 +76563,47 @@
         ]
       }
     },
+    "/api/public/operators/{slug}/wallet-logo.png": {
+      "get": {
+        "operationId": "public_operator_wallet_logo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {}
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No logo"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Wallet Logo",
+        "tags": [
+          "public-wallet-logo"
+        ]
+      }
+    },
     "/api/public/operators/{token}/account-link": {
       "post": {
         "description": "landr-16u9: passwordless LANDR account-link for the post-booking\n'Track this booking in the LANDR app' prompt.\n\nMints a magic link via Supabase admin ``generate_link`` (Supabase sends\nNO email) and delivers it as a fixed Landr system email (``account_link``\ntemplate, SES \u2192 Resend) \u2014 never through the tenant-readable outbox. Gated on the operator's\n``offer_account_link`` opt-in (landr-atwy): when off, returns 404 so the\nsurface stays opaque.\n\nlandr-0unqx.40: past the opt-in gate the answer is a FIXED ``202 {\"ok\":\ntrue}`` \u2014 sent, malformed address, recipient over budget, or GoTrue\nfailure alike \u2014 so the response says nothing about any address. Only the\ncaller's own budgets (per IP, per operator) answer 429, fail closed.",
