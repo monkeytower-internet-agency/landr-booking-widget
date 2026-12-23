@@ -215,6 +215,8 @@ interface Props {
    * "30% deposit today (non-refundable), the rest by <date>" before submit.
    */
   paymentTerms?: CheckoutPaymentTerms | null
+  /** The operator's IANA zone: start times are wall clock there, not at the guest's. */
+  operatorTimezone?: string | null
   /**
    * landr-7zc5.3: operator preview token. When present the submit body
    * carries preview_token so the API accepts bookings against draft products.
@@ -1172,6 +1174,7 @@ const NO_PICKS: OfferPick[] = []
 export function BookingForm({
   widgetToken,
   paymentTerms,
+  operatorTimezone,
   previewToken,
   product,
   selection,
@@ -1247,7 +1250,9 @@ export function BookingForm({
   // Registration with organizer verification: documents + signed waiver are
   // collected on the Details step (landr-kq0l4) and sent with / right after the
   // booking; Review only reads them.
-  const timezone = browserTimezone()
+  // The start time is wall clock at the operator, so the zone beside it must be
+  // the operator's too, never the guest's browser zone (landr-jysci.5).
+  const timezone = (operatorTimezone || browserTimezone()).replace(/_/g, ' ')
 
   // landr-aoak.2 [S3]: staff/operator mode. When inactive, none of the staff
   // branches below render and the submit body is byte-identical to today.
