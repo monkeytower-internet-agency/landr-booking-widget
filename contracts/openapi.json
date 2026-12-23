@@ -12468,7 +12468,7 @@
           },
           "is_new": {
             "default": false,
-            "description": "changed since the caller last opened her (list route only)",
+            "description": "she did something since the caller last opened her (list route only)",
             "title": "Is New",
             "type": "boolean"
           },
@@ -12533,6 +12533,17 @@
               }
             ],
             "title": "Mock Url"
+          },
+          "news": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NewsOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "her newest unseen activity (list route only)"
           },
           "notified_at": {
             "anyOf": [
@@ -27718,6 +27729,49 @@
           "first_name"
         ],
         "title": "NewParticipantContact",
+        "type": "object"
+      },
+      "NewsOut": {
+        "description": "What the customer did: a timeline kind, or ``applied`` for a new application.",
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "answers_changed",
+              "site_notes",
+              "message_in",
+              "applied"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "meta": {
+            "additionalProperties": true,
+            "default": {},
+            "title": "Meta",
+            "type": "object"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "kind",
+          "at"
+        ],
+        "title": "NewsOut",
         "type": "object"
       },
       "NextStep": {
@@ -67671,7 +67725,7 @@
     },
     "/api/landr-staff/prospects/opportunities/new-count": {
       "get": {
-        "description": "The sidebar's \"N new\": customers changed since the caller opened them (her own actions never\ncount). A read, except that her first read stores her \"seen up to now\" floor.",
+        "description": "The sidebar's \"N new\": customers who did something since the caller opened them (staff and\nsystem writes never count). A read, except that her first read stores her \"seen up to now\" floor.",
         "operationId": "opportunities_new_count",
         "responses": {
           "200": {
