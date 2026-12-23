@@ -12226,6 +12226,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/day-pickup/{day_date}/almost-there": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Almost There
+         * @description Tell these participants that the pick-up is 5 minutes away.
+         */
+        post: operations["staff_day_almost_there"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/day-pickup/{day_date}/bulk": {
         parameters: {
             query?: never;
@@ -12253,6 +12273,67 @@ export interface paths {
          *     only the time and keep each participant's own location override.
          */
         post: operations["staff_bulk_set_participant_day_pickup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/day-pickup/{day_date}/live-updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Live Updates
+         * @description Per participant the newest update of that day that was not undone.
+         */
+        get: operations["staff_day_live_updates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/day-pickup/{day_date}/live-updates/{batch_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo Live Update
+         * @description Take one update back: the old pick-up time where nobody changed it
+         *     since, and a correcting message to everybody who was alerted.
+         */
+        post: operations["staff_day_live_update_undo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/day-pickup/{day_date}/running-late": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Running Late
+         * @description Add ``minutes`` to these participants' pick-up time and tell them.
+         */
+        post: operations["staff_day_running_late"];
         delete?: never;
         options?: never;
         head?: never;
@@ -20563,6 +20644,17 @@ export interface components {
             /** User Id */
             user_id: string;
         };
+        /** AlmostThereIn */
+        AlmostThereIn: {
+            /** Participant Ids */
+            participant_ids: string[];
+            /**
+             * Request Id
+             * Format: uuid
+             * @description Made up by the client, one per tap. The same id again returns the first result.
+             */
+            request_id: string;
+        };
         /**
          * AlternativeWindow
          * @description One bookable fixed-window course of an alternative product.
@@ -24106,6 +24198,42 @@ export interface components {
         CreditNoteIn: {
             /** Reason */
             reason: string;
+        };
+        /**
+         * CurrentLiveUpdate
+         * @description What one participant was last told on that day, undone updates left out.
+         */
+        CurrentLiveUpdate: {
+            /** Batch Id */
+            batch_id: string;
+            /**
+             * Can Undo
+             * @description Within 30 minutes, and nobody changed the time since.
+             */
+            can_undo: boolean;
+            /** Created At */
+            created_at: string;
+            /** Created By Name */
+            created_by_name?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "running_late" | "almost_there";
+            /** Minutes */
+            minutes?: number | null;
+            /** Participant Id */
+            participant_id: string;
+            /**
+             * Pickup Time
+             * @description The pick-up time the update left behind, HH:MM:SS.
+             */
+            pickup_time?: string | null;
+        };
+        /** CurrentLiveUpdatesOut */
+        CurrentLiveUpdatesOut: {
+            /** Updates */
+            updates: components["schemas"]["CurrentLiveUpdate"][];
         };
         /**
          * CustomOfferIn
@@ -28590,6 +28718,85 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /**
+         * LiveUpdateOut
+         * @description ``alerted``, ``silent``, ``no_ticket`` and ``failed`` count the ``wallet``
+         *     outcomes of the rows with ok = true. Rows with ok = false are in none.
+         */
+        LiveUpdateOut: {
+            /** Alerted */
+            alerted: number;
+            /**
+             * Batch Id
+             * @description Names the update for undo. An undo carries the id it undid.
+             */
+            batch_id: string;
+            /** Failed */
+            failed: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "running_late" | "almost_there" | "undo";
+            /** Minutes */
+            minutes?: number | null;
+            /** No Ticket */
+            no_ticket: number;
+            /** Results */
+            results: components["schemas"]["LiveUpdateRow"][];
+            /** Silent */
+            silent: number;
+        };
+        /**
+         * LiveUpdateRow
+         * @description One participant's outcome. Times are operator-local ``HH:MM:SS``.
+         */
+        LiveUpdateRow: {
+            /**
+             * Alerts Left
+             * @description How many more alerts Google allows for this ticket (3 in 24 hours). null when there is no ticket.
+             */
+            alerts_left?: number | null;
+            /**
+             * Customer Notification
+             * @description The usual update email: queued, disabled (the operator switched them off) or none (alerted on the phone instead, or nothing to say).
+             * @default none
+             * @enum {string}
+             */
+            customer_notification: "queued" | "disabled" | "none";
+            /**
+             * Error
+             * @description Set when ok is false: participant_not_found (404), booking_not_live, changed_since, request_id_reused, in_progress (409), no_pickup_time, crosses_midnight (422), live_update_failed (500).
+             */
+            error?: string | null;
+            /** Ok */
+            ok: boolean;
+            /** Participant Id */
+            participant_id: string;
+            /**
+             * Pickup Time
+             * @description The pick-up time after this update.
+             */
+            pickup_time?: string | null;
+            /** Previous Pickup Time */
+            previous_pickup_time?: string | null;
+            /** Status Code */
+            status_code: number;
+            /**
+             * Wallet
+             * @description alerted = the phone got an alert; updated_silently = the ticket is up to date but the phone stayed quiet; no_ticket = no saved ticket for today; failed = Google did not take it; off = Google Wallet is not set up. null when ok is false.
+             */
+            wallet?: ("alerted" | "updated_silently" | "no_ticket" | "failed" | "off") | null;
+        };
+        /** LiveUpdateUndoIn */
+        LiveUpdateUndoIn: {
+            /**
+             * Request Id
+             * Format: uuid
+             * @description A new id for the undo itself, not the one of the update being undone.
+             */
+            request_id: string;
         };
         /** LocationIn */
         LocationIn: {
@@ -36487,6 +36694,23 @@ export interface components {
             operator_id?: string | null;
             /** Period */
             period: string;
+        };
+        /** RunningLateIn */
+        RunningLateIn: {
+            /**
+             * Minutes
+             * @description Added to each participant's CURRENT pick-up time.
+             * @enum {integer}
+             */
+            minutes: 5 | 10 | 15 | 30;
+            /** Participant Ids */
+            participant_ids: string[];
+            /**
+             * Request Id
+             * Format: uuid
+             * @description Made up by the client, one per tap. The same id again returns the first result.
+             */
+            request_id: string;
         };
         /** SavedOut */
         SavedOut: {
@@ -61391,6 +61615,42 @@ export interface operations {
             };
         };
     };
+    staff_day_almost_there: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlmostThereIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveUpdateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     staff_bulk_set_participant_day_pickup: {
         parameters: {
             query?: never;
@@ -61414,6 +61674,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DayPickupBulkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_day_live_updates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentLiveUpdatesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_day_live_update_undo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveUpdateUndoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveUpdateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_day_running_late: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunningLateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveUpdateOut"];
                 };
             };
             /** @description Validation Error */
