@@ -22663,6 +22663,33 @@
         "title": "InviteSignupBody",
         "type": "object"
       },
+      "InvoiceAttention": {
+        "description": "landr-ky1uy.24: transfers that need a person, counted over ALL of the\naccount's rows. Each row counts once.",
+        "properties": {
+          "approve_failed": {
+            "default": 0,
+            "title": "Approve Failed",
+            "type": "integer"
+          },
+          "billing_address": {
+            "default": 0,
+            "title": "Billing Address",
+            "type": "integer"
+          },
+          "decision": {
+            "default": 0,
+            "title": "Decision",
+            "type": "integer"
+          },
+          "failed": {
+            "default": 0,
+            "title": "Failed",
+            "type": "integer"
+          }
+        },
+        "title": "InvoiceAttention",
+        "type": "object"
+      },
       "InvoiceRow": {
         "properties": {
           "age_days": {
@@ -22953,6 +22980,11 @@
             "default": 0,
             "title": "Transferred",
             "type": "integer"
+          },
+          "waiting_id_type": {
+            "default": 0,
+            "title": "Waiting Id Type",
+            "type": "integer"
           }
         },
         "title": "InvoiceSummary",
@@ -22970,6 +23002,13 @@
               }
             ]
           },
+          "attention": {
+            "$ref": "#/components/schemas/InvoiceAttention"
+          },
+          "connected": {
+            "title": "Connected",
+            "type": "boolean"
+          },
           "rows": {
             "items": {
               "$ref": "#/components/schemas/InvoiceRow"
@@ -22983,7 +23022,9 @@
         },
         "required": [
           "summary",
-          "rows"
+          "rows",
+          "connected",
+          "attention"
         ],
         "title": "InvoicesResponse",
         "type": "object"
