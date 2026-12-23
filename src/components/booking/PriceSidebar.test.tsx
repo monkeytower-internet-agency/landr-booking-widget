@@ -138,6 +138,29 @@ describe('PriceSidebar (landr-qez0)', () => {
     expect(desktop).toHaveTextContent('Multi-day discount')
   })
 
+  it('labels the product line in the guest language (landr-752vu)', async () => {
+    const lang = vi.spyOn(window.navigator, 'language', 'get').mockReturnValue('de-DE')
+    const product = { ...makeProduct(), name: 'Tour en canoa', name_localized: { de: 'Kanutour' } }
+    vi.spyOn(client, 'estimateBookingPrice').mockResolvedValue({
+      ...SAMPLE,
+      line_items: [{ ...SAMPLE.line_items[0]!, product_id: product.product_id, label: 'Tour en canoa' }],
+    })
+    render(
+      <PriceSidebar
+        operatorToken="para42"
+        product={product}
+        selectedDays={['2026-05-23']}
+        participantCount={1}
+        accommodationRooms={[]}
+        offerPicks={[]}
+      />,
+    )
+    const desktop = await screen.findByTestId('price-sidebar-desktop')
+    await waitFor(() => expect(desktop).toHaveTextContent('Kanutour'))
+    expect(desktop).not.toHaveTextContent('Tour en canoa')
+    lang.mockRestore()
+  })
+
   it('shows the "Calculating…" placeholder before the first response lands', () => {
     vi.spyOn(client, 'estimateBookingPrice').mockImplementation(
       () => new Promise(() => {}),

@@ -46,7 +46,7 @@ import type { EstimateLineItem, EstimateSlotFields, Product, VoucherStatus } fro
 import { cn } from '@/lib/utils'
 import { deriveStayWindow, type RoomSelection } from './accommodationCalc'
 import { formatDayLabel } from './dateLabel'
-import { browserLocale } from '@/lib/locale'
+import { browserLocale, pickLocalized } from '@/lib/locale'
 import {
   addonUnitsTimesRate,
   fmt,
@@ -206,6 +206,7 @@ export interface CalculatedTotal {
 interface BookingOverviewBodyProps
   extends ReturnType<typeof useBookingEstimate> {
   /** ISO YYYY-MM-DD days the customer picked for the guided service. */
+  product: Product
   selectedDays: string[]
   /** landr-zorj8: the party, to name the guests an age-banded line counted. */
   members?: readonly PartyMember[]
@@ -245,7 +246,19 @@ interface BookingOverviewBodyProps
   announceError?: boolean
 }
 
+/** landr-752vu: the API labels a line with the product's base name; show it in the guest's language. */
+function lineLabel(
+  li: EstimateLineItem,
+  product: Pick<Product, 'product_id' | 'name' | 'name_localized'>,
+  locale: string,
+): string {
+  return li.product_id === product.product_id && li.label === product.name
+    ? pickLocalized(product.name, product.name_localized, locale)
+    : li.label
+}
+
 function BookingOverviewBody({
+  product,
   data,
   isLoading,
   isStale,
@@ -438,7 +451,7 @@ function BookingOverviewBody({
                 className="flex items-baseline justify-between gap-2"
               >
                 <span className="flex-1">
-                  <span className="block">{li.label}</span>
+                  <span className="block">{lineLabel(li, product, locale)}</span>
                   {taxedGuestsLine(li.attribute_bands, members, locale) ? (
                     <span
                       className="block text-xs text-muted-foreground"
@@ -581,7 +594,7 @@ function BookingOverviewBody({
                     className="flex items-baseline justify-between gap-2"
                   >
                     <span className="flex-1">
-                      <span className="block">{li.label}</span>
+                      <span className="block">{lineLabel(li, product, locale)}</span>
                       <span className="block text-xs text-muted-foreground">
                         {hasHotelRoom
                           ? qtyTimesUnits(li.qty, li.units, 'night', locale)
@@ -645,7 +658,7 @@ function BookingOverviewBody({
                 className="flex items-baseline justify-between gap-2"
               >
                 <span className="flex-1">
-                  <span className="block">{li.label}</span>
+                  <span className="block">{lineLabel(li, product, locale)}</span>
                   <span className="block text-xs text-muted-foreground">
                     {hasHotelRoom
                       ? qtyTimesUnits(li.qty, li.units, 'night', locale)
@@ -1063,6 +1076,7 @@ export default function PriceSidebar(props: Props) {
             <div className="mb-3" />
           )}
           <BookingOverviewBody
+            product={product}
             {...visible}
             selectedDays={selectedDays}
             members={members}
@@ -1212,6 +1226,7 @@ export default function PriceSidebar(props: Props) {
             className="[--muted-foreground:var(--surface-tint-muted-foreground)] max-h-[60dvh] embedded:max-h-[480px] overflow-y-auto overscroll-contain border-b border-b-primary/15 bg-surface-tint px-4 py-4 animate-in fade-in-0 slide-in-from-bottom-4 duration-200 motion-reduce:animate-none"
           >
             <BookingOverviewBody
+              product={product}
             {...visible}
             selectedDays={selectedDays}
             members={members}

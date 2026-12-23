@@ -38,7 +38,7 @@ import {
   tr,
   type ForceReason,
 } from '@/lib/strings'
-import { browserLocale } from '@/lib/locale'
+import { browserLocale, pickLocalized } from '@/lib/locale'
 import { operatorWallClock } from '@/lib/operatorClock'
 import { NextAction } from '@/components/booking/NextAction'
 import { ContinueAction } from '@/components/booking/ContinueAction'
@@ -54,6 +54,7 @@ import {
   useAltOnly,
   useDateStepAlternatives,
 } from '@/components/booking/altOnlyDays'
+import { formatDayLabel } from './dateLabel'
 
 interface Props {
   product: Product
@@ -435,7 +436,7 @@ export function AvailabilityPicker({
       <StepBackButton onBack={onBack} />
       <CardHeader>
         <CardTitle>{tr('pickADate', locale)}</CardTitle>
-        <CardDescription>{availableDaysForLabel(product.name, locale)}</CardDescription>
+        <CardDescription>{availableDaysForLabel(pickLocalized(product.name, product.name_localized, locale), locale)}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {party.stepperShown ? (
@@ -456,7 +457,7 @@ export function AvailabilityPicker({
             }
             operatorToken={operatorToken}
             productSlug={product.slug}
-            productName={product.name}
+            productName={pickLocalized(product.name, product.name_localized, locale)}
             contactEmail={contactEmail}
           />
         ) : null}
@@ -520,7 +521,7 @@ export function AvailabilityPicker({
         </NextAction>
         {selectedDate && selectedAltOnly ? (
           <AltOnlyNotice
-            productName={product.name}
+            productName={pickLocalized(product.name, product.name_localized, locale)}
             iso={isoDate(selectedDate)}
             offered={slotDates.has(isoDate(selectedDate))}
             short={selectedShortAlt}
@@ -550,7 +551,7 @@ export function AvailabilityPicker({
           </NextAction>
         ) : selectedDate ? (
           <NextAction active={!selectedSlotId} cue={tr('availabilityTimeCue', locale)}>
-            <p className="text-sm font-medium">{timesOnLabel(isoDate(selectedDate), locale)}</p>
+            <p className="text-sm font-medium">{timesOnLabel(formatDayLabel(isoDate(selectedDate), locale), locale)}</p>
             {slotsForSelectedDate.length === 0 ? (
               <p className="text-sm text-muted-foreground">{tr('noTimesAvailable', locale)}</p>
             ) : (
