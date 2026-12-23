@@ -27336,6 +27336,9 @@
             "title": "Operator Id",
             "type": "string"
           },
+          "snooze": {
+            "$ref": "#/components/schemas/SnoozeMomentsOut"
+          },
           "truncated": {
             "title": "Truncated",
             "type": "boolean"
@@ -27347,7 +27350,8 @@
           "kinds",
           "counts",
           "truncated",
-          "lines"
+          "lines",
+          "snooze"
         ],
         "title": "NeedsYouOut",
         "type": "object"
@@ -52115,6 +52119,121 @@
           "locale"
         ],
         "title": "SnippetIn",
+        "type": "object"
+      },
+      "SnoozeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "line_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Line Id",
+            "type": "string"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SnoozePresetIn"
+              },
+              {
+                "$ref": "#/components/schemas/SnoozeLocalIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          }
+        },
+        "required": [
+          "line_id",
+          "until"
+        ],
+        "title": "SnoozeIn",
+        "type": "object"
+      },
+      "SnoozeLocalIn": {
+        "additionalProperties": false,
+        "properties": {
+          "local": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$",
+            "title": "Local",
+            "type": "string"
+          }
+        },
+        "required": [
+          "local"
+        ],
+        "title": "SnoozeLocalIn",
+        "type": "object"
+      },
+      "SnoozeMomentsOut": {
+        "properties": {
+          "next_week": {
+            "format": "date-time",
+            "title": "Next Week",
+            "type": "string"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "tomorrow": {
+            "format": "date-time",
+            "title": "Tomorrow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "timezone",
+          "tomorrow",
+          "next_week"
+        ],
+        "title": "SnoozeMomentsOut",
+        "type": "object"
+      },
+      "SnoozeOut": {
+        "properties": {
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "snoozed_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snoozed Until"
+          }
+        },
+        "required": [
+          "line_id",
+          "snoozed_until"
+        ],
+        "title": "SnoozeOut",
+        "type": "object"
+      },
+      "SnoozePresetIn": {
+        "additionalProperties": false,
+        "properties": {
+          "preset": {
+            "enum": [
+              "tomorrow",
+              "next_week"
+            ],
+            "title": "Preset",
+            "type": "string"
+          }
+        },
+        "required": [
+          "preset"
+        ],
+        "title": "SnoozePresetIn",
         "type": "object"
       },
       "SosEventResponse": {
@@ -102732,6 +102851,64 @@
           }
         ],
         "summary": "Get Account Needs You",
+        "tags": [
+          "staff-needs-you"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/needs-you/snooze": {
+      "put": {
+        "description": "Put a line away until a moment, for the caller only; null shows it again.",
+        "operationId": "put_needs_you_snooze",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SnoozeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnoozeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Needs You Snooze",
         "tags": [
           "staff-needs-you"
         ]
