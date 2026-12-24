@@ -2853,8 +2853,8 @@ export interface paths {
         };
         /**
          * Opportunities New Count
-         * @description The sidebar's "N new": customers changed since the caller opened them (her own actions never
-         *     count). A read, except that her first read stores her "seen up to now" floor.
+         * @description The sidebar's "N new": customers who did something since the caller opened them (staff and
+         *     system writes never count). A read, except that her first read stores her "seen up to now" floor.
          */
         get: operations["opportunities_new_count"];
         put?: never;
@@ -3344,6 +3344,47 @@ export interface paths {
          *     operators accrue platform commission).
          */
         get: operations["get_revenue_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/setup-points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Landr Staff List Setup Points
+         * @description The numbers of every live account. Kept for 5 minutes; ``?fresh=1``
+         *     runs the checks again.
+         */
+        get: operations["landr_staff_list_setup_points"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/setup-points/{operator_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Landr Staff Get Setup Points
+         * @description The open points of one live account, errors first. Read anew each time.
+         */
+        get: operations["landr_staff_get_setup_points"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4276,6 +4317,23 @@ export interface paths {
         put?: never;
         /** Reply Draft */
         post: operations["reply_draft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/tickets/{ticket_id}/reporter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ticket Reporter */
+        get: operations["get_ticket_reporter"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6363,6 +6421,23 @@ export interface paths {
          *     token and a gated (Free) operator.
          */
         get: operations["get_member_calendar_ics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/operators/{slug}/wallet-logo.png": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Wallet Logo */
+        get: operations["public_operator_wallet_logo"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8485,6 +8560,14 @@ export interface paths {
          *     link. The old token now resolves to the ``superseded`` terminal state
          *     via ``public_resolve_approval_request_by_token`` (revocation outranks
          *     every other state there — see that RPC's precedence comment).
+         *
+         *     With the ``request_id`` of a hotel's ask: only that ask is replaced and that
+         *     hotel mailed, at the same stages. With the ``request_id`` of a partner's ask:
+         *     that ask is sent again instead.
+         *     404 ``request_not_found`` / ``partner_not_found``, 409 ``already_answered``
+         *     / ``request_changed`` / ``booking_closed`` / ``reissue_failed_no_responder``,
+         *     403 ``feature_disabled``, 422 ``partner_has_no_email``, 502
+         *     ``partner_request_failed``.
          */
         post: operations["staff_reissue_approval_request"];
         delete?: never;
@@ -11609,6 +11692,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/command-center": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Command Center
+         * @description The account's choices and the caller's own.
+         */
+        get: operations["get_command_center"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/command-center/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Patch Account Prefs
+         * @description Change what the whole account starts from (owner / Landr staff).
+         */
+        patch: operations["patch_account_prefs"];
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/command-center/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Patch My Prefs
+         * @description Change the caller's own choices in this account.
+         */
+        patch: operations["patch_my_prefs"];
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/commission-rules/{rule_id}": {
         parameters: {
             query?: never;
@@ -11801,6 +11944,13 @@ export interface paths {
          *
          *     Empty list means the operator has no active misconfigurations.
          *     The dashboard renders nothing when issues is empty.
+         *
+         *     `scope=setup` answers with the open setup points instead (landr-ky1uy.28):
+         *     the same issues, but failed emails count only when they belong to no
+         *     booking or went to the account's own team (`email_failures_no_booking`),
+         *     and a sending address that is not set up is one
+         *     (`email_sender_not_ready`). 403 `feature_disabled` while
+         *     `command_center` is off for the operator.
          */
         get: operations["get_config_health"];
         put?: never;
@@ -12063,6 +12213,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/day-closures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Closures
+         * @description The closings that still hold, first day first.
+         */
+        get: operations["list_closures"];
+        put?: never;
+        /**
+         * Close Days
+         * @description Close the days of the given activities, or of all.
+         */
+        post: operations["close_days"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/day-closures/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview Closure
+         * @description What closing these days would change, and who is booked on them.
+         */
+        get: operations["preview_closure"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/day-closures/{closure_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reopen Closure
+         * @description Undo one closing; days in the past are left as they are.
+         */
+        post: operations["reopen_closure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/day-manifest": {
         parameters: {
             query?: never;
@@ -12074,6 +12288,26 @@ export interface paths {
         get: operations["staff_day_manifest"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/day-pickup/{day_date}/almost-there": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Almost There
+         * @description Tell these participants that the pick-up is 5 minutes away.
+         */
+        post: operations["staff_day_almost_there"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12107,6 +12341,67 @@ export interface paths {
          *     only the time and keep each participant's own location override.
          */
         post: operations["staff_bulk_set_participant_day_pickup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/day-pickup/{day_date}/live-updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Live Updates
+         * @description Per participant the newest update of that day that was not undone.
+         */
+        get: operations["staff_day_live_updates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/day-pickup/{day_date}/live-updates/{batch_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo Live Update
+         * @description Take one update back: the old pick-up time where nobody changed it
+         *     since, and a correcting message to everybody who was alerted.
+         */
+        post: operations["staff_day_live_update_undo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/day-pickup/{day_date}/running-late": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Running Late
+         * @description Add ``minutes`` to these participants' pick-up time and tell them.
+         */
+        post: operations["staff_day_running_late"];
         delete?: never;
         options?: never;
         head?: never;
@@ -13823,6 +14118,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/member-homes/{membership_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Member Home
+         * @description The member's home as they see it (owner / Landr staff).
+         */
+        get: operations["get_member_home"];
+        /**
+         * Put Member Home
+         * @description Store the member's home layout (owner / Landr staff).
+         */
+        put: operations["put_member_home"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/memberships": {
         parameters: {
             query?: never;
@@ -14191,6 +14510,46 @@ export interface paths {
         post?: never;
         /** Delete My Unavailability */
         delete: operations["delete_my_unavailability"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/needs-you": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Account Needs You
+         * @description What waits for the caller in this account.
+         */
+        get: operations["get_account_needs_you"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/needs-you/snooze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Needs You Snooze
+         * @description Put a line away until a moment, for the caller only; null shows it again.
+         */
+        put: operations["put_needs_you_snooze"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -18287,7 +18646,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Add Signup */
+        /**
+         * Add Signup
+         * @description A field member gets a short answer without the fare (landr-ky1uy.42).
+         */
         post: operations["staff_shuttle_add_signup"];
         delete?: never;
         options?: never;
@@ -18383,6 +18745,27 @@ export interface paths {
         get: operations["staff_shuttle_get_settings"];
         /** Put Settings */
         put: operations["staff_shuttle_put_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/shuttle/signup-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Signup Options
+         * @description The open departures of a day (default today, at most 13 days ahead) with
+         *     their free seats, for "New shuttle booking".
+         */
+        get: operations["staff_shuttle_signup_options"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -19408,6 +19791,11 @@ export interface paths {
          *     entity_type 'widget' on this operator that is shared, or personal and
          *     created by the caller>]}.
          *
+         *     'home' only, while `command_center` is on: when the account's owner or
+         *     Landr staff arranged the caller's layout for them, user_state also has
+         *     `arranged_by` ({name, first_name, landr}, or null when the arranger cannot
+         *     be named) and `arranged_at` (landr-ky1uy.26).
+         *
          *     404 view_not_found for an unknown key, an id on another operator, a View
          *     that is not a dashboard, or someone else's personal dashboard.
          */
@@ -19969,6 +20357,42 @@ export interface components {
             /** Zones */
             zones: components["schemas"]["ZoneOut"][];
         };
+        /**
+         * AccountPrefsIn
+         * @description Any subset; a key that is present replaces its value, null clears it.
+         */
+        AccountPrefsIn: {
+            /** Menu Order */
+            menu_order?: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+            /** Plus Menu */
+            plus_menu?: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+        };
+        /** AccountPrefsOut */
+        AccountPrefsOut: {
+            /** Menu Order */
+            menu_order: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+            /** Plus Menu */
+            plus_menu: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+        };
+        /** AccountSetupPoints */
+        AccountSetupPoints: {
+            /** Errors */
+            errors: number;
+            /** Failed */
+            failed: boolean;
+            /** Operator Id */
+            operator_id: string;
+            /** Warnings */
+            warnings: number;
+        };
         /** AckOut */
         AckOut: {
             /** Ack Type */
@@ -20342,6 +20766,17 @@ export interface components {
             severity: string;
             /** User Id */
             user_id: string;
+        };
+        /** AlmostThereIn */
+        AlmostThereIn: {
+            /** Participant Ids */
+            participant_ids: string[];
+            /**
+             * Request Id
+             * Format: uuid
+             * @description Made up by the client, one per tap. The same id again returns the first result.
+             */
+            request_id: string;
         };
         /**
          * AlternativeWindow
@@ -23192,6 +23627,101 @@ export interface components {
             /** Prospect Id */
             prospect_id?: string | null;
         };
+        /** ClosableProductOut */
+        ClosableProductOut: {
+            /** Booked People */
+            booked_people: number;
+            /** Bookings */
+            bookings: number;
+            /** Closed Days */
+            closed_days: number;
+            /** Name */
+            name: string;
+            /** Name Localized */
+            name_localized: {
+                [key: string]: unknown;
+            };
+            /** Open Days */
+            open_days: number;
+            /** Product Id */
+            product_id: string;
+        };
+        /** CloseDaysIn */
+        CloseDaysIn: {
+            /**
+             * From
+             * Format: date
+             */
+            from: string;
+            /** Product Ids */
+            product_ids?: string[] | null;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * To
+             * Format: date
+             */
+            to: string;
+        };
+        /** CloseDaysOut */
+        CloseDaysOut: {
+            /** Booked People */
+            booked_people: number;
+            /**
+             * Closed Days
+             * @description Calendar days on which at least one activity was closed.
+             */
+            closed_days: number;
+            closure: components["schemas"]["ClosureOut"];
+        };
+        /** ClosureOut */
+        ClosureOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Name */
+            created_by_name: string | null;
+            /**
+             * From
+             * Format: date
+             */
+            from: string;
+            /** Id */
+            id: string;
+            /** Product Ids */
+            product_ids: string[];
+            /** Reason */
+            reason: string | null;
+            /**
+             * To
+             * Format: date
+             */
+            to: string;
+        };
+        /** ClosurePreviewOut */
+        ClosurePreviewOut: {
+            /**
+             * From
+             * Format: date
+             */
+            from: string;
+            /** Not Closable */
+            not_closable: components["schemas"]["NotClosableProductOut"][];
+            /** Products */
+            products: components["schemas"]["ClosableProductOut"][];
+            /**
+             * To
+             * Format: date
+             */
+            to: string;
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+        };
         /** CloudflareAccessOut */
         CloudflareAccessOut: {
             /** Accounts */
@@ -23224,6 +23754,17 @@ export interface components {
              * @description #RRGGBB, or null to clear (a resource then inherits its type's color)
              */
             color: string | null;
+        };
+        /** CommandCenterOut */
+        CommandCenterOut: {
+            account: components["schemas"]["AccountPrefsOut"];
+            /** Can Edit Account */
+            can_edit_account: boolean;
+            mine: components["schemas"]["MinePrefsOut"];
+            /** Operator Id */
+            operator_id: string;
+            /** Role */
+            role: string;
         };
         /**
          * CommissionScopeIn
@@ -23782,6 +24323,42 @@ export interface components {
             reason: string;
         };
         /**
+         * CurrentLiveUpdate
+         * @description What one participant was last told on that day, undone updates left out.
+         */
+        CurrentLiveUpdate: {
+            /** Batch Id */
+            batch_id: string;
+            /**
+             * Can Undo
+             * @description Within 30 minutes, and nobody changed the time since.
+             */
+            can_undo: boolean;
+            /** Created At */
+            created_at: string;
+            /** Created By Name */
+            created_by_name?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "running_late" | "almost_there";
+            /** Minutes */
+            minutes?: number | null;
+            /** Participant Id */
+            participant_id: string;
+            /**
+             * Pickup Time
+             * @description The pick-up time the update left behind, HH:MM:SS.
+             */
+            pickup_time?: string | null;
+        };
+        /** CurrentLiveUpdatesOut */
+        CurrentLiveUpdatesOut: {
+            /** Updates */
+            updates: components["schemas"]["CurrentLiveUpdate"][];
+        };
+        /**
          * CustomOfferIn
          * @description PUT body: the full offer. Replaces all existing lines.
          */
@@ -24153,7 +24730,7 @@ export interface components {
             id: string;
             /**
              * Is New
-             * @description changed since the caller last opened her (list route only)
+             * @description she did something since the caller last opened her (list route only)
              * @default false
              */
             is_new: boolean;
@@ -24179,6 +24756,8 @@ export interface components {
             materials: components["schemas"]["MaterialOut"][];
             /** Mock Url */
             mock_url?: string | null;
+            /** @description her newest unseen activity (list route only) */
+            news?: components["schemas"]["NewsOut"] | null;
             /** Notified At */
             notified_at?: string | null;
             /** Offer Number */
@@ -27705,6 +28284,33 @@ export interface components {
             /** Turnstile Token */
             turnstile_token?: string | null;
         };
+        /**
+         * InvoiceAttention
+         * @description landr-ky1uy.24: transfers that need a person, counted over ALL of the
+         *     account's rows. Each row counts once.
+         */
+        InvoiceAttention: {
+            /**
+             * Approve Failed
+             * @default 0
+             */
+            approve_failed: number;
+            /**
+             * Billing Address
+             * @default 0
+             */
+            billing_address: number;
+            /**
+             * Decision
+             * @default 0
+             */
+            decision: number;
+            /**
+             * Failed
+             * @default 0
+             */
+            failed: number;
+        };
         /** InvoiceRow */
         InvoiceRow: {
             /** Age Days */
@@ -27785,10 +28391,18 @@ export interface components {
              * @default 0
              */
             transferred: number;
+            /**
+             * Waiting Id Type
+             * @default 0
+             */
+            waiting_id_type: number;
         };
         /** InvoicesResponse */
         InvoicesResponse: {
             api_budget?: components["schemas"]["ApiBudget"] | null;
+            attention: components["schemas"]["InvoiceAttention"];
+            /** Connected */
+            connected: boolean;
             /** Rows */
             rows: components["schemas"]["InvoiceRow"][];
             summary: components["schemas"]["InvoiceSummary"];
@@ -28265,6 +28879,85 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * LiveUpdateOut
+         * @description ``alerted``, ``silent``, ``no_ticket`` and ``failed`` count the ``wallet``
+         *     outcomes of the rows with ok = true. Rows with ok = false are in none.
+         */
+        LiveUpdateOut: {
+            /** Alerted */
+            alerted: number;
+            /**
+             * Batch Id
+             * @description Names the update for undo. An undo carries the id it undid.
+             */
+            batch_id: string;
+            /** Failed */
+            failed: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "running_late" | "almost_there" | "undo";
+            /** Minutes */
+            minutes?: number | null;
+            /** No Ticket */
+            no_ticket: number;
+            /** Results */
+            results: components["schemas"]["LiveUpdateRow"][];
+            /** Silent */
+            silent: number;
+        };
+        /**
+         * LiveUpdateRow
+         * @description One participant's outcome. Times are operator-local ``HH:MM:SS``.
+         */
+        LiveUpdateRow: {
+            /**
+             * Alerts Left
+             * @description How many more alerts Google allows for this ticket (3 in 24 hours). null when there is no ticket.
+             */
+            alerts_left?: number | null;
+            /**
+             * Customer Notification
+             * @description The usual update email: queued, disabled (the operator switched them off) or none (alerted on the phone instead, or nothing to say).
+             * @default none
+             * @enum {string}
+             */
+            customer_notification: "queued" | "disabled" | "none";
+            /**
+             * Error
+             * @description Set when ok is false: participant_not_found (404), booking_not_live, changed_since, request_id_reused, in_progress (409), no_pickup_time, crosses_midnight (422), live_update_failed (500).
+             */
+            error?: string | null;
+            /** Ok */
+            ok: boolean;
+            /** Participant Id */
+            participant_id: string;
+            /**
+             * Pickup Time
+             * @description The pick-up time after this update.
+             */
+            pickup_time?: string | null;
+            /** Previous Pickup Time */
+            previous_pickup_time?: string | null;
+            /** Status Code */
+            status_code: number;
+            /**
+             * Wallet
+             * @description alerted = the phone got an alert; updated_silently = the ticket is up to date but the phone stayed quiet; no_ticket = no saved ticket for today; failed = Google did not take it; off = Google Wallet is not set up. null when ok is false.
+             */
+            wallet?: ("alerted" | "updated_silently" | "no_ticket" | "failed" | "off") | null;
+        };
+        /** LiveUpdateUndoIn */
+        LiveUpdateUndoIn: {
+            /**
+             * Request Id
+             * Format: uuid
+             * @description A new id for the undo itself, not the one of the update being undone.
+             */
+            request_id: string;
+        };
         /** LocationIn */
         LocationIn: {
             /** Address */
@@ -28647,6 +29340,43 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** MemberHomeIn */
+        MemberHomeIn: {
+            /** Layout */
+            layout: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** MemberHomeOut */
+        MemberHomeOut: {
+            member: components["schemas"]["MemberOut"];
+            /** Screen */
+            screen: {
+                [key: string]: unknown;
+            };
+            /** Widgets */
+            widgets: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** MemberHomeWriteOut */
+        MemberHomeWriteOut: {
+            /** Arranged At */
+            arranged_at: string | null;
+            /** Layout */
+            layout: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** MemberOut */
+        MemberOut: {
+            /** Membership Id */
+            membership_id: string;
+            /** Name */
+            name: string | null;
+            /** Roles */
+            roles: string[];
+        };
         /** MemberProofIn */
         MemberProofIn: {
             /** Email */
@@ -28736,6 +29466,57 @@ export interface components {
             } | null;
             /** Sort Order */
             sort_order?: number | null;
+        };
+        /**
+         * MinePrefsIn
+         * @description Any subset; a key that is present replaces its value, null clears it.
+         *     ``seen`` is merged instead: the keys sent are written into the stored
+         *     object, a key sent as null is removed.
+         */
+        MinePrefsIn: {
+            /** List Prefs */
+            list_prefs?: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+            /** Plus Menu */
+            plus_menu?: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+            /** Push Kinds */
+            push_kinds?: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+            /** Seen */
+            seen?: {
+                [key: string]: unknown;
+            } | null;
+            /** Snooze Hours */
+            snooze_hours?: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+        };
+        /** MinePrefsOut */
+        MinePrefsOut: {
+            /** List Prefs */
+            list_prefs: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+            /** Plus Menu */
+            plus_menu: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+            /** Push Kinds */
+            push_kinds: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+            /** Seen */
+            seen: {
+                [key: string]: unknown;
+            } | unknown[] | null;
+            /** Snooze Hours */
+            snooze_hours: {
+                [key: string]: unknown;
+            } | unknown[] | null;
         };
         /** MissingGuestKeyOut */
         MissingGuestKeyOut: {
@@ -28976,12 +29757,111 @@ export interface components {
          * @enum {string}
          */
         Need: "pickup_locations" | "staff_scheduling" | "resources_equipment" | "partners_hotels" | "multiple_languages" | "payments_online" | "invoicing" | "other";
+        /** NeedsYouActionOut */
+        NeedsYouActionOut: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "approve" | "send_offer" | "review_change_request" | "remind_hotel" | "ask_partner_again" | "open_booking" | "resend_email" | "send_payment_link" | "remind_payment" | "record_payment" | "retry_holded" | "open_invoicing" | "open_holded_id_types";
+            /** Target Id */
+            target_id: string | null;
+        };
         /** NeedsYouIn */
         NeedsYouIn: {
             /** At */
             at?: string | null;
             /** Count */
             count: number;
+        };
+        /** NeedsYouLineOut */
+        NeedsYouLineOut: {
+            action: components["schemas"]["NeedsYouActionOut"];
+            /**
+             * Appeared At
+             * Format: date-time
+             */
+            appeared_at: string;
+            /** Booking Id */
+            booking_id: string | null;
+            /** Booking Reference */
+            booking_reference: string | null;
+            /** Contact Id */
+            contact_id: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "approval" | "reply" | "payment" | "message" | "holded";
+            /** Reason */
+            reason: string;
+            /**
+             * Since
+             * Format: date-time
+             */
+            since: string;
+            /** Snoozed Until */
+            snoozed_until: string | null;
+            what: components["schemas"]["NeedsYouWhatOut"];
+            /** Who */
+            who: string | null;
+        };
+        /** NeedsYouOut */
+        NeedsYouOut: {
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Kinds */
+            kinds: ("approval" | "reply" | "payment" | "message" | "holded")[];
+            /** Lines */
+            lines: components["schemas"]["NeedsYouLineOut"][];
+            /** Operator Id */
+            operator_id: string;
+            snooze: components["schemas"]["SnoozeMomentsOut"];
+            /** Truncated */
+            truncated: boolean;
+        };
+        /**
+         * NeedsYouWhatOut
+         * @description Every key is always present, null when it does not apply.
+         */
+        NeedsYouWhatOut: {
+            /** Amount */
+            amount: string | null;
+            /** Comment */
+            comment: string | null;
+            /** Count */
+            count: number | null;
+            /** Currency */
+            currency: string | null;
+            /** Decision */
+            decision: ("declined" | "confirmed_with_changes") | null;
+            /** Detail */
+            detail: string | null;
+            /** End Date */
+            end_date: string | null;
+            /** Mail Kind */
+            mail_kind: string | null;
+            /** More Products */
+            more_products: number | null;
+            /** Participants */
+            participants: number | null;
+            /** Partner */
+            partner: string | null;
+            /** Product */
+            product: string | null;
+            /** Recipient */
+            recipient: string | null;
+            /** Start Date */
+            start_date: string | null;
         };
         /** NewContact */
         NewContact: {
@@ -29011,6 +29891,31 @@ export interface components {
             phone?: string | null;
         };
         /**
+         * NewsOut
+         * @description What the customer did: a timeline kind, or ``applied`` for a new application.
+         */
+        NewsOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "answers_changed" | "site_notes" | "message_in" | "applied";
+            /**
+             * Meta
+             * @default {}
+             */
+            meta: {
+                [key: string]: unknown;
+            };
+            /** Text */
+            text?: string | null;
+        };
+        /**
          * NextStep
          * @description The booking screen's ONE next step (landr-bj2o3.16).
          *
@@ -29035,6 +29940,18 @@ export interface components {
             new_stage_code: string;
             /** Previous Stage Code */
             previous_stage_code: string | null;
+        };
+        /** NotClosableProductOut */
+        NotClosableProductOut: {
+            /** Name */
+            name: string;
+            /** Product Id */
+            product_id: string;
+            /**
+             * Reason
+             * @constant
+             */
+            reason: "course_dates";
         };
         /** NotWorkingIn */
         NotWorkingIn: {
@@ -34433,6 +35350,8 @@ export interface components {
         ReissueApprovalRequestIn: {
             /** Reason */
             reason?: string | null;
+            /** Request Id */
+            request_id?: string | null;
         };
         /** ReissueApprovalRequestOut */
         ReissueApprovalRequestOut: {
@@ -34603,6 +35522,19 @@ export interface components {
             /** Product Id */
             product_id: string;
         };
+        /** ReopenOut */
+        ReopenOut: {
+            /**
+             * Reopened Days
+             * @description Calendar days on which at least one activity was reopened. What somebody changed since the closing is left alone and not counted.
+             */
+            reopened_days: number;
+            /**
+             * Still Closed Days
+             * @description Calendar days of this closing on which another closing keeps at least one activity closed. Such a day can also be in reopened_days.
+             */
+            still_closed_days: number;
+        };
         /** ReorderIn */
         ReorderIn: {
             /** Ids */
@@ -34640,6 +35572,17 @@ export interface components {
             last_name?: string | null;
             /** Phone */
             phone?: string | null;
+        };
+        /** ReporterOut */
+        ReporterOut: {
+            reporter: components["schemas"]["ReporterRef"] | null;
+        };
+        /** ReporterRef */
+        ReporterRef: {
+            /** Email */
+            email: string | null;
+            /** Id */
+            id: string;
         };
         /** RequestChannelIn */
         RequestChannelIn: {
@@ -35949,6 +36892,23 @@ export interface components {
             /** Period */
             period: string;
         };
+        /** RunningLateIn */
+        RunningLateIn: {
+            /**
+             * Minutes
+             * @description Added to each participant's CURRENT pick-up time.
+             * @enum {integer}
+             */
+            minutes: 5 | 10 | 15 | 30;
+            /** Participant Ids */
+            participant_ids: string[];
+            /**
+             * Request Id
+             * Format: uuid
+             * @description Made up by the client, one per tap. The same id again returns the first result.
+             */
+            request_id: string;
+        };
         /** SavedOut */
         SavedOut: {
             /** Saved At */
@@ -36622,6 +37582,16 @@ export interface components {
              */
             sending_domain: string;
         };
+        /** SetupPointsList */
+        SetupPointsList: {
+            /** Accounts */
+            accounts: components["schemas"]["AccountSetupPoints"][];
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+        };
         /** SetupSpec */
         SetupSpec: {
             customer?: components["schemas"]["Customer"] | null;
@@ -36843,6 +37813,48 @@ export interface components {
             /** Signer Email */
             signer_email: string;
         };
+        /** SignupDeparture */
+        SignupDeparture: {
+            /** Delay Minutes */
+            delay_minutes: number;
+            /** Departs At */
+            departs_at: string;
+            /** Destination */
+            destination: string;
+            /** Id */
+            id: string;
+            /** Seat Cap */
+            seat_cap: number;
+            /** Seated */
+            seated: number;
+            /** Time Tbc */
+            time_tbc: boolean;
+            /** Waiting */
+            waiting: number;
+            /** Waiting Signups */
+            waiting_signups: number;
+        };
+        /** SignupMeetingPoint */
+        SignupMeetingPoint: {
+            /** Location Id */
+            location_id: string;
+            /** Name */
+            name: string;
+        };
+        /**
+         * SignupOptions
+         * @description What the plus menu's picker needs. No rider, no driver, no money.
+         */
+        SignupOptions: {
+            /** Day Date */
+            day_date: string;
+            /** Departures */
+            departures: components["schemas"]["SignupDeparture"][];
+            /** Meeting Points */
+            meeting_points: components["schemas"]["SignupMeetingPoint"][];
+            /** Today */
+            today: string;
+        };
         /**
          * SignupRequest
          * @description POST /api/public/signup body.
@@ -37043,6 +38055,48 @@ export interface components {
             body: string;
             /** Locale */
             locale: string;
+        };
+        /** SnoozeIn */
+        SnoozeIn: {
+            /** Line Id */
+            line_id: string;
+            /** Until */
+            until: components["schemas"]["SnoozePresetIn"] | components["schemas"]["SnoozeLocalIn"] | null;
+        };
+        /** SnoozeLocalIn */
+        SnoozeLocalIn: {
+            /** Local */
+            local: string;
+        };
+        /** SnoozeMomentsOut */
+        SnoozeMomentsOut: {
+            /**
+             * Next Week
+             * Format: date-time
+             */
+            next_week: string;
+            /** Timezone */
+            timezone: string;
+            /**
+             * Tomorrow
+             * Format: date-time
+             */
+            tomorrow: string;
+        };
+        /** SnoozeOut */
+        SnoozeOut: {
+            /** Line Id */
+            line_id: string;
+            /** Snoozed Until */
+            snoozed_until: string | null;
+        };
+        /** SnoozePresetIn */
+        SnoozePresetIn: {
+            /**
+             * Preset
+             * @enum {string}
+             */
+            preset: "tomorrow" | "next_week";
         };
         /** SosEventResponse */
         SosEventResponse: {
@@ -45529,6 +46583,72 @@ export interface operations {
             };
         };
     };
+    landr_staff_list_setup_points: {
+        parameters: {
+            query?: {
+                fresh?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupPointsList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    landr_staff_get_setup_points: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: {
+                            [key: string]: unknown;
+                        }[];
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     staff_sq_list_questionnaires: {
         parameters: {
             query?: {
@@ -47339,6 +48459,37 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ticket_reporter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReporterOut"];
                 };
             };
             /** @description Validation Error */
@@ -50545,6 +51696,44 @@ export interface operations {
                 content: {
                     "application/json": unknown;
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_operator_wallet_logo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                };
+            };
+            /** @description No logo */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -59518,6 +60707,107 @@ export interface operations {
             };
         };
     };
+    get_command_center: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandCenterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_account_prefs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountPrefsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandCenterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_my_prefs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MinePrefsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandCenterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     commission_delete_rule: {
         parameters: {
             query?: {
@@ -60025,7 +61315,9 @@ export interface operations {
     };
     get_config_health: {
         parameters: {
-            query?: never;
+            query?: {
+                scope?: "setup" | null;
+            };
             header?: never;
             path: {
                 operator_id: string;
@@ -60545,6 +61837,138 @@ export interface operations {
             };
         };
     };
+    list_closures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_days: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseDaysIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CloseDaysOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_closure: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosurePreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_closure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                closure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReopenOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     staff_day_manifest: {
         parameters: {
             query?: {
@@ -60581,6 +62005,42 @@ export interface operations {
             };
         };
     };
+    staff_day_almost_there: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlmostThereIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveUpdateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     staff_bulk_set_participant_day_pickup: {
         parameters: {
             query?: never;
@@ -60604,6 +62064,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DayPickupBulkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_day_live_updates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentLiveUpdatesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_day_live_update_undo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveUpdateUndoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveUpdateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_day_running_late: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunningLateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveUpdateOut"];
                 };
             };
             /** @description Validation Error */
@@ -63829,6 +65394,74 @@ export interface operations {
             };
         };
     };
+    get_member_home: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                membership_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberHomeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_member_home: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                membership_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberHomeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberHomeWriteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_membership: {
         parameters: {
             query?: never;
@@ -64618,6 +66251,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_account_needs_you: {
+        parameters: {
+            query?: {
+                /** @description Landr staff only: answer as somebody with these roles (comma list). */
+                as_roles?: string | null;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NeedsYouOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_needs_you_snooze: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SnoozeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnoozeOut"];
                 };
             };
             /** @description Validation Error */
@@ -73252,6 +74954,39 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_signup_options: {
+        parameters: {
+            query?: {
+                day?: string | null;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignupOptions"];
                 };
             };
             /** @description Validation Error */

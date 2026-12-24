@@ -27,7 +27,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { countryOptions } from '@/lib/countries'
-import { browserLocale } from '@/lib/locale'
+import { browserLocale, pickLocalized } from '@/lib/locale'
 import { operatorWallClock } from '@/lib/operatorClock'
 import { resolveParentTargetOrigin, useStaffMode } from '@/lib/staffMode'
 import { fmt, tr } from '@/lib/strings'
@@ -346,7 +346,7 @@ export function PassCheckoutStep({
     <Card data-testid="pass-checkout">
       <StepBackButton onBack={onBack} label={tr('backToProductsLabel', locale)} />
       <CardHeader>
-        <CardTitle>{product.name}</CardTitle>
+        <CardTitle>{pickLocalized(product.name, product.name_localized, locale)}</CardTitle>
         <CardDescription>{tr('passPickTier', locale)}</CardDescription>
       </CardHeader>
       <CardContent>

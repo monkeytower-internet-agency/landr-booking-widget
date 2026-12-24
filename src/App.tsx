@@ -3719,7 +3719,7 @@ function BookingFlowApp() {
         {step.name === 'pick-pickup' ? (
           <PickupLocationPicker
             operatorToken={token!}
-            productName={step.product.name}
+            productName={pickLocalized(step.product.name, step.product.name_localized, browserLocale())}
             // landr-yf0n: thread the prior pickup choice back so the
             // radio re-mounts with it already selected on back-nav.
             initialLocationId={step.pickupLocationId}
@@ -3827,7 +3827,7 @@ function BookingFlowApp() {
             an optional field the API accepts but never requires). */}
         {step.name === 'assign-languages' ? (
           <LanguageStep
-            productName={step.product.name}
+            productName={pickLocalized(step.product.name, step.product.name_localized, browserLocale())}
             offeredLanguages={
               (cartLinesHere.length > 0
                 ? bookingLanguageOffer(productOfferedLanguages(step.product), cartLinesHere)
@@ -3976,7 +3976,7 @@ function BookingFlowApp() {
             operatorToken={token!}
             productId={step.product.product_id}
             formKey={step.formKey}
-            productName={step.product.name}
+            productName={pickLocalized(step.product.name, step.product.name_localized, browserLocale())}
             productKind={step.product.product_kind}
             // Restore answers from draft on back-nav re-entry.
             initialAnswers={step.initialAnswers as Record<string, unknown> | undefined}
@@ -4107,7 +4107,7 @@ function BookingFlowApp() {
             read-only Review (Next stays greyed out until it is complete). */}
         {step.name === 'billing-address' ? (
           <AddressStep
-            description={step.product.name}
+            description={pickLocalized(step.product.name, step.product.name_localized, browserLocale())}
             booker={step.booker}
             // The address rides on booker.billing in both the step and the
             // persistent draft so Back / a reload restore what was typed.
@@ -4194,6 +4194,7 @@ function BookingFlowApp() {
           <BookingForm
             widgetToken={token!}
             paymentTerms={operatorSettings}
+            operatorTimezone={operatorSettings.timezone}
             previewToken={previewToken ?? undefined}
             product={step.product}
             selection={step.selection}

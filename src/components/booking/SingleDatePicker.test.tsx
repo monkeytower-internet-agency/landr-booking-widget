@@ -114,6 +114,21 @@ describe('SingleDatePicker (landr-y9k)', () => {
     expect(cont).toBeDisabled()
   })
 
+  it('names the product in the guest language, not the base language (landr-752vu)', async () => {
+    const lang = vi.spyOn(window.navigator, 'language', 'get').mockReturnValue('de-DE')
+    mocks.getAvailability.mockResolvedValue([])
+    render(
+      <SingleDatePicker
+        product={{ ...makeProduct(), name: 'Tour en canoa', name_localized: { de: 'Kanutour' } }}
+        onBack={() => {}}
+        onConfirm={() => {}}
+      />,
+    )
+    expect(await screen.findByText(/Kanutour/)).toBeInTheDocument()
+    expect(screen.queryByText(/Tour en canoa/)).toBeNull()
+    lang.mockRestore()
+  })
+
   it('clicking a day with availability enables Continue and onConfirm commits a one-day selected_days array', async () => {
     const tomorrow = new Date()
     tomorrow.setDate(tomorrow.getDate() + 1)
