@@ -243,6 +243,116 @@
         "title": "AccountOut",
         "type": "object"
       },
+      "AccountPrefsIn": {
+        "additionalProperties": false,
+        "description": "Any subset; a key that is present replaces its value, null clears it.",
+        "properties": {
+          "menu_order": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Menu Order"
+          },
+          "plus_menu": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plus Menu"
+          }
+        },
+        "title": "AccountPrefsIn",
+        "type": "object"
+      },
+      "AccountPrefsOut": {
+        "properties": {
+          "menu_order": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Menu Order"
+          },
+          "plus_menu": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plus Menu"
+          }
+        },
+        "required": [
+          "menu_order",
+          "plus_menu"
+        ],
+        "title": "AccountPrefsOut",
+        "type": "object"
+      },
+      "AccountSetupPoints": {
+        "properties": {
+          "errors": {
+            "title": "Errors",
+            "type": "integer"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "boolean"
+          },
+          "operator_id": {
+            "title": "Operator Id",
+            "type": "string"
+          },
+          "warnings": {
+            "title": "Warnings",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "operator_id",
+          "errors",
+          "warnings",
+          "failed"
+        ],
+        "title": "AccountSetupPoints",
+        "type": "object"
+      },
       "AckOut": {
         "properties": {
           "ack_type": {
@@ -1384,6 +1494,32 @@
           "severity"
         ],
         "title": "AlertOut",
+        "type": "object"
+      },
+      "AlmostThereIn": {
+        "properties": {
+          "participant_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Participant Ids",
+            "type": "array"
+          },
+          "request_id": {
+            "description": "Made up by the client, one per tap. The same id again returns the first result.",
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "participant_ids"
+        ],
+        "title": "AlmostThereIn",
         "type": "object"
       },
       "AlternativeWindow": {
@@ -8874,6 +9010,229 @@
         "title": "ClaimIn",
         "type": "object"
       },
+      "ClosableProductOut": {
+        "properties": {
+          "booked_people": {
+            "title": "Booked People",
+            "type": "integer"
+          },
+          "bookings": {
+            "title": "Bookings",
+            "type": "integer"
+          },
+          "closed_days": {
+            "title": "Closed Days",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "name_localized": {
+            "additionalProperties": true,
+            "title": "Name Localized",
+            "type": "object"
+          },
+          "open_days": {
+            "title": "Open Days",
+            "type": "integer"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id",
+          "name",
+          "name_localized",
+          "open_days",
+          "closed_days",
+          "booked_people",
+          "bookings"
+        ],
+        "title": "ClosableProductOut",
+        "type": "object"
+      },
+      "CloseDaysIn": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "format": "date",
+            "title": "From",
+            "type": "string"
+          },
+          "product_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Ids"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "pattern": "^[^\\x00]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "to": {
+            "format": "date",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "title": "CloseDaysIn",
+        "type": "object"
+      },
+      "CloseDaysOut": {
+        "properties": {
+          "booked_people": {
+            "title": "Booked People",
+            "type": "integer"
+          },
+          "closed_days": {
+            "description": "Calendar days on which at least one activity was closed.",
+            "title": "Closed Days",
+            "type": "integer"
+          },
+          "closure": {
+            "$ref": "#/components/schemas/ClosureOut"
+          }
+        },
+        "required": [
+          "closure",
+          "closed_days",
+          "booked_people"
+        ],
+        "title": "CloseDaysOut",
+        "type": "object"
+      },
+      "ClosureOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "from": {
+            "format": "date",
+            "title": "From",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "product_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Product Ids",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "to": {
+            "format": "date",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "to",
+          "reason",
+          "product_ids",
+          "created_at",
+          "created_by_name"
+        ],
+        "title": "ClosureOut",
+        "type": "object"
+      },
+      "ClosurePreviewOut": {
+        "properties": {
+          "from": {
+            "format": "date",
+            "title": "From",
+            "type": "string"
+          },
+          "not_closable": {
+            "items": {
+              "$ref": "#/components/schemas/NotClosableProductOut"
+            },
+            "title": "Not Closable",
+            "type": "array"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/ClosableProductOut"
+            },
+            "title": "Products",
+            "type": "array"
+          },
+          "to": {
+            "format": "date",
+            "title": "To",
+            "type": "string"
+          },
+          "today": {
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "today",
+          "from",
+          "to",
+          "products",
+          "not_closable"
+        ],
+        "title": "ClosurePreviewOut",
+        "type": "object"
+      },
       "CloudflareAccessOut": {
         "properties": {
           "accounts": {
@@ -8952,6 +9311,37 @@
           "color"
         ],
         "title": "ColorIn",
+        "type": "object"
+      },
+      "CommandCenterOut": {
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/AccountPrefsOut"
+          },
+          "can_edit_account": {
+            "title": "Can Edit Account",
+            "type": "boolean"
+          },
+          "mine": {
+            "$ref": "#/components/schemas/MinePrefsOut"
+          },
+          "operator_id": {
+            "title": "Operator Id",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operator_id",
+          "role",
+          "can_edit_account",
+          "account",
+          "mine"
+        ],
+        "title": "CommandCenterOut",
         "type": "object"
       },
       "CommissionScopeIn": {
@@ -10843,6 +11233,95 @@
         "title": "CreditNoteIn",
         "type": "object"
       },
+      "CurrentLiveUpdate": {
+        "description": "What one participant was last told on that day, undone updates left out.",
+        "properties": {
+          "batch_id": {
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "can_undo": {
+            "description": "Within 30 minutes, and nobody changed the time since.",
+            "title": "Can Undo",
+            "type": "boolean"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "kind": {
+            "enum": [
+              "running_late",
+              "almost_there"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "participant_id": {
+            "title": "Participant Id",
+            "type": "string"
+          },
+          "pickup_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The pick-up time the update left behind, HH:MM:SS.",
+            "title": "Pickup Time"
+          }
+        },
+        "required": [
+          "participant_id",
+          "batch_id",
+          "kind",
+          "created_at",
+          "can_undo"
+        ],
+        "title": "CurrentLiveUpdate",
+        "type": "object"
+      },
+      "CurrentLiveUpdatesOut": {
+        "properties": {
+          "updates": {
+            "items": {
+              "$ref": "#/components/schemas/CurrentLiveUpdate"
+            },
+            "title": "Updates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "updates"
+        ],
+        "title": "CurrentLiveUpdatesOut",
+        "type": "object"
+      },
       "CustomOfferIn": {
         "description": "PUT body: the full offer. Replaces all existing lines.",
         "properties": {
@@ -11989,7 +12468,7 @@
           },
           "is_new": {
             "default": false,
-            "description": "changed since the caller last opened her (list route only)",
+            "description": "she did something since the caller last opened her (list route only)",
             "title": "Is New",
             "type": "boolean"
           },
@@ -12054,6 +12533,17 @@
               }
             ],
             "title": "Mock Url"
+          },
+          "news": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NewsOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "her newest unseen activity (list route only)"
           },
           "notified_at": {
             "anyOf": [
@@ -22212,6 +22702,33 @@
         "title": "InviteSignupBody",
         "type": "object"
       },
+      "InvoiceAttention": {
+        "description": "landr-ky1uy.24: transfers that need a person, counted over ALL of the\naccount's rows. Each row counts once.",
+        "properties": {
+          "approve_failed": {
+            "default": 0,
+            "title": "Approve Failed",
+            "type": "integer"
+          },
+          "billing_address": {
+            "default": 0,
+            "title": "Billing Address",
+            "type": "integer"
+          },
+          "decision": {
+            "default": 0,
+            "title": "Decision",
+            "type": "integer"
+          },
+          "failed": {
+            "default": 0,
+            "title": "Failed",
+            "type": "integer"
+          }
+        },
+        "title": "InvoiceAttention",
+        "type": "object"
+      },
       "InvoiceRow": {
         "properties": {
           "age_days": {
@@ -22502,6 +23019,11 @@
             "default": 0,
             "title": "Transferred",
             "type": "integer"
+          },
+          "waiting_id_type": {
+            "default": 0,
+            "title": "Waiting Id Type",
+            "type": "integer"
           }
         },
         "title": "InvoiceSummary",
@@ -22519,6 +23041,13 @@
               }
             ]
           },
+          "attention": {
+            "$ref": "#/components/schemas/InvoiceAttention"
+          },
+          "connected": {
+            "title": "Connected",
+            "type": "boolean"
+          },
           "rows": {
             "items": {
               "$ref": "#/components/schemas/InvoiceRow"
@@ -22532,7 +23061,9 @@
         },
         "required": [
           "summary",
-          "rows"
+          "rows",
+          "connected",
+          "attention"
         ],
         "title": "InvoicesResponse",
         "type": "object"
@@ -24002,6 +24533,186 @@
         "title": "LinkedStayOut",
         "type": "object"
       },
+      "LiveUpdateOut": {
+        "description": "``alerted``, ``silent``, ``no_ticket`` and ``failed`` count the ``wallet``\noutcomes of the rows with ok = true. Rows with ok = false are in none.",
+        "properties": {
+          "alerted": {
+            "title": "Alerted",
+            "type": "integer"
+          },
+          "batch_id": {
+            "description": "Names the update for undo. An undo carries the id it undid.",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "running_late",
+              "almost_there",
+              "undo"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "no_ticket": {
+            "title": "No Ticket",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/LiveUpdateRow"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "silent": {
+            "title": "Silent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batch_id",
+          "kind",
+          "results",
+          "alerted",
+          "silent",
+          "no_ticket",
+          "failed"
+        ],
+        "title": "LiveUpdateOut",
+        "type": "object"
+      },
+      "LiveUpdateRow": {
+        "description": "One participant's outcome. Times are operator-local ``HH:MM:SS``.",
+        "properties": {
+          "alerts_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many more alerts Google allows for this ticket (3 in 24 hours). null when there is no ticket.",
+            "title": "Alerts Left"
+          },
+          "customer_notification": {
+            "default": "none",
+            "description": "The usual update email: queued, disabled (the operator switched them off) or none (alerted on the phone instead, or nothing to say).",
+            "enum": [
+              "queued",
+              "disabled",
+              "none"
+            ],
+            "title": "Customer Notification",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when ok is false: participant_not_found (404), booking_not_live, changed_since, request_id_reused, in_progress (409), no_pickup_time, crosses_midnight (422), live_update_failed (500).",
+            "title": "Error"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "participant_id": {
+            "title": "Participant Id",
+            "type": "string"
+          },
+          "pickup_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The pick-up time after this update.",
+            "title": "Pickup Time"
+          },
+          "previous_pickup_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Pickup Time"
+          },
+          "status_code": {
+            "title": "Status Code",
+            "type": "integer"
+          },
+          "wallet": {
+            "anyOf": [
+              {
+                "enum": [
+                  "alerted",
+                  "updated_silently",
+                  "no_ticket",
+                  "failed",
+                  "off"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "alerted = the phone got an alert; updated_silently = the ticket is up to date but the phone stayed quiet; no_ticket = no saved ticket for today; failed = Google did not take it; off = Google Wallet is not set up. null when ok is false.",
+            "title": "Wallet"
+          }
+        },
+        "required": [
+          "participant_id",
+          "ok",
+          "status_code"
+        ],
+        "title": "LiveUpdateRow",
+        "type": "object"
+      },
+      "LiveUpdateUndoIn": {
+        "properties": {
+          "request_id": {
+            "description": "A new id for the undo itself, not the one of the update being undone.",
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id"
+        ],
+        "title": "LiveUpdateUndoIn",
+        "type": "object"
+      },
       "LocationIn": {
         "properties": {
           "address": {
@@ -25207,6 +25918,121 @@
         "title": "MeetingPointBlock",
         "type": "object"
       },
+      "MemberHomeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "layout": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Layout"
+          }
+        },
+        "required": [
+          "layout"
+        ],
+        "title": "MemberHomeIn",
+        "type": "object"
+      },
+      "MemberHomeOut": {
+        "properties": {
+          "member": {
+            "$ref": "#/components/schemas/MemberOut"
+          },
+          "screen": {
+            "additionalProperties": true,
+            "title": "Screen",
+            "type": "object"
+          },
+          "widgets": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Widgets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "member",
+          "screen",
+          "widgets"
+        ],
+        "title": "MemberHomeOut",
+        "type": "object"
+      },
+      "MemberHomeWriteOut": {
+        "properties": {
+          "arranged_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arranged At"
+          },
+          "layout": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Layout"
+          }
+        },
+        "required": [
+          "layout",
+          "arranged_at"
+        ],
+        "title": "MemberHomeWriteOut",
+        "type": "object"
+      },
+      "MemberOut": {
+        "properties": {
+          "membership_id": {
+            "title": "Membership Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "membership_id",
+          "name",
+          "roles"
+        ],
+        "title": "MemberOut",
+        "type": "object"
+      },
       "MemberProofIn": {
         "properties": {
           "email": {
@@ -25484,6 +26310,183 @@
           }
         },
         "title": "MessageTemplatePatch",
+        "type": "object"
+      },
+      "MinePrefsIn": {
+        "additionalProperties": false,
+        "description": "Any subset; a key that is present replaces its value, null clears it.\n``seen`` is merged instead: the keys sent are written into the stored\nobject, a key sent as null is removed.",
+        "properties": {
+          "list_prefs": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "List Prefs"
+          },
+          "plus_menu": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plus Menu"
+          },
+          "push_kinds": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Push Kinds"
+          },
+          "seen": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seen"
+          },
+          "snooze_hours": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snooze Hours"
+          }
+        },
+        "title": "MinePrefsIn",
+        "type": "object"
+      },
+      "MinePrefsOut": {
+        "properties": {
+          "list_prefs": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "List Prefs"
+          },
+          "plus_menu": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plus Menu"
+          },
+          "push_kinds": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Push Kinds"
+          },
+          "seen": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seen"
+          },
+          "snooze_hours": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snooze Hours"
+          }
+        },
+        "required": [
+          "plus_menu",
+          "snooze_hours",
+          "push_kinds",
+          "list_prefs",
+          "seen"
+        ],
+        "title": "MinePrefsOut",
         "type": "object"
       },
       "MissingGuestKeyOut": {
@@ -26196,6 +27199,46 @@
         "title": "Need",
         "type": "string"
       },
+      "NeedsYouActionOut": {
+        "properties": {
+          "key": {
+            "enum": [
+              "approve",
+              "send_offer",
+              "review_change_request",
+              "remind_hotel",
+              "ask_partner_again",
+              "open_booking",
+              "resend_email",
+              "send_payment_link",
+              "remind_payment",
+              "record_payment",
+              "retry_holded",
+              "open_invoicing",
+              "open_holded_id_types"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          }
+        },
+        "required": [
+          "key",
+          "target_id"
+        ],
+        "title": "NeedsYouActionOut",
+        "type": "object"
+      },
       "NeedsYouIn": {
         "properties": {
           "at": {
@@ -26221,6 +27264,360 @@
           "count"
         ],
         "title": "NeedsYouIn",
+        "type": "object"
+      },
+      "NeedsYouLineOut": {
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/NeedsYouActionOut"
+          },
+          "appeared_at": {
+            "format": "date-time",
+            "title": "Appeared At",
+            "type": "string"
+          },
+          "booking_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Id"
+          },
+          "booking_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Reference"
+          },
+          "contact_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "approval",
+              "reply",
+              "payment",
+              "message",
+              "holded"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "snoozed_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snoozed Until"
+          },
+          "what": {
+            "$ref": "#/components/schemas/NeedsYouWhatOut"
+          },
+          "who": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Who"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "reason",
+          "booking_id",
+          "booking_reference",
+          "contact_id",
+          "who",
+          "what",
+          "since",
+          "appeared_at",
+          "action",
+          "snoozed_until"
+        ],
+        "title": "NeedsYouLineOut",
+        "type": "object"
+      },
+      "NeedsYouOut": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "kinds": {
+            "items": {
+              "enum": [
+                "approval",
+                "reply",
+                "payment",
+                "message",
+                "holded"
+              ],
+              "type": "string"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/NeedsYouLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "operator_id": {
+            "title": "Operator Id",
+            "type": "string"
+          },
+          "snooze": {
+            "$ref": "#/components/schemas/SnoozeMomentsOut"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "operator_id",
+          "generated_at",
+          "kinds",
+          "counts",
+          "truncated",
+          "lines",
+          "snooze"
+        ],
+        "title": "NeedsYouOut",
+        "type": "object"
+      },
+      "NeedsYouWhatOut": {
+        "description": "Every key is always present, null when it does not apply.",
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "enum": [
+                  "declined",
+                  "confirmed_with_changes"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "mail_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mail Kind"
+          },
+          "more_products": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "More Products"
+          },
+          "participants": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Participants"
+          },
+          "partner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner"
+          },
+          "product": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product"
+          },
+          "recipient": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipient"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          }
+        },
+        "required": [
+          "product",
+          "more_products",
+          "start_date",
+          "end_date",
+          "participants",
+          "partner",
+          "comment",
+          "decision",
+          "mail_kind",
+          "recipient",
+          "count",
+          "amount",
+          "currency",
+          "detail"
+        ],
+        "title": "NeedsYouWhatOut",
         "type": "object"
       },
       "NewContact": {
@@ -26334,6 +27731,49 @@
         "title": "NewParticipantContact",
         "type": "object"
       },
+      "NewsOut": {
+        "description": "What the customer did: a timeline kind, or ``applied`` for a new application.",
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "answers_changed",
+              "site_notes",
+              "message_in",
+              "applied"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "meta": {
+            "additionalProperties": true,
+            "default": {},
+            "title": "Meta",
+            "type": "object"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "kind",
+          "at"
+        ],
+        "title": "NewsOut",
+        "type": "object"
+      },
       "NextStep": {
         "description": "The booking screen's ONE next step (landr-bj2o3.16).\n\n``kind`` is null when nothing is left to do; ``waiting_for`` is set for the\ntwo waiting kinds; ``since`` is when the wait began (null when unknown).",
         "properties": {
@@ -26423,6 +27863,30 @@
           "new_semantic_state"
         ],
         "title": "NoShowOut",
+        "type": "object"
+      },
+      "NotClosableProductOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "string"
+          },
+          "reason": {
+            "const": "course_dates",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id",
+          "name",
+          "reason"
+        ],
+        "title": "NotClosableProductOut",
         "type": "object"
       },
       "NotWorkingIn": {
@@ -43161,6 +44625,18 @@
               }
             ],
             "title": "Reason"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
           }
         },
         "title": "ReissueApprovalRequestIn",
@@ -43718,6 +45194,26 @@
         "title": "RentalParentOut",
         "type": "object"
       },
+      "ReopenOut": {
+        "properties": {
+          "reopened_days": {
+            "description": "Calendar days on which at least one activity was reopened. What somebody changed since the closing is left alone and not counted.",
+            "title": "Reopened Days",
+            "type": "integer"
+          },
+          "still_closed_days": {
+            "description": "Calendar days of this closing on which another closing keeps at least one activity closed. Such a day can also be in reopened_days.",
+            "title": "Still Closed Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reopened_days",
+          "still_closed_days"
+        ],
+        "title": "ReopenOut",
+        "type": "object"
+      },
       "ReorderIn": {
         "properties": {
           "ids": {
@@ -43862,6 +45358,50 @@
           "id"
         ],
         "title": "ReplacedContactOut",
+        "type": "object"
+      },
+      "ReporterOut": {
+        "properties": {
+          "reporter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReporterRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "reporter"
+        ],
+        "title": "ReporterOut",
+        "type": "object"
+      },
+      "ReporterRef": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email"
+        ],
+        "title": "ReporterRef",
         "type": "object"
       },
       "RequestChannelIn": {
@@ -47581,6 +49121,44 @@
         "title": "RunIn",
         "type": "object"
       },
+      "RunningLateIn": {
+        "properties": {
+          "minutes": {
+            "description": "Added to each participant's CURRENT pick-up time.",
+            "enum": [
+              5,
+              10,
+              15,
+              30
+            ],
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "participant_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Participant Ids",
+            "type": "array"
+          },
+          "request_id": {
+            "description": "Made up by the client, one per tap. The same id again returns the first result.",
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "participant_ids",
+          "minutes"
+        ],
+        "title": "RunningLateIn",
+        "type": "object"
+      },
       "SavedOut": {
         "properties": {
           "saved_at": {
@@ -49396,6 +50974,28 @@
         "title": "SetupBody",
         "type": "object"
       },
+      "SetupPointsList": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountSetupPoints"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accounts",
+          "checked_at"
+        ],
+        "title": "SetupPointsList",
+        "type": "object"
+      },
       "SetupSpec": {
         "additionalProperties": false,
         "properties": {
@@ -50120,6 +51720,112 @@
         "title": "SignoffRelayIn",
         "type": "object"
       },
+      "SignupDeparture": {
+        "properties": {
+          "delay_minutes": {
+            "title": "Delay Minutes",
+            "type": "integer"
+          },
+          "departs_at": {
+            "title": "Departs At",
+            "type": "string"
+          },
+          "destination": {
+            "title": "Destination",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "seat_cap": {
+            "title": "Seat Cap",
+            "type": "integer"
+          },
+          "seated": {
+            "title": "Seated",
+            "type": "integer"
+          },
+          "time_tbc": {
+            "title": "Time Tbc",
+            "type": "boolean"
+          },
+          "waiting": {
+            "title": "Waiting",
+            "type": "integer"
+          },
+          "waiting_signups": {
+            "title": "Waiting Signups",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "departs_at",
+          "delay_minutes",
+          "time_tbc",
+          "destination",
+          "seated",
+          "seat_cap",
+          "waiting",
+          "waiting_signups"
+        ],
+        "title": "SignupDeparture",
+        "type": "object"
+      },
+      "SignupMeetingPoint": {
+        "properties": {
+          "location_id": {
+            "title": "Location Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "location_id",
+          "name"
+        ],
+        "title": "SignupMeetingPoint",
+        "type": "object"
+      },
+      "SignupOptions": {
+        "description": "What the plus menu's picker needs. No rider, no driver, no money.",
+        "properties": {
+          "day_date": {
+            "title": "Day Date",
+            "type": "string"
+          },
+          "departures": {
+            "items": {
+              "$ref": "#/components/schemas/SignupDeparture"
+            },
+            "title": "Departures",
+            "type": "array"
+          },
+          "meeting_points": {
+            "items": {
+              "$ref": "#/components/schemas/SignupMeetingPoint"
+            },
+            "title": "Meeting Points",
+            "type": "array"
+          },
+          "today": {
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "today",
+          "day_date",
+          "meeting_points",
+          "departures"
+        ],
+        "title": "SignupOptions",
+        "type": "object"
+      },
       "SignupRequest": {
         "description": "POST /api/public/signup body.\n\n`name` is the operator/business display name (-> operators.name). `slug` is\nthe desired public handle. `turnstile_token` is the Cloudflare widget's\nclient response token. `password` is the new account password (GoTrue\nenforces its own minimum; we keep a soft floor here). `locale` selects the\nverification-email language (any `public.ui_locales` code or\nbrowser tag such as `es-ES`; bundled en/de/es/tr, else en; defaults en).\n\nBoth field names and their marketing-site aliases are accepted (back-compat):\n  name / operator_name, slug / operator_slug  (landr-oqrz.1)\n\n`preset_key` (optional, landr-k9pji.2) pre-selects the onboarding path,\ne.g. `solo_pilot` from the website's solo landing CTA. One of\n`app/services/onboarding_flow.py` FLOW_KEYS or a live operator-template\nslug (landr-m6tp4.1; stored as that template's preset key), else 422\n`unknown_preset_key`. Blank = not sent. Stored on the operator only; the\nwizard applies the template.\n\n`plan` (optional, landr-243rh.11) is a package *hint*: only `personal` is\nhonoured, anything else is dropped to None (Solo). The package is resolved\nserver-side (see `_resolve_plan_slug`); the client never names a package id.",
         "properties": {
@@ -50708,6 +52414,121 @@
           "locale"
         ],
         "title": "SnippetIn",
+        "type": "object"
+      },
+      "SnoozeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "line_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Line Id",
+            "type": "string"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SnoozePresetIn"
+              },
+              {
+                "$ref": "#/components/schemas/SnoozeLocalIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          }
+        },
+        "required": [
+          "line_id",
+          "until"
+        ],
+        "title": "SnoozeIn",
+        "type": "object"
+      },
+      "SnoozeLocalIn": {
+        "additionalProperties": false,
+        "properties": {
+          "local": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$",
+            "title": "Local",
+            "type": "string"
+          }
+        },
+        "required": [
+          "local"
+        ],
+        "title": "SnoozeLocalIn",
+        "type": "object"
+      },
+      "SnoozeMomentsOut": {
+        "properties": {
+          "next_week": {
+            "format": "date-time",
+            "title": "Next Week",
+            "type": "string"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "tomorrow": {
+            "format": "date-time",
+            "title": "Tomorrow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "timezone",
+          "tomorrow",
+          "next_week"
+        ],
+        "title": "SnoozeMomentsOut",
+        "type": "object"
+      },
+      "SnoozeOut": {
+        "properties": {
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "snoozed_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snoozed Until"
+          }
+        },
+        "required": [
+          "line_id",
+          "snoozed_until"
+        ],
+        "title": "SnoozeOut",
+        "type": "object"
+      },
+      "SnoozePresetIn": {
+        "additionalProperties": false,
+        "properties": {
+          "preset": {
+            "enum": [
+              "tomorrow",
+              "next_week"
+            ],
+            "title": "Preset",
+            "type": "string"
+          }
+        },
+        "required": [
+          "preset"
+        ],
+        "title": "SnoozePresetIn",
         "type": "object"
       },
       "SosEventResponse": {
@@ -65948,7 +67769,7 @@
     },
     "/api/landr-staff/prospects/opportunities/new-count": {
       "get": {
-        "description": "The sidebar's \"N new\": customers changed since the caller opened them (her own actions never\ncount). A read, except that her first read stores her \"seen up to now\" floor.",
+        "description": "The sidebar's \"N new\": customers who did something since the caller opened them (staff and\nsystem writes never count). A read, except that her first read stores her \"seen up to now\" floor.",
         "operationId": "opportunities_new_count",
         "responses": {
           "200": {
@@ -67497,6 +69318,112 @@
         "summary": "Get Revenue Overview",
         "tags": [
           "landr-staff-revenue"
+        ]
+      }
+    },
+    "/api/landr-staff/setup-points": {
+      "get": {
+        "description": "The numbers of every live account. Kept for 5 minutes; ``?fresh=1``\nruns the checks again.",
+        "operationId": "landr_staff_list_setup_points",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "fresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Fresh",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupPointsList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Landr Staff List Setup Points",
+        "tags": [
+          "landr-staff-setup-points"
+        ]
+      }
+    },
+    "/api/landr-staff/setup-points/{operator_id}": {
+      "get": {
+        "description": "The open points of one live account, errors first. Read anew each time.",
+        "operationId": "landr_staff_get_setup_points",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response Landr Staff Get Setup Points",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Landr Staff Get Setup Points",
+        "tags": [
+          "landr-staff-setup-points"
         ]
       }
     },
@@ -70413,6 +72340,54 @@
         "summary": "Reply Draft",
         "tags": [
           "landr-staff-ticket-replies"
+        ]
+      }
+    },
+    "/api/landr-staff/tickets/{ticket_id}/reporter": {
+      "get": {
+        "operationId": "get_ticket_reporter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReporterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Ticket Reporter",
+        "tags": [
+          "landr-staff-tickets-reporter"
         ]
       }
     },
@@ -75486,6 +77461,47 @@
         "summary": "Get Member Calendar Ics",
         "tags": [
           "public-operator-ical"
+        ]
+      }
+    },
+    "/api/public/operators/{slug}/wallet-logo.png": {
+      "get": {
+        "operationId": "public_operator_wallet_logo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {}
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No logo"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Wallet Logo",
+        "tags": [
+          "public-wallet-logo"
         ]
       }
     },
@@ -81080,7 +83096,7 @@
     },
     "/api/staff/bookings/{booking_id}/approval-request/reissue": {
       "post": {
-        "description": "Revoke the live reply-link request and mint + send its replacement.\n\nFlow: 409 ``wrong_stage`` when the booking's current stage is outside\nthe approval stage set; else revoke every live\n(``revoked_at IS NULL``) request row for this booking, then call\n:func:`send_hotel_request` \u2014 which, because no live row remains,\nmints a fresh one via ``ensure_approval_request`` and emails the new\nlink. The old token now resolves to the ``superseded`` terminal state\nvia ``public_resolve_approval_request_by_token`` (revocation outranks\nevery other state there \u2014 see that RPC's precedence comment).",
+        "description": "Revoke the live reply-link request and mint + send its replacement.\n\nFlow: 409 ``wrong_stage`` when the booking's current stage is outside\nthe approval stage set; else revoke every live\n(``revoked_at IS NULL``) request row for this booking, then call\n:func:`send_hotel_request` \u2014 which, because no live row remains,\nmints a fresh one via ``ensure_approval_request`` and emails the new\nlink. The old token now resolves to the ``superseded`` terminal state\nvia ``public_resolve_approval_request_by_token`` (revocation outranks\nevery other state there \u2014 see that RPC's precedence comment).\n\nWith the ``request_id`` of a hotel's ask: only that ask is replaced and that\nhotel mailed, at the same stages. With the ``request_id`` of a partner's ask:\nthat ask is sent again instead.\n404 ``request_not_found`` / ``partner_not_found``, 409 ``already_answered``\n/ ``request_changed`` / ``booking_closed`` / ``reissue_failed_no_responder``,\n403 ``feature_disabled``, 422 ``partner_has_no_email``, 502\n``partner_request_failed``.",
         "operationId": "staff_reissue_approval_request",
         "parameters": [
           {
@@ -91191,6 +93207,170 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/command-center": {
+      "get": {
+        "description": "The account's choices and the caller's own.",
+        "operationId": "get_command_center",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandCenterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Command Center",
+        "tags": [
+          "staff-command-center"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/command-center/account": {
+      "patch": {
+        "description": "Change what the whole account starts from (owner / Landr staff).",
+        "operationId": "patch_account_prefs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountPrefsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandCenterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch Account Prefs",
+        "tags": [
+          "staff-command-center"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/command-center/mine": {
+      "patch": {
+        "description": "Change the caller's own choices in this account.",
+        "operationId": "patch_my_prefs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MinePrefsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandCenterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch My Prefs",
+        "tags": [
+          "staff-command-center"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/commission-rules/{rule_id}": {
       "delete": {
         "operationId": "commission_delete_rule",
@@ -92082,7 +94262,7 @@
     },
     "/api/staff/operators/{operator_id}/config-health": {
       "get": {
-        "description": "Return all active config issues for the operator.\n\nResponse shape::\n\n    {\n        \"issues\": [\n            {\n                \"id\": \"hotel_missing_email\",\n                \"severity\": \"error\",\n                \"title\": \"Hotel has no booking email\",\n                \"message\": \"'Grand Hotel' has no booking email ...\",\n                \"target_route\": \"/settings/resources/hotel\",\n                \"action_label\": \"Fix\",\n                \"dismissible\": true\n            }\n        ]\n    }\n\nlandr-07gzo.10: `dismissible` is False for issue kinds the operator\nshould keep seeing until fixed (currently pickup_point_missing_icon and\nhotel_missing_icon_or_colour) \u2014 the dashboard must not offer a dismiss\ncontrol for those. True for every pre-existing check (unchanged\nbehaviour).\n\nEmpty list means the operator has no active misconfigurations.\nThe dashboard renders nothing when issues is empty.",
+        "description": "Return all active config issues for the operator.\n\nResponse shape::\n\n    {\n        \"issues\": [\n            {\n                \"id\": \"hotel_missing_email\",\n                \"severity\": \"error\",\n                \"title\": \"Hotel has no booking email\",\n                \"message\": \"'Grand Hotel' has no booking email ...\",\n                \"target_route\": \"/settings/resources/hotel\",\n                \"action_label\": \"Fix\",\n                \"dismissible\": true\n            }\n        ]\n    }\n\nlandr-07gzo.10: `dismissible` is False for issue kinds the operator\nshould keep seeing until fixed (currently pickup_point_missing_icon and\nhotel_missing_icon_or_colour) \u2014 the dashboard must not offer a dismiss\ncontrol for those. True for every pre-existing check (unchanged\nbehaviour).\n\nEmpty list means the operator has no active misconfigurations.\nThe dashboard renders nothing when issues is empty.\n\n`scope=setup` answers with the open setup points instead (landr-ky1uy.28):\nthe same issues, but failed emails count only when they belong to no\nbooking or went to the account's own team (`email_failures_no_booking`),\nand a sending address that is not set up is one\n(`email_sender_not_ready`). 403 `feature_disabled` while\n`command_center` is off for the operator.",
         "operationId": "get_config_health",
         "parameters": [
           {
@@ -92092,6 +94272,23 @@
             "schema": {
               "title": "Operator Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "setup",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scope"
             }
           }
         ],
@@ -93166,6 +95363,240 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/day-closures": {
+      "get": {
+        "description": "The closings that still hold, first day first.",
+        "operationId": "list_closures",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ClosureOut"
+                  },
+                  "title": "Response List Closures",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Closures",
+        "tags": [
+          "staff-day-closures"
+        ]
+      },
+      "post": {
+        "description": "Close the days of the given activities, or of all.",
+        "operationId": "close_days",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseDaysIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloseDaysOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Days",
+        "tags": [
+          "staff-day-closures"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/day-closures/preview": {
+      "get": {
+        "description": "What closing these days would change, and who is booked on them.",
+        "operationId": "preview_closure",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosurePreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Closure",
+        "tags": [
+          "staff-day-closures"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/day-closures/{closure_id}/reopen": {
+      "post": {
+        "description": "Undo one closing; days in the past are left as they are.",
+        "operationId": "reopen_closure",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "closure_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Closure Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReopenOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reopen Closure",
+        "tags": [
+          "staff-day-closures"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/day-manifest": {
       "get": {
         "operationId": "staff_day_manifest",
@@ -93274,6 +95705,74 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/day-pickup/{day_date}/almost-there": {
+      "post": {
+        "description": "Tell these participants that the pick-up is 5 minutes away.",
+        "operationId": "staff_day_almost_there",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "day_date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Day Date",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlmostThereIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveUpdateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Almost There",
+        "tags": [
+          "staff-day-live-updates"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/day-pickup/{day_date}/bulk": {
       "post": {
         "description": "Apply one pickup payload to many participants of this operator on one\nday \u2014 ONE transaction PER ROW (one RPC call each), never all-or-nothing:\na participant that fails (not this operator's, a location the RPC\nrefuses) is reported in its own result and every other row still lands.\nContrast `sort_day_units`, which is atomic on purpose (D9's lock).\n\nWhole-request 422/409 only for what is true of EVERY row: a malformed\nbody, both location kinds at once, or `day_in_past`. Per-row\n`status_code`/`error` mirror the single PUT's answer for that row\n(404 `participant_not_found` for an id outside this operator \u2014 the\ncaller must not learn it exists).\n\nLocation-key presence has the single PUT's meaning: omit both to write\nonly the time and keep each participant's own location override.",
@@ -93339,6 +95838,210 @@
         "summary": "Bulk Day Pickup",
         "tags": [
           "staff-participant-day-state"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/day-pickup/{day_date}/live-updates": {
+      "get": {
+        "description": "Per participant the newest update of that day that was not undone.",
+        "operationId": "staff_day_live_updates",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "day_date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Day Date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentLiveUpdatesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Live Updates",
+        "tags": [
+          "staff-day-live-updates"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/day-pickup/{day_date}/live-updates/{batch_id}/undo": {
+      "post": {
+        "description": "Take one update back: the old pick-up time where nobody changed it\nsince, and a correcting message to everybody who was alerted.",
+        "operationId": "staff_day_live_update_undo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "day_date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Day Date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Batch Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveUpdateUndoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveUpdateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Undo Live Update",
+        "tags": [
+          "staff-day-live-updates"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/day-pickup/{day_date}/running-late": {
+      "post": {
+        "description": "Add ``minutes`` to these participants' pick-up time and tell them.",
+        "operationId": "staff_day_running_late",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "day_date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Day Date",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunningLateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveUpdateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Running Late",
+        "tags": [
+          "staff-day-live-updates"
         ]
       }
     },
@@ -98946,6 +101649,130 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/member-homes/{membership_id}": {
+      "get": {
+        "description": "The member's home as they see it (owner / Landr staff).",
+        "operationId": "get_member_home",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "membership_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Membership Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberHomeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Member Home",
+        "tags": [
+          "staff-member-homes"
+        ]
+      },
+      "put": {
+        "description": "Store the member's home layout (owner / Landr staff).",
+        "operationId": "put_member_home",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "membership_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Membership Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberHomeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberHomeWriteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Member Home",
+        "tags": [
+          "staff-member-homes"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/memberships": {
       "post": {
         "operationId": "create_membership",
@@ -100408,6 +103235,131 @@
         "summary": "Delete My Unavailability",
         "tags": [
           "staff-my-availability"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/needs-you": {
+      "get": {
+        "description": "What waits for the caller in this account.",
+        "operationId": "get_account_needs_you",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Landr staff only: answer as somebody with these roles (comma list).",
+            "in": "query",
+            "name": "as_roles",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Landr staff only: answer as somebody with these roles (comma list).",
+              "title": "As Roles"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NeedsYouOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Account Needs You",
+        "tags": [
+          "staff-needs-you"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/needs-you/snooze": {
+      "put": {
+        "description": "Put a line away until a moment, for the caller only; null shows it again.",
+        "operationId": "put_needs_you_snooze",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SnoozeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnoozeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Needs You Snooze",
+        "tags": [
+          "staff-needs-you"
         ]
       }
     },
@@ -115994,6 +118946,7 @@
     },
     "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/signups": {
       "post": {
+        "description": "A field member gets a short answer without the fare (landr-ky1uy.42).",
         "operationId": "staff_shuttle_add_signup",
         "parameters": [
           {
@@ -116466,6 +119419,70 @@
           }
         ],
         "summary": "Put Settings",
+        "tags": [
+          "staff-shuttle"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/shuttle/signup-options": {
+      "get": {
+        "description": "The open departures of a day (default today, at most 13 days ahead) with\ntheir free seats, for \"New shuttle booking\".",
+        "operationId": "staff_shuttle_signup_options",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupOptions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Signup Options",
         "tags": [
           "staff-shuttle"
         ]
@@ -119922,7 +122939,7 @@
     },
     "/api/staff/operators/{operator_id}/widget-screens/{ref}": {
       "get": {
-        "description": "One read for a widget screen: the screen and every widget version the\ncaller may see.\n\n`ref` is a screen key ('home', 'booking', 'calendar', 'release') or the id of a\nsaved View with entity_type 'dashboard' that the caller may read. A\nscreen key creates the account's row for that screen on first read.\n\nReturns {\"screen\": <the saved-view row with user_state, whose `layout` is\nthe caller's own layout or null>, \"widgets\": [<every saved-view row with\nentity_type 'widget' on this operator that is shared, or personal and\ncreated by the caller>]}.\n\n404 view_not_found for an unknown key, an id on another operator, a View\nthat is not a dashboard, or someone else's personal dashboard.",
+        "description": "One read for a widget screen: the screen and every widget version the\ncaller may see.\n\n`ref` is a screen key ('home', 'booking', 'calendar', 'release') or the id of a\nsaved View with entity_type 'dashboard' that the caller may read. A\nscreen key creates the account's row for that screen on first read.\n\nReturns {\"screen\": <the saved-view row with user_state, whose `layout` is\nthe caller's own layout or null>, \"widgets\": [<every saved-view row with\nentity_type 'widget' on this operator that is shared, or personal and\ncreated by the caller>]}.\n\n'home' only, while `command_center` is on: when the account's owner or\nLandr staff arranged the caller's layout for them, user_state also has\n`arranged_by` ({name, first_name, landr}, or null when the arranger cannot\nbe named) and `arranged_at` (landr-ky1uy.26).\n\n404 view_not_found for an unknown key, an id on another operator, a View\nthat is not a dashboard, or someone else's personal dashboard.",
         "operationId": "get_widget_screen",
         "parameters": [
           {

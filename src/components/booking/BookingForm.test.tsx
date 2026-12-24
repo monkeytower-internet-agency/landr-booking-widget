@@ -346,6 +346,33 @@ describe('BookingForm — review-only screen (landr-8c03)', () => {
     expect(desc.textContent).toMatch(/·.*·/) // name · date · tz
   })
 
+  it("shows the operator's zone, not the guest's browser zone, beside the start time (landr-jysci.5)", () => {
+    render(
+      <BookingForm
+        widgetToken="para42"
+        operatorTimezone="America/Costa_Rica"
+        product={makeServiceProduct('time_slot')}
+        selection={{
+          kind: 'slot',
+          slot: {
+            slot_id: 's1',
+            date: '2024-11-23',
+            start_time: '05:45:00',
+            end_time: '08:45:00',
+            capacity: 10,
+            capacity_reserved: 0,
+          } as never,
+        }}
+        booker={ADA_BOOKER}
+        participants={[bookerAsParticipant(ADA_BOOKER)]}
+        pickupLocationId={null}
+        onBack={vi.fn()}
+        onConfirmed={vi.fn()}
+      />,
+    )
+    expect(screen.getByText(/Guided day/).textContent).toMatch(/· America\/Costa Rica$/)
+  })
+
   it('shows the timezone for a single_date product with fixed start times (landr-xtkae.2)', () => {
     render(
       <BookingForm

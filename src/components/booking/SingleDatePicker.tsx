@@ -19,7 +19,7 @@ import {
   SeatFitNotice,
   ShortDayLegend,
 } from '@/components/booking/PartySize'
-import { browserLocale } from '@/lib/locale'
+import { browserLocale, pickLocalized } from '@/lib/locale'
 import {
   Card,
   CardContent,
@@ -347,7 +347,7 @@ export function SingleDatePicker({
       <StepBackButton onBack={onBack} />
       <CardHeader>
         <CardTitle>{tr('pickADate', locale)}</CardTitle>
-        <CardDescription>{availableDaysForLabel(product.name, locale)}</CardDescription>
+        <CardDescription>{availableDaysForLabel(pickLocalized(product.name, product.name_localized, locale), locale)}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {stepperShown ? (
@@ -366,7 +366,7 @@ export function SingleDatePicker({
             onFewer={stepperShown ? () => decreaseRef.current?.focus() : undefined}
             operatorToken={operatorToken}
             productSlug={product.slug}
-            productName={product.name}
+            productName={pickLocalized(product.name, product.name_localized, locale)}
             contactEmail={contactEmail}
           />
         ) : null}
@@ -418,7 +418,7 @@ export function SingleDatePicker({
           ) : null}
           {selected && selectedAltOnly ? (
             <AltOnlyNotice
-              productName={product.name}
+              productName={pickLocalized(product.name, product.name_localized, locale)}
               iso={isoDate(selected)}
               offered={slotsByDate.has(isoDate(selected))}
               short={selectedShortAlt}
