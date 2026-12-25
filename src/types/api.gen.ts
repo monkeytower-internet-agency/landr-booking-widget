@@ -19599,6 +19599,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/tour-days/{day_date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Tour Days */
+        get: operations["staff_tour_days"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/tour-days/{day_date}/{product_id}/riders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Riders */
+        post: operations["staff_tour_add_riders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/tour-days/{day_date}/{product_id}/riders/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quote Riders */
+        get: operations["staff_tour_riders_quote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/trash/bookings/{booking_id}": {
         parameters: {
             query?: never;
@@ -36836,6 +36887,54 @@ export interface components {
             /** Valid Until */
             valid_until?: string | null;
         };
+        /** RidersIn */
+        RidersIn: {
+            /** Cash Amount */
+            cash_amount?: number | string | null;
+            /** Client Request Key */
+            client_request_key?: string | null;
+            /** Names */
+            names: string[];
+            /**
+             * Overbook
+             * @default false
+             */
+            overbook: boolean;
+            /** People */
+            people: number;
+            /** Phone */
+            phone?: string | null;
+        };
+        /** RidersOut */
+        RidersOut: {
+            /** Amount To Collect */
+            amount_to_collect?: string | null;
+            /** Booking Id */
+            booking_id: string;
+            /** Capacity */
+            capacity: number | null;
+            /** Currency */
+            currency?: string | null;
+            /** Extra */
+            extra: number;
+            /** Overbooked */
+            overbooked: boolean;
+            /** People */
+            people: number;
+            /** Price Warning */
+            price_warning?: ("price_not_applied" | "amount_unknown") | null;
+            /** Seats Taken */
+            seats_taken: number;
+        };
+        /** RidersQuoteOut */
+        RidersQuoteOut: {
+            /** Amount */
+            amount: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** People */
+            people: number;
+        };
         /** RoleCapabilityLevel */
         RoleCapabilityLevel: {
             /**
@@ -39759,6 +39858,34 @@ export interface components {
             configured: boolean;
             /** Error */
             error?: string | null;
+        };
+        /** TourDayOut */
+        TourDayOut: {
+            /** Can Add Riders */
+            can_add_riders: boolean;
+            /** Capacity */
+            capacity: number | null;
+            /** Extra */
+            extra: number;
+            /** Name */
+            name: string;
+            /** Name Localized */
+            name_localized?: {
+                [key: string]: unknown;
+            };
+            /** Offered */
+            offered: boolean;
+            /** Product Id */
+            product_id: string;
+            /** Seats Taken */
+            seats_taken: number;
+        };
+        /** TourDaysOut */
+        TourDaysOut: {
+            /** Date */
+            date: string;
+            /** Tours */
+            tours: components["schemas"]["TourDayOut"][];
         };
         /** TourOfferIn */
         TourOfferIn: {
@@ -76772,6 +76899,110 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_tour_days: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TourDaysOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_tour_add_riders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RidersIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RidersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_tour_riders_quote: {
+        parameters: {
+            query: {
+                people: number;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RidersQuoteOut"];
                 };
             };
             /** @description Validation Error */
