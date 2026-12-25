@@ -4424,6 +4424,89 @@
         "title": "BookingCancelIn",
         "type": "object"
       },
+      "BookingCreditVoucherOut": {
+        "properties": {
+          "can_keep": {
+            "title": "Can Keep",
+            "type": "boolean"
+          },
+          "commission_applies": {
+            "title": "Commission Applies",
+            "type": "boolean"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "customer_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Email"
+          },
+          "default_valid_until": {
+            "title": "Default Valid Until",
+            "type": "string"
+          },
+          "kept_amount": {
+            "title": "Kept Amount",
+            "type": "string"
+          },
+          "paid": {
+            "title": "Paid",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "refunded": {
+            "title": "Refunded",
+            "type": "string"
+          },
+          "refunded_elsewhere": {
+            "title": "Refunded Elsewhere",
+            "type": "string"
+          },
+          "voucher": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CreditVoucherOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "can_keep",
+          "reason",
+          "paid",
+          "refunded",
+          "kept_amount",
+          "refunded_elsewhere",
+          "default_valid_until",
+          "currency",
+          "commission_applies",
+          "customer_email",
+          "voucher"
+        ],
+        "title": "BookingCreditVoucherOut",
+        "type": "object"
+      },
       "BookingFormAnswersOut": {
         "description": "GET/PATCH /api/staff/operators/{op}/bookings/{id}/form-answers.",
         "properties": {
@@ -5009,6 +5092,17 @@
             },
             "title": "Totals Before",
             "type": "object"
+          },
+          "voucher_returned_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voucher Returned Amount"
           }
         },
         "required": [
@@ -7678,6 +7772,32 @@
             "default": "0.00",
             "title": "Retained Amount",
             "type": "string"
+          },
+          "voucher_amount": {
+            "default": "0.00",
+            "title": "Voucher Amount",
+            "type": "string"
+          },
+          "voucher_expired": {
+            "default": false,
+            "title": "Voucher Expired",
+            "type": "boolean"
+          },
+          "voucher_paid": {
+            "default": false,
+            "title": "Voucher Paid",
+            "type": "boolean"
+          },
+          "voucher_valid_until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voucher Valid Until"
           }
         },
         "required": [
@@ -11790,6 +11910,355 @@
           "reason"
         ],
         "title": "CreditNoteIn",
+        "type": "object"
+      },
+      "CreditVoucherCloseIn": {
+        "properties": {
+          "expected_amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Amount"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "CreditVoucherCloseIn",
+        "type": "object"
+      },
+      "CreditVoucherCloseOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "commission_credit": {
+            "title": "Commission Credit",
+            "type": "string"
+          },
+          "voucher": {
+            "$ref": "#/components/schemas/CreditVoucherOut"
+          }
+        },
+        "required": [
+          "voucher",
+          "amount",
+          "commission_credit"
+        ],
+        "title": "CreditVoucherCloseOut",
+        "type": "object"
+      },
+      "CreditVoucherCreateIn": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          }
+        },
+        "title": "CreditVoucherCreateIn",
+        "type": "object"
+      },
+      "CreditVoucherEmailPreviewOut": {
+        "properties": {
+          "body_html": {
+            "title": "Body Html",
+            "type": "string"
+          },
+          "body_text": {
+            "title": "Body Text",
+            "type": "string"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "to_address": {
+            "title": "To Address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to_address",
+          "subject",
+          "body_html",
+          "body_text",
+          "locale"
+        ],
+        "title": "CreditVoucherEmailPreviewOut",
+        "type": "object"
+      },
+      "CreditVoucherExtendIn": {
+        "properties": {
+          "valid_until": {
+            "format": "date",
+            "title": "Valid Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "valid_until"
+        ],
+        "title": "CreditVoucherExtendIn",
+        "type": "object"
+      },
+      "CreditVoucherOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mail": {
+            "$ref": "#/components/schemas/VoucherMail"
+          },
+          "paid_out": {
+            "title": "Paid Out",
+            "type": "string"
+          },
+          "payout_manual": {
+            "title": "Payout Manual",
+            "type": "string"
+          },
+          "payout_stripe": {
+            "title": "Payout Stripe",
+            "type": "string"
+          },
+          "remaining": {
+            "title": "Remaining",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "uses": {
+            "items": {
+              "$ref": "#/components/schemas/VoucherUse"
+            },
+            "title": "Uses",
+            "type": "array"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "amount",
+          "remaining",
+          "paid_out",
+          "payout_manual",
+          "payout_stripe",
+          "currency",
+          "valid_until",
+          "created_at",
+          "status",
+          "uses",
+          "mail"
+        ],
+        "title": "CreditVoucherOut",
+        "type": "object"
+      },
+      "CreditVoucherRedeemIn": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "client_request_key": {
+            "format": "uuid",
+            "title": "Client Request Key",
+            "type": "string"
+          },
+          "code": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "client_request_key"
+        ],
+        "title": "CreditVoucherRedeemIn",
+        "type": "object"
+      },
+      "CreditVoucherRedeemOut": {
+        "properties": {
+          "advanced_to_confirmed": {
+            "title": "Advanced To Confirmed",
+            "type": "boolean"
+          },
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "balance_due_after": {
+            "title": "Balance Due After",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "new_stage_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Stage Code"
+          },
+          "payment_id": {
+            "title": "Payment Id",
+            "type": "string"
+          },
+          "voucher_remaining": {
+            "title": "Voucher Remaining",
+            "type": "string"
+          }
+        },
+        "required": [
+          "payment_id",
+          "amount",
+          "currency",
+          "voucher_remaining",
+          "balance_due_after",
+          "new_stage_code",
+          "advanced_to_confirmed"
+        ],
+        "title": "CreditVoucherRedeemOut",
+        "type": "object"
+      },
+      "CreditVoucherSendIn": {
+        "properties": {
+          "email_override": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailOverrideIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "CreditVoucherSendIn",
+        "type": "object"
+      },
+      "CreditVoucherSendOut": {
+        "properties": {
+          "email_id": {
+            "title": "Email Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email_id",
+          "to",
+          "status"
+        ],
+        "title": "CreditVoucherSendOut",
         "type": "object"
       },
       "CurrentLiveUpdate": {
@@ -17723,6 +18192,16 @@
             "title": "Un Priceable",
             "type": "boolean"
           },
+          "voucher_credit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EstimateVoucherCredit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "voucher_status": {
             "anyOf": [
               {
@@ -17754,6 +18233,40 @@
           "currency"
         ],
         "title": "EstimateResponse",
+        "type": "object"
+      },
+      "EstimateVoucherCredit": {
+        "description": "landr-xi7g6.2: what a credit voucher (kept money) pays on this cart. The\ntotals of the estimate stay the full price. ``amount_applied`` never exceeds\n``operator_total``: hotel and performer lines are paid to someone else.",
+        "properties": {
+          "amount_applied": {
+            "title": "Amount Applied",
+            "type": "string"
+          },
+          "amount_to_pay": {
+            "title": "Amount To Pay",
+            "type": "string"
+          },
+          "available": {
+            "title": "Available",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "remaining_after": {
+            "title": "Remaining After",
+            "type": "string"
+          }
+        },
+        "required": [
+          "available",
+          "amount_applied",
+          "remaining_after",
+          "amount_to_pay",
+          "currency"
+        ],
+        "title": "EstimateVoucherCredit",
         "type": "object"
       },
       "EvaluateGuestIn": {
@@ -55479,6 +55992,17 @@
         "additionalProperties": true,
         "description": "Response of POST /api/public/bookings (booking submit).\n\nMirrors public_submit_booking's jsonb response (booking_id,\nsemantic_state, stage_code, approval_outcome, next_steps) plus the\nfields this router injects afterwards (confirmation_email_status,\nical_url, calendar_event, payment_link_sent). ``next_steps`` is the\nONE exception to \"mirrors the RPC verbatim\": booking_submit.finalize()\nalways OVERRIDES the RPC's hard-coded string with outcome-based,\nOD-7-compliant copy (landr-5oox.7) \u2014 see\n``next_steps_for_approval_outcome``. Mirrors the widget's\n``SubmitBookingResponse`` TypeScript interface (src/api/types.ts)\nfield-for-field \u2014 including its optional ``token`` field, which is\nnever actually populated by the current RPC (see landr-y3oj.1\nhandoff for this divergence). ``extra=\"allow\"`` keeps this\nforward-compatible with RPC columns not yet consumed here.",
         "properties": {
+          "amount_to_pay": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount To Pay"
+          },
           "approval_outcome": {
             "anyOf": [
               {
@@ -55771,6 +56295,16 @@
               }
             ],
             "title": "Verification"
+          },
+          "voucher_credit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SubmitVoucherCredit"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -55778,6 +56312,36 @@
           "semantic_state"
         ],
         "title": "SubmitBookingResponse",
+        "type": "object"
+      },
+      "SubmitVoucherCredit": {
+        "description": "landr-xi7g6.2: what a credit voucher paid on the new booking.",
+        "properties": {
+          "amount_applied": {
+            "title": "Amount Applied",
+            "type": "string"
+          },
+          "remaining_after": {
+            "title": "Remaining After",
+            "type": "string"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          }
+        },
+        "required": [
+          "amount_applied",
+          "remaining_after"
+        ],
+        "title": "SubmitVoucherCredit",
         "type": "object"
       },
       "Subscription": {
@@ -59905,6 +60469,43 @@
         "title": "VoucherIn",
         "type": "object"
       },
+      "VoucherMail": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To"
+          }
+        },
+        "required": [
+          "state",
+          "at",
+          "to"
+        ],
+        "title": "VoucherMail",
+        "type": "object"
+      },
       "VoucherOut": {
         "properties": {
           "amount": {
@@ -60082,6 +60683,41 @@
           }
         },
         "title": "VoucherPatch",
+        "type": "object"
+      },
+      "VoucherUse": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "booking_id": {
+            "title": "Booking Id",
+            "type": "string"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "booking_id",
+          "reference",
+          "amount",
+          "paid_at"
+        ],
+        "title": "VoucherUse",
         "type": "object"
       },
       "WalkInIn": {
@@ -90904,6 +91540,127 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/credit-voucher": {
+      "get": {
+        "operationId": "get_booking_credit_voucher",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingCreditVoucherOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Booking Credit Voucher",
+        "tags": [
+          "staff-credit-vouchers"
+        ]
+      },
+      "post": {
+        "description": "Keep the money of a cancelled booking as a voucher. Queues no mail.",
+        "operationId": "create_credit_voucher",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditVoucherCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditVoucherOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Credit Voucher",
+        "tags": [
+          "staff-credit-vouchers"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/bookings/{booking_id}/custom-offer": {
       "delete": {
         "operationId": "delete_custom_offer",
@@ -94794,6 +95551,73 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/voucher-payments": {
+      "post": {
+        "description": "Pay a booking with a credit voucher. The same ``client_request_key`` again\nanswers 200 with the first payment.",
+        "operationId": "redeem_credit_voucher",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditVoucherRedeemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditVoucherRedeemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Redeem Credit Voucher",
+        "tags": [
+          "staff-credit-vouchers"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/calendar-blocks": {
       "get": {
         "operationId": "list_calendar_blocks",
@@ -97735,6 +98559,268 @@
         "summary": "Decide Link Booking",
         "tags": [
           "staff-link-booking-decision"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/credit-vouchers/{voucher_id}": {
+      "patch": {
+        "operationId": "extend_credit_voucher",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "voucher_id",
+            "required": true,
+            "schema": {
+              "title": "Voucher Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditVoucherExtendIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditVoucherOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Extend Credit Voucher",
+        "tags": [
+          "staff-credit-vouchers"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/credit-vouchers/{voucher_id}/close": {
+      "post": {
+        "description": "Record that the rest was handed back by hand (``paid_out``), or void the\nvoucher (``voided``, the money stays with the operator).",
+        "operationId": "close_credit_voucher",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "voucher_id",
+            "required": true,
+            "schema": {
+              "title": "Voucher Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditVoucherCloseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditVoucherCloseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Credit Voucher",
+        "tags": [
+          "staff-credit-vouchers"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/credit-vouchers/{voucher_id}/email-preview": {
+      "get": {
+        "operationId": "preview_credit_voucher_email",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "voucher_id",
+            "required": true,
+            "schema": {
+              "title": "Voucher Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditVoucherEmailPreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Credit Voucher Email",
+        "tags": [
+          "staff-credit-vouchers"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/credit-vouchers/{voucher_id}/send": {
+      "post": {
+        "operationId": "send_credit_voucher",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "voucher_id",
+            "required": true,
+            "schema": {
+              "title": "Voucher Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CreditVoucherSendIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditVoucherSendOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Credit Voucher",
+        "tags": [
+          "staff-credit-vouchers"
         ]
       }
     },
@@ -125220,7 +126306,7 @@
     },
     "/api/staff/operators/{operator_id}/vouchers": {
       "get": {
-        "description": "List all live vouchers for an operator with their used_count.\n\nSoft-deleted rows (deleted_at IS NOT NULL) are excluded.",
+        "description": "List all live vouchers for an operator with their used_count.\n\nSoft-deleted rows (deleted_at IS NOT NULL) and credit vouchers (kept money\nof a cancelled booking, app/routers/staff_credit_vouchers.py) are excluded.",
         "operationId": "list_vouchers",
         "parameters": [
           {

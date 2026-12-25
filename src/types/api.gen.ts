@@ -10606,6 +10606,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/credit-voucher": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Booking Credit Voucher */
+        get: operations["get_booking_credit_voucher"];
+        put?: never;
+        /**
+         * Create Credit Voucher
+         * @description Keep the money of a cancelled booking as a voucher. Queues no mail.
+         */
+        post: operations["create_credit_voucher"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/bookings/{booking_id}/custom-offer": {
         parameters: {
             query?: never;
@@ -11792,6 +11813,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/voucher-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Redeem Credit Voucher
+         * @description Pay a booking with a credit voucher. The same ``client_request_key`` again
+         *     answers 200 with the first payment.
+         */
+        post: operations["redeem_credit_voucher"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/calendar-blocks": {
         parameters: {
             query?: never;
@@ -12549,6 +12591,78 @@ export interface paths {
         put?: never;
         /** Decide Link Booking */
         post: operations["decide_link_booking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/credit-vouchers/{voucher_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Extend Credit Voucher */
+        patch: operations["extend_credit_voucher"];
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/credit-vouchers/{voucher_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close Credit Voucher
+         * @description Record that the rest was handed back by hand (``paid_out``), or void the
+         *     voucher (``voided``, the money stays with the operator).
+         */
+        post: operations["close_credit_voucher"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/credit-vouchers/{voucher_id}/email-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview Credit Voucher Email */
+        get: operations["preview_credit_voucher_email"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/credit-vouchers/{voucher_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Credit Voucher */
+        post: operations["send_credit_voucher"];
         delete?: never;
         options?: never;
         head?: never;
@@ -20079,7 +20193,8 @@ export interface paths {
          * List Vouchers
          * @description List all live vouchers for an operator with their used_count.
          *
-         *     Soft-deleted rows (deleted_at IS NOT NULL) are excluded.
+         *     Soft-deleted rows (deleted_at IS NOT NULL) and credit vouchers (kept money
+         *     of a cancelled booking, app/routers/staff_credit_vouchers.py) are excluded.
          */
         get: operations["list_vouchers"];
         put?: never;
@@ -22337,6 +22452,30 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** BookingCreditVoucherOut */
+        BookingCreditVoucherOut: {
+            /** Can Keep */
+            can_keep: boolean;
+            /** Commission Applies */
+            commission_applies: boolean;
+            /** Currency */
+            currency: string;
+            /** Customer Email */
+            customer_email: string | null;
+            /** Default Valid Until */
+            default_valid_until: string;
+            /** Kept Amount */
+            kept_amount: string;
+            /** Paid */
+            paid: string;
+            /** Reason */
+            reason: string | null;
+            /** Refunded */
+            refunded: string;
+            /** Refunded Elsewhere */
+            refunded_elsewhere: string;
+            voucher: components["schemas"]["CreditVoucherOut"] | null;
+        };
         /**
          * BookingFormAnswersOut
          * @description GET/PATCH /api/staff/operators/{op}/bookings/{id}/form-answers.
@@ -22543,6 +22682,8 @@ export interface components {
             totals_before: {
                 [key: string]: string;
             };
+            /** Voucher Returned Amount */
+            voucher_returned_amount?: string | null;
         };
         /**
          * BookingLineProductRef
@@ -23501,6 +23642,23 @@ export interface components {
              * @default 0.00
              */
             retained_amount: string;
+            /**
+             * Voucher Amount
+             * @default 0.00
+             */
+            voucher_amount: string;
+            /**
+             * Voucher Expired
+             * @default false
+             */
+            voucher_expired: boolean;
+            /**
+             * Voucher Paid
+             * @default false
+             */
+            voucher_paid: boolean;
+            /** Voucher Valid Until */
+            voucher_valid_until?: string | null;
         };
         /**
          * CancellationNoticesIn
@@ -24875,6 +25033,121 @@ export interface components {
         CreditNoteIn: {
             /** Reason */
             reason: string;
+        };
+        /** CreditVoucherCloseIn */
+        CreditVoucherCloseIn: {
+            /** Expected Amount */
+            expected_amount?: number | string | null;
+            /** Mode */
+            mode: string;
+            /** Note */
+            note?: string | null;
+        };
+        /** CreditVoucherCloseOut */
+        CreditVoucherCloseOut: {
+            /** Amount */
+            amount: string;
+            /** Commission Credit */
+            commission_credit: string;
+            voucher: components["schemas"]["CreditVoucherOut"];
+        };
+        /** CreditVoucherCreateIn */
+        CreditVoucherCreateIn: {
+            /** Amount */
+            amount?: number | string | null;
+            /** Valid Until */
+            valid_until?: string | null;
+        };
+        /** CreditVoucherEmailPreviewOut */
+        CreditVoucherEmailPreviewOut: {
+            /** Body Html */
+            body_html: string;
+            /** Body Text */
+            body_text: string;
+            /** Locale */
+            locale: string;
+            /** Subject */
+            subject: string;
+            /** To Address */
+            to_address: string;
+        };
+        /** CreditVoucherExtendIn */
+        CreditVoucherExtendIn: {
+            /**
+             * Valid Until
+             * Format: date
+             */
+            valid_until: string;
+        };
+        /** CreditVoucherOut */
+        CreditVoucherOut: {
+            /** Amount */
+            amount: string;
+            /** Code */
+            code: string;
+            /** Created At */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /** Id */
+            id: string;
+            mail: components["schemas"]["VoucherMail"];
+            /** Paid Out */
+            paid_out: string;
+            /** Payout Manual */
+            payout_manual: string;
+            /** Payout Stripe */
+            payout_stripe: string;
+            /** Remaining */
+            remaining: string;
+            /** Status */
+            status: string;
+            /** Uses */
+            uses: components["schemas"]["VoucherUse"][];
+            /** Valid Until */
+            valid_until: string | null;
+        };
+        /** CreditVoucherRedeemIn */
+        CreditVoucherRedeemIn: {
+            /** Amount */
+            amount?: number | string | null;
+            /**
+             * Client Request Key
+             * Format: uuid
+             */
+            client_request_key: string;
+            /** Code */
+            code: string;
+        };
+        /** CreditVoucherRedeemOut */
+        CreditVoucherRedeemOut: {
+            /** Advanced To Confirmed */
+            advanced_to_confirmed: boolean;
+            /** Amount */
+            amount: string;
+            /** Balance Due After */
+            balance_due_after: string;
+            /** Currency */
+            currency: string;
+            /** New Stage Code */
+            new_stage_code: string | null;
+            /** Payment Id */
+            payment_id: string;
+            /** Voucher Remaining */
+            voucher_remaining: string;
+        };
+        /** CreditVoucherSendIn */
+        CreditVoucherSendIn: {
+            email_override?: components["schemas"]["EmailOverrideIn"] | null;
+        };
+        /** CreditVoucherSendOut */
+        CreditVoucherSendOut: {
+            /** Email Id */
+            email_id: string;
+            /** Status */
+            status: string;
+            /** To */
+            to: string;
         };
         /**
          * CurrentLiveUpdate
@@ -26824,12 +27097,31 @@ export interface components {
              * @default false
              */
             un_priceable: boolean;
+            voucher_credit?: components["schemas"]["EstimateVoucherCredit"] | null;
             /** Voucher Status */
             voucher_status?: ("applied" | "not_applicable") | null;
             /** Warnings */
             warnings?: string[];
         } & {
             [key: string]: unknown;
+        };
+        /**
+         * EstimateVoucherCredit
+         * @description landr-xi7g6.2: what a credit voucher (kept money) pays on this cart. The
+         *     totals of the estimate stay the full price. ``amount_applied`` never exceeds
+         *     ``operator_total``: hotel and performer lines are paid to someone else.
+         */
+        EstimateVoucherCredit: {
+            /** Amount Applied */
+            amount_applied: string;
+            /** Amount To Pay */
+            amount_to_pay: string;
+            /** Available */
+            available: string;
+            /** Currency */
+            currency: string;
+            /** Remaining After */
+            remaining_after: string;
         };
         /**
          * EvaluateGuestIn
@@ -39494,6 +39786,8 @@ export interface components {
          *     forward-compatible with RPC columns not yet consumed here.
          */
         SubmitBookingResponse: {
+            /** Amount To Pay */
+            amount_to_pay?: string | null;
             /** Approval Outcome */
             approval_outcome?: string | null;
             /** Attribution */
@@ -39550,8 +39844,21 @@ export interface components {
             verification?: {
                 [key: string]: unknown;
             } | null;
+            voucher_credit?: components["schemas"]["SubmitVoucherCredit"] | null;
         } & {
             [key: string]: unknown;
+        };
+        /**
+         * SubmitVoucherCredit
+         * @description landr-xi7g6.2: what a credit voucher paid on the new booking.
+         */
+        SubmitVoucherCredit: {
+            /** Amount Applied */
+            amount_applied: string;
+            /** Remaining After */
+            remaining_after: string;
+            /** Valid Until */
+            valid_until?: string | null;
         };
         /** Subscription */
         Subscription: {
@@ -41134,6 +41441,15 @@ export interface components {
             /** Valid Until */
             valid_until?: string | null;
         };
+        /** VoucherMail */
+        VoucherMail: {
+            /** At */
+            at: string | null;
+            /** State */
+            state: string;
+            /** To */
+            to: string | null;
+        };
         /** VoucherOut */
         VoucherOut: {
             /** Amount */
@@ -41174,6 +41490,17 @@ export interface components {
             valid_from?: string | null;
             /** Valid Until */
             valid_until?: string | null;
+        };
+        /** VoucherUse */
+        VoucherUse: {
+            /** Amount */
+            amount: string;
+            /** Booking Id */
+            booking_id: string;
+            /** Paid At */
+            paid_at: string | null;
+            /** Reference */
+            reference: string;
         };
         /** WalkInIn */
         WalkInIn: {
@@ -59665,6 +59992,74 @@ export interface operations {
             };
         };
     };
+    get_booking_credit_voucher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingCreditVoucherOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_credit_voucher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditVoucherCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditVoucherOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_custom_offer: {
         parameters: {
             query?: never;
@@ -61685,6 +62080,42 @@ export interface operations {
             };
         };
     };
+    redeem_credit_voucher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditVoucherRedeemIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditVoucherRedeemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_calendar_blocks: {
         parameters: {
             query?: {
@@ -63252,6 +63683,146 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DecisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    extend_credit_voucher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                voucher_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditVoucherExtendIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditVoucherOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_credit_voucher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                voucher_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditVoucherCloseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditVoucherCloseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_credit_voucher_email: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                voucher_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditVoucherEmailPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_credit_voucher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                voucher_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreditVoucherSendIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditVoucherSendOut"];
                 };
             };
             /** @description Validation Error */

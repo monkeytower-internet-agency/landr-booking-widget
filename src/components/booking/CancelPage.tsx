@@ -131,8 +131,11 @@ function refundLine(t: CancelBundle, preview: CancelPreview, locale: CancelLocal
     return fmtCancel(t.refundManual, { amount, operator: preview.operator.name })
   }
   // Everything paid is the kept deposit, or went onto a voucher: those lines
-  // say it all.
-  if (keptDeposit(preview) || voucherLine(t, preview, locale)) return ''
+  // say it all. A voucher that paid a part but gets nothing back had its money
+  // refunded elsewhere, so "you haven't been charged" would be wrong.
+  if (keptDeposit(preview) || voucherLine(t, preview, locale) || preview.refund.voucher_paid) {
+    return ''
+  }
   return t.refundNone
 }
 

@@ -67,7 +67,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { components } from '@/types/api.gen'
-import type { SubmitBookingResponse } from '@/api/types'
+import type { SubmitBookingResponse, SubmitVoucherCredit } from '@/api/types'
 
 // ---- compile-time literal-union equality ----------------------------------
 type Equal<A, B> =
@@ -83,6 +83,16 @@ type HandPaymentMode = NonNullable<SubmitBookingResponse['payment_mode']>
 
 export type _PaymentModeMatchesHandWritten = Expect<
   Equal<HandPaymentMode, GenPaymentMode>
+>
+
+export type _VoucherCreditMatches = Expect<
+  Equal<SubmitVoucherCredit, components['schemas']['SubmitVoucherCredit']>
+>
+export type _AmountToPayMatches = Expect<
+  Equal<
+    SubmitBookingResponse['amount_to_pay'],
+    components['schemas']['SubmitBookingResponse']['amount_to_pay']
+  >
 >
 
 // ---- compile-time structural equivalence, primitive/nullable fields only --
@@ -106,6 +116,8 @@ const genResponse = {
   confirmation_email_status: 'sent',
   share_secret: 'secret-abc',
   customer_page_url: 'https://landr.de/t/abc',
+  voucher_credit: { amount_applied: '40.00', remaining_after: '0.00', valid_until: '2029-12-31' },
+  amount_to_pay: '60.00',
 } satisfies Partial<components['schemas']['SubmitBookingResponse']>
 
 export const _responseMatches: Pick<
@@ -122,6 +134,8 @@ export const _responseMatches: Pick<
   | 'ical_url'
   | 'share_secret'
   | 'customer_page_url'
+  | 'voucher_credit'
+  | 'amount_to_pay'
   // confirmation_email_status deliberately excluded — see the file header's
   // DECISION note 2 (Python-side str | None, not a Literal; the generated
   // schema is correct, the hand-written literal union is a widget-side

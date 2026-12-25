@@ -901,6 +901,8 @@ export interface CancelPreviewRefund {
   voucher_valid_until?: string | null
   /** True when that day is past. */
   voucher_expired?: boolean
+  /** True when a voucher paid a part of the booking. Absent on an older API. */
+  voucher_paid?: boolean
 }
 
 export interface CancelPreviewOperator {
