@@ -7870,10 +7870,10 @@ export interface paths {
          *
          *     Here the identity is checked first:
          *
-         *     * none -> create it (``generate_link`` type=signup, unconfirmed, no
-         *       session) with the caller's password and send the confirm link
-         *       ourselves (``signup_verify`` system mail; the redirect is GoTrue's site
-         *       URL, as with the old direct call);
+         *     * none -> create it (unconfirmed, no session) with the caller's password,
+         *       then mint the confirm link and send it ourselves (``signup_verify``
+         *       system mail; the redirect is GoTrue's site URL, as with the old direct
+         *       call);
          *     * pending and unheld (:func:`_pilot_identity_is_discardable`) -> deleted,
          *       then created fresh, so the password the inbox owner confirms is the one
          *       this caller chose;
