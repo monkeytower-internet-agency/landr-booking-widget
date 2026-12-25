@@ -566,6 +566,52 @@
         "title": "AdjustIn",
         "type": "object"
       },
+      "AgentBookingOut": {
+        "properties": {
+          "commission": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commission"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "guests": {
+            "title": "Guests",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "upcoming",
+              "done",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "guests",
+          "status"
+        ],
+        "title": "AgentBookingOut",
+        "type": "object"
+      },
       "AgentChannelTermsOut": {
         "properties": {
           "enabled": {
@@ -610,6 +656,28 @@
               }
             ],
             "title": "Currency"
+          },
+          "product_group_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Id"
+          },
+          "product_group_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Name"
           },
           "product_id": {
             "anyOf": [
@@ -902,13 +970,217 @@
               }
             ],
             "title": "Join Url"
+          },
+          "wallet": {
+            "$ref": "#/components/schemas/WalletOut"
           }
         },
         "required": [
           "enabled",
-          "join_url"
+          "join_url",
+          "wallet"
         ],
         "title": "AgentJoinOut",
+        "type": "object"
+      },
+      "AgentNumbersOut": {
+        "properties": {
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "month_bookings": {
+            "title": "Month Bookings",
+            "type": "integer"
+          },
+          "month_commission": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Month Commission"
+          },
+          "paid_out": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid Out"
+          },
+          "total_bookings": {
+            "title": "Total Bookings",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month_bookings",
+          "total_bookings"
+        ],
+        "title": "AgentNumbersOut",
+        "type": "object"
+      },
+      "AgentPageOut": {
+        "properties": {
+          "agent_name": {
+            "title": "Agent Name",
+            "type": "string"
+          },
+          "bookings": {
+            "items": {
+              "$ref": "#/components/schemas/AgentBookingOut"
+            },
+            "title": "Bookings",
+            "type": "array"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Url"
+          },
+          "numbers": {
+            "$ref": "#/components/schemas/AgentNumbersOut"
+          },
+          "operator_name": {
+            "title": "Operator Name",
+            "type": "string"
+          },
+          "referral_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referral Url"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "paused"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Theme"
+          },
+          "wallet": {
+            "$ref": "#/components/schemas/WalletOut"
+          }
+        },
+        "required": [
+          "operator_name",
+          "logo_url",
+          "theme",
+          "locale",
+          "agent_name",
+          "state",
+          "numbers",
+          "bookings",
+          "wallet"
+        ],
+        "title": "AgentPageOut",
+        "type": "object"
+      },
+      "AgentPassOut": {
+        "properties": {
+          "apple_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apple Url"
+          },
+          "google_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Google Url"
+          },
+          "page_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "paused",
+              "ended"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "wallet": {
+            "$ref": "#/components/schemas/WalletOut"
+          }
+        },
+        "required": [
+          "page_url",
+          "state",
+          "wallet",
+          "google_url",
+          "apple_url"
+        ],
+        "title": "AgentPassOut",
         "type": "object"
       },
       "AgentRateDefaultsIn": {
@@ -1003,6 +1275,17 @@
             ],
             "title": "Currency"
           },
+          "product_group_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Id"
+          },
           "product_id": {
             "anyOf": [
               {
@@ -1068,6 +1351,28 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "product_group_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Id"
+          },
+          "product_group_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Name"
           },
           "product_id": {
             "anyOf": [
@@ -17933,6 +18238,29 @@
         "title": "EventWindow",
         "type": "object"
       },
+      "ExistingMandateIn": {
+        "description": "A SEPA mandate the customer signed outside Landr (landr-bclug). The reference\nmust be the one on the signed paper: the bank matches debits by it.",
+        "properties": {
+          "reference": {
+            "maxLength": 35,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9+?/:().,'-]+$",
+            "title": "Reference",
+            "type": "string"
+          },
+          "signed_on": {
+            "format": "date",
+            "title": "Signed On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference",
+          "signed_on"
+        ],
+        "title": "ExistingMandateIn",
+        "type": "object"
+      },
       "ExtraMembershipIn": {
         "properties": {
           "email": {
@@ -23203,15 +23531,31 @@
             "title": "Operator Name",
             "type": "string"
           },
+          "page_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          },
           "referral_url": {
             "title": "Referral Url",
             "type": "string"
+          },
+          "wallet": {
+            "$ref": "#/components/schemas/WalletOut"
           }
         },
         "required": [
           "name",
           "operator_name",
-          "referral_url"
+          "referral_url",
+          "page_url",
+          "wallet"
         ],
         "title": "JoinOut",
         "type": "object"
@@ -34801,6 +35145,16 @@
               }
             ],
             "title": "Account Holder"
+          },
+          "existing_mandate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExistingMandateIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "iban": {
             "anyOf": [
@@ -58780,6 +59134,25 @@
         "title": "WalkInIn",
         "type": "object"
       },
+      "WalletOut": {
+        "description": "Which wallet buttons to show.",
+        "properties": {
+          "apple": {
+            "title": "Apple",
+            "type": "boolean"
+          },
+          "google": {
+            "title": "Google",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "google",
+          "apple"
+        ],
+        "title": "WalletOut",
+        "type": "object"
+      },
       "WebhookConnectIn": {
         "description": "POST body. Optional \u2014 a bare POST means \"connect if not already\".\n\n``recreate`` is the explicit, separately-confirmed escalation: DELETE the\nmatching endpoint and create a fresh one. It exists because a signing\nsecret is capturable exactly once, at creation, so an endpoint whose\nsecret we no longer hold is unrecoverable any other way. It is destructive\n(Stripe drops the old endpoint and its delivery history), which is why it\nis never implied by a plain press.",
         "properties": {
@@ -75488,6 +75861,48 @@
         ]
       }
     },
+    "/api/public/agent/{token}": {
+      "get": {
+        "operationId": "agent_page",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Agent Page",
+        "tags": [
+          "public-agent-page"
+        ]
+      }
+    },
     "/api/public/approval-requests/{token}": {
       "get": {
         "description": "Read-only context for the reply page. Records NOTHING.\n\nSafe for any email prefetcher to hit: the resolve RPC is STABLE, the\nconfirm-nonce is a stateless HMAC, and the response carries no price, no\ncustomer identity and no participant roster.",
@@ -76835,6 +77250,22 @@
             "schema": {
               "title": "Participant",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "p",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "P"
             }
           }
         ],
@@ -84643,6 +85074,119 @@
         "summary": "Patch Operator",
         "tags": [
           "staff-operator"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/agent-contracts/{contract_id}/pass": {
+      "get": {
+        "operationId": "get_agent_pass",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "contract_id",
+            "required": true,
+            "schema": {
+              "title": "Contract Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentPassOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Agent Pass",
+        "tags": [
+          "staff-agent-pass"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/agent-contracts/{contract_id}/pass/reset-page-link": {
+      "post": {
+        "description": "A new page address; the old one answers 404 at once. The pass saved so far no\nlonger counts as issued: somebody with the old address may have saved it.",
+        "operationId": "reset_agent_page_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "contract_id",
+            "required": true,
+            "schema": {
+              "title": "Contract Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentPassOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reset Agent Page Link",
+        "tags": [
+          "staff-agent-pass"
         ]
       }
     },

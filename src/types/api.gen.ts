@@ -5536,6 +5536,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/agent/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agent Page */
+        get: operations["agent_page"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/approval-requests/{token}": {
         parameters: {
             query?: never;
@@ -9156,6 +9173,44 @@ export interface paths {
         head?: never;
         /** Patch Operator */
         patch: operations["patch_operator"];
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/agent-contracts/{contract_id}/pass": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Agent Pass */
+        get: operations["get_agent_pass"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/agent-contracts/{contract_id}/pass/reset-page-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset Agent Page Link
+         * @description A new page address; the old one answers 404 at once. The pass saved so far no
+         *     longer counts as issued: somebody with the old address may have saved it.
+         */
+        post: operations["reset_agent_page_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/staff/operators/{operator_id}/agent-contracts/{contract_id}/referral-link": {
@@ -20488,6 +20543,20 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** AgentBookingOut */
+        AgentBookingOut: {
+            /** Commission */
+            commission?: string | null;
+            /** Date */
+            date: string | null;
+            /** Guests */
+            guests: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "upcoming" | "done" | "cancelled";
+        };
         /** AgentChannelTermsOut */
         AgentChannelTermsOut: {
             /** Enabled */
@@ -20501,6 +20570,10 @@ export interface components {
         AgentEffectiveTermOut: {
             /** Currency */
             currency?: string | null;
+            /** Product Group Id */
+            product_group_id?: string | null;
+            /** Product Group Name */
+            product_group_name?: string | null;
             /** Product Id */
             product_id?: string | null;
             /** Rate Kind */
@@ -20600,6 +20673,61 @@ export interface components {
             enabled: boolean;
             /** Join Url */
             join_url: string | null;
+            wallet: components["schemas"]["WalletOut"];
+        };
+        /** AgentNumbersOut */
+        AgentNumbersOut: {
+            /** Currency */
+            currency?: string | null;
+            /** Month Bookings */
+            month_bookings: number;
+            /** Month Commission */
+            month_commission?: string | null;
+            /** Paid Out */
+            paid_out?: string | null;
+            /** Total Bookings */
+            total_bookings: number;
+        };
+        /** AgentPageOut */
+        AgentPageOut: {
+            /** Agent Name */
+            agent_name: string;
+            /** Bookings */
+            bookings: components["schemas"]["AgentBookingOut"][];
+            /** Locale */
+            locale: string | null;
+            /** Logo Url */
+            logo_url: string | null;
+            numbers: components["schemas"]["AgentNumbersOut"];
+            /** Operator Name */
+            operator_name: string;
+            /** Referral Url */
+            referral_url?: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "active" | "paused";
+            /** Theme */
+            theme: {
+                [key: string]: unknown;
+            } | null;
+            wallet: components["schemas"]["WalletOut"];
+        };
+        /** AgentPassOut */
+        AgentPassOut: {
+            /** Apple Url */
+            apple_url: string | null;
+            /** Google Url */
+            google_url: string | null;
+            /** Page Url */
+            page_url: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "active" | "paused" | "ended";
+            wallet: components["schemas"]["WalletOut"];
         };
         /** AgentRateDefaultsIn */
         AgentRateDefaultsIn: {
@@ -20628,6 +20756,8 @@ export interface components {
             channel: "assisted" | "self_serve";
             /** Currency */
             currency?: string | null;
+            /** Product Group Id */
+            product_group_id?: string | null;
             /** Product Id */
             product_id?: string | null;
             /**
@@ -20649,6 +20779,10 @@ export interface components {
             currency?: string | null;
             /** Id */
             id: string;
+            /** Product Group Id */
+            product_group_id?: string | null;
+            /** Product Group Name */
+            product_group_name?: string | null;
             /** Product Id */
             product_id?: string | null;
             /**
@@ -26565,6 +26699,20 @@ export interface components {
             /** Start Weekday */
             start_weekday: number;
         };
+        /**
+         * ExistingMandateIn
+         * @description A SEPA mandate the customer signed outside Landr (landr-bclug). The reference
+         *     must be the one on the signed paper: the bank matches debits by it.
+         */
+        ExistingMandateIn: {
+            /** Reference */
+            reference: string;
+            /**
+             * Signed On
+             * Format: date
+             */
+            signed_on: string;
+        };
         /** ExtraMembershipIn */
         ExtraMembershipIn: {
             /** Email */
@@ -28450,8 +28598,11 @@ export interface components {
             name: string;
             /** Operator Name */
             operator_name: string;
+            /** Page Url */
+            page_url: string | null;
             /** Referral Url */
             referral_url: string;
+            wallet: components["schemas"]["WalletOut"];
         };
         /** KeptVoucherOut */
         KeptVoucherOut: {
@@ -32225,6 +32376,7 @@ export interface components {
             accept_surcharge: boolean;
             /** Account Holder */
             account_holder?: string | null;
+            existing_mandate?: components["schemas"]["ExistingMandateIn"] | null;
             /** Iban */
             iban?: string | null;
             /**
@@ -40393,6 +40545,16 @@ export interface components {
              * @default 1
              */
             seats: number;
+        };
+        /**
+         * WalletOut
+         * @description Which wallet buttons to show.
+         */
+        WalletOut: {
+            /** Apple */
+            apple: boolean;
+            /** Google */
+            google: boolean;
         };
         /**
          * WebhookConnectIn
@@ -50341,6 +50503,37 @@ export interface operations {
             };
         };
     };
+    agent_page: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     public_get_approval_request: {
         parameters: {
             query?: never;
@@ -51244,6 +51437,7 @@ export interface operations {
         parameters: {
             query: {
                 participant: string;
+                p?: string | null;
             };
             header?: never;
             path: {
@@ -55999,6 +56193,70 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_agent_pass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentPassOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_agent_page_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentPassOut"];
                 };
             };
             /** @description Validation Error */
