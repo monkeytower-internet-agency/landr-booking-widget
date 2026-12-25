@@ -36,11 +36,9 @@ import {
   type InlineAnswers,
 } from '@/components/booking/BookingForm'
 import { partyMembers, type OfferPick, type PartyMember } from '@/components/booking/offerCart'
-import { CancelPage } from '@/components/booking/CancelPage'
 import { LegalFooter } from '@/components/LegalFooter'
-import { OfferPage } from '@/components/booking/OfferPage'
-import { DetailsPage } from '@/components/booking/DetailsPage'
-import { ApprovalReplyPage } from '@/components/booking/ApprovalReplyPage'
+import { LazyPage } from '@/components/LazyPage'
+import { lazyChunk } from '@/lib/lazyChunk'
 import { Confirmation } from '@/components/booking/Confirmation'
 import { DetailsStep } from '@/components/booking/DetailsStep'
 import { GuestAttributesStep } from '@/components/booking/GuestAttributesStep'
@@ -94,7 +92,6 @@ import {
 import { FixedDateWindowPicker } from '@/components/booking/FixedDateWindowPicker'
 import { expandWindowDays } from '@/components/booking/expandWindowDays'
 import { MembershipCheckoutStep } from '@/components/booking/MembershipCheckoutStep'
-import { MembershipReturnPage } from '@/components/booking/MembershipReturnPage'
 import { PassCheckoutStep } from '@/components/booking/PassCheckoutStep'
 import { MultiDayStep } from '@/components/booking/MultiDayStep'
 import { PickupLocationPicker } from '@/components/booking/PickupLocationPicker'
@@ -346,6 +343,18 @@ function readQueryParams() {
 const APP_CATALOG_WAIT_MS = 1000
 
 
+// Pages reached from an e-mail link or a payment return, never during a booking:
+// each is fetched only when its route is opened.
+const CancelPage = lazyChunk(() => import('@/components/booking/CancelPage').then((m) => m.CancelPage))
+const OfferPage = lazyChunk(() => import('@/components/booking/OfferPage').then((m) => m.OfferPage))
+const DetailsPage = lazyChunk(() => import('@/components/booking/DetailsPage').then((m) => m.DetailsPage))
+const ApprovalReplyPage = lazyChunk(() =>
+  import('@/components/booking/ApprovalReplyPage').then((m) => m.ApprovalReplyPage),
+)
+const MembershipReturnPage = lazyChunk(() =>
+  import('@/components/booking/MembershipReturnPage').then((m) => m.MembershipReturnPage),
+)
+
 /** The party as the offers name it, before the review step reports its own. */
 function sidebarOfferMembers(
   participants: readonly ParticipantDetails[] | undefined,
@@ -384,12 +393,6 @@ function App() {
       ? new URLSearchParams(window.location.search).get('member')
       : null
   const isMemberReturn = memberParam === '1' || memberParam === 'cancelled'
-  // landr-tkgx8.1: only the booking flow holds the boot splash until its
-  // first step has data; every other page drops it on mount.
-  const holdsBootSplash = route.kind === 'booking' && !isMemberReturn
-  useEffect(() => {
-    if (!holdsBootSplash) dismissBootSplash()
-  }, [holdsBootSplash])
   if (route.kind === 'cancel') {
     return (
       <VariantProvider value={variantFromLocation()}>
@@ -403,7 +406,9 @@ function App() {
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
               <main>
-                <CancelPage token={route.token} />
+                <LazyPage>
+                  <CancelPage token={route.token} />
+                </LazyPage>
               </main>
               <LegalFooter />
             </div>
@@ -421,7 +426,9 @@ function App() {
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
               <main>
-                <OfferPage token={route.token} />
+                <LazyPage>
+                  <OfferPage token={route.token} />
+                </LazyPage>
               </main>
               <LegalFooter />
             </div>
@@ -440,7 +447,9 @@ function App() {
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
               <main>
-                <OfferPage token={route.token} mode="pay" />
+                <LazyPage>
+                  <OfferPage token={route.token} mode="pay" />
+                </LazyPage>
               </main>
               <LegalFooter />
             </div>
@@ -459,7 +468,9 @@ function App() {
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
               <main>
-                <DetailsPage token={route.token} />
+                <LazyPage>
+                  <DetailsPage token={route.token} />
+                </LazyPage>
               </main>
               <LegalFooter />
             </div>
@@ -480,7 +491,9 @@ function App() {
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
               <main>
-                <ApprovalReplyPage token={route.token} intent={route.intent} />
+                <LazyPage>
+                  <ApprovalReplyPage token={route.token} intent={route.intent} />
+                </LazyPage>
               </main>
               <LegalFooter />
             </div>
@@ -505,9 +518,11 @@ function App() {
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
               <main>
-                <MembershipReturnPage
-                status={memberParam === '1' ? 'success' : 'cancelled'}
-              />
+                <LazyPage>
+                  <MembershipReturnPage
+                    status={memberParam === '1' ? 'success' : 'cancelled'}
+                  />
+                </LazyPage>
               </main>
               <LegalFooter />
             </div>

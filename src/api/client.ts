@@ -44,20 +44,6 @@ import type {
 } from './customerDetailsTypes'
 import { parsePausedBody, setPaused } from './pauseStore'
 import { isDemoMode } from '@/lib/demo'
-import { demoRequest } from './demo'
-import {
-  mockAvailability,
-  mockEstimate,
-  mockFixedDateWindows,
-  mockHotelRooms,
-  mockLocations,
-  mockOperatorServiceRoles,
-  mockOperatorSettings,
-  mockEvaluateOffers,
-  mockProductGroups,
-  mockProducts,
-  mockSubmit,
-} from './mocks'
 
 // Read env flags lazily (per-call) so tests can vi.stubEnv after the
 // module is imported — contract tests in particular need to flip
@@ -67,6 +53,10 @@ import {
 const mocksEnabled = (): boolean => !isDemoMode() && import.meta.env.VITE_USE_MOCKS === '1'
 const apiBase = (): string =>
   (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
+
+// The fixtures and the demo backend are only needed by a dev build and the
+// marketing demo embeds, so neither is part of a customer's first download.
+const mocks = () => import('./mocks')
 
 /**
  * Error thrown by `http()` when the response is non-2xx. Carries the
@@ -106,7 +96,7 @@ export class HttpError extends Error {
 async function http<T>(path: string, init?: RequestInit): Promise<T> {
   // Demo mode: no request leaves the browser except the read-only template
   // lookup inside demoRequest — never a booking, payment or mail endpoint.
-  if (isDemoMode()) return demoRequest<T>(path, init)
+  if (isDemoMode()) return (await import('./demo')).demoRequest<T>(path, init)
   if (!apiBase()) throw new Error('VITE_API_BASE_URL is not configured')
   const res = await fetch(`${apiBase()}${path}`, {
     ...init,
@@ -134,7 +124,7 @@ export async function listProducts(
 ): Promise<Product[]> {
   let raw: Product[]
   if (mocksEnabled()) {
-    raw = mockProducts(options?.group, options?.previewToken)
+    raw = (await mocks()).mockProducts(options?.group, options?.previewToken)
   } else {
     const qs = new URLSearchParams()
     if (options?.group) {
@@ -197,7 +187,7 @@ export async function listProductGroups(
   operatorToken: string,
   options?: { previewToken?: string },
 ): Promise<ProductGroup[]> {
-  if (mocksEnabled()) return mockProductGroups(operatorToken, options?.previewToken)
+  if (mocksEnabled()) return (await mocks()).mockProductGroups(operatorToken, options?.previewToken)
   const qs = new URLSearchParams()
   if (options?.previewToken) {
     qs.append('preview_token', options.previewToken)
@@ -281,7 +271,7 @@ export async function getAvailability(
    */
   inviteToken?: string,
 ): Promise<AvailabilitySlot[]> {
-  if (mocksEnabled()) return mockAvailability(productId)
+  if (mocksEnabled()) return (await mocks()).mockAvailability(productId)
   const windows = splitAvailabilityWindows(fromIso, toIso)
   const chunks = await Promise.all(
     windows.map((w) => fetchAvailabilityWindow(productId, w.from, w.to, inviteToken)),
@@ -307,7 +297,7 @@ export async function getAvailability(
 export async function getOperatorSettings(
   operatorToken: string,
 ): Promise<OperatorSettings> {
-  if (mocksEnabled()) return mockOperatorSettings(operatorToken)
+  if (mocksEnabled()) return (await mocks()).mockOperatorSettings(operatorToken)
   return http<OperatorSettings>(
     `/api/public/operators/${encodeURIComponent(operatorToken)}/settings`,
   )
@@ -325,7 +315,7 @@ export async function getOperatorSettings(
 export async function getOperatorServiceRoles(
   operatorToken: string,
 ): Promise<ServiceRole[]> {
-  if (mocksEnabled()) return mockOperatorServiceRoles(operatorToken)
+  if (mocksEnabled()) return (await mocks()).mockOperatorServiceRoles(operatorToken)
   return http<ServiceRole[]>(
     `/api/public/operators/${encodeURIComponent(operatorToken)}/service-roles`,
   )
@@ -408,7 +398,7 @@ export async function requestPassMemberProof(
  * Falls back to mock data until the backend lands.
  */
 export async function listLocations(operatorToken: string): Promise<Location[]> {
-  if (mocksEnabled()) return mockLocations
+  if (mocksEnabled()) return (await mocks()).mockLocations
   return http<Location[]>(
     `/api/public/operators/${encodeURIComponent(operatorToken)}/locations`,
   )
@@ -457,7 +447,7 @@ export async function getHotelRoomsForHotel(
   operatorToken: string,
   hotelLocationId: string,
 ): Promise<Product[]> {
-  if (mocksEnabled()) return mockHotelRooms(hotelLocationId)
+  if (mocksEnabled()) return (await mocks()).mockHotelRooms(hotelLocationId)
   // opt-in: bypass the default hotel_room filter on listProducts so
   // the AccommodationStep can see the rooms it owns.
   const products = await listProducts(operatorToken, { includeHotelRooms: true })
@@ -480,7 +470,7 @@ export async function getHotelRoomsForHotel(
 export async function getFixedDateWindows(
   productId: string,
 ): Promise<FixedDateWindow[]> {
-  if (mocksEnabled()) return mockFixedDateWindows()
+  if (mocksEnabled()) return (await mocks()).mockFixedDateWindows()
   return closedWindowsAsFull(
     await http<FixedDateWindow[]>(
       `/api/public/products/${encodeURIComponent(productId)}/fixed-date-windows`,
@@ -582,7 +572,7 @@ export async function getStaffFixedDateWindows(
   productId: string,
   staffSessionToken: string,
 ): Promise<FixedDateWindow[]> {
-  if (mocksEnabled()) return mockFixedDateWindows()
+  if (mocksEnabled()) return (await mocks()).mockFixedDateWindows()
   const qs = new URLSearchParams({ staff_session: staffSessionToken })
   return closedWindowsAsFull(
     await http<FixedDateWindow[]>(
@@ -663,7 +653,7 @@ export async function getOffers(
   body: OfferEvaluateRequest,
   options?: { signal?: AbortSignal },
 ): Promise<OfferEvaluateResponse> {
-  if (mocksEnabled()) return mockEvaluateOffers(body)
+  if (mocksEnabled()) return (await mocks()).mockEvaluateOffers(body)
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), OFFER_EVALUATE_TIMEOUT_MS)
   const outer = options?.signal
@@ -707,7 +697,7 @@ export async function submitBooking(
   body: SubmitBookingBody,
   options?: { previewToken?: string },
 ): Promise<SubmitBookingResponse> {
-  if (mocksEnabled()) return mockSubmit()
+  if (mocksEnabled()) return (await mocks()).mockSubmit()
   // landr-7zc5.3: include preview_token in the POST body when present so
   // the API can accept draft-product bookings during operator preview.
   // The API ignores this field when absent or when the token doesn't match
@@ -859,14 +849,14 @@ export async function lookupBookingReference(
  * SubmitBookingResponse — so the widget's confirmation page + the
  * `landr:booking-created` postMessage read `booking_id` etc. unchanged.
  *
- * Mocks: in mock mode there is no staff RPC; we return the same mockSubmit()
+ * Mocks: in mock mode there is no staff RPC; we return the same (await mocks()).mockSubmit()
  * shape so the embedded demo flow still resolves (parity with submitBooking).
  */
 export async function submitStaffBooking(
   operatorId: string,
   body: StaffSubmitBody,
 ): Promise<SubmitBookingResponse> {
-  if (mocksEnabled()) return mockSubmit()
+  if (mocksEnabled()) return (await mocks()).mockSubmit()
   return http<SubmitBookingResponse>(
     `/api/staff/operators/${encodeURIComponent(operatorId)}/bookings/submit`,
     {
@@ -1019,7 +1009,7 @@ export async function estimateBookingPrice(
   productId: string,
   body: EstimateRequestBody,
 ): Promise<EstimateResponse> {
-  if (mocksEnabled()) return mockEstimate(productId, body)
+  if (mocksEnabled()) return (await mocks()).mockEstimate(productId, body)
   return http<EstimateResponse>(
     `/api/public/operators/${encodeURIComponent(operatorToken)}/products/${encodeURIComponent(productId)}/estimate`,
     {
