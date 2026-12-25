@@ -26699,6 +26699,20 @@ export interface components {
             /** Start Weekday */
             start_weekday: number;
         };
+        /**
+         * ExistingMandateIn
+         * @description A SEPA mandate the customer signed outside Landr (landr-bclug). The reference
+         *     must be the one on the signed paper: the bank matches debits by it.
+         */
+        ExistingMandateIn: {
+            /** Reference */
+            reference: string;
+            /**
+             * Signed On
+             * Format: date
+             */
+            signed_on: string;
+        };
         /** ExtraMembershipIn */
         ExtraMembershipIn: {
             /** Email */
@@ -32362,6 +32376,7 @@ export interface components {
             accept_surcharge: boolean;
             /** Account Holder */
             account_holder?: string | null;
+            existing_mandate?: components["schemas"]["ExistingMandateIn"] | null;
             /** Iban */
             iban?: string | null;
             /**
