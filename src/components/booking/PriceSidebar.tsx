@@ -32,7 +32,14 @@
  *   - Happy path: full breakdown with operator/hotel split + applied
  *     discount tags
  */
-import { checkoutPaymentTermsNote, restCollection, type CheckoutPaymentTerms } from '@/lib/paymentTerms'
+import {
+  cartVoucherDeposit,
+  checkoutPaymentTermsNote,
+  restCollection,
+  voucherPaymentTermsNote,
+  type CheckoutPaymentTerms,
+  type VoucherDeposit,
+} from '@/lib/paymentTerms'
 import { chargePlanLines, showChargeSplit, type ChargePlan, type ChargePlanLines } from '@/lib/chargePlan'
 import {
   ALTERNATIVE_BACK_SLOT_ID,
@@ -207,8 +214,11 @@ export interface CalculatedTotal {
   currency: string
   /** The API's pay-now / rest split for this cart (Smart deposit), when a deposit applies. */
   chargePlan?: ChargePlan | null
-  /** A credit voucher covers the whole total: nothing is left to pay. */
-  paidByVoucher?: boolean
+  /**
+   * Set while a credit voucher pays part of the total (`amount` is then what is
+   * left): 'covered' when nothing is, else what remains of the deposit.
+   */
+  voucherDeposit?: 'covered' | VoucherDeposit
 }
 
 /**
@@ -459,7 +469,10 @@ function BookingOverviewBody({
       {operator.length > 0 ? (
         <section data-testid="price-sidebar-operator-section">
           <h4 className="mb-1 text-sm font-semibold text-foreground">
-            {tr(payDirectly || chargeLines ? 'yourPriceHeading' : 'youPayNowHeading', locale)}
+            {tr(
+              payDirectly || chargeLines || voucherCredit ? 'yourPriceHeading' : 'youPayNowHeading',
+              locale,
+            )}
           </h4>
           <ul className="space-y-2 text-sm">
             {operator.map((li, liIdx) => (
@@ -569,26 +582,12 @@ function BookingOverviewBody({
             currency={data.currency}
             totalLabel={tr('amountDueLabel', locale)}
             totalClassName="mt-3 rounded-lg bg-primary/5 px-3 py-2 shadow-well text-base"
+            voucher={voucherCredit}
+            voucherRowsClassName="mt-3 px-3"
             testIdPrefix="price-sidebar"
             details={discountBlock}
           />
-          {voucherCredit ? (
-            <div className="mt-2 space-y-0.5 px-3 text-sm" data-testid="price-sidebar-voucher-credit">
-              <p className="flex items-baseline justify-between gap-2 text-emerald-700 dark:text-emerald-400">
-                <span>{tr('voucherRowLabel', locale)}</span>
-                <span className="tabular-nums" data-testid="price-sidebar-voucher-amount">
-                  −{formatMoney(voucherCredit.amount_applied, voucherCredit.currency, locale)}
-                </span>
-              </p>
-              <p className="flex items-baseline justify-between gap-2 font-semibold">
-                <span>{tr('voucherToPayLabel', locale)}</span>
-                <span className="tabular-nums" data-testid="price-sidebar-voucher-to-pay">
-                  {formatMoney(voucherCredit.amount_to_pay, voucherCredit.currency, locale)}
-                </span>
-              </p>
-            </div>
-          ) : null}
-          {payDirectly ? (
+          {payDirectly && !(voucherCredit && Number(voucherCredit.amount_to_pay) === 0) ? (
             <p className="mt-2 text-xs text-muted-foreground" data-testid="price-sidebar-pay-directly">
               {operatorName?.trim()
                 ? fmt(tr('payDirectlyNote', locale), { operator: operatorName.trim() })
@@ -903,32 +902,60 @@ export default function PriceSidebar(props: Props) {
     ? combined
     : {
         data: null,
+        dataVoucherCode: '',
         isLoading: false,
         isStale: false,
         error: null,
         refresh: estimate.refresh,
       }
-  // A credit voucher's part of the visible total. Gated on the field still
-  // holding a code (stale data outlives a cleared field) and on a public
-  // booking: a staff submit sends no code.
+  // A credit voucher's part of the visible total: only while the figures on
+  // screen were priced for the code now in the field (stale data outlives a
+  // changed or cleared field, and a failed re-estimate) and on a public booking
+  // (a staff submit sends no code).
   const staff = useStaffMode()
+  const code = voucherCode?.trim() ?? ''
+  const dataCredit = visible.data?.voucher_credit ?? null
   const voucherCredit =
-    (voucherCode?.trim() ?? '') !== '' && !staff.active && visible.data?.un_priceable !== true
-      ? (visible.data?.voucher_credit ?? null)
+    dataCredit !== null &&
+    code !== '' &&
+    estimate.dataVoucherCode === code &&
+    !estimate.error &&
+    !staff.active &&
+    visible.data?.un_priceable !== true
+      ? dataCredit
       : null
-  const paidByVoucher = voucherCredit !== null && Number(voucherCredit.amount_to_pay) === 0
-  const chargeLines = rest.atOnce || paidByVoucher
+  const covered = voucherCredit !== null && Number(voucherCredit.amount_to_pay) === 0
+  // A plan capped by a voucher that does not apply here describes no booking.
+  const unusablePlan = covered || (dataCredit !== null && voucherCredit === null)
+  const plan = unusablePlan ? null : (visible.data?.charge_plan ?? null)
+  const chargeLines = rest.atOnce
     ? null
-    : chargePlanLines(visible.data?.charge_plan, {
+    : chargePlanLines(plan, {
         smartOn: showChargeSplit(paymentTerms),
         restByDate: rest.restByDate,
         locale: browserLocale(),
       })
-  const paymentTermsNote = paidByVoucher
-    ? null
-    : checkoutPaymentTermsNote(
-        paymentTerms, selectedDays, browserLocale(), undefined, chargeLines !== null,
+  let voucherDeposit: VoucherDeposit | null = null
+  if (voucherCredit && !covered) {
+    if (rest.atOnce) voucherDeposit = 'none'
+    else if (extraRequests.length === 0) voucherDeposit = plan?.is_deposit ? 'exact' : 'none'
+    else {
+      voucherDeposit = cartVoucherDeposit(
+        paymentTerms,
+        visible.data?.amount_due ?? visible.data?.operator_total ?? '0',
+        voucherCredit.amount_to_pay,
       )
+    }
+  }
+  const paymentTermsNote = covered
+    ? null
+    : voucherDeposit
+      ? voucherPaymentTermsNote(
+          paymentTerms, selectedDays, voucherDeposit, chargeLines !== null, browserLocale(),
+        )
+      : checkoutPaymentTermsNote(
+          paymentTerms, selectedDays, browserLocale(), undefined, chargeLines !== null,
+        )
 
   useEffect(() => {
     onLineItemsChange?.(visible.data?.line_items ?? null)
@@ -968,10 +995,8 @@ export default function PriceSidebar(props: Props) {
   const calculatedCurrency = calculatedAmount !== null ? (visible.data?.currency ?? null) : null
   // The API's pay-now / rest split rides along (keyed on its JSON so the
   // parent's state only changes when the figures do).
-  const chargePlanKey =
-    calculatedAmount !== null && !paidByVoucher && visible.data?.charge_plan
-      ? JSON.stringify(visible.data.charge_plan)
-      : null
+  const chargePlanKey = calculatedAmount !== null && plan ? JSON.stringify(plan) : null
+  const reportedDeposit = covered ? 'covered' : voucherDeposit
   useEffect(() => {
     onCalculatedTotalChange?.(
       calculatedAmount !== null && calculatedCurrency
@@ -979,11 +1004,11 @@ export default function PriceSidebar(props: Props) {
             amount: calculatedAmount,
             currency: calculatedCurrency,
             chargePlan: chargePlanKey ? (JSON.parse(chargePlanKey) as ChargePlan) : null,
-            ...(paidByVoucher ? { paidByVoucher } : {}),
+            ...(reportedDeposit ? { voucherDeposit: reportedDeposit } : {}),
           }
         : null,
     )
-  }, [calculatedAmount, calculatedCurrency, chargePlanKey, paidByVoucher, onCalculatedTotalChange])
+  }, [calculatedAmount, calculatedCurrency, chargePlanKey, reportedDeposit, onCalculatedTotalChange])
 
   // Mobile drawer open state — collapsed by default so the customer
   // sees just the grand total + a tap target. Resetting it to false on
@@ -1058,9 +1083,18 @@ export default function PriceSidebar(props: Props) {
   // deploy that doesn't return amount_due yet.
   // Smart deposit: with a pay-now / rest plan the bar names what is paid now
   // (the plan's amount), never the whole total next to a pay-now figure.
-  const mobileAmountLabel = chargeLines ? chargeLines.nowLabel : tr('amountDueLabel', locale)
+  // With a voucher the headline is what is left to pay (or the plan's pay-now
+  // amount), never the full price.
+  const voucherToPay = voucherCredit
+    ? formatMoney(voucherCredit.amount_to_pay, voucherCredit.currency, locale)
+    : null
+  const mobileAmountLabel = chargeLines
+    ? chargeLines.nowLabel
+    : tr(voucherCredit ? 'voucherToPayLabel' : 'amountDueLabel', locale)
   const bookingTotalLabel = chargeLines
     ? chargeLines.nowAmount
+    : voucherToPay !== null
+    ? voucherToPay
     : visible.data
     ? formatMoney(
         visible.data.amount_due ?? visible.data.operator_total,
@@ -1132,7 +1166,7 @@ export default function PriceSidebar(props: Props) {
             hasHotelRoom={hasHotelRoom}
             voucherRejected={voucherStatus === 'not_applicable'}
             voucherCredit={voucherCredit}
-            payDirectly={payDirectly && !paidByVoucher}
+            payDirectly={payDirectly}
             operatorName={operatorName}
             paymentTermsNote={paymentTermsNote}
             chargeLines={chargeLines}
@@ -1203,23 +1237,21 @@ export default function PriceSidebar(props: Props) {
             >
               {bookingTotalLabel}
             </span>
-            {voucherCredit ? (
-              <>
-                <span
-                  className="text-xs text-muted-foreground"
-                  data-testid="price-sidebar-mobile-voucher"
-                >
-                  {tr('voucherRowLabel', locale)} −
-                  {formatMoney(voucherCredit.amount_applied, voucherCredit.currency, locale)}
-                </span>
-                <span
-                  className="text-sm font-semibold tabular-nums text-foreground"
-                  data-testid="price-sidebar-mobile-to-pay"
-                >
-                  {tr('voucherToPayLabel', locale)}{' '}
-                  {formatMoney(voucherCredit.amount_to_pay, voucherCredit.currency, locale)}
-                </span>
-              </>
+            {voucherCredit && chargeLines ? (
+              <span
+                className="text-sm font-semibold tabular-nums text-foreground"
+                data-testid="price-sidebar-mobile-to-pay"
+              >
+                {tr('voucherToPayLabel', locale)} {voucherToPay}
+              </span>
+            ) : voucherCredit ? (
+              <span
+                className="text-xs text-muted-foreground"
+                data-testid="price-sidebar-mobile-voucher"
+              >
+                {tr('voucherRowLabel', locale)} −
+                {formatMoney(voucherCredit.amount_applied, voucherCredit.currency, locale)}
+              </span>
             ) : null}
             {atHotelLabel ? (
               <span
@@ -1301,7 +1333,7 @@ export default function PriceSidebar(props: Props) {
             hasHotelRoom={hasHotelRoom}
             voucherRejected={voucherStatus === 'not_applicable'}
             voucherCredit={voucherCredit}
-            payDirectly={payDirectly && !paidByVoucher}
+            payDirectly={payDirectly}
             operatorName={operatorName}
             paymentTermsNote={paymentTermsNote}
             chargeLines={chargeLines}

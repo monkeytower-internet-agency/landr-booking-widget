@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as client from '@/api/client'
 import type { EstimateResponse, Product } from '@/api/types'
 import { EMBEDDED_ATTR } from '@/lib/autoHeight'
+import { inheritLine } from './crossSell'
 import PriceSidebar from './PriceSidebar'
 import { newPick } from './offerCart'
 import { evalOffer } from './offerFixtures'
@@ -1650,104 +1651,218 @@ describe('PriceSidebar credit voucher', () => {
     deposit_percent: 30,
     deposit_refundable: false,
   }
-  const PLAN = { amount_now: '30.00', rest_amount: '50.00', is_deposit: true, currency: 'EUR' }
-  const PART: EstimateResponse = {
+  const PLAN = { amount_now: '54.00', rest_amount: '26.00', is_deposit: true, currency: 'EUR' }
+  const ON_SITE_TERMS = { payment_methods: ['on_site'] as 'on_site'[] }
+
+  /** 180.00 operator total, no hotel lines. */
+  const BASE: EstimateResponse = {
     ...SAMPLE,
+    line_items: SAMPLE.line_items.filter((li) => li.paid_to === 'operator'),
+    hotel_total: '0.00',
+    grand_total: '180.00',
+  }
+  const credit = (applied: string, toPay: string, remaining = '0.00') => ({
+    available: applied,
+    amount_applied: applied,
+    remaining_after: remaining,
+    amount_to_pay: toPay,
+    currency: 'EUR',
+  })
+  const PART: EstimateResponse = {
+    ...BASE,
     charge_plan: PLAN,
     voucher_status: 'applied',
-    voucher_credit: {
-      available: '100.00',
-      amount_applied: '100.00',
-      remaining_after: '0.00',
-      amount_to_pay: '80.00',
-      currency: 'EUR',
-    },
+    voucher_credit: credit('100.00', '80.00'),
+  }
+  const PART_NO_PLAN: EstimateResponse = { ...PART, charge_plan: null }
+  /** 40.00 left, less than the 54.00 deposit: all of it is asked now. */
+  const UNDER_DEPOSIT: EstimateResponse = {
+    ...PART,
+    charge_plan: { amount_now: '40.00', rest_amount: '0.00', is_deposit: false, currency: 'EUR' },
+    voucher_credit: credit('140.00', '40.00'),
   }
   const FULL: EstimateResponse = {
     ...PART,
     charge_plan: { ...PLAN, amount_now: '0.00', rest_amount: '0.00' },
-    voucher_credit: {
-      available: '500.00',
-      amount_applied: '180.00',
-      remaining_after: '320.00',
-      amount_to_pay: '0.00',
-      currency: 'EUR',
-    },
+    voucher_credit: credit('180.00', '0.00', '320.00'),
   }
 
-  function renderSidebar(
-    data: EstimateResponse,
-    voucherCode: string,
-    onTotal = vi.fn(),
-    payDirectly = false,
-  ) {
-    vi.spyOn(client, 'estimateBookingPrice').mockResolvedValue(data)
-    const props = {
+  type Props = React.ComponentProps<typeof PriceSidebar>
+  function renderSidebar(voucherCode: string, over: Partial<Props> = {}) {
+    const onTotal = vi.fn()
+    const props: Props = {
       operatorToken: 'op',
       product: makeProduct(),
-      selectedDays: ['2026-05-23'],
+      selectedDays: ['2031-05-23'],
       participantCount: 1,
       accommodationRooms: [],
       offerPicks: [],
       paymentTerms: TERMS,
-      payDirectly,
+      debounceMs: 0,
       onCalculatedTotalChange: onTotal,
+      ...over,
     }
     const view = render(<PriceSidebar {...props} voucherCode={voucherCode} />)
-    return { ...view, rerenderWith: (code: string) => view.rerender(<PriceSidebar {...props} voucherCode={code} />) }
+    return {
+      onTotal,
+      rerenderWith: (code: string) =>
+        view.rerender(<PriceSidebar {...props} voucherCode={code} />),
+    }
   }
+  const answer = (data: EstimateResponse) =>
+    vi.spyOn(client, 'estimateBookingPrice').mockResolvedValue(data)
+  const text = (testId: string) =>
+    (screen.getByTestId(testId).textContent ?? '').replace(/\s+/g, ' ')
+  const loaded = () =>
+    waitFor(() => expect(screen.getByTestId('price-sidebar-voucher-credit')).toBeInTheDocument())
 
-  it('shows the voucher row and what is left to pay, and reports that amount', async () => {
-    const onTotal = vi.fn()
-    renderSidebar(PART, 'VCH-TEST', onTotal)
-    await waitFor(() => {
-      expect(screen.getByTestId('price-sidebar-voucher-credit')).toBeInTheDocument()
+  it('labels the full price "Total" and shows the voucher row and "To pay"', async () => {
+    answer(PART_NO_PLAN)
+    const { onTotal } = renderSidebar('VCH-TEST', { paymentTerms: ON_SITE_TERMS })
+    await loaded()
+    expect(text('price-sidebar-amount-due')).toBe('Total€180.00')
+    expect(text('price-sidebar-voucher-amount')).toBe('−€100.00')
+    expect(text('price-sidebar-voucher-to-pay')).toBe('To pay€80.00')
+    expect(screen.getByTestId('price-sidebar-desktop')).toHaveTextContent('Your price')
+    expect(screen.getByTestId('price-sidebar-desktop')).not.toHaveTextContent('You pay now')
+    expect(screen.getByTestId('price-sidebar-desktop')).not.toHaveTextContent('Amount due')
+    expect(text('price-sidebar-mobile-toggle')).toMatch(/^To pay€80\.00Voucher −€100\.00/)
+    expect(onTotal).toHaveBeenLastCalledWith({
+      amount: '80.00', currency: 'EUR', chargePlan: null, voucherDeposit: 'none',
     })
-    expect(screen.getByTestId('price-sidebar-voucher-amount')).toHaveTextContent('−€100.00')
-    expect(screen.getByTestId('price-sidebar-voucher-to-pay')).toHaveTextContent('€80.00')
-    // The total above the voucher row stays the full price.
-    expect(screen.getByTestId('price-sidebar-amount-due')).toHaveTextContent('€180.00')
-    expect(screen.getByTestId('price-sidebar-mobile-voucher')).toHaveTextContent('−€100.00')
-    expect(screen.getByTestId('price-sidebar-mobile-to-pay')).toHaveTextContent('To pay €80.00')
-    expect(onTotal).toHaveBeenLastCalledWith({ amount: '80.00', currency: 'EUR', chargePlan: PLAN })
   })
 
-  it('shows To pay 0.00 and no payment note when the voucher covers the total', async () => {
-    const onTotal = vi.fn()
-    renderSidebar(FULL, 'VCH-TEST', onTotal, true)
-    await waitFor(() => {
-      expect(screen.getByTestId('price-sidebar-voucher-to-pay')).toHaveTextContent('€0.00')
+  it('with a deposit plan the bar reads "Pay now" and "To pay", without a minus row', async () => {
+    answer(PART)
+    const { onTotal } = renderSidebar('VCH-TEST')
+    await loaded()
+    expect(text('price-sidebar-mobile-toggle')).toMatch(/^Pay now€54\.00To pay €80\.00/)
+    expect(text('price-sidebar-mobile-toggle')).not.toContain('Voucher')
+    expect(text('price-sidebar-mobile-toggle')).not.toContain('180.00')
+    expect(text('price-sidebar-charge-plan')).toContain('€26.00')
+    expect(onTotal).toHaveBeenLastCalledWith({
+      amount: '80.00', currency: 'EUR', chargePlan: PLAN, voucherDeposit: 'exact',
     })
+  })
+
+  it('states no percentage when the voucher leaves less than the deposit', async () => {
+    answer(UNDER_DEPOSIT)
+    const { onTotal } = renderSidebar('VCH-TEST', {
+      paymentTerms: { ...TERMS, balance_due_days_before_arrival: 14 },
+    })
+    await loaded()
+    expect(text('price-sidebar-payment-terms')).toBe('The deposit is non-refundable.')
+    expect(screen.queryByTestId('price-sidebar-charge-plan')).toBeNull()
+    expect(text('price-sidebar-mobile-toggle')).toMatch(/^To pay€40\.00/)
+    expect(onTotal).toHaveBeenLastCalledWith(
+      expect.objectContaining({ amount: '40.00', voucherDeposit: 'none' }),
+    )
+  })
+
+  it('shows "To pay 0.00" under "Your price" and no payment note when covered', async () => {
+    answer(FULL)
+    const { onTotal } = renderSidebar('VCH-TEST', { payDirectly: true })
+    await loaded()
+    expect(text('price-sidebar-amount-due')).toBe('Total€180.00')
+    expect(text('price-sidebar-voucher-to-pay')).toBe('To pay€0.00')
+    expect(screen.getByTestId('price-sidebar-desktop')).toHaveTextContent('Your price')
+    expect(screen.getByTestId('price-sidebar-desktop')).not.toHaveTextContent('You pay now')
+    expect(text('price-sidebar-mobile-toggle')).toMatch(/^To pay€0\.00Voucher −€180\.00/)
     expect(screen.queryByTestId('price-sidebar-payment-terms')).toBeNull()
     expect(screen.queryByTestId('price-sidebar-charge-plan')).toBeNull()
     expect(screen.queryByTestId('price-sidebar-pay-directly')).toBeNull()
     expect(onTotal).toHaveBeenLastCalledWith({
-      amount: '0.00',
-      currency: 'EUR',
-      chargePlan: null,
-      paidByVoucher: true,
+      amount: '0.00', currency: 'EUR', chargePlan: null, voucherDeposit: 'covered',
     })
   })
 
-  it('drops the voucher rows as soon as the code is cleared', async () => {
-    const onTotal = vi.fn()
-    const { rerenderWith } = renderSidebar(PART, 'VCH-TEST', onTotal)
-    await waitFor(() => {
-      expect(screen.getByTestId('price-sidebar-voucher-credit')).toBeInTheDocument()
-    })
+  it('drops the voucher rows and its capped plan as soon as the code is cleared', async () => {
+    const spy = answer(FULL)
+    const { onTotal, rerenderWith } = renderSidebar('VCH-TEST')
+    await loaded()
+    // The re-estimate never answers: the last data stays on screen.
+    spy.mockReturnValue(new Promise(() => {}))
     rerenderWith('')
     expect(screen.queryByTestId('price-sidebar-voucher-credit')).toBeNull()
-    expect(screen.queryByTestId('price-sidebar-mobile-to-pay')).toBeNull()
+    expect(screen.queryByTestId('price-sidebar-charge-plan')).toBeNull()
+    expect(text('price-sidebar-amount-due')).toBe('Amount due€180.00')
+    expect(text('price-sidebar-mobile-toggle')).toMatch(/^Amount due€180\.00/)
+    expect(onTotal).toHaveBeenLastCalledWith({ amount: '180.00', currency: 'EUR', chargePlan: null })
+  })
+
+  it('never shows the credit of another code, also when its estimate fails', async () => {
+    const spy = answer(FULL)
+    const { onTotal, rerenderWith } = renderSidebar('VCH-AAA')
+    await loaded()
+    spy.mockRejectedValue(new Error('rate limited'))
+    rerenderWith('VCH-BBB')
+    expect(screen.queryByTestId('price-sidebar-voucher-credit')).toBeNull()
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(2))
+    expect(screen.queryByTestId('price-sidebar-voucher-credit')).toBeNull()
+    expect(screen.queryByTestId('price-sidebar-charge-plan')).toBeNull()
+    expect(onTotal).toHaveBeenLastCalledWith({ amount: '180.00', currency: 'EUR', chargePlan: null })
+  })
+
+  describe('cart with an added product', () => {
+    const added = inheritLine(
+      makeProduct({ product_id: 'extra', service_time_shape: 'days_range' }),
+      ['2031-05-23'],
+      'k1',
+    )
+    const line = (total: string): EstimateResponse => ({
+      ...BASE,
+      line_items: [{ ...BASE.line_items[0]!, product_id: 'extra', line_total: total }],
+      operator_total: total,
+      grand_total: total,
+      amount_due: undefined,
+    })
+    /** Main 180.00 plus an added 80.00: 260.00, deposit 78.00. */
+    function renderCart(voucher: string, over: Partial<Props> = {}) {
+      vi.spyOn(client, 'estimateBookingPrice').mockImplementation(async (_t, productId) =>
+        productId === 'extra'
+          ? line('80.00')
+          : { ...PART, voucher_credit: { ...credit(voucher, '0.00'), available: voucher } },
+      )
+      return renderSidebar('VCH-TEST', { extraLines: [added], ...over })
+    }
+
+    it('keeps the deposit statement while a deposit remains', async () => {
+      const { onTotal } = renderCart('100.00', {
+        paymentTerms: { ...TERMS, deposit_refundable: true },
+      })
+      await waitFor(() =>
+        expect(text('price-sidebar-voucher-to-pay')).toBe('To pay€160.00'),
+      )
+      expect(text('price-sidebar-payment-terms')).toBe('30% deposit today, the rest on site.')
+      expect(screen.getByTestId('price-sidebar-desktop')).toHaveTextContent('Your price')
+      expect(screen.queryByTestId('price-sidebar-charge-plan')).toBeNull()
+      expect(onTotal).toHaveBeenLastCalledWith({
+        amount: '160.00', currency: 'EUR', chargePlan: null, voucherDeposit: 'exact',
+      })
+    })
+
+    it('states no percentage when the voucher leaves less than the deposit', async () => {
+      const { onTotal } = renderCart('230.00', {
+        paymentTerms: { ...TERMS, balance_due_days_before_arrival: 14 },
+      })
+      await waitFor(() => expect(text('price-sidebar-voucher-to-pay')).toBe('To pay€30.00'))
+      expect(text('price-sidebar-payment-terms')).toBe('The deposit is non-refundable.')
+      expect(onTotal).toHaveBeenLastCalledWith(
+        expect.objectContaining({ amount: '30.00', voucherDeposit: 'none' }),
+      )
+    })
   })
 
   it('renders as before without voucher_credit', async () => {
-    const onTotal = vi.fn()
-    renderSidebar({ ...SAMPLE, voucher_status: 'applied' }, 'EARLYBIRD', onTotal)
+    answer({ ...BASE, voucher_status: 'applied' })
+    const { onTotal } = renderSidebar('EARLYBIRD')
     await waitFor(() => {
       expect(screen.getByTestId('price-sidebar-amount-due')).toBeInTheDocument()
     })
     expect(screen.queryByTestId('price-sidebar-voucher-credit')).toBeNull()
     expect(screen.queryByTestId('price-sidebar-mobile-voucher')).toBeNull()
+    expect(text('price-sidebar-amount-due')).toBe('Amount due€180.00')
+    expect(screen.getByTestId('price-sidebar-desktop')).toHaveTextContent('You pay now')
     expect(screen.getByTestId('price-sidebar-payment-terms')).toBeInTheDocument()
     expect(onTotal).toHaveBeenLastCalledWith({ amount: '180.00', currency: 'EUR', chargePlan: null })
   })

@@ -960,7 +960,14 @@ function SavingsCongratsCard({
  * hotel lines kept as a visually separate "pay at check-in" block, same
  * convention as PriceSidebar.
  */
-function ConfirmationPriceBreakdown({ summary }: { summary: BookingSummary }) {
+function ConfirmationPriceBreakdown({
+  summary,
+  voucher,
+}: {
+  summary: BookingSummary
+  /** A credit voucher's part: the summary itself stays at full price. */
+  voucher: { amount_applied: string; amount_to_pay: string } | null
+}) {
   const locale = browserLocale()
   const { operator, hotel, performer } = splitLineItems(summary.line_items)
   const performerGroups = groupPerformerLines(performer)
@@ -998,6 +1005,8 @@ function ConfirmationPriceBreakdown({ summary }: { summary: BookingSummary }) {
         currency={summary.currency}
         totalLabel={tr('amountDueLabel', locale)}
         totalClassName="border-t pt-2 text-base"
+        voucher={voucher}
+        voucherRowsClassName="border-t pt-2"
         testIdPrefix="confirmation"
       />
       {hotel.length > 0 ? (
@@ -1176,9 +1185,16 @@ export function Confirmation({
   // "payment link on its way") applies to it.
   const isFreeBooking = summary !== null && Number(summary.grand_total) === 0
   const voucherLine = voucherNote(response, locale)
+  const voucherPart =
+    voucherLine !== null && response.voucher_credit && response.amount_to_pay != null
+      ? {
+          amount_applied: response.voucher_credit.amount_applied,
+          amount_to_pay: response.amount_to_pay,
+        }
+      : null
   // Same when a credit voucher paid the whole operator total.
   const nothingOwed =
-    isFreeBooking || (voucherLine !== null && Number(response.amount_to_pay ?? NaN) === 0)
+    isFreeBooking || (voucherPart !== null && Number(voucherPart.amount_to_pay) === 0)
   // landr-5h28p.3: pay now / rest (+ reason) from the API's charge plan; the rest
   // is "by <date>" when the operator collects it before arrival.
   const chargeLines = chargePlanLines(response.charge_plan, {
@@ -1187,6 +1203,10 @@ export function Confirmation({
     locale,
   })
 
+  // The percent sentence gives way to the pay-now lines, and is wrong when a
+  // voucher left less than the deposit (the whole rest is asked now).
+  const omitPercent =
+    chargeLines !== null || (voucherLine !== null && response.charge_plan?.is_deposit !== true)
   // A request held over the operator's monthly cap is received, not confirmed
   // and not an error. Customer-facing only: staff keep their own screen.
   const held = response.held_over_cap === true && !staff.active
@@ -1405,9 +1425,9 @@ export function Confirmation({
             {voucherLine}
           </p>
         ) : null}
-        {!nothingOwed && paymentTermsNote(response, locale, chargeLines !== null) ? (
+        {!nothingOwed && paymentTermsNote(response, locale, omitPercent) ? (
           <p className="text-sm" data-testid="confirmation-payment-terms">
-            {paymentTermsNote(response, locale, chargeLines !== null)}
+            {paymentTermsNote(response, locale, omitPercent)}
           </p>
         ) : null}
         {!nothingOwed && chargeLines ? (
@@ -1469,7 +1489,9 @@ export function Confirmation({
         ) : null}
 
         {/* landr-nva1a.4 step 5: price breakdown. */}
-        {summary ? <ConfirmationPriceBreakdown summary={summary} /> : null}
+        {summary ? (
+          <ConfirmationPriceBreakdown summary={summary} voucher={voucherPart} />
+        ) : null}
         {summary && payDirectly && !nothingOwed ? (
           <p className="text-sm text-muted-foreground" data-testid="confirmation-pay-directly">
             {changeHintOperator

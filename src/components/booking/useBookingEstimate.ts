@@ -72,6 +72,11 @@ export interface UseBookingEstimateArgs {
 
 export interface UseBookingEstimateResult {
   data: EstimateResponse | null
+  /**
+   * The voucher code `data` was priced for ('' without one). Differs from the
+   * field while a re-estimate is pending or after it failed.
+   */
+  dataVoucherCode: string
   isLoading: boolean
   isStale: boolean
   error: Error | null
@@ -182,6 +187,7 @@ export function useBookingEstimate(
   const debouncedKey = useDebouncedValue(liveKey, debounceMs)
 
   const [data, setData] = useState<EstimateResponse | null>(null)
+  const [dataVoucherCode, setDataVoucherCode] = useState('')
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [error, setError] = useState<Error | null>(null)
   const requestIdRef = useRef<number>(0)
@@ -217,6 +223,7 @@ export function useBookingEstimate(
         const res = await quoteEstimate(operatorToken, productId, body, optional)
         if (cancelled || myId !== requestIdRef.current) return
         setData(res)
+        setDataVoucherCode(body.voucher_code ?? '')
         setIsLoading(false)
       } catch (err) {
         if (cancelled || myId !== requestIdRef.current) return
@@ -253,6 +260,7 @@ export function useBookingEstimate(
         const res = await quoteEstimate(slug, pid, b, optionalRef.current)
         if (myId !== requestIdRef.current) return
         setData(res)
+        setDataVoucherCode(b.voucher_code ?? '')
         setIsLoading(false)
       } catch (err) {
         if (myId !== requestIdRef.current) return
@@ -265,6 +273,7 @@ export function useBookingEstimate(
 
   return {
     data,
+    dataVoucherCode,
     isLoading,
     // Stale = inputs changed but the debounce/fetch hasn't caught up.
     // The sidebar uses this to render a small spinner OVER the last

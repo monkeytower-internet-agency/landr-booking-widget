@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { checkoutPaymentTermsNote, restCollection, type CheckoutPaymentTerms } from '@/lib/paymentTerms'
+import {
+  checkoutPaymentTermsNote,
+  restCollection,
+  type CheckoutPaymentTerms,
+  voucherPaymentTermsNote,
+} from '@/lib/paymentTerms'
 import { chargePlanLines, showChargeSplit } from '@/lib/chargePlan'
 import { ChargePlanBlock } from '@/components/booking/ChargePlanBlock'
 import {
@@ -2433,23 +2438,25 @@ export function BookingForm({
     selection.kind === 'slot' ? [selection.slot.date] : selection.selectedDays,
     locale,
   )
-  const paidByVoucher = calculatedTotal?.paidByVoucher === true
-  const reviewChargeLines = reviewRest.atOnce || paidByVoucher
+  const voucherDeposit = calculatedTotal?.voucherDeposit
+  const reviewChargeLines = reviewRest.atOnce
     ? null
     : chargePlanLines(calculatedTotal?.chargePlan, {
         smartOn: showChargeSplit(paymentTerms),
         restByDate: reviewRest.restByDate,
         locale,
       })
-  const reviewPaymentTerms = paidByVoucher
-    ? null
-    : checkoutPaymentTermsNote(
-        paymentTerms,
-        selection.kind === 'slot' ? [selection.slot.date] : selection.selectedDays,
-        locale,
-        undefined,
-        reviewChargeLines !== null,
-      )
+  const reviewDays = selection.kind === 'slot' ? [selection.slot.date] : selection.selectedDays
+  const reviewPaymentTerms =
+    voucherDeposit === 'covered'
+      ? null
+      : voucherDeposit
+        ? voucherPaymentTermsNote(
+            paymentTerms, reviewDays, voucherDeposit, reviewChargeLines !== null, locale,
+          )
+        : checkoutPaymentTermsNote(
+            paymentTerms, reviewDays, locale, undefined, reviewChargeLines !== null,
+          )
 
   return (
     <Card>
