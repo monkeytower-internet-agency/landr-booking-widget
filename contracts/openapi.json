@@ -77218,6 +77218,22 @@
               "title": "Participant",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "p",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "P"
+            }
           }
         ],
         "responses": {
