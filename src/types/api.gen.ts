@@ -5553,6 +5553,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/agent/{token}/wallet/apple.pkpass": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agent Apple Pass */
+        get: operations["public_agent_wallet_apple"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/agent/{token}/wallet/google": {
         parameters: {
             query?: never;
@@ -7466,6 +7483,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/shuttle/me/cards/{card_id}/wallet/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Card To Google Wallet
+         * @description The link that saves one of the caller's own paid cards to Google Wallet:
+         *     ``{save_url}``. 404 when the key is off and for a card that is not theirs, not paid
+         *     or empty; 502 ``wallet_unavailable`` when Google does not answer.
+         */
+        post: operations["public_shuttle_me_card_wallet_by_host"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/shuttle/me/profile": {
         parameters: {
             query?: never;
@@ -7715,6 +7754,28 @@ export interface paths {
          *     webhook does the same, idempotently). ``{paid, ...the /me body}``.
          */
         post: operations["public_shuttle_me_card_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/shuttle/{slug}/me/cards/{card_id}/wallet/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Card To Google Wallet
+         * @description The link that saves one of the caller's own paid cards to Google Wallet:
+         *     ``{save_url}``. 404 when the key is off and for a card that is not theirs, not paid
+         *     or empty; 502 ``wallet_unavailable`` when Google does not answer.
+         */
+        post: operations["public_shuttle_me_card_wallet"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9479,6 +9540,49 @@ export interface paths {
         get: operations["get_agent_join"];
         /** Put Agent Join */
         put: operations["put_agent_join"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/agent-join/pass/apple": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make Join Pass Link
+         * @description A download cannot carry the login, so this makes a link that needs none. Refused
+         *     like the Google pass: 404, 403, 409 while the sign-up link is off.
+         */
+        post: operations["make_join_pass_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/agent-join/pass/apple.pkpass": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Join Pass
+         * @description No login on purpose: the signature is the credential (:func:`make_join_pass_link`),
+         *     for this operator, this user and five minutes. Whether they may still have the pass is
+         *     looked up again. Whatever is wrong, the same 404.
+         */
+        get: operations["download_join_pass"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -23414,6 +23518,11 @@ export interface components {
             /** Sort */
             sort?: number | null;
         };
+        /** CardWalletIn */
+        CardWalletIn: {
+            /** Locale */
+            locale?: string | null;
+        };
         /**
          * CatalogueAddon
          * @description One add-on linked to a product, keyed by the add-on's slug
@@ -28808,6 +28917,11 @@ export interface components {
             /** Referral Url */
             referral_url: string;
             wallet: components["schemas"]["WalletOut"];
+        };
+        /** JoinPassFileOut */
+        JoinPassFileOut: {
+            /** Download Url */
+            download_url: string;
         };
         /** JoinPassOut */
         JoinPassOut: {
@@ -38059,6 +38173,8 @@ export interface components {
             board_enabled?: boolean | null;
             /** Board Items */
             board_items?: components["schemas"]["BoardItem"][] | null;
+            /** Card Art Url */
+            card_art_url?: string | null;
             /** Card Name */
             card_name?: {
                 [key: string]: components["schemas"]["CardNameForms"];
@@ -50949,6 +51065,37 @@ export interface operations {
             };
         };
     };
+    public_agent_wallet_apple: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.apple.pkpass": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     public_agent_wallet_google: {
         parameters: {
             query?: never;
@@ -53839,6 +53986,45 @@ export interface operations {
             };
         };
     };
+    public_shuttle_me_card_wallet_by_host: {
+        parameters: {
+            query?: {
+                slug?: string | null;
+            };
+            header?: never;
+            path: {
+                card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardWalletIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     public_shuttle_me_profile_by_host: {
         parameters: {
             query?: {
@@ -54315,6 +54501,44 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_me_card_wallet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                card_id: string;
+                slug: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardWalletIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -57242,6 +57466,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AgentJoinOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    make_join_pass_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinPassFileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_join_pass: {
+        parameters: {
+            query: {
+                user: string;
+                until: number;
+                signature: string;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.apple.pkpass": unknown;
                 };
             };
             /** @description Validation Error */
