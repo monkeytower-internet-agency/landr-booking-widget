@@ -9247,6 +9247,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/agent-contracts/{contract_id}/recruiter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Agent Recruiter
+         * @description Every call is a new promise: it runs from today for the months set now, with
+         *     today's amounts, and replaces the one before. Bookings already made keep what
+         *     was frozen on them.
+         */
+        put: operations["put_agent_recruiter"];
+        post?: never;
+        /**
+         * Delete Agent Recruiter
+         * @description Bookings made from now on pay no extra; what earlier ones earned stays.
+         */
+        delete: operations["delete_agent_recruiter"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/agent-contracts/{contract_id}/referral-link": {
         parameters: {
             query?: never;
@@ -9350,6 +9376,13 @@ export interface paths {
          *     (the month of the booking's cancellation_deadline in the operator's
          *     timezone, the same predicate mark-paid claims by) and adds the month's
          *     latest paid ``batch_id`` / ``batch_status`` (null when none).
+         *
+         *     landr-2upky.2: ``kind`` is ``agent`` for a person's own bookings and
+         *     ``recruiter`` for the extra on the bookings of agents they brought in, a row
+         *     of its own. Mark paid (``recipient_kind='agent'``) settles both at once: with
+         *     ``period``, ``payable_total`` over a person's rows of one currency is what it
+         *     would book. A kind that only has an open correction from another month has a
+         *     row with ``earning_count`` 0.
          */
         get: operations["agent_earnings_summary"];
         put?: never;
@@ -9510,6 +9543,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/agent-recruit-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Agent Recruit Settings */
+        get: operations["get_agent_recruit_settings"];
+        /**
+         * Put Agent Recruit Settings
+         * @description A change counts for agents who sign up from now on; switching off stops new
+         *     promises only.
+         */
+        put: operations["put_agent_recruit_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/agent-recruits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Agent Recruits */
+        get: operations["list_agent_recruits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/agent/bookings": {
         parameters: {
             query?: never;
@@ -9560,6 +9632,26 @@ export interface paths {
          *     lines are settled against today first.
          */
         get: operations["staff_agent_earnings_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/agent/recruits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Agent Recruits
+         * @description The caller's own sums, whatever their role.
+         */
+        get: operations["get_my_agent_recruits"];
         put?: never;
         post?: never;
         delete?: never;
@@ -11988,7 +12080,8 @@ export interface paths {
          *
          *     Creates a NEW paid batch (never reuses one) and claims the agent's EARNED,
          *     unbatched commissions of ``period`` plus their open adjustments, all in one
-         *     transaction. 404 ``agent_not_found`` when the user has no agent contract at
+         *     transaction; the extra for agents they brought in (kind ``recruiter``) goes
+         *     into the same batch. 404 ``agent_not_found`` when the user has no agent contract at
          *     this operator, 409 ``nothing_to_pay`` when nothing is earned in the month
          *     (or open reversals outweigh it). Held, projected and reversed rows are
          *     never payable: landr-qvttt, an agent line is paid only after its booking's
@@ -29967,6 +30060,19 @@ export interface components {
             /** Language */
             language?: string | null;
         };
+        /** MyRecruitsOut */
+        MyRecruitsOut: {
+            /** Count */
+            count: number;
+            /** Currency */
+            currency: string;
+            /** Month Extra */
+            month_extra: string;
+            /** Paid Out */
+            paid_out: string;
+            /** Total */
+            total: string;
+        };
         /**
          * MyStatusIn
          * @description The participant's own status write.
@@ -35541,6 +35647,42 @@ export interface components {
             /** Min */
             min: number;
         };
+        /** RateTermIn */
+        RateTermIn: {
+            /** Currency */
+            currency?: string | null;
+            /** Product Group Id */
+            product_group_id?: string | null;
+            /** Product Id */
+            product_id?: string | null;
+            /**
+             * Rate Kind
+             * @enum {string}
+             */
+            rate_kind: "percent" | "flat_per_booking" | "flat_per_person";
+            /** Value */
+            value: number | string;
+        };
+        /** RateTermOut */
+        RateTermOut: {
+            /** Currency */
+            currency?: string | null;
+            /** Id */
+            id: string;
+            /** Product Group Id */
+            product_group_id?: string | null;
+            /** Product Group Name */
+            product_group_name?: string | null;
+            /** Product Id */
+            product_id?: string | null;
+            /**
+             * Rate Kind
+             * @enum {string}
+             */
+            rate_kind: "percent" | "flat_per_booking" | "flat_per_person";
+            /** Value */
+            value: number;
+        };
         /**
          * RecipientSetIn
          * @description One recipient set. Per-type required/forbidden fields are validated
@@ -35560,6 +35702,86 @@ export interface components {
             type: "participants" | "unit" | "status" | "product_day" | "all_today";
             /** Unit Id */
             unit_id?: string | null;
+        };
+        /** RecruitExtraOut */
+        RecruitExtraOut: {
+            /** Currency */
+            currency: string;
+            /** Paid Out */
+            paid_out: string;
+            /** Payable */
+            payable: string;
+            /** Pending */
+            pending: string;
+            /** Total */
+            total: string;
+        };
+        /** RecruitOut */
+        RecruitOut: {
+            /** Agent Name */
+            agent_name: string | null;
+            /** Contract Id */
+            contract_id: string;
+            /** Ended At */
+            ended_at: string | null;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Extra */
+            extra: components["schemas"]["RecruitExtraOut"][];
+            /**
+             * Recruited At
+             * Format: date-time
+             */
+            recruited_at: string;
+            /** Recruiter Contract Id */
+            recruiter_contract_id: string;
+            /** Recruiter Name */
+            recruiter_name: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "qr" | "manual";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "running" | "over" | "ended";
+        };
+        /**
+         * RecruitSettingsIn
+         * @description What is left out stays as it is.
+         */
+        RecruitSettingsIn: {
+            /** Enabled */
+            enabled?: boolean | null;
+            /** Months */
+            months?: (3 | 6 | 12) | null;
+            /** Terms */
+            terms?: components["schemas"]["RateTermIn"][] | null;
+        };
+        /** RecruitSettingsOut */
+        RecruitSettingsOut: {
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Months
+             * @enum {integer}
+             */
+            months: 3 | 6 | 12;
+            /** Terms */
+            terms: components["schemas"]["RateTermOut"][];
+        };
+        /** RecruiterIn */
+        RecruiterIn: {
+            /**
+             * Recruiter Contract Id
+             * Format: uuid
+             */
+            recruiter_contract_id: string;
         };
         /**
          * ReferenceLookupOut
@@ -56528,6 +56750,72 @@ export interface operations {
             };
         };
     };
+    put_agent_recruiter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecruiterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecruitOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_agent_recruiter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_referral_link: {
         parameters: {
             query?: never;
@@ -57095,6 +57383,103 @@ export interface operations {
             };
         };
     };
+    get_agent_recruit_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecruitSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_agent_recruit_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecruitSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecruitSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_agent_recruits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecruitOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     staff_agent_bookings_list: {
         parameters: {
             query?: {
@@ -57154,6 +57539,37 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_agent_recruits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyRecruitsOut"];
                 };
             };
             /** @description Validation Error */

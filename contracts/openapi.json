@@ -1320,9 +1320,9 @@
           }
         },
         "required": [
-          "channel",
           "rate_kind",
-          "value"
+          "value",
+          "channel"
         ],
         "title": "AgentRateTermIn",
         "type": "object"
@@ -1401,9 +1401,9 @@
         },
         "required": [
           "id",
-          "channel",
           "rate_kind",
-          "value"
+          "value",
+          "channel"
         ],
         "title": "AgentRateTermOut",
         "type": "object"
@@ -27381,6 +27381,39 @@
         "title": "MyLanguageIn",
         "type": "object"
       },
+      "MyRecruitsOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "month_extra": {
+            "title": "Month Extra",
+            "type": "string"
+          },
+          "paid_out": {
+            "title": "Paid Out",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "currency",
+          "month_extra",
+          "total",
+          "paid_out"
+        ],
+        "title": "MyRecruitsOut",
+        "type": "object"
+      },
       "MyStatusIn": {
         "additionalProperties": false,
         "description": "The participant's own status write.\n\nDeliberately NOT a superset of the staff PUT: no `part_of_day` (an\noperator's am/pm split hint, not the participant's), no `pickup_address`\n(free text a participant cannot be trusted to keep operator-meaningful \u2014\n`address` below is a SEPARATE, participant-owned column, see D8 and\nlandr-07gzo.3), no `note` \u2014 landr-pdtoe.4 gives participants a real\nmessage board, and a freeform note squatting on the driver's own field\nwould collide with it.",
@@ -44770,6 +44803,143 @@
         "title": "RangeOptionOut",
         "type": "object"
       },
+      "RateTermIn": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "product_group_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Id"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "rate_kind": {
+            "enum": [
+              "percent",
+              "flat_per_booking",
+              "flat_per_person"
+            ],
+            "title": "Rate Kind",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "rate_kind",
+          "value"
+        ],
+        "title": "RateTermIn",
+        "type": "object"
+      },
+      "RateTermOut": {
+        "properties": {
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "product_group_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Id"
+          },
+          "product_group_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Name"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "rate_kind": {
+            "enum": [
+              "percent",
+              "flat_per_booking",
+              "flat_per_person"
+            ],
+            "title": "Rate Kind",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "rate_kind",
+          "value"
+        ],
+        "title": "RateTermOut",
+        "type": "object"
+      },
       "RecipientSetIn": {
         "additionalProperties": false,
         "description": "One recipient set. Per-type required/forbidden fields are validated\nhere so a malformed combination is a 422 naming the problem.",
@@ -44842,6 +45012,229 @@
           "type"
         ],
         "title": "RecipientSetIn",
+        "type": "object"
+      },
+      "RecruitExtraOut": {
+        "properties": {
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "paid_out": {
+            "title": "Paid Out",
+            "type": "string"
+          },
+          "payable": {
+            "title": "Payable",
+            "type": "string"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "pending",
+          "payable",
+          "paid_out",
+          "total"
+        ],
+        "title": "RecruitExtraOut",
+        "type": "object"
+      },
+      "RecruitOut": {
+        "properties": {
+          "agent_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Name"
+          },
+          "contract_id": {
+            "title": "Contract Id",
+            "type": "string"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "extra": {
+            "items": {
+              "$ref": "#/components/schemas/RecruitExtraOut"
+            },
+            "title": "Extra",
+            "type": "array"
+          },
+          "recruited_at": {
+            "format": "date-time",
+            "title": "Recruited At",
+            "type": "string"
+          },
+          "recruiter_contract_id": {
+            "title": "Recruiter Contract Id",
+            "type": "string"
+          },
+          "recruiter_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recruiter Name"
+          },
+          "source": {
+            "enum": [
+              "qr",
+              "manual"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "running",
+              "over",
+              "ended"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract_id",
+          "agent_name",
+          "recruiter_contract_id",
+          "recruiter_name",
+          "recruited_at",
+          "ends_on",
+          "ended_at",
+          "state",
+          "source",
+          "extra"
+        ],
+        "title": "RecruitOut",
+        "type": "object"
+      },
+      "RecruitSettingsIn": {
+        "additionalProperties": false,
+        "description": "What is left out stays as it is.",
+        "properties": {
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "months": {
+            "anyOf": [
+              {
+                "enum": [
+                  3,
+                  6,
+                  12
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months"
+          },
+          "terms": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RateTermIn"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms"
+          }
+        },
+        "title": "RecruitSettingsIn",
+        "type": "object"
+      },
+      "RecruitSettingsOut": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "months": {
+            "enum": [
+              3,
+              6,
+              12
+            ],
+            "title": "Months",
+            "type": "integer"
+          },
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/RateTermOut"
+            },
+            "title": "Terms",
+            "type": "array"
+          }
+        },
+        "required": [
+          "enabled",
+          "months",
+          "terms"
+        ],
+        "title": "RecruitSettingsOut",
+        "type": "object"
+      },
+      "RecruiterIn": {
+        "additionalProperties": false,
+        "properties": {
+          "recruiter_contract_id": {
+            "format": "uuid",
+            "title": "Recruiter Contract Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recruiter_contract_id"
+        ],
+        "title": "RecruiterIn",
         "type": "object"
       },
       "ReferenceLookupOut": {
@@ -85586,6 +85979,123 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/agent-contracts/{contract_id}/recruiter": {
+      "delete": {
+        "description": "Bookings made from now on pay no extra; what earlier ones earned stays.",
+        "operationId": "delete_agent_recruiter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "contract_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Contract Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Agent Recruiter",
+        "tags": [
+          "staff-agent-recruits"
+        ]
+      },
+      "put": {
+        "description": "Every call is a new promise: it runs from today for the months set now, with\ntoday's amounts, and replaces the one before. Bookings already made keep what\nwas frozen on them.",
+        "operationId": "put_agent_recruiter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "contract_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Contract Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecruiterIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecruitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Agent Recruiter",
+        "tags": [
+          "staff-agent-recruits"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/agent-contracts/{contract_id}/referral-link": {
       "get": {
         "operationId": "get_referral_link",
@@ -85804,7 +86314,7 @@
     },
     "/api/staff/operators/{operator_id}/agent-earnings/summary": {
       "get": {
-        "description": "Per-agent commission totals for the operator, by lifecycle status.\n\nOne row per Sales agent and currency, aggregated IN SQL\n(``agent_payout_summary``, landr-xnbfe.5) over ``commissions WHERE\nrecipient_kind='agent'`` of this operator, with the agent's ``display_name``\nand ``email``. ``earned_total`` is what the customer's payments have earned\nand is not yet paid out (earned_amount), ``projected_total`` the rest of the\nexpected commission, ``accrued_total`` the pre-lifecycle label,\n``paid_total`` what payouts paid. ``dropped_total`` is the part of\n``reversed_total`` cancelled before the customer paid; ``held_total`` /\n``held_count`` / ``no_commission_count`` keep paused-agent and zero-term\nbookings visible; ``open_adjustments_total`` the signed sum of the agent's\nadjustments not yet netted into a payout (negative = to be deducted);\n``payable_total`` = earned + open adjustments, what Mark paid would pay.\n\nlandr-qvttt: ``projected_total`` is PENDING (the flight has not taken place\nyet, or the customer has not paid), ``earned_total`` PAYABLE (service date\nover, booking neither cancelled nor no-show) and ``reversed_total`` VOID\n(cancelled / no-show / deleted, never payable). The operator's open lines\nare settled against today before the totals are read.\n\n``period=YYYY-MM`` narrows the rows to the bookings of that payout month\n(the month of the booking's cancellation_deadline in the operator's\ntimezone, the same predicate mark-paid claims by) and adds the month's\nlatest paid ``batch_id`` / ``batch_status`` (null when none).",
+        "description": "Per-agent commission totals for the operator, by lifecycle status.\n\nOne row per Sales agent and currency, aggregated IN SQL\n(``agent_payout_summary``, landr-xnbfe.5) over ``commissions WHERE\nrecipient_kind='agent'`` of this operator, with the agent's ``display_name``\nand ``email``. ``earned_total`` is what the customer's payments have earned\nand is not yet paid out (earned_amount), ``projected_total`` the rest of the\nexpected commission, ``accrued_total`` the pre-lifecycle label,\n``paid_total`` what payouts paid. ``dropped_total`` is the part of\n``reversed_total`` cancelled before the customer paid; ``held_total`` /\n``held_count`` / ``no_commission_count`` keep paused-agent and zero-term\nbookings visible; ``open_adjustments_total`` the signed sum of the agent's\nadjustments not yet netted into a payout (negative = to be deducted);\n``payable_total`` = earned + open adjustments, what Mark paid would pay.\n\nlandr-qvttt: ``projected_total`` is PENDING (the flight has not taken place\nyet, or the customer has not paid), ``earned_total`` PAYABLE (service date\nover, booking neither cancelled nor no-show) and ``reversed_total`` VOID\n(cancelled / no-show / deleted, never payable). The operator's open lines\nare settled against today before the totals are read.\n\n``period=YYYY-MM`` narrows the rows to the bookings of that payout month\n(the month of the booking's cancellation_deadline in the operator's\ntimezone, the same predicate mark-paid claims by) and adds the month's\nlatest paid ``batch_id`` / ``batch_status`` (null when none).\n\nlandr-2upky.2: ``kind`` is ``agent`` for a person's own bookings and\n``recruiter`` for the extra on the bookings of agents they brought in, a row\nof its own. Mark paid (``recipient_kind='agent'``) settles both at once: with\n``period``, ``payable_total`` over a person's rows of one currency is what it\nwould book. A kind that only has an open correction from another month has a\nrow with ``earning_count`` 0.",
         "operationId": "agent_earnings_summary",
         "parameters": [
           {
@@ -86570,6 +87080,160 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/agent-recruit-settings": {
+      "get": {
+        "operationId": "get_agent_recruit_settings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecruitSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Agent Recruit Settings",
+        "tags": [
+          "staff-agent-recruits"
+        ]
+      },
+      "put": {
+        "description": "A change counts for agents who sign up from now on; switching off stops new\npromises only.",
+        "operationId": "put_agent_recruit_settings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecruitSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecruitSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Agent Recruit Settings",
+        "tags": [
+          "staff-agent-recruits"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/agent-recruits": {
+      "get": {
+        "operationId": "list_agent_recruits",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecruitOut"
+                  },
+                  "title": "Response List Agent Recruits",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Agent Recruits",
+        "tags": [
+          "staff-agent-recruits"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/agent/bookings": {
       "get": {
         "description": "The operator's bookings attributed to an agent, newest first.\n\nAn agent (alone or combined with another non-owner role) reads only their\nown; an owner/admin reads every agent's and may filter with ``agent_user_id``.",
@@ -86728,6 +87392,54 @@
         "summary": "List Agent Earnings",
         "tags": [
           "staff-agent-portal"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/agent/recruits": {
+      "get": {
+        "description": "The caller's own sums, whatever their role.",
+        "operationId": "get_my_agent_recruits",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyRecruitsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get My Agent Recruits",
+        "tags": [
+          "staff-agent-recruits"
         ]
       }
     },
@@ -95088,7 +95800,7 @@
     },
     "/api/staff/operators/{operator_id}/commissions/payouts/mark-paid": {
       "post": {
-        "description": "Mark one Sales agent's (or performer's, ``recipient_kind='provider'``,\nlandr-5ndxl.6) earned commission for a month as paid. A report: no money\nmoves. For a performer the month is the one of each line's last job day\nand 404 is ``provider_not_found``.\n\nCreates a NEW paid batch (never reuses one) and claims the agent's EARNED,\nunbatched commissions of ``period`` plus their open adjustments, all in one\ntransaction. 404 ``agent_not_found`` when the user has no agent contract at\nthis operator, 409 ``nothing_to_pay`` when nothing is earned in the month\n(or open reversals outweigh it). Held, projected and reversed rows are\nnever payable: landr-qvttt, an agent line is paid only after its booking's\nservice date and never for a cancelled / no-show booking (the RPC settles\nthe agent's lines first). owner / admin / finance.",
+        "description": "Mark one Sales agent's (or performer's, ``recipient_kind='provider'``,\nlandr-5ndxl.6) earned commission for a month as paid. A report: no money\nmoves. For a performer the month is the one of each line's last job day\nand 404 is ``provider_not_found``.\n\nCreates a NEW paid batch (never reuses one) and claims the agent's EARNED,\nunbatched commissions of ``period`` plus their open adjustments, all in one\ntransaction; the extra for agents they brought in (kind ``recruiter``) goes\ninto the same batch. 404 ``agent_not_found`` when the user has no agent contract at\nthis operator, 409 ``nothing_to_pay`` when nothing is earned in the month\n(or open reversals outweigh it). Held, projected and reversed rows are\nnever payable: landr-qvttt, an agent line is paid only after its booking's\nservice date and never for a cancelled / no-show booking (the RPC settles\nthe agent's lines first). owner / admin / finance.",
         "operationId": "commission_mark_payout_paid",
         "parameters": [
           {
