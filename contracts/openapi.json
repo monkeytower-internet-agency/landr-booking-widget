@@ -48855,6 +48855,198 @@
         "title": "RideCard",
         "type": "object"
       },
+      "RidersIn": {
+        "properties": {
+          "cash_amount": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cash Amount"
+          },
+          "client_request_key": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 8,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Request Key"
+          },
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Names",
+            "type": "array"
+          },
+          "overbook": {
+            "default": false,
+            "title": "Overbook",
+            "type": "boolean"
+          },
+          "people": {
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "People",
+            "type": "integer"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "required": [
+          "names",
+          "people"
+        ],
+        "title": "RidersIn",
+        "type": "object"
+      },
+      "RidersOut": {
+        "properties": {
+          "amount_to_collect": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount To Collect"
+          },
+          "booking_id": {
+            "title": "Booking Id",
+            "type": "string"
+          },
+          "capacity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "extra": {
+            "title": "Extra",
+            "type": "integer"
+          },
+          "overbooked": {
+            "title": "Overbooked",
+            "type": "boolean"
+          },
+          "people": {
+            "title": "People",
+            "type": "integer"
+          },
+          "price_warning": {
+            "anyOf": [
+              {
+                "enum": [
+                  "price_not_applied",
+                  "amount_unknown"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Warning"
+          },
+          "seats_taken": {
+            "title": "Seats Taken",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "booking_id",
+          "people",
+          "seats_taken",
+          "capacity",
+          "extra",
+          "overbooked"
+        ],
+        "title": "RidersOut",
+        "type": "object"
+      },
+      "RidersQuoteOut": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "people": {
+            "title": "People",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "people",
+          "amount"
+        ],
+        "title": "RidersQuoteOut",
+        "type": "object"
+      },
       "RoleCapabilityLevel": {
         "properties": {
           "level": {
@@ -57024,6 +57216,82 @@
           "active"
         ],
         "title": "TokenHealth",
+        "type": "object"
+      },
+      "TourDayOut": {
+        "properties": {
+          "can_add_riders": {
+            "title": "Can Add Riders",
+            "type": "boolean"
+          },
+          "capacity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          },
+          "extra": {
+            "title": "Extra",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "name_localized": {
+            "additionalProperties": true,
+            "title": "Name Localized",
+            "type": "object"
+          },
+          "offered": {
+            "title": "Offered",
+            "type": "boolean"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "string"
+          },
+          "seats_taken": {
+            "title": "Seats Taken",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "product_id",
+          "name",
+          "offered",
+          "seats_taken",
+          "capacity",
+          "extra",
+          "can_add_riders"
+        ],
+        "title": "TourDayOut",
+        "type": "object"
+      },
+      "TourDaysOut": {
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "tours": {
+            "items": {
+              "$ref": "#/components/schemas/TourDayOut"
+            },
+            "title": "Tours",
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "tours"
+        ],
+        "title": "TourDaysOut",
         "type": "object"
       },
       "TourOfferIn": {
@@ -122712,6 +122980,213 @@
         "summary": "Post Day Message",
         "tags": [
           "staff-day-messages"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/tour-days/{day_date}": {
+      "get": {
+        "operationId": "staff_tour_days",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "day_date",
+            "required": true,
+            "schema": {
+              "title": "Day Date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TourDaysOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Tour Days",
+        "tags": [
+          "staff-tour-riders"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/tour-days/{day_date}/{product_id}/riders": {
+      "post": {
+        "operationId": "staff_tour_add_riders",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "day_date",
+            "required": true,
+            "schema": {
+              "title": "Day Date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "title": "Product Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RidersIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RidersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Riders",
+        "tags": [
+          "staff-tour-riders"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/tour-days/{day_date}/{product_id}/riders/quote": {
+      "get": {
+        "operationId": "staff_tour_riders_quote",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "day_date",
+            "required": true,
+            "schema": {
+              "title": "Day Date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "people",
+            "required": true,
+            "schema": {
+              "maximum": 50,
+              "minimum": 1,
+              "title": "People",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RidersQuoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Quote Riders",
+        "tags": [
+          "staff-tour-riders"
         ]
       }
     },
