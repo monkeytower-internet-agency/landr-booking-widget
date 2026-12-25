@@ -18238,6 +18238,29 @@
         "title": "EventWindow",
         "type": "object"
       },
+      "ExistingMandateIn": {
+        "description": "A SEPA mandate the customer signed outside Landr (landr-bclug). The reference\nmust be the one on the signed paper: the bank matches debits by it.",
+        "properties": {
+          "reference": {
+            "maxLength": 35,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9+?/:().,'-]+$",
+            "title": "Reference",
+            "type": "string"
+          },
+          "signed_on": {
+            "format": "date",
+            "title": "Signed On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference",
+          "signed_on"
+        ],
+        "title": "ExistingMandateIn",
+        "type": "object"
+      },
       "ExtraMembershipIn": {
         "properties": {
           "email": {
@@ -35122,6 +35145,16 @@
               }
             ],
             "title": "Account Holder"
+          },
+          "existing_mandate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExistingMandateIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "iban": {
             "anyOf": [
