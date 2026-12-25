@@ -7851,6 +7851,25 @@
         "title": "CardTypePatch",
         "type": "object"
       },
+      "CardWalletIn": {
+        "additionalProperties": false,
+        "properties": {
+          "locale": {
+            "anyOf": [
+              {
+                "maxLength": 35,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          }
+        },
+        "title": "CardWalletIn",
+        "type": "object"
+      },
       "CatalogueAddon": {
         "description": "One add-on linked to a product, keyed by the add-on's slug\n(landr-ac47r.1). ``paid_to`` is who keeps the money: ``performer`` = the\nperson delivering it (the tandem pilot's video package, 100 % theirs),\n``operator`` = the operator's invoice, ``hotel`` = paid at check-in.",
         "properties": {
@@ -23570,6 +23589,19 @@
           "wallet"
         ],
         "title": "JoinOut",
+        "type": "object"
+      },
+      "JoinPassFileOut": {
+        "properties": {
+          "download_url": {
+            "title": "Download Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "download_url"
+        ],
+        "title": "JoinPassFileOut",
         "type": "object"
       },
       "JoinPassOut": {
@@ -51632,6 +51664,18 @@
             ],
             "title": "Board Items"
           },
+          "card_art_url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Card Art Url"
+          },
           "card_name": {
             "anyOf": [
               {
@@ -76589,6 +76633,44 @@
         ]
       }
     },
+    "/api/public/agent/{token}/wallet/apple.pkpass": {
+      "get": {
+        "operationId": "public_agent_wallet_apple",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.apple.pkpass": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Agent Apple Pass",
+        "tags": [
+          "public-agent-page"
+        ]
+      }
+    },
     "/api/public/agent/{token}/wallet/google": {
       "get": {
         "operationId": "public_agent_wallet_google",
@@ -81233,6 +81315,82 @@
         ]
       }
     },
+    "/api/public/shuttle/me/cards/{card_id}/wallet/google": {
+      "post": {
+        "description": "The link that saves one of the caller's own paid cards to Google Wallet:\n``{save_url}``. 404 when the key is off and for a card that is not theirs, not paid\nor empty; 502 ``wallet_unavailable`` when Google does not answer.",
+        "operationId": "public_shuttle_me_card_wallet_by_host",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_id",
+            "required": true,
+            "schema": {
+              "title": "Card Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "slug",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardWalletIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Public Shuttle Me Card Wallet By Host",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Card To Google Wallet",
+        "tags": [
+          "public-shuttle"
+        ]
+      }
+    },
     "/api/public/shuttle/me/profile": {
       "put": {
         "description": "Give or edit the short profile this operator asks of its pilots: board\nname, glider, days on the island, WhatsApp number. The first one decides\n``approval`` (pending while \"Approve new pilots\" is on, else approved);\na later edit keeps the decision. Errors ``422 {\"error\": name_* |\nglider_invalid | stay_invalid | whatsapp_invalid}``.",
@@ -82163,6 +82321,82 @@
           }
         ],
         "summary": "Card Confirm",
+        "tags": [
+          "public-shuttle"
+        ]
+      }
+    },
+    "/api/public/shuttle/{slug}/me/cards/{card_id}/wallet/google": {
+      "post": {
+        "description": "The link that saves one of the caller's own paid cards to Google Wallet:\n``{save_url}``. 404 when the key is off and for a card that is not theirs, not paid\nor empty; 502 ``wallet_unavailable`` when Google does not answer.",
+        "operationId": "public_shuttle_me_card_wallet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_id",
+            "required": true,
+            "schema": {
+              "title": "Card Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardWalletIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Public Shuttle Me Card Wallet",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Card To Google Wallet",
         "tags": [
           "public-shuttle"
         ]
@@ -86878,6 +87112,122 @@
           }
         ],
         "summary": "Put Agent Join",
+        "tags": [
+          "staff-agent-join"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/agent-join/pass/apple": {
+      "post": {
+        "description": "A download cannot carry the login, so this makes a link that needs none. Refused\nlike the Google pass: 404, 403, 409 while the sign-up link is off.",
+        "operationId": "make_join_pass_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinPassFileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Make Join Pass Link",
+        "tags": [
+          "staff-agent-join"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/agent-join/pass/apple.pkpass": {
+      "get": {
+        "description": "No login on purpose: the signature is the credential (:func:`make_join_pass_link`),\nfor this operator, this user and five minutes. Whether they may still have the pass is\nlooked up again. Whatever is wrong, the same 404.",
+        "operationId": "download_join_pass",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "until",
+            "required": true,
+            "schema": {
+              "title": "Until",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "signature",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "title": "Signature",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.apple.pkpass": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Join Pass",
         "tags": [
           "staff-agent-join"
         ]
