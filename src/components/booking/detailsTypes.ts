@@ -500,3 +500,9 @@ export function invoiceToLines(
   const company = invoiceToCompany ? (booker.billing?.company ?? '').trim() : ''
   return company ? [company, person] : [person]
 }
+
+/** What the guest step stores on the booker's own participant row. */
+export type BookerGuestData = Pick<
+  ParticipantDetails,
+  'guest_attributes' | 'occupant_age' | 'occupant_age_band'
+>

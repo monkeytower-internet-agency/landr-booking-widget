@@ -7194,6 +7194,221 @@ describe('App', () => {
       expect(screen.getByTestId('language-step-submit')).toBeEnabled()
     })
 
+    it('previews one adult plus a child companion as the party it submits', async () => {
+      const today = new Date()
+      today.setHours(12, 0, 0, 0)
+      mocks.getOperatorSettings.mockResolvedValue({
+        slug: 'para42',
+        expose_seats_to_customer: false,
+      })
+      mocks.getProductFlow.mockResolvedValue({ steps: null })
+      mocks.listProducts.mockResolvedValue([
+        makeProduct({
+          product_kind: 'service',
+          service_time_shape: 'single_date',
+          name: 'Companion Flight',
+          needs_pickup: false,
+          hotel_offering: 'none',
+          // landr-p68d2: the offered set now lives on the PRODUCT.
+          guide_languages: ['en'],
+          occupancy_pricing: {
+            included_adults: 1,
+            extra_adult_per_night: '25.00',
+            child_bands: [{ min_age: 3, max_age: 11, per_night: '12.00' }],
+          },
+        }),
+      ])
+      mocks.getAvailability.mockResolvedValue([
+        {
+          availability_id: 'a-1',
+          date: today.toISOString().slice(0, 10),
+          start_time: null,
+          end_time: null,
+          capacity: 10,
+          capacity_reserved: 0,
+          available_seats: 10,
+          status: 'open',
+        },
+      ])
+      mocks.submitBooking.mockResolvedValue({
+        booking_id: 'b-3',
+        semantic_state: 'pending',
+      })
+
+      render(<App />)
+      await waitFor(() => screen.getByText('Companion Flight'))
+      fireEvent.click(screen.getByRole('button', { name: /^Companion Flight/ }))
+      fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
+      await waitFor(() =>
+        expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
+      )
+      const days = screen
+        .getAllByRole('gridcell')
+        .map((cell) => cell.querySelector('button'))
+        .filter((b): b is HTMLButtonElement => !!b && !b.disabled)
+      fireEvent.click(days[0]!)
+      fireEvent.click(await screen.findByRole('button', { name: /continue/i }))
+      await waitFor(() =>
+        expect(screen.getByText(/your contact details/i)).toBeInTheDocument(),
+      )
+      const setField = (name: string, value: string) =>
+        fireEvent.change(
+          document.querySelector<HTMLInputElement>(`input[name="${name}"]`)!,
+          { target: { value } },
+        )
+      setField('booker_first_name', 'Ada')
+      setField('booker_last_name', 'Lovelace')
+      setField('booker_email', 'ada@example.com')
+      setField('booker_phone', '+34600000001')
+      fireEvent.click(screen.getByTestId('add-companion'))
+      setField('companion_1_first_name', 'Kay')
+      setField('companion_1_last_name', 'Jones')
+      setField('companion_1_email', 'kay@example.com')
+      fireEvent.change(screen.getByTestId('guest-age-band-companion-0'), {
+        target: { value: 'c:9' },
+      })
+
+      const party = [
+        { id: 'g1', attributes: { age: 18 } },
+        { id: 'g2', attributes: { age: 9 } },
+      ]
+      const lastBody = () => mocks.estimateBookingPrice.mock.lastCall![2]
+      // Still on the guest step: nothing confirmed yet.
+      await waitFor(() => expect(lastBody().guests).toEqual(party))
+      expect(lastBody().participants_count).toBe(1)
+      // The API caps child_ages at participants_count - 1: never add companions.
+      expect(lastBody().child_ages).toBeUndefined()
+
+      fireEvent.click(screen.getByRole('button', { name: /continue/i }))
+      await passAddressStep()
+      await waitFor(() => screen.getByRole('button', { name: /Confirm booking/i }))
+      await waitFor(() => expect(lastBody().guests).toEqual(party))
+      fireEvent.click(screen.getByRole('button', { name: /Confirm booking/i }))
+      await waitFor(() => expect(mocks.submitBooking).toHaveBeenCalled())
+      const sent = mocks.submitBooking.mock.calls[0][0] as {
+        participants: unknown[]
+        companions: Array<Record<string, unknown>>
+      }
+      expect(sent.participants).toHaveLength(1)
+      expect(sent.companions[0]).toMatchObject({
+        occupant_age_band: 'child',
+        occupant_age: 9,
+      })
+    })
+
+    it('previews a booker in a higher age band as submitted, also after Back', async () => {
+      const today = new Date()
+      today.setHours(12, 0, 0, 0)
+      mocks.getOperatorSettings.mockResolvedValue({
+        slug: 'para42',
+        expose_seats_to_customer: false,
+      })
+      mocks.getProductFlow.mockResolvedValue({
+        steps: null,
+        age_needed: true,
+        age_bands: [
+          { key: 'adult', min_age: 18, max_age: 64, label_localized: { en: 'Adult 18-64' } },
+          { key: 'age_65_plus', min_age: 65, max_age: null, label_localized: { en: 'Senior 65+' } },
+          { key: 'child', min_age: 0, max_age: 17, label_localized: { en: 'Child' } },
+        ],
+      })
+      mocks.listProducts.mockResolvedValue([
+        makeProduct({
+          product_kind: 'service',
+          service_time_shape: 'single_date',
+          name: 'Companion Flight',
+          needs_pickup: false,
+          hotel_offering: 'none',
+          // landr-p68d2: the offered set now lives on the PRODUCT.
+          guide_languages: ['en'],
+          occupancy_pricing: {
+            included_adults: 1,
+            extra_adult_per_night: '25.00',
+            child_bands: [{ min_age: 3, max_age: 11, per_night: '12.00' }],
+          },
+        }),
+      ])
+      mocks.getAvailability.mockResolvedValue([
+        {
+          availability_id: 'a-1',
+          date: today.toISOString().slice(0, 10),
+          start_time: null,
+          end_time: null,
+          capacity: 10,
+          capacity_reserved: 0,
+          available_seats: 10,
+          status: 'open',
+        },
+      ])
+      mocks.submitBooking.mockResolvedValue({
+        booking_id: 'b-3',
+        semantic_state: 'pending',
+      })
+
+      render(<App />)
+      await waitFor(() => screen.getByText('Companion Flight'))
+      fireEvent.click(screen.getByRole('button', { name: /^Companion Flight/ }))
+      fireEvent.click(await screen.findByTestId('product-detail-book-cta'))
+      await waitFor(() =>
+        expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
+      )
+      const days = screen
+        .getAllByRole('gridcell')
+        .map((cell) => cell.querySelector('button'))
+        .filter((b): b is HTMLButtonElement => !!b && !b.disabled)
+      fireEvent.click(days[0]!)
+      fireEvent.click(await screen.findByRole('button', { name: /continue/i }))
+      await waitFor(() =>
+        expect(screen.getByText(/your contact details/i)).toBeInTheDocument(),
+      )
+      const setField = (name: string, value: string) =>
+        fireEvent.change(
+          document.querySelector<HTMLInputElement>(`input[name="${name}"]`)!,
+          { target: { value } },
+        )
+      setField('booker_first_name', 'Ada')
+      setField('booker_last_name', 'Lovelace')
+      setField('booker_email', 'ada@example.com')
+      setField('booker_phone', '+34600000001')
+      const pickBookerBand = (value: string) =>
+        fireEvent.change(screen.getByTestId('guest-age-band-booker'), { target: { value } })
+      const lastGuests = () => mocks.estimateBookingPrice.mock.lastCall![2].guests
+      const senior = { id: 'g1', attributes: { age: 65 } }
+      const toReview = async () => {
+        fireEvent.click(screen.getByRole('button', { name: /continue/i }))
+        await passAddressStep()
+        await waitFor(() => screen.getByRole('button', { name: /Confirm booking/i }))
+      }
+
+      // Alone, still on the guest step.
+      pickBookerBand('a:age_65_plus')
+      await waitFor(() => expect(lastGuests()).toEqual([senior]))
+
+      await toReview()
+      await waitFor(() => expect(lastGuests()).toEqual([senior]))
+
+      // Back: an edit must not override the stored band, and a new one counts.
+      fireEvent.click(screen.getByTestId('breadcrumb-details'))
+      await waitFor(() => screen.getByTestId('guest-age-band-booker'))
+      setField('booker_first_name', 'Augusta')
+      await waitFor(() => expect(lastGuests()).toEqual([senior]))
+      pickBookerBand('a:adult')
+      await waitFor(() =>
+        expect(lastGuests()).toEqual([{ id: 'g1', attributes: { age: 18 } }]),
+      )
+      pickBookerBand('a:age_65_plus')
+      await waitFor(() => expect(lastGuests()).toEqual([senior]))
+
+      await toReview()
+      fireEvent.click(screen.getByRole('button', { name: /Confirm booking/i }))
+      await waitFor(() => expect(mocks.submitBooking).toHaveBeenCalled())
+      const sent = mocks.submitBooking.mock.calls[0][0] as {
+        participants: Array<Record<string, unknown>>
+      }
+      expect(sent.participants).toHaveLength(1)
+      expect(sent.participants[0]).toMatchObject({ occupant_age: 65 })
+    })
+
     // landr-9sjw5: narrows epic landr-r6e5x D3 — a non-guiding companion is
     // never briefed by the guide, so the board no longer asks them at all.
     it('never shows or requires a companion on the guide-language board', async () => {
