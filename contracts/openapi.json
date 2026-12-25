@@ -1076,6 +1076,16 @@
             "title": "Operator Name",
             "type": "string"
           },
+          "recruit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentRecruitOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "referral_url": {
             "anyOf": [
               {
@@ -1120,7 +1130,8 @@
           "state",
           "numbers",
           "bookings",
-          "wallet"
+          "wallet",
+          "recruit"
         ],
         "title": "AgentPageOut",
         "type": "object"
@@ -1160,6 +1171,16 @@
             ],
             "title": "Page Url"
           },
+          "recruit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentPassRecruitOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "state": {
             "enum": [
               "active",
@@ -1178,9 +1199,70 @@
           "state",
           "wallet",
           "google_url",
-          "apple_url"
+          "apple_url",
+          "recruit"
         ],
         "title": "AgentPassOut",
+        "type": "object"
+      },
+      "AgentPassRecruitOut": {
+        "properties": {
+          "amounts": {
+            "items": {
+              "$ref": "#/components/schemas/AgentRecruitAmountOut"
+            },
+            "title": "Amounts",
+            "type": "array"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "join_url": {
+            "title": "Join Url",
+            "type": "string"
+          },
+          "month_extra": {
+            "title": "Month Extra",
+            "type": "string"
+          },
+          "months": {
+            "enum": [
+              3,
+              6,
+              12
+            ],
+            "title": "Months",
+            "type": "integer"
+          },
+          "paid_out": {
+            "title": "Paid Out",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          },
+          "wallet": {
+            "$ref": "#/components/schemas/AgentRecruitLinksOut"
+          }
+        },
+        "required": [
+          "join_url",
+          "count",
+          "currency",
+          "month_extra",
+          "total",
+          "paid_out",
+          "months",
+          "amounts",
+          "wallet"
+        ],
+        "title": "AgentPassRecruitOut",
         "type": "object"
       },
       "AgentRateDefaultsIn": {
@@ -1465,6 +1547,159 @@
           "effective"
         ],
         "title": "AgentRatesOut",
+        "type": "object"
+      },
+      "AgentRecruitAmountOut": {
+        "description": "What the agent earns for who they bring in. No product and no group = all products.",
+        "properties": {
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group"
+          },
+          "kind": {
+            "enum": [
+              "percent",
+              "flat_per_booking",
+              "flat_per_person"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "product": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "value",
+          "currency",
+          "product",
+          "group"
+        ],
+        "title": "AgentRecruitAmountOut",
+        "type": "object"
+      },
+      "AgentRecruitLinksOut": {
+        "description": "Where to save the sign-up pass; null while that wallet is not offered.",
+        "properties": {
+          "apple_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apple Url"
+          },
+          "google_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Google Url"
+          }
+        },
+        "required": [
+          "google_url",
+          "apple_url"
+        ],
+        "title": "AgentRecruitLinksOut",
+        "type": "object"
+      },
+      "AgentRecruitOut": {
+        "properties": {
+          "amounts": {
+            "items": {
+              "$ref": "#/components/schemas/AgentRecruitAmountOut"
+            },
+            "title": "Amounts",
+            "type": "array"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "join_url": {
+            "title": "Join Url",
+            "type": "string"
+          },
+          "month_extra": {
+            "title": "Month Extra",
+            "type": "string"
+          },
+          "months": {
+            "enum": [
+              3,
+              6,
+              12
+            ],
+            "title": "Months",
+            "type": "integer"
+          },
+          "paid_out": {
+            "title": "Paid Out",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          },
+          "wallet": {
+            "$ref": "#/components/schemas/WalletOut"
+          }
+        },
+        "required": [
+          "join_url",
+          "count",
+          "currency",
+          "month_extra",
+          "total",
+          "paid_out",
+          "months",
+          "amounts",
+          "wallet"
+        ],
+        "title": "AgentRecruitOut",
         "type": "object"
       },
       "AiSettingsOut": {
@@ -23504,6 +23739,17 @@
       },
       "JoinInfoOut": {
         "properties": {
+          "invited_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invited By"
+          },
           "locale": {
             "anyOf": [
               {
@@ -23547,7 +23793,8 @@
           "operator_name",
           "logo_url",
           "theme",
-          "locale"
+          "locale",
+          "invited_by"
         ],
         "title": "JoinInfoOut",
         "type": "object"
@@ -76628,6 +76875,84 @@
           }
         },
         "summary": "Agent Page",
+        "tags": [
+          "public-agent-page"
+        ]
+      }
+    },
+    "/api/public/agent/{token}/recruit/wallet/apple.pkpass": {
+      "get": {
+        "operationId": "public_agent_recruit_wallet_apple",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.apple.pkpass": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Agent Recruit Apple Pass",
+        "tags": [
+          "public-agent-page"
+        ]
+      }
+    },
+    "/api/public/agent/{token}/recruit/wallet/google": {
+      "get": {
+        "operationId": "public_agent_recruit_wallet_google",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Agent Recruit Google Pass",
         "tags": [
           "public-agent-page"
         ]

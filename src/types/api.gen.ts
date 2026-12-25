@@ -5553,6 +5553,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/agent/{token}/recruit/wallet/apple.pkpass": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agent Recruit Apple Pass */
+        get: operations["public_agent_recruit_wallet_apple"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/agent/{token}/recruit/wallet/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agent Recruit Google Pass */
+        get: operations["public_agent_recruit_wallet_google"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/agent/{token}/wallet/apple.pkpass": {
         parameters: {
             query?: never;
@@ -21005,6 +21039,7 @@ export interface components {
             numbers: components["schemas"]["AgentNumbersOut"];
             /** Operator Name */
             operator_name: string;
+            recruit: components["schemas"]["AgentRecruitOut"] | null;
             /** Referral Url */
             referral_url?: string | null;
             /**
@@ -21026,12 +21061,36 @@ export interface components {
             google_url: string | null;
             /** Page Url */
             page_url: string | null;
+            recruit: components["schemas"]["AgentPassRecruitOut"] | null;
             /**
              * State
              * @enum {string}
              */
             state: "active" | "paused" | "ended";
             wallet: components["schemas"]["WalletOut"];
+        };
+        /** AgentPassRecruitOut */
+        AgentPassRecruitOut: {
+            /** Amounts */
+            amounts: components["schemas"]["AgentRecruitAmountOut"][];
+            /** Count */
+            count: number;
+            /** Currency */
+            currency: string;
+            /** Join Url */
+            join_url: string;
+            /** Month Extra */
+            month_extra: string;
+            /**
+             * Months
+             * @enum {integer}
+             */
+            months: 3 | 6 | 12;
+            /** Paid Out */
+            paid_out: string;
+            /** Total */
+            total: string;
+            wallet: components["schemas"]["AgentRecruitLinksOut"];
         };
         /** AgentRateDefaultsIn */
         AgentRateDefaultsIn: {
@@ -21114,6 +21173,58 @@ export interface components {
             effective: components["schemas"]["AgentEffectiveTermsOut"];
             /** Own */
             own: components["schemas"]["AgentRateTermOut"][];
+        };
+        /**
+         * AgentRecruitAmountOut
+         * @description What the agent earns for who they bring in. No product and no group = all products.
+         */
+        AgentRecruitAmountOut: {
+            /** Currency */
+            currency: string | null;
+            /** Group */
+            group: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "percent" | "flat_per_booking" | "flat_per_person";
+            /** Product */
+            product: string | null;
+            /** Value */
+            value: string;
+        };
+        /**
+         * AgentRecruitLinksOut
+         * @description Where to save the sign-up pass; null while that wallet is not offered.
+         */
+        AgentRecruitLinksOut: {
+            /** Apple Url */
+            apple_url: string | null;
+            /** Google Url */
+            google_url: string | null;
+        };
+        /** AgentRecruitOut */
+        AgentRecruitOut: {
+            /** Amounts */
+            amounts: components["schemas"]["AgentRecruitAmountOut"][];
+            /** Count */
+            count: number;
+            /** Currency */
+            currency: string;
+            /** Join Url */
+            join_url: string;
+            /** Month Extra */
+            month_extra: string;
+            /**
+             * Months
+             * @enum {integer}
+             */
+            months: 3 | 6 | 12;
+            /** Paid Out */
+            paid_out: string;
+            /** Total */
+            total: string;
+            wallet: components["schemas"]["WalletOut"];
         };
         /** AiSettingsOut */
         AiSettingsOut: {
@@ -28895,6 +29006,8 @@ export interface components {
         };
         /** JoinInfoOut */
         JoinInfoOut: {
+            /** Invited By */
+            invited_by: string | null;
             /** Locale */
             locale: string | null;
             /** Logo Url */
@@ -51052,6 +51165,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AgentPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_agent_recruit_wallet_apple: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.apple.pkpass": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_agent_recruit_wallet_google: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
