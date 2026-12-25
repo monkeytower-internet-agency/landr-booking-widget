@@ -42,6 +42,15 @@ describe('lazy UI catalogs', () => {
     expect(s.isGermanLocale(locale)).toBe(locale.startsWith('de'))
   })
 
+  it('brings the date picker locale of the same language along', async () => {
+    const s = await freshStrings()
+    const locales = await import('./dayPickerLocales')
+    expect(locales.dayPickerLocale('de')).toBeUndefined()
+    await s.loadUiCatalog('de-DE')
+    expect(locales.dayPickerLocale('de')?.code).toBe('de')
+    expect(locales.dayPickerLocale('es')).toBeUndefined()
+  })
+
   it('is a no-op for English and unsupported languages', async () => {
     const s = await freshStrings()
     await expect(s.loadUiCatalog('en-US')).resolves.toBeUndefined()

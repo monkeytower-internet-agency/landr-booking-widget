@@ -13,6 +13,7 @@
 import type { ProductKind } from '@/api/types'
 import { isStayKind } from '@/flowPlan'
 import { getAddressForm } from '@/lib/addressForm'
+import { loadDayPickerLocale } from './dayPickerLocales'
 
 export type Bundle = {
   multiDayPickerHelp: string
@@ -2511,6 +2512,16 @@ function catalogKey(lang: string): string {
 const LOADED: Record<string, Bundle> = { en }
 const IN_FLIGHT = new Map<string, Promise<void>>()
 
+/**
+ * The date picker's month names and aria labels travel with the catalog, so a
+ * calendar is translated as soon as the texts are. A failed locale chunk keeps
+ * the calendar English without costing the texts.
+ */
+async function loadWithDayPickerLocale(key: string, loader: () => Promise<Bundle>): Promise<Bundle> {
+  const [bundle] = await Promise.all([loader(), loadDayPickerLocale(key.split(':')[0]!).catch(() => {})])
+  return bundle
+}
+
 // landr-8r6oc.26: a catalog that lands after first render (slow network, past
 // the wait deadline) must repaint. `pickBundle` is a plain function, not React
 // state, so App subscribes to this counter (useSyncExternalStore) and re-renders
@@ -2556,7 +2567,7 @@ export function loadUiCatalog(locale?: string, maxWaitMs = 3000): Promise<void> 
   if (!loader || LOADED[key]) return Promise.resolve()
   let pending = IN_FLIGHT.get(key)
   if (!pending) {
-    pending = loader()
+    pending = loadWithDayPickerLocale(key, loader)
       .then((bundle) => {
         LOADED[key] = bundle
         catalogVersion += 1
@@ -2582,7 +2593,7 @@ export function loadAllUiCatalogs(): Promise<void> {
   return Promise.all(
     Object.entries(CATALOG_LOADERS).map(async ([key, loader]) => {
       if (LOADED[key]) return
-      LOADED[key] = await loader()
+      LOADED[key] = await loadWithDayPickerLocale(key, loader)
       catalogVersion += 1
       CATALOG_LISTENERS.forEach((listener) => listener())
     }),

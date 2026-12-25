@@ -6195,21 +6195,21 @@ describe('App', () => {
   // the cancel/offer/pay/reply route tests above, just for a query-param
   // "route".
   describe('membership checkout return (?member=, landr-1kk.5)', () => {
-    it('renders MembershipReturnPage(success) on ?member=1 without fetching operator/product data', () => {
+    it('renders MembershipReturnPage(success) on ?member=1 without fetching operator/product data', async () => {
       window.history.replaceState({}, '', `/?w=${MOCK_TOKEN}&member=1`)
       render(<App />)
       expect(
-        screen.getByTestId('membership-return-success'),
+        await screen.findByTestId('membership-return-success'),
       ).toBeInTheDocument()
       expect(mocks.getOperatorSettings).not.toHaveBeenCalled()
       expect(mocks.listProducts).not.toHaveBeenCalled()
     })
 
-    it('renders MembershipReturnPage(cancelled) on ?member=cancelled', () => {
+    it('renders MembershipReturnPage(cancelled) on ?member=cancelled', async () => {
       window.history.replaceState({}, '', `/?w=${MOCK_TOKEN}&member=cancelled`)
       render(<App />)
       expect(
-        screen.getByTestId('membership-return-cancelled'),
+        await screen.findByTestId('membership-return-cancelled'),
       ).toBeInTheDocument()
       expect(mocks.getOperatorSettings).not.toHaveBeenCalled()
     })

@@ -10,26 +10,12 @@ import {
   type DayButton,
 } from "react-day-picker"
 
-import { de as dayPickerDe, es as dayPickerEs, fr as dayPickerFr, it as dayPickerIt, tr as dayPickerTr } from "react-day-picker/locale"
-
 import { cn } from "@/lib/utils"
 import { browserLocale } from "@/lib/locale"
+import { dayPickerLocale } from "@/lib/dayPickerLocales"
 import { resolveUiLanguage, tr } from "@/lib/strings"
 import { CalendarDayHintContext, CalendarPartyContext } from "@/components/ui/calendarDayHints"
 import { Button, buttonVariants } from "@/components/ui/button"
-
-// landr-8r6oc.4: month/weekday names follow the customer's resolved locale.
-// English is react-day-picker's built-in default, so only the other widget
-// languages need a catalog; a language without an entry falls back to English.
-// react-day-picker's locale objects also carry the translated aria labels
-// (Go to next month, day buttons, dropdowns), which DayPicker reads by itself.
-const DAY_PICKER_LOCALES: Record<string, React.ComponentProps<typeof DayPicker>["locale"]> = {
-  de: dayPickerDe,
-  es: dayPickerEs,
-  it: dayPickerIt,
-  tr: dayPickerTr,
-  fr: dayPickerFr,
-}
 
 // react-day-picker appends ", <selected word>" to a selected day's label
 // (in the customer's language); the diff view swaps that for its own state word.
@@ -66,7 +52,9 @@ function Calendar({
     <DayPicker
       showOutsideDays={showOutsideDays}
       weekStartsOn={weekStartsOn}
-      locale={DAY_PICKER_LOCALES[resolveUiLanguage(customerLocale)]}
+      // landr-8r6oc.4: month/weekday names follow the customer's resolved
+      // locale; react-day-picker reads its translated aria labels from it too.
+      locale={dayPickerLocale(resolveUiLanguage(customerLocale))}
       className={cn(
         // landr-3mo4: day cells are 44px on mobile (WCAG 2.5.5 touch target),
         // tightening to the original 36px from sm upward where pointer input
