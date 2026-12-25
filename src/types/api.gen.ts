@@ -20501,6 +20501,10 @@ export interface components {
         AgentEffectiveTermOut: {
             /** Currency */
             currency?: string | null;
+            /** Product Group Id */
+            product_group_id?: string | null;
+            /** Product Group Name */
+            product_group_name?: string | null;
             /** Product Id */
             product_id?: string | null;
             /** Rate Kind */
@@ -20628,6 +20632,8 @@ export interface components {
             channel: "assisted" | "self_serve";
             /** Currency */
             currency?: string | null;
+            /** Product Group Id */
+            product_group_id?: string | null;
             /** Product Id */
             product_id?: string | null;
             /**
@@ -20649,6 +20655,10 @@ export interface components {
             currency?: string | null;
             /** Id */
             id: string;
+            /** Product Group Id */
+            product_group_id?: string | null;
+            /** Product Group Name */
+            product_group_name?: string | null;
             /** Product Id */
             product_id?: string | null;
             /**

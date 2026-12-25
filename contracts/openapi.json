@@ -611,6 +611,28 @@
             ],
             "title": "Currency"
           },
+          "product_group_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Id"
+          },
+          "product_group_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Name"
+          },
           "product_id": {
             "anyOf": [
               {
@@ -1003,6 +1025,17 @@
             ],
             "title": "Currency"
           },
+          "product_group_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Id"
+          },
           "product_id": {
             "anyOf": [
               {
@@ -1068,6 +1101,28 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "product_group_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Id"
+          },
+          "product_group_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Name"
           },
           "product_id": {
             "anyOf": [
