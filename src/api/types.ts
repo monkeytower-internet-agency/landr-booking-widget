@@ -1893,7 +1893,11 @@ export interface SubmitBookingResponse {
    * tolerates an older API deploy that predates the field; Confirmation
    * falls back to today's payment_link_sent-based copy when absent.
    */
-  payment_mode?: 'online' | 'bank_transfer' | 'on_site'
+  payment_mode?: 'online' | 'bank_transfer' | 'on_site' | null
+  /** Set when a credit voucher paid part or all of the booking. */
+  voucher_credit?: SubmitVoucherCredit | null
+  /** What is left to pay after the voucher part. Decimal string. */
+  amount_to_pay?: string | null
   /**
    * The operator's accepted payment methods, the list `payment_mode` is
    * derived from. Optional so the widget tolerates an older API deploy.
@@ -2475,6 +2479,27 @@ export interface EstimateRequestBody {
  */
 export type VoucherStatus = 'applied' | 'not_applicable'
 
+/**
+ * How much of a cart's operator total a credit voucher pays. Amounts are
+ * decimal strings; the totals of the estimate itself stay at full price.
+ * Absent for every other code and on an older API.
+ */
+export interface EstimateVoucherCredit {
+  available: string
+  amount_applied: string
+  remaining_after: string
+  amount_to_pay: string
+  currency: string
+}
+
+/** The credit voucher part of a placed booking (submit response). */
+export interface SubmitVoucherCredit {
+  amount_applied: string
+  remaining_after: string
+  /** Calendar date (YYYY-MM-DD) in the operator's timezone. */
+  valid_until?: string | null
+}
+
 /** landr-k9pji.25: the slot half of an estimate request (see EstimateRequestBody). */
 export type EstimateSlotFields = Pick<EstimateRequestBody, 'product_availability_id' | 'slot_start_time'>
 
@@ -2631,6 +2656,8 @@ export interface EstimateResponse {
    * carried no code (or the API predates vouchers in the estimate).
    */
   voucher_status?: VoucherStatus | null
+  /** Set when the code is a usable credit voucher. */
+  voucher_credit?: EstimateVoucherCredit | null
 }
 
 // ─── Hotel room-request reply loop (landr-em0r / landr-em0r.9) ──────────────

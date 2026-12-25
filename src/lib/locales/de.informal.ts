@@ -834,6 +834,11 @@ export const deInformal: Bundle = {
   voucherCodeHint: 'Optional. Wenn der Code gilt, siehst du den Rabatt in deiner Preisübersicht.',
   voucherNotApplicable: 'Dieser Code gilt nicht für diese Buchung. Bitte prüfe ihn oder leere das Feld.',
   voucherFixBeforeConfirm: 'Bitte korrigiere oder lösche den Gutscheincode, um fortzufahren.',
+  voucherRowLabel: 'Gutschein',
+  voucherToPayLabel: 'Noch zu zahlen',
+  voucherPaidTemplate: 'Mit Gutschein bezahlt: {amount}.',
+  voucherRemainingTemplate: '{amount} bleiben auf deinem Gutschein, gültig bis {date}.',
+  voucherRemainingNoDateTemplate: '{amount} bleiben auf deinem Gutschein.',
 
   calculatingEllipsis: 'Wird berechnet…',
   couldNotFetchPrice: 'Der Preis konnte nicht geladen werden – deinen Endbetrag siehst du bei der Bestätigung.',

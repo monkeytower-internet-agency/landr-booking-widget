@@ -2433,20 +2433,23 @@ export function BookingForm({
     selection.kind === 'slot' ? [selection.slot.date] : selection.selectedDays,
     locale,
   )
-  const reviewChargeLines = reviewRest.atOnce
+  const paidByVoucher = calculatedTotal?.paidByVoucher === true
+  const reviewChargeLines = reviewRest.atOnce || paidByVoucher
     ? null
     : chargePlanLines(calculatedTotal?.chargePlan, {
         smartOn: showChargeSplit(paymentTerms),
         restByDate: reviewRest.restByDate,
         locale,
       })
-  const reviewPaymentTerms = checkoutPaymentTermsNote(
-    paymentTerms,
-    selection.kind === 'slot' ? [selection.slot.date] : selection.selectedDays,
-    locale,
-    undefined,
-    reviewChargeLines !== null,
-  )
+  const reviewPaymentTerms = paidByVoucher
+    ? null
+    : checkoutPaymentTermsNote(
+        paymentTerms,
+        selection.kind === 'slot' ? [selection.slot.date] : selection.selectedDays,
+        locale,
+        undefined,
+        reviewChargeLines !== null,
+      )
 
   return (
     <Card>

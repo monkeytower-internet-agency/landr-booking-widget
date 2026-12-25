@@ -2594,3 +2594,35 @@ describe('BookingForm — own-accommodation companion (landr-qw2v8.2)', () => {
     expect(companions[1]).not.toHaveProperty('own_accommodation')
   })
 })
+
+describe('BookingForm — credit voucher', () => {
+  const terms = {
+    payment_methods: ['online'] as ('online' | 'bank_transfer' | 'on_site')[],
+    deposit_percent: 30,
+    deposit_refundable: false,
+  }
+  const form = (paidByVoucher?: boolean) => (
+    <BookingForm
+      widgetToken="op-x"
+      product={makeServiceProduct('days_range')}
+      selection={DAYS_SELECTION}
+      booker={ADA_BOOKER}
+      participants={[bookerAsParticipant(ADA_BOOKER)]}
+      pickupLocationId={null}
+      onBack={vi.fn()}
+      onConfirmed={vi.fn()}
+      paymentTerms={terms}
+      calculatedTotal={{ amount: '0.00', currency: 'EUR', paidByVoucher }}
+    />
+  )
+
+  it('shows no payment terms when the voucher covers the total', () => {
+    render(form(true))
+    expect(screen.queryByTestId('review-payment-terms')).toBeNull()
+  })
+
+  it('keeps the payment terms otherwise', () => {
+    render(form())
+    expect(screen.getByTestId('review-payment-terms')).toBeInTheDocument()
+  })
+})

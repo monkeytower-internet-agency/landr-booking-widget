@@ -925,6 +925,11 @@ export const it: Bundle = {
   voucherCodeHint: 'Facoltativo. Se il codice è valido, lo sconto compare nel riepilogo del prezzo.',
   voucherNotApplicable: 'Questo codice non vale per questa prenotazione. Controllalo o cancellalo.',
   voucherFixBeforeConfirm: 'Correggi o cancella il codice buono per continuare.',
+  voucherRowLabel: 'Buono',
+  voucherToPayLabel: 'Da pagare',
+  voucherPaidTemplate: 'Pagato con il buono: {amount}.',
+  voucherRemainingTemplate: '{amount} restano sul tuo buono, valido fino al {date}.',
+  voucherRemainingNoDateTemplate: '{amount} restano sul tuo buono.',
 
   calculatingEllipsis: 'Calcolo in corso…',
   couldNotFetchPrice: 'Impossibile calcolare il prezzo: vedrai il totale definitivo alla conferma.',

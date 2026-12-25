@@ -1638,3 +1638,117 @@ describe('PriceSidebar voucher preview', () => {
     expect(onStatus).toHaveBeenLastCalledWith(null)
   })
 })
+
+// Credit voucher: the estimate says how much of the operator total it pays.
+describe('PriceSidebar credit voucher', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  const TERMS = {
+    payment_methods: ['online'] as ('online' | 'bank_transfer' | 'on_site')[],
+    deposit_percent: 30,
+    deposit_refundable: false,
+  }
+  const PLAN = { amount_now: '30.00', rest_amount: '50.00', is_deposit: true, currency: 'EUR' }
+  const PART: EstimateResponse = {
+    ...SAMPLE,
+    charge_plan: PLAN,
+    voucher_status: 'applied',
+    voucher_credit: {
+      available: '100.00',
+      amount_applied: '100.00',
+      remaining_after: '0.00',
+      amount_to_pay: '80.00',
+      currency: 'EUR',
+    },
+  }
+  const FULL: EstimateResponse = {
+    ...PART,
+    charge_plan: { ...PLAN, amount_now: '0.00', rest_amount: '0.00' },
+    voucher_credit: {
+      available: '500.00',
+      amount_applied: '180.00',
+      remaining_after: '320.00',
+      amount_to_pay: '0.00',
+      currency: 'EUR',
+    },
+  }
+
+  function renderSidebar(
+    data: EstimateResponse,
+    voucherCode: string,
+    onTotal = vi.fn(),
+    payDirectly = false,
+  ) {
+    vi.spyOn(client, 'estimateBookingPrice').mockResolvedValue(data)
+    const props = {
+      operatorToken: 'op',
+      product: makeProduct(),
+      selectedDays: ['2026-05-23'],
+      participantCount: 1,
+      accommodationRooms: [],
+      offerPicks: [],
+      paymentTerms: TERMS,
+      payDirectly,
+      onCalculatedTotalChange: onTotal,
+    }
+    const view = render(<PriceSidebar {...props} voucherCode={voucherCode} />)
+    return { ...view, rerenderWith: (code: string) => view.rerender(<PriceSidebar {...props} voucherCode={code} />) }
+  }
+
+  it('shows the voucher row and what is left to pay, and reports that amount', async () => {
+    const onTotal = vi.fn()
+    renderSidebar(PART, 'VCH-TEST', onTotal)
+    await waitFor(() => {
+      expect(screen.getByTestId('price-sidebar-voucher-credit')).toBeInTheDocument()
+    })
+    expect(screen.getByTestId('price-sidebar-voucher-amount')).toHaveTextContent('−€100.00')
+    expect(screen.getByTestId('price-sidebar-voucher-to-pay')).toHaveTextContent('€80.00')
+    // The total above the voucher row stays the full price.
+    expect(screen.getByTestId('price-sidebar-amount-due')).toHaveTextContent('€180.00')
+    expect(screen.getByTestId('price-sidebar-mobile-voucher')).toHaveTextContent('−€100.00')
+    expect(screen.getByTestId('price-sidebar-mobile-to-pay')).toHaveTextContent('To pay €80.00')
+    expect(onTotal).toHaveBeenLastCalledWith({ amount: '80.00', currency: 'EUR', chargePlan: PLAN })
+  })
+
+  it('shows To pay 0.00 and no payment note when the voucher covers the total', async () => {
+    const onTotal = vi.fn()
+    renderSidebar(FULL, 'VCH-TEST', onTotal, true)
+    await waitFor(() => {
+      expect(screen.getByTestId('price-sidebar-voucher-to-pay')).toHaveTextContent('€0.00')
+    })
+    expect(screen.queryByTestId('price-sidebar-payment-terms')).toBeNull()
+    expect(screen.queryByTestId('price-sidebar-charge-plan')).toBeNull()
+    expect(screen.queryByTestId('price-sidebar-pay-directly')).toBeNull()
+    expect(onTotal).toHaveBeenLastCalledWith({
+      amount: '0.00',
+      currency: 'EUR',
+      chargePlan: null,
+      paidByVoucher: true,
+    })
+  })
+
+  it('drops the voucher rows as soon as the code is cleared', async () => {
+    const onTotal = vi.fn()
+    const { rerenderWith } = renderSidebar(PART, 'VCH-TEST', onTotal)
+    await waitFor(() => {
+      expect(screen.getByTestId('price-sidebar-voucher-credit')).toBeInTheDocument()
+    })
+    rerenderWith('')
+    expect(screen.queryByTestId('price-sidebar-voucher-credit')).toBeNull()
+    expect(screen.queryByTestId('price-sidebar-mobile-to-pay')).toBeNull()
+  })
+
+  it('renders as before without voucher_credit', async () => {
+    const onTotal = vi.fn()
+    renderSidebar({ ...SAMPLE, voucher_status: 'applied' }, 'EARLYBIRD', onTotal)
+    await waitFor(() => {
+      expect(screen.getByTestId('price-sidebar-amount-due')).toBeInTheDocument()
+    })
+    expect(screen.queryByTestId('price-sidebar-voucher-credit')).toBeNull()
+    expect(screen.queryByTestId('price-sidebar-mobile-voucher')).toBeNull()
+    expect(screen.getByTestId('price-sidebar-payment-terms')).toBeInTheDocument()
+    expect(onTotal).toHaveBeenLastCalledWith({ amount: '180.00', currency: 'EUR', chargePlan: null })
+  })
+})

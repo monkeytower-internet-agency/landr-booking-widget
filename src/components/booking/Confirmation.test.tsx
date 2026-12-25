@@ -2210,3 +2210,55 @@ describe('Confirmation for a registration', () => {
     expect(screen.getByTestId('confirmation-payment-mode-note')).toBeTruthy()
   })
 })
+
+describe('Confirmation — credit voucher', () => {
+  const paid = (over: Partial<SubmitBookingResponse> = {}): SubmitBookingResponse =>
+    baseResponse({
+      approval_outcome: 'auto_approved',
+      summary: baseSummary(),
+      payment_mode: 'on_site',
+      payment_methods: ['on_site'],
+      ...over,
+    })
+
+  it('states the voucher part and keeps the payment note for the rest', () => {
+    render(
+      <Confirmation
+        response={paid({
+          voucher_credit: { amount_applied: '100.00', remaining_after: '0.00', valid_until: '2029-12-31' },
+          amount_to_pay: '80.00',
+        })}
+        onRestart={vi.fn()}
+      />,
+    )
+    expect(screen.getByTestId('confirmation-voucher').textContent).toBe('Paid with voucher: €100.00.')
+    expect(screen.getByTestId('confirmation-payment-mode-note')).toBeInTheDocument()
+  })
+
+  it('says what stays on the voucher and shows no payment note when nothing is owed', () => {
+    render(
+      <Confirmation
+        response={paid({
+          voucher_credit: { amount_applied: '180.00', remaining_after: '320.00', valid_until: '2029-12-31' },
+          amount_to_pay: '0.00',
+          payment_mode: null,
+          payment_methods: null,
+          payment_link_sent: true,
+        })}
+        onRestart={vi.fn()}
+      />,
+    )
+    expect(screen.getByTestId('confirmation-voucher').textContent).toBe(
+      'Paid with voucher: €180.00. €320.00 stays on your voucher, valid until December 31, 2029.',
+    )
+    expect(screen.queryByTestId('confirmation-payment-mode-note')).toBeNull()
+    expect(screen.queryByTestId('confirmation-pay-directly')).toBeNull()
+  })
+
+  it('renders as before without the voucher fields', () => {
+    render(<Confirmation response={paid()} onRestart={vi.fn()} />)
+    expect(screen.queryByTestId('confirmation-voucher')).toBeNull()
+    expect(screen.getByTestId('confirmation-payment-mode-note')).toBeInTheDocument()
+    expect(screen.getByTestId('confirmation-pay-directly')).toBeInTheDocument()
+  })
+})

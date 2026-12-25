@@ -42,7 +42,14 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronUp, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import type { EstimateLineItem, EstimateSlotFields, Product, VoucherStatus } from '@/api/types'
+import type {
+  EstimateLineItem,
+  EstimateSlotFields,
+  EstimateVoucherCredit,
+  Product,
+  VoucherStatus,
+} from '@/api/types'
+import { useStaffMode } from '@/lib/staffMode'
 import { cn } from '@/lib/utils'
 import { deriveStayWindow, type RoomSelection } from './accommodationCalc'
 import { formatDayLabel } from './dateLabel'
@@ -200,6 +207,8 @@ export interface CalculatedTotal {
   currency: string
   /** The API's pay-now / rest split for this cart (Smart deposit), when a deposit applies. */
   chargePlan?: ChargePlan | null
+  /** A credit voucher covers the whole total: nothing is left to pay. */
+  paidByVoucher?: boolean
 }
 
 /**
@@ -236,6 +245,8 @@ interface BookingOverviewBodyProps
   hasHotelRoom: boolean
   /** The customer's voucher code did not apply: show the hint under the total. */
   voucherRejected?: boolean
+  /** A credit voucher pays part of the total: its row and what is left to pay. */
+  voucherCredit?: EstimateVoucherCredit | null
   /** No online payment: show "pay directly to <operator>" under the total. */
   payDirectly?: boolean
   operatorName?: string | null
@@ -275,6 +286,7 @@ function BookingOverviewBody({
   accommodationCheckinOffsetDays,
   hasHotelRoom,
   voucherRejected = false,
+  voucherCredit = null,
   payDirectly = false,
   operatorName = null,
   paymentTermsNote = null,
@@ -560,6 +572,22 @@ function BookingOverviewBody({
             testIdPrefix="price-sidebar"
             details={discountBlock}
           />
+          {voucherCredit ? (
+            <div className="mt-2 space-y-0.5 px-3 text-sm" data-testid="price-sidebar-voucher-credit">
+              <p className="flex items-baseline justify-between gap-2 text-emerald-700 dark:text-emerald-400">
+                <span>{tr('voucherRowLabel', locale)}</span>
+                <span className="tabular-nums" data-testid="price-sidebar-voucher-amount">
+                  −{formatMoney(voucherCredit.amount_applied, voucherCredit.currency, locale)}
+                </span>
+              </p>
+              <p className="flex items-baseline justify-between gap-2 font-semibold">
+                <span>{tr('voucherToPayLabel', locale)}</span>
+                <span className="tabular-nums" data-testid="price-sidebar-voucher-to-pay">
+                  {formatMoney(voucherCredit.amount_to_pay, voucherCredit.currency, locale)}
+                </span>
+              </p>
+            </div>
+          ) : null}
           {payDirectly ? (
             <p className="mt-2 text-xs text-muted-foreground" data-testid="price-sidebar-pay-directly">
               {operatorName?.trim()
@@ -880,16 +908,27 @@ export default function PriceSidebar(props: Props) {
         error: null,
         refresh: estimate.refresh,
       }
-  const chargeLines = rest.atOnce
+  // A credit voucher's part of the visible total. Gated on the field still
+  // holding a code (stale data outlives a cleared field) and on a public
+  // booking: a staff submit sends no code.
+  const staff = useStaffMode()
+  const voucherCredit =
+    (voucherCode?.trim() ?? '') !== '' && !staff.active && visible.data?.un_priceable !== true
+      ? (visible.data?.voucher_credit ?? null)
+      : null
+  const paidByVoucher = voucherCredit !== null && Number(voucherCredit.amount_to_pay) === 0
+  const chargeLines = rest.atOnce || paidByVoucher
     ? null
     : chargePlanLines(visible.data?.charge_plan, {
         smartOn: showChargeSplit(paymentTerms),
         restByDate: rest.restByDate,
         locale: browserLocale(),
       })
-  const paymentTermsNote = checkoutPaymentTermsNote(
-    paymentTerms, selectedDays, browserLocale(), undefined, chargeLines !== null,
-  )
+  const paymentTermsNote = paidByVoucher
+    ? null
+    : checkoutPaymentTermsNote(
+        paymentTerms, selectedDays, browserLocale(), undefined, chargeLines !== null,
+      )
 
   useEffect(() => {
     onLineItemsChange?.(visible.data?.line_items ?? null)
@@ -924,13 +963,13 @@ export default function PriceSidebar(props: Props) {
   // figure does, not on every estimate refetch.
   const calculatedAmount =
     visible.data && visible.data.un_priceable !== true
-      ? (visible.data.amount_due ?? visible.data.operator_total)
+      ? (voucherCredit?.amount_to_pay ?? visible.data.amount_due ?? visible.data.operator_total)
       : null
   const calculatedCurrency = calculatedAmount !== null ? (visible.data?.currency ?? null) : null
   // The API's pay-now / rest split rides along (keyed on its JSON so the
   // parent's state only changes when the figures do).
   const chargePlanKey =
-    calculatedAmount !== null && visible.data?.charge_plan
+    calculatedAmount !== null && !paidByVoucher && visible.data?.charge_plan
       ? JSON.stringify(visible.data.charge_plan)
       : null
   useEffect(() => {
@@ -940,10 +979,11 @@ export default function PriceSidebar(props: Props) {
             amount: calculatedAmount,
             currency: calculatedCurrency,
             chargePlan: chargePlanKey ? (JSON.parse(chargePlanKey) as ChargePlan) : null,
+            ...(paidByVoucher ? { paidByVoucher } : {}),
           }
         : null,
     )
-  }, [calculatedAmount, calculatedCurrency, chargePlanKey, onCalculatedTotalChange])
+  }, [calculatedAmount, calculatedCurrency, chargePlanKey, paidByVoucher, onCalculatedTotalChange])
 
   // Mobile drawer open state — collapsed by default so the customer
   // sees just the grand total + a tap target. Resetting it to false on
@@ -1091,7 +1131,8 @@ export default function PriceSidebar(props: Props) {
             accommodationCheckinOffsetDays={product.accommodation_checkin_offset_days}
             hasHotelRoom={hasHotelRoom}
             voucherRejected={voucherStatus === 'not_applicable'}
-            payDirectly={payDirectly}
+            voucherCredit={voucherCredit}
+            payDirectly={payDirectly && !paidByVoucher}
             operatorName={operatorName}
             paymentTermsNote={paymentTermsNote}
             chargeLines={chargeLines}
@@ -1162,6 +1203,24 @@ export default function PriceSidebar(props: Props) {
             >
               {bookingTotalLabel}
             </span>
+            {voucherCredit ? (
+              <>
+                <span
+                  className="text-xs text-muted-foreground"
+                  data-testid="price-sidebar-mobile-voucher"
+                >
+                  {tr('voucherRowLabel', locale)} −
+                  {formatMoney(voucherCredit.amount_applied, voucherCredit.currency, locale)}
+                </span>
+                <span
+                  className="text-sm font-semibold tabular-nums text-foreground"
+                  data-testid="price-sidebar-mobile-to-pay"
+                >
+                  {tr('voucherToPayLabel', locale)}{' '}
+                  {formatMoney(voucherCredit.amount_to_pay, voucherCredit.currency, locale)}
+                </span>
+              </>
+            ) : null}
             {atHotelLabel ? (
               <span
                 className="text-xs text-muted-foreground"
@@ -1241,7 +1300,8 @@ export default function PriceSidebar(props: Props) {
             accommodationCheckinOffsetDays={product.accommodation_checkin_offset_days}
             hasHotelRoom={hasHotelRoom}
             voucherRejected={voucherStatus === 'not_applicable'}
-            payDirectly={payDirectly}
+            voucherCredit={voucherCredit}
+            payDirectly={payDirectly && !paidByVoucher}
             operatorName={operatorName}
             paymentTermsNote={paymentTermsNote}
             chargeLines={chargeLines}

@@ -26,7 +26,7 @@ import {
 } from '@/lib/calendarLinks'
 import { browserLocale, resolveCustomerStageLabel } from '@/lib/locale'
 import { useStaffMode } from '@/lib/staffMode'
-import { formatDayLabel } from './dateLabel'
+import { formatCalendarDate, formatDayLabel } from './dateLabel'
 import { PassTickets } from './PassTickets'
 import { VerificationStatusPanel } from './VerificationStatusPanel'
 import { PeriodsTable } from './PeriodsTable'
@@ -896,6 +896,26 @@ function paymentTermsNote(
 }
 
 /**
+ * "Paid with voucher: X." plus, when value is left, what stays on the voucher
+ * and until when. Null without a voucher part.
+ */
+function voucherNote(response: SubmitBookingResponse, locale?: string): string | null {
+  const credit = response.voucher_credit
+  if (!credit || !(Number(credit.amount_applied) > 0)) return null
+  const currency = response.summary?.currency ?? response.charge_plan?.currency ?? 'EUR'
+  const money = (amount: string) => formatMoney(amount, currency, locale)
+  const t = pickBundle(locale)
+  const paid = fmt(t.voucherPaidTemplate, { amount: money(credit.amount_applied) })
+  if (!(Number(credit.remaining_after) > 0)) return paid
+  const date = formatCalendarDate(credit.valid_until, locale)
+  const rest = fmt(date ? t.voucherRemainingTemplate : t.voucherRemainingNoDateTemplate, {
+    amount: money(credit.remaining_after),
+    date,
+  })
+  return `${paid} ${rest}`
+}
+
+/**
  * Savings congrats card (landr-nva1a.4, step 4) — shown only when the API
  * returned a multi_day_savings block. Copy per the epic decision:
  * consecutive runs get "N days in a row"; non-consecutive total-days
@@ -1155,6 +1175,10 @@ export function Confirmation({
   // A EUR 0 booking has nothing to pay: no payment note ("pay on site",
   // "payment link on its way") applies to it.
   const isFreeBooking = summary !== null && Number(summary.grand_total) === 0
+  const voucherLine = voucherNote(response, locale)
+  // Same when a credit voucher paid the whole operator total.
+  const nothingOwed =
+    isFreeBooking || (voucherLine !== null && Number(response.amount_to_pay ?? NaN) === 0)
   // landr-5h28p.3: pay now / rest (+ reason) from the API's charge plan; the rest
   // is "by <date>" when the operator collects it before arrival.
   const chargeLines = chargePlanLines(response.charge_plan, {
@@ -1356,7 +1380,7 @@ export function Confirmation({
           // outright — no "awaiting" language, no raw semantic_state.
           <p className="text-sm">
             {tr('bookingConfirmedInboxNote', locale)}
-            {!isFreeBooking && paymentModeNote(response, locale) ? (
+            {!nothingOwed && paymentModeNote(response, locale) ? (
               <span data-testid="confirmation-payment-mode-note">
                 {' '}
                 {paymentModeNote(response, locale)}
@@ -1376,12 +1400,17 @@ export function Confirmation({
             {tr('awaitingOperatorConfirmation', locale)}
           </p>
         )}
-        {!isFreeBooking && paymentTermsNote(response, locale, chargeLines !== null) ? (
+        {voucherLine ? (
+          <p className="text-sm font-medium" data-testid="confirmation-voucher">
+            {voucherLine}
+          </p>
+        ) : null}
+        {!nothingOwed && paymentTermsNote(response, locale, chargeLines !== null) ? (
           <p className="text-sm" data-testid="confirmation-payment-terms">
             {paymentTermsNote(response, locale, chargeLines !== null)}
           </p>
         ) : null}
-        {!isFreeBooking && chargeLines ? (
+        {!nothingOwed && chargeLines ? (
           <ChargePlanBlock lines={chargeLines} testId="confirmation-charge-plan" />
         ) : null}
 
@@ -1441,7 +1470,7 @@ export function Confirmation({
 
         {/* landr-nva1a.4 step 5: price breakdown. */}
         {summary ? <ConfirmationPriceBreakdown summary={summary} /> : null}
-        {summary && payDirectly && !isFreeBooking ? (
+        {summary && payDirectly && !nothingOwed ? (
           <p className="text-sm text-muted-foreground" data-testid="confirmation-pay-directly">
             {changeHintOperator
               ? fmt(tr('payDirectlyNote', locale), { operator: changeHintOperator })

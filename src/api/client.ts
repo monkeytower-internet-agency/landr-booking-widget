@@ -892,6 +892,15 @@ export interface CancelPreviewRefund {
    * ("0.00" when the deposit is refundable). Absent on an older API.
    */
   retained_amount?: string
+  /**
+   * Value going back on the guest's credit voucher ("0.00" when none);
+   * `amount` and `method` cover money only. Absent on an older API.
+   */
+  voucher_amount?: string
+  /** The voucher's last valid day (YYYY-MM-DD), null without one. */
+  voucher_valid_until?: string | null
+  /** True when that day is past. */
+  voucher_expired?: boolean
 }
 
 export interface CancelPreviewOperator {

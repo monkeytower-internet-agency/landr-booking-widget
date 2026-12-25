@@ -907,6 +907,11 @@ export const es: Bundle = {
   voucherCodeHint: 'Opcional. Si es válido, verás el descuento en el resumen del precio.',
   voucherNotApplicable: 'Este código no es válido para esta reserva. Revísalo o borra el campo.',
   voucherFixBeforeConfirm: 'Corrige o borra el código de cupón para continuar.',
+  voucherRowLabel: 'Cupón',
+  voucherToPayLabel: 'Por pagar',
+  voucherPaidTemplate: 'Pagado con cupón: {amount}.',
+  voucherRemainingTemplate: 'Quedan {amount} en tu cupón, válido hasta el {date}.',
+  voucherRemainingNoDateTemplate: 'Quedan {amount} en tu cupón.',
 
   calculatingEllipsis: 'Calculando…',
   couldNotFetchPrice: 'No hemos podido calcular el precio: verás el total final al confirmar.',

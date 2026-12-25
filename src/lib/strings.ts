@@ -962,6 +962,11 @@ export type Bundle = {
   voucherCodeHint: string
   voucherNotApplicable: string
   voucherFixBeforeConfirm: string
+  voucherRowLabel: string
+  voucherToPayLabel: string
+  voucherPaidTemplate: string
+  voucherRemainingTemplate: string
+  voucherRemainingNoDateTemplate: string
 
   // ---- PriceSidebar ----
   calculatingEllipsis: string
@@ -2152,6 +2157,11 @@ const en: Bundle = {
   voucherCodeHint: 'Optional. If it applies, the discount shows in your price summary.',
   voucherNotApplicable: "This code can't be applied to this booking. Check it or clear the field.",
   voucherFixBeforeConfirm: 'Fix or clear the voucher code to continue.',
+  voucherRowLabel: 'Voucher',
+  voucherToPayLabel: 'To pay',
+  voucherPaidTemplate: 'Paid with voucher: {amount}.',
+  voucherRemainingTemplate: '{amount} stays on your voucher, valid until {date}.',
+  voucherRemainingNoDateTemplate: '{amount} stays on your voucher.',
 
   calculatingEllipsis: 'Calculating…',
   couldNotFetchPrice: "Couldn't load the price — you'll see your final total at confirmation.",

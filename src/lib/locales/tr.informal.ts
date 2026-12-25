@@ -839,6 +839,11 @@ export const trInformal: Bundle = {
   voucherCodeHint: 'İsteğe bağlı. Kod geçerliyse indirim fiyat özetinde görünür.',
   voucherNotApplicable: 'Bu kod bu rezervasyonda geçerli değil. Kodu kontrol et ya da alanı boş bırak.',
   voucherFixBeforeConfirm: 'Devam etmek için kupon kodunu düzelt veya sil.',
+  voucherRowLabel: 'Kupon',
+  voucherToPayLabel: 'Kalan ödeme',
+  voucherPaidTemplate: 'Kuponla ödenen: {amount}.',
+  voucherRemainingTemplate: 'Kuponunda {amount} kaldı, {date} tarihine kadar geçerli.',
+  voucherRemainingNoDateTemplate: 'Kuponunda {amount} kaldı.',
 
   calculatingEllipsis: 'Hesaplanıyor…',
   couldNotFetchPrice: 'Fiyat alınamadı — kesin toplamı onay sırasında göreceksin.',

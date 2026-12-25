@@ -834,6 +834,11 @@ export const de: Bundle = {
   voucherCodeHint: 'Optional. Wenn der Code gilt, sehen Sie den Rabatt in Ihrer Preisübersicht.',
   voucherNotApplicable: 'Dieser Code gilt nicht für diese Buchung. Bitte prüfen Sie ihn oder leeren Sie das Feld.',
   voucherFixBeforeConfirm: 'Bitte korrigieren oder löschen Sie den Gutscheincode, um fortzufahren.',
+  voucherRowLabel: 'Gutschein',
+  voucherToPayLabel: 'Noch zu zahlen',
+  voucherPaidTemplate: 'Mit Gutschein bezahlt: {amount}.',
+  voucherRemainingTemplate: '{amount} bleiben auf Ihrem Gutschein, gültig bis {date}.',
+  voucherRemainingNoDateTemplate: '{amount} bleiben auf Ihrem Gutschein.',
 
   calculatingEllipsis: 'Wird berechnet…',
   couldNotFetchPrice: 'Der Preis konnte nicht geladen werden – Ihren Endbetrag sehen Sie bei der Bestätigung.',

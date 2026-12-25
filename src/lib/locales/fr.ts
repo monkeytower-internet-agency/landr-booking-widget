@@ -905,6 +905,11 @@ export const fr: Bundle = {
   voucherCodeHint: 'Facultatif. S’il s’applique, la remise apparaît dans le récapitulatif de votre prix.',
   voucherNotApplicable: 'Ce code ne peut pas être appliqué à cette réservation. Vérifiez-le ou videz le champ.',
   voucherFixBeforeConfirm: 'Corrigez ou videz le code promo pour continuer.',
+  voucherRowLabel: 'Bon',
+  voucherToPayLabel: 'Reste à payer',
+  voucherPaidTemplate: 'Payé avec le bon : {amount}.',
+  voucherRemainingTemplate: 'Il reste {amount} sur votre bon, valable jusqu’au {date}.',
+  voucherRemainingNoDateTemplate: 'Il reste {amount} sur votre bon.',
 
   calculatingEllipsis: 'Calcul en cours…',
   couldNotFetchPrice: 'Impossible de récupérer le prix : le total définitif s’affichera à la confirmation.',

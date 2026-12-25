@@ -18,6 +18,7 @@ import type {
   EstimateAddonLine,
   EstimateRequestBody,
   EstimateResponse,
+  EstimateVoucherCredit,
   FixedDateWindow,
   OfferEvaluateGuest,
   Product,
@@ -675,7 +676,7 @@ export function mergeEstimates(
   const sum = (pick: (e: EstimateResponse) => string | null | undefined) =>
     fromCents(all.reduce((acc, e) => acc + toCents(pick(e)), 0))
   const anySavings = all.some((e) => (e.savings?.length ?? 0) > 0)
-  return {
+  const merged: EstimateResponse = {
     ...main,
     line_items: all.flatMap((e) => e.line_items),
     operator_total: sum((e) => e.operator_total),
@@ -711,5 +712,30 @@ export function mergeEstimates(
           ),
         }
       : {}),
+  }
+  const credit = main.voucher_credit
+  if (!credit) return merged
+  return {
+    ...merged,
+    // The main line's pay-now / rest split does not describe the whole cart
+    // once a voucher caps it, so none is shown.
+    charge_plan: null,
+    voucher_credit: spreadVoucherCredit(credit, merged.amount_due ?? merged.operator_total),
+  }
+}
+
+/** Apply the voucher's available value once, to the operator total of the whole cart. */
+function spreadVoucherCredit(
+  credit: EstimateVoucherCredit,
+  operatorTotal: string,
+): EstimateVoucherCredit {
+  const available = toCents(credit.available)
+  const total = toCents(operatorTotal)
+  const applied = Math.min(available, total)
+  return {
+    ...credit,
+    amount_applied: fromCents(applied),
+    remaining_after: fromCents(available - applied),
+    amount_to_pay: fromCents(total - applied),
   }
 }

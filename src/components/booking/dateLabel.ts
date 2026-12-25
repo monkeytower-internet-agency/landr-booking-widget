@@ -63,6 +63,23 @@ export function formatDayLabel(iso: string, locale?: string): string {
 }
 
 /**
+ * Format a calendar date (YYYY-MM-DD) with its year, e.g. '31 December 2029'.
+ * Pinned to UTC so no viewer timezone shifts the day. Empty for no or
+ * unparseable input.
+ */
+export function formatCalendarDate(iso: string | null | undefined, locale?: string): string {
+  if (!iso) return ''
+  const d = new Date(`${iso}T00:00:00Z`)
+  if (Number.isNaN(d.getTime())) return ''
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(d)
+}
+
+/**
  * Format a date range as 'Sat 23 Nov → Sun 30 Nov'. Uses an arrow
  * separator (U+2192) to match the dashboard's DayChips convention.
  * When the two dates collapse to the same ISO, returns just one

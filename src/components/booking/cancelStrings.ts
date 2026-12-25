@@ -24,6 +24,9 @@ export interface CancelBundle {
   refundStripe: string
   refundManual: string
   refundNone: string
+  refundVoucher: string
+  refundVoucherNoDate: string
+  refundVoucherExpired: string
   depositKept: string
   confirmBody: string
   yes: string
@@ -59,6 +62,10 @@ const en: CancelBundle = {
   refundStripe: 'You will get {amount} back to your original payment method.',
   refundManual: '{operator} will refund {amount} to you directly.',
   refundNone: "You haven't been charged, so there's nothing to refund.",
+  refundVoucher: '{amount} goes back on your voucher, valid until {date}.',
+  refundVoucherNoDate: '{amount} goes back on your voucher.',
+  refundVoucherExpired:
+    '{amount} goes back on your voucher (valid until {date}). Contact {operator} to extend it.',
   depositKept: 'The {amount} deposit is non-refundable.',
   confirmBody: "Your booking will be cancelled right away. This can't be undone.",
   yes: 'Yes, cancel booking',
@@ -99,6 +106,10 @@ const de: CancelBundle = {
     'Sie erhalten {amount} auf Ihr ursprüngliches Zahlungsmittel zurück.',
   refundManual: '{operator} erstattet Ihnen {amount} direkt.',
   refundNone: 'Ihnen wurde nichts berechnet, es gibt also nichts zu erstatten.',
+  refundVoucher: '{amount} gehen zurück auf Ihren Gutschein, gültig bis {date}.',
+  refundVoucherNoDate: '{amount} gehen zurück auf Ihren Gutschein.',
+  refundVoucherExpired:
+    '{amount} gehen zurück auf Ihren Gutschein (gültig bis {date}). Melden Sie sich bei {operator}, um ihn zu verlängern.',
   depositKept: 'Die Anzahlung von {amount} wird nicht erstattet.',
   confirmBody:
     'Ihre Buchung wird sofort storniert. Das lässt sich nicht rückgängig machen.',
@@ -141,6 +152,10 @@ const deInformal: CancelBundle = {
     'Du erhältst {amount} auf dein ursprüngliches Zahlungsmittel zurück.',
   refundManual: '{operator} erstattet dir {amount} direkt.',
   refundNone: 'Dir wurde nichts berechnet, es gibt also nichts zu erstatten.',
+  refundVoucher: '{amount} gehen zurück auf deinen Gutschein, gültig bis {date}.',
+  refundVoucherNoDate: '{amount} gehen zurück auf deinen Gutschein.',
+  refundVoucherExpired:
+    '{amount} gehen zurück auf deinen Gutschein (gültig bis {date}). Melde dich bei {operator}, um ihn zu verlängern.',
   depositKept: 'Die Anzahlung von {amount} wird nicht erstattet.',
   confirmBody:
     'Deine Buchung wird sofort storniert. Das lässt sich nicht rückgängig machen.',
@@ -182,6 +197,10 @@ const it: CancelBundle = {
   refundStripe: 'Riceverai {amount} sul metodo di pagamento che hai usato.',
   refundManual: '{operator} ti rimborserà direttamente {amount}.',
   refundNone: 'Non ti è stato addebitato nulla, quindi non c\u2019è niente da rimborsare.',
+  refundVoucher: '{amount} tornano sul tuo buono, valido fino al {date}.',
+  refundVoucherNoDate: '{amount} tornano sul tuo buono.',
+  refundVoucherExpired:
+    '{amount} tornano sul tuo buono (valido fino al {date}). Contatta {operator} per prolungarlo.',
   depositKept: 'La caparra di {amount} non è rimborsabile.',
   confirmBody: 'La prenotazione verrà cancellata subito. L\u2019operazione non si può annullare.',
   yes: 'Sì, cancella la prenotazione',
@@ -221,6 +240,10 @@ const es: CancelBundle = {
   refundStripe: 'Recibirás {amount} en el método de pago que usaste.',
   refundManual: '{operator} te reembolsará {amount} directamente.',
   refundNone: 'No se te ha cobrado nada, así que no hay nada que reembolsar.',
+  refundVoucher: '{amount} vuelven a tu cupón, válido hasta el {date}.',
+  refundVoucherNoDate: '{amount} vuelven a tu cupón.',
+  refundVoucherExpired:
+    '{amount} vuelven a tu cupón (válido hasta el {date}). Contacta con {operator} para ampliarlo.',
   depositKept: 'El depósito de {amount} no es reembolsable.',
   confirmBody: 'Tu reserva se cancelará de inmediato y no podrás deshacerlo.',
   yes: 'Sí, cancelar la reserva',
@@ -260,6 +283,10 @@ const tr: CancelBundle = {
   refundStripe: '{amount}, ödeme yaptığınız yönteme iade edilecek.',
   refundManual: '{operator}, {amount} tutarını size doğrudan iade edecek.',
   refundNone: 'Sizden ücret alınmadı, bu yüzden iade edilecek bir tutar yok.',
+  refundVoucher: '{amount} kuponunuza geri yüklenir, {date} tarihine kadar geçerli.',
+  refundVoucherNoDate: '{amount} kuponunuza geri yüklenir.',
+  refundVoucherExpired:
+    '{amount} kuponunuza geri yüklenir (son geçerlilik: {date}). Süresini uzatmak için {operator} ile iletişime geçin.',
   depositKept: '{amount} tutarındaki ön ödeme iade edilmez.',
   confirmBody: 'Rezervasyonunuz hemen iptal edilecek. Bu işlem geri alınamaz.',
   yes: 'Evet, rezervasyonu iptal et',
@@ -299,6 +326,10 @@ const trInformal: CancelBundle = {
   refundStripe: '{amount}, ödeme yaptığın yönteme iade edilecek.',
   refundManual: '{operator}, {amount} tutarını sana doğrudan iade edecek.',
   refundNone: 'Senden ücret alınmadı, bu yüzden iade edilecek bir tutar yok.',
+  refundVoucher: '{amount} kuponuna geri yüklenir, {date} tarihine kadar geçerli.',
+  refundVoucherNoDate: '{amount} kuponuna geri yüklenir.',
+  refundVoucherExpired:
+    '{amount} kuponuna geri yüklenir (son geçerlilik: {date}). Süresini uzatmak için {operator} ile iletişime geç.',
   depositKept: '{amount} tutarındaki ön ödeme iade edilmez.',
   confirmBody: 'Rezervasyonun hemen iptal edilecek. Bu işlem geri alınamaz.',
   yes: 'Evet, rezervasyonu iptal et',
@@ -338,6 +369,10 @@ const fr: CancelBundle = {
   refundStripe: 'Vous serez remboursé de {amount} sur votre moyen de paiement initial.',
   refundManual: '{operator} vous remboursera {amount} directement.',
   refundNone: "Rien ne vous a été facturé, il n'y a donc rien à rembourser.",
+  refundVoucher: '{amount} sont recrédités sur votre bon, valable jusqu’au {date}.',
+  refundVoucherNoDate: '{amount} sont recrédités sur votre bon.',
+  refundVoucherExpired:
+    '{amount} sont recrédités sur votre bon (valable jusqu’au {date}). Contactez {operator} pour le prolonger.',
   depositKept: "L'acompte de {amount} n'est pas remboursable.",
   confirmBody: 'Votre réservation sera annulée immédiatement. Cette action est irréversible.',
   yes: 'Oui, annuler la réservation',
