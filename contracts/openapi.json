@@ -77551,6 +77551,69 @@
         ]
       }
     },
+    "/api/public/briefings/{token}/wallet/apple.pkpass": {
+      "get": {
+        "operationId": "public_briefing_wallet_apple",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "participant",
+            "required": true,
+            "schema": {
+              "title": "Participant",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "p",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "P"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.apple.pkpass": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Apple Wallet Pass",
+        "tags": [
+          "public-briefings-wallet"
+        ]
+      }
+    },
     "/api/public/briefings/{token}/wallet/google": {
       "get": {
         "operationId": "public_briefing_wallet_google",
