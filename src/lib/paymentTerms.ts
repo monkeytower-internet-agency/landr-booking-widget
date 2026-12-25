@@ -8,6 +8,7 @@
  * older API nothing is returned and the summary looks as before.
  */
 import { formatDayLabel } from '@/components/booking/dateLabel'
+import { showChargeSplit } from '@/lib/chargePlan'
 import { fmt, pickBundle } from '@/lib/strings'
 import type { PaymentMethod } from '@/lib/paymentMode'
 
@@ -65,6 +66,76 @@ export function checkoutPaymentTermsNote(
     return nonRefundable ? fmt(t.depositPercentNonRefundable, { percent }) : null
   }
   return nonRefundable ? fmt(t.depositTodayNonRefundable, { percent }) : null
+}
+
+/**
+ * What is left of the operator's deposit once a credit voucher paid its part:
+ * 'none' (the whole rest is asked now), 'exact' (the plain percentage is still
+ * the deposit) or 'adjusted' (a deposit remains, moved by the minimum or the
+ * round step, so no percentage describes it).
+ */
+export type VoucherDeposit = 'none' | 'exact' | 'adjusted'
+
+/**
+ * The deposit of a cart with added products, which no estimate returns a plan
+ * for. Same rules and order as the API: percentage of the full total, at least
+ * the minimum, the rest rounded down to the step; no deposit when it is not
+ * less than what is still to pay.
+ */
+export function cartVoucherDeposit(
+  terms: CheckoutPaymentTerms | null | undefined,
+  total: string,
+  toPay: string,
+): VoucherDeposit {
+  const percent = terms?.deposit_percent
+  if (percent == null) return 'none'
+  const toPayCents = Math.round(Number(toPay) * 100)
+  const plain = Math.round((Math.round(Number(total) * 100) * percent) / 100)
+  const minimum = Math.round(Number(terms?.deposit_min_amount ?? 0) * 100)
+  const deposit = Math.max(plain, minimum)
+  if (!(deposit > 0 && deposit < toPayCents)) return 'none'
+  const step = (terms?.deposit_round_step ?? 0) * 100
+  let rounded = deposit
+  if (step > 0) {
+    const rest = Math.floor((toPayCents - deposit) / step) * step
+    if (rest <= 0) return 'none'
+    rounded = toPayCents - rest
+  }
+  return minimum > plain || rounded !== deposit ? 'adjusted' : 'exact'
+}
+
+/**
+ * The payment terms sentence while a credit voucher pays part of the total: the
+ * percentage and the due date only when a deposit really remains. The refund
+ * rule is stated either way.
+ */
+export function voucherPaymentTermsNote(
+  terms: CheckoutPaymentTerms | null | undefined,
+  selectedDays: readonly string[],
+  deposit: VoucherDeposit,
+  hasPlanLines: boolean,
+  locale?: string,
+  today: string = localTodayIso(),
+): string | null {
+  const methods = terms?.payment_methods ?? []
+  const upfront = methods.includes('online') || methods.includes('bank_transfer')
+  if (!terms || !upfront || terms.deposit_percent == null) return null
+  if (deposit === 'none' || hasPlanLines) {
+    return checkoutPaymentTermsNote(terms, selectedDays, locale, today, true)
+  }
+  const t = pickBundle(locale)
+  if (deposit === 'exact') {
+    const note = checkoutPaymentTermsNote(terms, selectedDays, locale, today)
+    // Refundable and no due date: the pay-now / rest lines would have said it,
+    // so it is said in words.
+    if (note || !showChargeSplit(terms)) return note
+    return fmt(t.depositTodayRestOnSite, { percent: terms.deposit_percent })
+  }
+  const { restByDate } = restCollection(terms, selectedDays, locale, today)
+  const sentence = restByDate
+    ? fmt(t.depositPartRestBy, { date: restByDate })
+    : t.depositPartRestOnSite
+  return terms.deposit_refundable === false ? `${sentence} ${t.depositNonRefundable}` : sentence
 }
 
 /**

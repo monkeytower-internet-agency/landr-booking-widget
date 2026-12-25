@@ -26,7 +26,7 @@ import {
 } from '@/lib/calendarLinks'
 import { browserLocale, resolveCustomerStageLabel } from '@/lib/locale'
 import { useStaffMode } from '@/lib/staffMode'
-import { formatDayLabel } from './dateLabel'
+import { formatCalendarDate, formatDayLabel } from './dateLabel'
 import { PassTickets } from './PassTickets'
 import { VerificationStatusPanel } from './VerificationStatusPanel'
 import { PeriodsTable } from './PeriodsTable'
@@ -896,6 +896,26 @@ function paymentTermsNote(
 }
 
 /**
+ * "Paid with voucher: X." plus, when value is left, what stays on the voucher
+ * and until when. Null without a voucher part.
+ */
+function voucherNote(response: SubmitBookingResponse, locale?: string): string | null {
+  const credit = response.voucher_credit
+  if (!credit || !(Number(credit.amount_applied) > 0)) return null
+  const currency = response.summary?.currency ?? response.charge_plan?.currency ?? 'EUR'
+  const money = (amount: string) => formatMoney(amount, currency, locale)
+  const t = pickBundle(locale)
+  const paid = fmt(t.voucherPaidTemplate, { amount: money(credit.amount_applied) })
+  if (!(Number(credit.remaining_after) > 0)) return paid
+  const date = formatCalendarDate(credit.valid_until, locale)
+  const rest = fmt(date ? t.voucherRemainingTemplate : t.voucherRemainingNoDateTemplate, {
+    amount: money(credit.remaining_after),
+    date,
+  })
+  return `${paid} ${rest}`
+}
+
+/**
  * Savings congrats card (landr-nva1a.4, step 4) — shown only when the API
  * returned a multi_day_savings block. Copy per the epic decision:
  * consecutive runs get "N days in a row"; non-consecutive total-days
@@ -940,7 +960,14 @@ function SavingsCongratsCard({
  * hotel lines kept as a visually separate "pay at check-in" block, same
  * convention as PriceSidebar.
  */
-function ConfirmationPriceBreakdown({ summary }: { summary: BookingSummary }) {
+function ConfirmationPriceBreakdown({
+  summary,
+  voucher,
+}: {
+  summary: BookingSummary
+  /** A credit voucher's part: the summary itself stays at full price. */
+  voucher: { amount_applied: string; amount_to_pay: string } | null
+}) {
   const locale = browserLocale()
   const { operator, hotel, performer } = splitLineItems(summary.line_items)
   const performerGroups = groupPerformerLines(performer)
@@ -978,6 +1005,8 @@ function ConfirmationPriceBreakdown({ summary }: { summary: BookingSummary }) {
         currency={summary.currency}
         totalLabel={tr('amountDueLabel', locale)}
         totalClassName="border-t pt-2 text-base"
+        voucher={voucher}
+        voucherRowsClassName="border-t pt-2"
         testIdPrefix="confirmation"
       />
       {hotel.length > 0 ? (
@@ -1155,6 +1184,17 @@ export function Confirmation({
   // A EUR 0 booking has nothing to pay: no payment note ("pay on site",
   // "payment link on its way") applies to it.
   const isFreeBooking = summary !== null && Number(summary.grand_total) === 0
+  const voucherLine = voucherNote(response, locale)
+  const voucherPart =
+    voucherLine !== null && response.voucher_credit && response.amount_to_pay != null
+      ? {
+          amount_applied: response.voucher_credit.amount_applied,
+          amount_to_pay: response.amount_to_pay,
+        }
+      : null
+  // Same when a credit voucher paid the whole operator total.
+  const nothingOwed =
+    isFreeBooking || (voucherPart !== null && Number(voucherPart.amount_to_pay) === 0)
   // landr-5h28p.3: pay now / rest (+ reason) from the API's charge plan; the rest
   // is "by <date>" when the operator collects it before arrival.
   const chargeLines = chargePlanLines(response.charge_plan, {
@@ -1163,6 +1203,10 @@ export function Confirmation({
     locale,
   })
 
+  // The percent sentence gives way to the pay-now lines, and is wrong when a
+  // voucher left less than the deposit (the whole rest is asked now).
+  const omitPercent =
+    chargeLines !== null || (voucherLine !== null && response.charge_plan?.is_deposit !== true)
   // A request held over the operator's monthly cap is received, not confirmed
   // and not an error. Customer-facing only: staff keep their own screen.
   const held = response.held_over_cap === true && !staff.active
@@ -1356,7 +1400,7 @@ export function Confirmation({
           // outright — no "awaiting" language, no raw semantic_state.
           <p className="text-sm">
             {tr('bookingConfirmedInboxNote', locale)}
-            {!isFreeBooking && paymentModeNote(response, locale) ? (
+            {!nothingOwed && paymentModeNote(response, locale) ? (
               <span data-testid="confirmation-payment-mode-note">
                 {' '}
                 {paymentModeNote(response, locale)}
@@ -1376,12 +1420,17 @@ export function Confirmation({
             {tr('awaitingOperatorConfirmation', locale)}
           </p>
         )}
-        {!isFreeBooking && paymentTermsNote(response, locale, chargeLines !== null) ? (
-          <p className="text-sm" data-testid="confirmation-payment-terms">
-            {paymentTermsNote(response, locale, chargeLines !== null)}
+        {voucherLine ? (
+          <p className="text-sm font-medium" data-testid="confirmation-voucher">
+            {voucherLine}
           </p>
         ) : null}
-        {!isFreeBooking && chargeLines ? (
+        {!nothingOwed && paymentTermsNote(response, locale, omitPercent) ? (
+          <p className="text-sm" data-testid="confirmation-payment-terms">
+            {paymentTermsNote(response, locale, omitPercent)}
+          </p>
+        ) : null}
+        {!nothingOwed && chargeLines ? (
           <ChargePlanBlock lines={chargeLines} testId="confirmation-charge-plan" />
         ) : null}
 
@@ -1440,8 +1489,10 @@ export function Confirmation({
         ) : null}
 
         {/* landr-nva1a.4 step 5: price breakdown. */}
-        {summary ? <ConfirmationPriceBreakdown summary={summary} /> : null}
-        {summary && payDirectly && !isFreeBooking ? (
+        {summary ? (
+          <ConfirmationPriceBreakdown summary={summary} voucher={voucherPart} />
+        ) : null}
+        {summary && payDirectly && !nothingOwed ? (
           <p className="text-sm text-muted-foreground" data-testid="confirmation-pay-directly">
             {changeHintOperator
               ? fmt(tr('payDirectlyNote', locale), { operator: changeHintOperator })

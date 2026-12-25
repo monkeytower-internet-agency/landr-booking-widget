@@ -2210,3 +2210,84 @@ describe('Confirmation for a registration', () => {
     expect(screen.getByTestId('confirmation-payment-mode-note')).toBeTruthy()
   })
 })
+
+describe('Confirmation — credit voucher', () => {
+  const paid = (over: Partial<SubmitBookingResponse> = {}): SubmitBookingResponse =>
+    baseResponse({
+      approval_outcome: 'auto_approved',
+      summary: baseSummary(),
+      payment_mode: 'on_site',
+      payment_methods: ['on_site'],
+      ...over,
+    })
+  const credit = (amount_applied: string, remaining_after = '0.00') => ({
+    amount_applied,
+    remaining_after,
+    valid_until: '2029-12-31',
+  })
+  const text = (testId: string) => screen.getByTestId(testId).textContent
+
+  it('shows "Total", the voucher row and what is left to pay', () => {
+    render(
+      <Confirmation
+        response={paid({ voucher_credit: credit('100.00'), amount_to_pay: '80.00' })}
+        onRestart={vi.fn()}
+      />,
+    )
+    expect(text('confirmation-voucher')).toBe('Paid with voucher: €100.00.')
+    expect(text('confirmation-amount-due')).toBe('Total€180.00')
+    expect(text('confirmation-voucher-amount')).toBe('−€100.00')
+    expect(text('confirmation-voucher-to-pay')).toBe('To pay€80.00')
+    expect(text('confirmation-price-breakdown')).not.toContain('Amount due')
+    expect(screen.getByTestId('confirmation-payment-mode-note')).toBeInTheDocument()
+  })
+
+  it('says what stays on the voucher and shows "To pay 0.00" without a payment note', () => {
+    render(
+      <Confirmation
+        response={paid({
+          voucher_credit: credit('180.00', '320.00'),
+          amount_to_pay: '0.00',
+          payment_mode: null,
+          payment_methods: null,
+          payment_link_sent: true,
+        })}
+        onRestart={vi.fn()}
+      />,
+    )
+    expect(text('confirmation-voucher')).toBe(
+      'Paid with voucher: €180.00. €320.00 stays on your voucher, valid until December 31, 2029.',
+    )
+    expect(text('confirmation-voucher-to-pay')).toBe('To pay€0.00')
+    expect(screen.queryByTestId('confirmation-payment-mode-note')).toBeNull()
+    expect(screen.queryByTestId('confirmation-pay-directly')).toBeNull()
+  })
+
+  it('states no deposit percentage when the voucher leaves less than the deposit', () => {
+    render(
+      <Confirmation
+        response={paid({
+          voucher_credit: credit('140.00'),
+          amount_to_pay: '40.00',
+          payment_mode: 'online',
+          payment_methods: ['online'],
+          deposit_percent: 30,
+          deposit_refundable: false,
+          balance_due_date: '2031-02-09',
+          charge_plan: { amount_now: '40.00', rest_amount: '0.00', is_deposit: false },
+        })}
+        onRestart={vi.fn()}
+      />,
+    )
+    expect(text('confirmation-payment-terms')).toBe('The deposit is non-refundable.')
+  })
+
+  it('renders as before without the voucher fields', () => {
+    render(<Confirmation response={paid()} onRestart={vi.fn()} />)
+    expect(screen.queryByTestId('confirmation-voucher')).toBeNull()
+    expect(screen.queryByTestId('confirmation-voucher-to-pay')).toBeNull()
+    expect(text('confirmation-amount-due')).toBe('Amount due€180.00')
+    expect(screen.getByTestId('confirmation-payment-mode-note')).toBeInTheDocument()
+    expect(screen.getByTestId('confirmation-pay-directly')).toBeInTheDocument()
+  })
+})

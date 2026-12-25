@@ -2594,3 +2594,56 @@ describe('BookingForm — own-accommodation companion (landr-qw2v8.2)', () => {
     expect(companions[1]).not.toHaveProperty('own_accommodation')
   })
 })
+
+describe('BookingForm — credit voucher', () => {
+  const terms = {
+    payment_methods: ['online'] as ('online' | 'bank_transfer' | 'on_site')[],
+    deposit_percent: 30,
+    deposit_refundable: false,
+  }
+  const form = (voucherDeposit?: 'covered' | 'none' | 'exact' | 'adjusted', refundable = false) => (
+    <BookingForm
+      widgetToken="op-x"
+      product={makeServiceProduct('days_range')}
+      selection={DAYS_SELECTION}
+      booker={ADA_BOOKER}
+      participants={[bookerAsParticipant(ADA_BOOKER)]}
+      pickupLocationId={null}
+      onBack={vi.fn()}
+      onConfirmed={vi.fn()}
+      paymentTerms={{ ...terms, deposit_refundable: refundable }}
+      calculatedTotal={{ amount: '40.00', currency: 'EUR', voucherDeposit }}
+    />
+  )
+  const note = () => screen.queryByTestId('review-payment-terms')?.textContent ?? null
+
+  it('shows no payment terms when the voucher covers the total', () => {
+    render(form('covered'))
+    expect(note()).toBeNull()
+  })
+
+  it('states no percentage when no deposit remains', () => {
+    render(form('none'))
+    expect(note()).toBe('The deposit is non-refundable.')
+  })
+
+  it('states the percentage when the deposit remains', () => {
+    render(form('exact'))
+    expect(note()).toBe('30% deposit today (non-refundable).')
+  })
+
+  it('says the rest is paid on site when nothing else would', () => {
+    render(form('exact', true))
+    expect(note()).toBe('30% deposit today, the rest on site.')
+  })
+
+  it('names no percentage for an adjusted deposit', () => {
+    render(form('adjusted', true))
+    expect(note()).toBe('A deposit is due today, the rest on site.')
+  })
+
+  it('keeps today\'s terms without a voucher', () => {
+    render(form())
+    expect(note()).toBe('30% deposit today (non-refundable).')
+  })
+})

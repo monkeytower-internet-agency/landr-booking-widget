@@ -596,6 +596,9 @@ export type Bundle = {
   chargeMinimumDeposit: string
   depositTodayNonRefundable: string
   depositPercentNonRefundable: string
+  depositTodayRestOnSite: string
+  depositPartRestBy: string
+  depositPartRestOnSite: string
   // landr-k9pji.15 — OfferPage's /pay/{token} link is valid for 30 days;
   // the operator may have switched payment_mode away from 'online' since it
   // was sent (POST /initiate then 409s payment_mode_not_online). These
@@ -962,6 +965,11 @@ export type Bundle = {
   voucherCodeHint: string
   voucherNotApplicable: string
   voucherFixBeforeConfirm: string
+  voucherRowLabel: string
+  voucherToPayLabel: string
+  voucherPaidTemplate: string
+  voucherRemainingTemplate: string
+  voucherRemainingNoDateTemplate: string
 
   // ---- PriceSidebar ----
   calculatingEllipsis: string
@@ -1826,6 +1834,9 @@ const en: Bundle = {
   chargeMinimumDeposit: 'The minimum deposit is {amount}.',
   depositTodayNonRefundable: '{percent}% deposit today (non-refundable).',
   depositPercentNonRefundable: 'The {percent}% deposit is non-refundable.',
+  depositTodayRestOnSite: '{percent}% deposit today, the rest on site.',
+  depositPartRestBy: 'A deposit is due today, the rest by {date}.',
+  depositPartRestOnSite: 'A deposit is due today, the rest on site.',
   payModeNotOnlineTitle: 'This booking is no longer paid online',
   payModeNotOnlinePayOnSite: 'You pay on the day, at the meeting point.',
   payModeNotOnlineBankTransfer: 'Pay by bank transfer — the details are in your confirmation email.',
@@ -2152,6 +2163,11 @@ const en: Bundle = {
   voucherCodeHint: 'Optional. If it applies, the discount shows in your price summary.',
   voucherNotApplicable: "This code can't be applied to this booking. Check it or clear the field.",
   voucherFixBeforeConfirm: 'Fix or clear the voucher code to continue.',
+  voucherRowLabel: 'Voucher',
+  voucherToPayLabel: 'To pay',
+  voucherPaidTemplate: 'Paid with voucher: {amount}.',
+  voucherRemainingTemplate: '{amount} stays on your voucher, valid until {date}.',
+  voucherRemainingNoDateTemplate: '{amount} stays on your voucher.',
 
   calculatingEllipsis: 'Calculating…',
   couldNotFetchPrice: "Couldn't load the price — you'll see your final total at confirmation.",

@@ -24,6 +24,7 @@ import {
   type CancelBundle,
   type CancelLocale,
 } from './cancelStrings'
+import { formatCalendarDate } from './dateLabel'
 
 /**
  * Customer self-cancel page (landr-sgnd, token + policy since landr-5aih0.7).
@@ -106,14 +107,32 @@ function keptDeposit(preview: CancelPreview): string | null {
   return raw && Number(raw) > 0 ? raw : null
 }
 
+/** What goes back on the guest's credit voucher, or null when nothing does. */
+function voucherLine(t: CancelBundle, preview: CancelPreview, locale: CancelLocale): string | null {
+  const { voucher_amount, voucher_valid_until, voucher_expired, currency } = preview.refund
+  if (!voucher_amount || !(Number(voucher_amount) > 0)) return null
+  const date = formatCalendarDate(voucher_valid_until, locale)
+  const template = !date
+    ? t.refundVoucherNoDate
+    : voucher_expired
+      ? t.refundVoucherExpired
+      : t.refundVoucher
+  return fmtCancel(template, {
+    amount: formatMoney(voucher_amount, currency, locale),
+    date,
+    operator: preview.operator.name,
+  })
+}
+
 function refundLine(t: CancelBundle, preview: CancelPreview, locale: CancelLocale): string {
   const amount = formatMoney(preview.refund.amount, preview.refund.currency, locale)
   if (preview.refund.method === 'stripe_auto') return fmtCancel(t.refundStripe, { amount })
   if (preview.refund.method === 'manual') {
     return fmtCancel(t.refundManual, { amount, operator: preview.operator.name })
   }
-  // Everything paid is the kept deposit: the deposit line says it all.
-  if (keptDeposit(preview)) return ''
+  // Everything paid is the kept deposit, or went onto a voucher: those lines
+  // say it all.
+  if (keptDeposit(preview) || voucherLine(t, preview, locale)) return ''
   return t.refundNone
 }
 
@@ -257,6 +276,11 @@ export function CancelPage({ token }: Props) {
         <CardContent className="flex flex-col gap-2">
           <p className="text-sm">{t.successBody}</p>
           {outcome ? <p className="text-sm">{outcome}</p> : null}
+          {voucherLine(t, preview, locale) ? (
+            <p className="text-sm" data-testid="cancel-voucher">
+              {voucherLine(t, preview, locale)}
+            </p>
+          ) : null}
         </CardContent>
       </Card>
     )
@@ -343,6 +367,11 @@ export function CancelPage({ token }: Props) {
         {refundLine(t, preview, locale) ? (
           <p className="text-sm" data-testid="cancel-refund">
             {refundLine(t, preview, locale)}
+          </p>
+        ) : null}
+        {voucherLine(t, preview, locale) ? (
+          <p className="text-sm" data-testid="cancel-voucher">
+            {voucherLine(t, preview, locale)}
           </p>
         ) : null}
         {keptDeposit(preview) ? (

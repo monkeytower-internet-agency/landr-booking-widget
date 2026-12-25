@@ -45,6 +45,14 @@ export interface PriceBreakdownProps {
   totalLabel?: string
   /** Extra classes on the total row (e.g. the sidebar's recessed well). */
   totalClassName?: string
+  /**
+   * A credit voucher pays part of the total. The full price is then labelled
+   * "Total", followed by the voucher row and "To pay", which takes the
+   * emphasis (`totalClassName`).
+   */
+  voucher?: { amount_applied: string; amount_to_pay: string } | null
+  /** Classes of the full-price and voucher rows while `voucher` is set. */
+  voucherRowsClassName?: string
   /** Prefixes every data-testid so the two call sites stay distinguishable. */
   testIdPrefix: string
   className?: string
@@ -66,17 +74,32 @@ export function PriceBreakdown({
   currency,
   totalLabel,
   totalClassName,
+  voucher,
+  voucherRowsClassName,
   testIdPrefix,
   className,
   details,
 }: PriceBreakdownProps) {
   const locale = browserLocale()
-  const resolvedTotalLabel = totalLabel ?? tr('amountDueLabel', locale)
+  const resolvedTotalLabel = voucher
+    ? tr('offerTotalLabel', locale)
+    : (totalLabel ?? tr('amountDueLabel', locale))
   const rows = savings ?? []
   const hasSavings = rows.length > 0 && Boolean(subtotalBeforeSavings)
   const surchargeRows = surcharges ?? []
   const hasSurcharges = surchargeRows.length > 0 && Boolean(subtotalBeforeSurcharges)
   const subtotal = hasSurcharges ? subtotalBeforeSurcharges : subtotalBeforeSavings
+  const fullPriceRow = (
+    <div
+      className={cn('flex items-baseline justify-between', voucher ? 'text-sm' : totalClassName)}
+      data-testid={`${testIdPrefix}-amount-due`}
+    >
+      <span className={voucher ? undefined : 'font-semibold'}>{resolvedTotalLabel}</span>
+      <span className={cn('tabular-nums', !voucher && 'font-semibold')}>
+        {formatMoney(amountDue, currency, locale)}
+      </span>
+    </div>
+  )
 
   return (
     <div className={cn('space-y-1', className)}>
@@ -136,18 +159,33 @@ export function PriceBreakdown({
         </>
       ) : null}
       {details}
-      <div
-        className={cn(
-          'flex items-baseline justify-between',
-          totalClassName,
-        )}
-        data-testid={`${testIdPrefix}-amount-due`}
-      >
-        <span className="font-semibold">{resolvedTotalLabel}</span>
-        <span className="font-semibold tabular-nums">
-          {formatMoney(amountDue, currency, locale)}
-        </span>
-      </div>
+      {voucher ? (
+        <div className={cn('space-y-1', voucherRowsClassName)}>
+          {fullPriceRow}
+          <div
+            className="flex items-baseline justify-between gap-2 text-sm text-emerald-700 dark:text-emerald-400"
+            data-testid={`${testIdPrefix}-voucher-credit`}
+          >
+            <span>{tr('voucherRowLabel', locale)}</span>
+            <span className="tabular-nums" data-testid={`${testIdPrefix}-voucher-amount`}>
+              −{formatMoney(voucher.amount_applied, currency, locale)}
+            </span>
+          </div>
+        </div>
+      ) : (
+        fullPriceRow
+      )}
+      {voucher ? (
+        <div
+          className={cn('flex items-baseline justify-between', totalClassName)}
+          data-testid={`${testIdPrefix}-voucher-to-pay`}
+        >
+          <span className="font-semibold">{tr('voucherToPayLabel', locale)}</span>
+          <span className="font-semibold tabular-nums">
+            {formatMoney(voucher.amount_to_pay, currency, locale)}
+          </span>
+        </div>
+      ) : null}
     </div>
   )
 }

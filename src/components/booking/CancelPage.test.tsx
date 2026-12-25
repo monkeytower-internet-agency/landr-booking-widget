@@ -340,3 +340,73 @@ describe('cancel page French', () => {
     expect(fr.title).toBe('Annuler votre réservation ?')
   })
 })
+
+describe('CancelPage credit voucher', () => {
+  beforeEach(() => {
+    mocks.getCancelPreview.mockReset()
+    mocks.cancelBooking.mockReset()
+  })
+
+  const refund = (over: Partial<CancelPreview['refund']> = {}): CancelPreview['refund'] => ({
+    amount: '0.00',
+    currency: 'EUR',
+    method: 'none',
+    voucher_amount: '40.00',
+    voucher_valid_until: '2029-12-31',
+    voucher_expired: false,
+    ...over,
+  })
+
+  it('says what goes back on the voucher instead of nothing to refund', async () => {
+    await renderLoaded(preview({ refund: refund() }))
+    expect(textOf('cancel-voucher')).toBe(
+      norm(`${money('en', 40)} goes back on your voucher, valid until December 31, 2029.`),
+    )
+    expect(screen.queryByTestId('cancel-refund')).toBeNull()
+  })
+
+  it('shows the money refund and the voucher part side by side', async () => {
+    await renderLoaded(preview({ refund: refund({ amount: '75.00', method: 'stripe_auto' }) }))
+    expect(textOf('cancel-refund')).toBe(
+      norm(`You will get ${money('en')} back to your original payment method.`),
+    )
+    expect(screen.getByTestId('cancel-voucher')).toBeInTheDocument()
+  })
+
+  it('asks to contact the operator when the date is past', async () => {
+    await renderLoaded(preview({ refund: refund({ voucher_expired: true }) }))
+    expect(textOf('cancel-voucher')).toBe(
+      norm(
+        `${money('en', 40)} goes back on your voucher (valid until December 31, 2029). Contact Sky Op to extend it.`,
+      ),
+    )
+  })
+
+  it('leaves the date out when the voucher has none', async () => {
+    await renderLoaded(preview({ refund: refund({ voucher_valid_until: null }) }))
+    expect(textOf('cancel-voucher')).toBe(
+      norm(`${money('en', 40)} goes back on your voucher.`),
+    )
+  })
+
+  it('keeps the voucher line on the success screen', async () => {
+    mocks.cancelBooking.mockResolvedValue({
+      ok: true,
+      booking_id: '11111111-1111-1111-1111-111111111111',
+      message: 'cancelled',
+      refund_status: 'not_applicable',
+    })
+    await renderLoaded(preview({ refund: refund() }))
+    fireEvent.click(screen.getByRole('button', { name: /^yes/i }))
+    await screen.findByText('Booking cancelled')
+    expect(screen.getByTestId('cancel-voucher')).toBeInTheDocument()
+  })
+
+  it('renders as before without the voucher fields or with 0.00', async () => {
+    await renderLoaded(
+      preview({ refund: { amount: '0.00', currency: 'EUR', method: 'none', voucher_amount: '0.00' } }),
+    )
+    expect(screen.queryByTestId('cancel-voucher')).toBeNull()
+    expect(screen.getByTestId('cancel-refund')).toHaveTextContent(/nothing to refund/i)
+  })
+})
