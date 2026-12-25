@@ -58,6 +58,7 @@ import {
   type BookerDetails,
   type CompanionDetails,
   type ParticipantDetails,
+  type BookerGuestData,
 } from './detailsTypes'
 import { childAgesFromRoster, hasChildWithoutAge } from './occupancyPricing'
 import type { FlowAgeBand } from '@/api/flowTypes'
@@ -268,6 +269,7 @@ interface Props {
     booker: BookerDetails,
     participants: ParticipantDetails[],
     companions: CompanionDetails[],
+    bookerGuestData: BookerGuestData,
   ) => void
   onLiveParticipantsChange?: (
     count: number,
@@ -473,9 +475,7 @@ export function DetailsStep({
   // The booker row is rebuilt on every render; what the guest step stored on it
   // (attributes, age) rides along from the restored roster so Back and Continue
   // do not lose it.
-  const [bookerGuestData, setBookerGuestData] = useState<
-    Pick<ParticipantDetails, 'guest_attributes' | 'occupant_age' | 'occupant_age_band'>
-  >(() => {
+  const [bookerGuestData, setBookerGuestData] = useState<BookerGuestData>(() => {
     const first = joinsOnMount ? initialParticipants?.[0] : undefined
     return {
       ...(first?.guest_attributes ? { guest_attributes: first.guest_attributes } : {}),
@@ -492,17 +492,13 @@ export function DetailsStep({
   // The booker is never a child: the adult band they stand on (the first one
   // until they pick), written onto their mirror row when the flow asks age.
   const bookerChoice = ageChoice({ ...bookerGuestData, occupant_age_band: 'adult' }, bands)
-  const bookerAge = (data: typeof bookerGuestData) =>
-    collectGuestAges && joins && storeFloor ? stampAge({ ...data, occupant_age_band: 'adult' as const }, bands, true) : data
-  const setBookerBand = (bandKey: string) =>
-    setBookerGuestData((prev) => withAgeChoice(prev, bands, bandKey, null, storeFloor))
+  const bookerAge = (data: typeof bookerGuestData, joining: boolean = joins) =>
+    collectGuestAges && joining && storeFloor ? stampAge({ ...data, occupant_age_band: 'adult' as const }, bands, true) : data
   // landr-zcb24.7: exact age. A booker who takes part types theirs (18 or older)
   // instead; the booker is otherwise assumed an adult (landr-zcb24.34), the
   // server-side guard stays.
   const exactBooker = collectGuestAges && ageExact && joins
   const bookerAdultOk = !exactBooker || isValidExactAge(bookerGuestData.occupant_age, true)
-  const setBookerExactAge = (age: number | null) =>
-    setBookerGuestData((prev) => withExactAge(prev, age))
   // landr-zy2wm.2: product cap on total participants (booker included).
   // null/undefined/invalid = no product cap. 1 => no additional-participants UI.
   const maxAdditional = additionalCap(product.max_party_size)
@@ -703,8 +699,19 @@ export function DetailsStep({
     nextAdditional: ParticipantDetails[],
     nextCompanions: CompanionDetails[],
     nextJoins: boolean = joins,
+    nextBookerData: typeof bookerGuestData = bookerGuestData,
   ) => {
-    onLiveDetailsChange?.(nextBooker, nextAdditional, nextCompanions)
+    // The booker row's guest data as the submit merges it. An age the submit
+    // would refuse (still being typed) is left out.
+    const bookerData = bookerAge(nextBookerData, nextJoins)
+    onLiveDetailsChange?.(
+      nextBooker,
+      nextAdditional,
+      nextCompanions,
+      exactBooker && !isValidExactAge(bookerData.occupant_age, true)
+        ? { guest_attributes: bookerData.guest_attributes }
+        : bookerData,
+    )
     if (!onLiveParticipantsChange) return
     const count = (nextJoins ? 1 : 0) + nextAdditional.length
     const names = [
@@ -722,6 +729,15 @@ export function DetailsStep({
       onLiveParticipantsChange(count, names, nextCompanions.length)
     }
   }
+
+  const changeBookerData = (next: typeof bookerGuestData) => {
+    setBookerGuestData(next)
+    notifyLive(booker, additional, companions, joins, next)
+  }
+  const setBookerBand = (bandKey: string) =>
+    changeBookerData(withAgeChoice(bookerGuestData, bands, bandKey, null, storeFloor))
+  const setBookerExactAge = (age: number | null) =>
+    changeBookerData(withExactAge(bookerGuestData, age))
 
   // landr-rmcsu.5: rows pre-created from the dates-step group size are not a
   // customer edit, so no handler fires for them — tell the sidebar once on

@@ -54,9 +54,11 @@ import {
   bookerJoins,
   emptyBilling,
   type BookerDetails,
+  type BookerGuestData,
   type CompanionDetails,
   type ParticipantDetails,
 } from '@/components/booking/detailsTypes'
+import { ADULT_FROM } from '@/components/booking/ageBands'
 // landr-uwvl: the draft/step carry the three party maps keyed by a STABLE
 // PartyMemberId; AccommodationStep + BookingForm consume them positionally.
 // App.tsx is the ONLY place the two coordinate systems meet — see the module
@@ -1260,6 +1262,7 @@ function BookingFlowApp() {
     booker: BookerDetails
     participants: ParticipantDetails[]
     companions: CompanionDetails[]
+    bookerData: BookerGuestData
   } | null>(null)
   const persisted = useMemo<Step>(
     () =>
@@ -2175,9 +2178,18 @@ function BookingFlowApp() {
       step.name === 'details' &&
       liveParticipantCount > 0 &&
       liveDetails?.key === `${step.name}:${step.product.product_id}` &&
-      (liveDetails.companions.length > 0 || ('companions' in step && !!step.companions?.length))
+      // Restored (Back) rows would otherwise be sent stale; a booker above the
+      // lowest adult age is priced by it.
+      (liveDetails.companions.length > 0 ||
+        ('participants' in step && !!step.participants?.length) ||
+        (liveDetails.bookerData.occupant_age ?? ADULT_FROM) > ADULT_FROM)
     ) {
-      return liveOfferMembers(liveDetails.booker, liveDetails.participants, liveDetails.companions)
+      return liveOfferMembers(
+        liveDetails.booker,
+        liveDetails.participants,
+        liveDetails.companions,
+        liveDetails.bookerData,
+      )
     }
     if (
       step.name === 'pick-selection' &&
@@ -3516,12 +3528,13 @@ function BookingFlowApp() {
             // (participants_count) and aren't needed for any live sidebar
             // state on this step (the committed companions land in step state
             // on Continue), so we intentionally ignore the third arg here.
-            onLiveDetailsChange={(booker, participants, companions) =>
+            onLiveDetailsChange={(booker, participants, companions, bookerData) =>
               setLiveDetails({
                 key: `${step.name}:${step.product.product_id}`,
                 booker,
                 participants,
                 companions,
+                bookerData,
               })
             }
             onLiveParticipantsChange={(count, names, _companions, childAges) => {
