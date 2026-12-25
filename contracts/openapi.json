@@ -23560,6 +23560,19 @@
         "title": "JoinOut",
         "type": "object"
       },
+      "JoinPassOut": {
+        "properties": {
+          "save_url": {
+            "title": "Save Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "save_url"
+        ],
+        "title": "JoinPassOut",
+        "type": "object"
+      },
       "KeptVoucherOut": {
         "properties": {
           "active": {
@@ -75903,6 +75916,46 @@
         ]
       }
     },
+    "/api/public/agent/{token}/wallet/google": {
+      "get": {
+        "operationId": "public_agent_wallet_google",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Agent Google Pass",
+        "tags": [
+          "public-agent-page"
+        ]
+      }
+    },
     "/api/public/approval-requests/{token}": {
       "get": {
         "description": "Read-only context for the reply page. Records NOTHING.\n\nSafe for any email prefetcher to hit: the resolve RPC is STABLE, the\nconfirm-nonce is a stateless HMAC, and the response carries no price, no\ncustomer identity and no participant roster.",
@@ -85972,6 +86025,54 @@
           }
         ],
         "summary": "Put Agent Join",
+        "tags": [
+          "staff-agent-join"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/agent-join/pass/google": {
+      "post": {
+        "description": "404 while the operator has no such passes, 403 without an owner or admin\nmembership of one's own (Landr staff), 409 while the sign-up link is off, 502 when\nGoogle does not answer.",
+        "operationId": "save_join_pass",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinPassOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Join Pass",
         "tags": [
           "staff-agent-join"
         ]

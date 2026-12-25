@@ -5553,6 +5553,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/agent/{token}/wallet/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agent Google Pass */
+        get: operations["public_agent_wallet_google"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/approval-requests/{token}": {
         parameters: {
             query?: never;
@@ -9413,6 +9430,28 @@ export interface paths {
         /** Put Agent Join */
         put: operations["put_agent_join"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/agent-join/pass/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Join Pass
+         * @description 404 while the operator has no such passes, 403 without an owner or admin
+         *     membership of one's own (Landr staff), 409 while the sign-up link is off, 502 when
+         *     Google does not answer.
+         */
+        post: operations["save_join_pass"];
         delete?: never;
         options?: never;
         head?: never;
@@ -28603,6 +28642,11 @@ export interface components {
             /** Referral Url */
             referral_url: string;
             wallet: components["schemas"]["WalletOut"];
+        };
+        /** JoinPassOut */
+        JoinPassOut: {
+            /** Save Url */
+            save_url: string;
         };
         /** KeptVoucherOut */
         KeptVoucherOut: {
@@ -50534,6 +50578,37 @@ export interface operations {
             };
         };
     };
+    public_agent_wallet_google: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     public_get_approval_request: {
         parameters: {
             query?: never;
@@ -56696,6 +56771,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AgentJoinOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_join_pass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinPassOut"];
                 };
             };
             /** @description Validation Error */
