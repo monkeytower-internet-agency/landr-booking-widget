@@ -402,6 +402,23 @@ describe('CancelPage credit voucher', () => {
     expect(screen.getByTestId('cancel-voucher')).toBeInTheDocument()
   })
 
+  it('does not claim nothing was charged when a voucher paid a part and nothing comes back', async () => {
+    await renderLoaded(preview({ refund: refund({ voucher_amount: '0.00', voucher_paid: true }) }))
+    expect(screen.queryByTestId('cancel-refund')).toBeNull()
+    expect(screen.queryByTestId('cancel-voucher')).toBeNull()
+  })
+
+  it('still shows the money refund when a voucher paid a part', async () => {
+    await renderLoaded(
+      preview({
+        refund: refund({ amount: '75.00', method: 'stripe_auto', voucher_amount: '0.00', voucher_paid: true }),
+      }),
+    )
+    expect(textOf('cancel-refund')).toBe(
+      norm(`You will get ${money('en')} back to your original payment method.`),
+    )
+  })
+
   it('renders as before without the voucher fields or with 0.00', async () => {
     await renderLoaded(
       preview({ refund: { amount: '0.00', currency: 'EUR', method: 'none', voucher_amount: '0.00' } }),

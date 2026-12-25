@@ -2177,6 +2177,39 @@ describe('OfferPage — offer v3 flow: acceptance + hotel step (landr-bo0wd.5)',
     expect(mocks.initiatePayment).not.toHaveBeenCalled()
     expect(screen.queryByTestId('offer-accept-pay-btn')).not.toBeInTheDocument()
   })
+
+  // ── landr-4dxw5 ────────────────────────────────────────────────────────────
+  const UNPAID = {
+    ...BASE, offer_requires_acceptance: false, offer_accepted_at: '2026-10-14T09:00:00Z',
+    offer_hotel_pending: false,
+  }
+
+  it('initiate 409 amount_changed reloads the offer once and shows the new amount', async () => {
+    mocks.getBookingByToken.mockResolvedValueOnce(UNPAID).mockResolvedValue({
+      ...UNPAID, totals: { ...UNPAID.totals, balance_due: 790.0 },
+    })
+    mocks.initiatePayment.mockRejectedValue(conflict('amount_changed'))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    await ready()
+    fireEvent.click(screen.getByRole('button', { name: /pay now/i }))
+    await waitFor(() =>
+      expect(screen.getByTestId('offer-balance-due')).toHaveTextContent(
+        formatCurrency(790, 'EUR', 'en-US'),
+      ),
+    )
+    expect(mocks.getBookingByToken).toHaveBeenCalledTimes(2)
+    expect(mocks.initiatePayment).toHaveBeenCalledOnce()
+    expect(screen.queryByTestId('offer-pay-error')).not.toBeInTheDocument()
+  })
+
+  it('initiate 409 amount_changed with a failing reload shows the payment error', async () => {
+    mocks.getBookingByToken.mockResolvedValueOnce(UNPAID).mockRejectedValue(new Error('network'))
+    mocks.initiatePayment.mockRejectedValue(conflict('amount_changed'))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    await ready()
+    fireEvent.click(screen.getByRole('button', { name: /pay now/i }))
+    await waitFor(() => screen.getByTestId('offer-pay-error'))
+  })
 })
 
 // ─── landr-1l6hl.5: special price / offer discount rows on /pay ──────────────
