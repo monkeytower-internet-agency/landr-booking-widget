@@ -97,6 +97,7 @@ import { PassCheckoutStep } from '@/components/booking/PassCheckoutStep'
 import { MultiDayStep } from '@/components/booking/MultiDayStep'
 import { PickupLocationPicker } from '@/components/booking/PickupLocationPicker'
 import { childAgesFromRoster, hasOccupancyPricing } from '@/components/booking/occupancyPricing'
+import { liveOfferMembers } from '@/components/booking/previewParty'
 import { showChargeSplit } from '@/lib/chargePlan'
 import PriceSidebar, { type CalculatedTotal } from '@/components/booking/PriceSidebar'
 import {
@@ -2164,6 +2165,29 @@ function BookingFlowApp() {
       ? bookingDraft.participants
       : undefined,
   )
+
+  // Before the guest step is confirmed the companions live only in its typed
+  // rows (or the draft, on a participants-first dates step). Send them as the
+  // party, as the submit does. Without companions `child_ages` says it all.
+  // Not memoised: the sidebar's other member list is built per render too.
+  const previewMembers = (() => {
+    if (
+      step.name === 'details' &&
+      liveParticipantCount > 0 &&
+      liveDetails?.key === `${step.name}:${step.product.product_id}` &&
+      (liveDetails.companions.length > 0 || ('companions' in step && !!step.companions?.length))
+    ) {
+      return liveOfferMembers(liveDetails.booker, liveDetails.participants, liveDetails.companions)
+    }
+    if (
+      step.name === 'pick-selection' &&
+      participantsFirstFor(step.product) &&
+      bookingDraft.companions?.length
+    ) {
+      return sidebarOfferMembers(bookingDraft.participants, bookingDraft.companions)
+    }
+    return undefined
+  })()
 
   // landr (breadcrumb): jump back to any prior step with its state restored.
   // navigateTo clears the ephemeral live-selection state (mirroring the back
@@ -4502,10 +4526,12 @@ function BookingFlowApp() {
             offerMembers={
               step.name === 'fill-form' && reviewOfferMembers
                 ? reviewOfferMembers
-                : 'participants' in step && 'companions' in step
-                  ? sidebarOfferMembers(step.participants, step.companions)
-                  : undefined
+                : previewMembers ??
+                  ('participants' in step && 'companions' in step
+                    ? sidebarOfferMembers(step.participants, step.companions)
+                    : undefined)
             }
+            partyOptional={step.name === 'details' || step.name === 'pick-selection'}
             participantLanguages={sidebarParticipantLanguages}
             onLineItemsChange={setEstimateItems}
             // landr-k9pji.25: the committed slot prices start-time adjustments

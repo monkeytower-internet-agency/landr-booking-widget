@@ -172,6 +172,11 @@ interface Props {
    */
   childAges?: readonly number[]
   /**
+   * The party is still being typed: if the server needs an answer a guest has
+   * not given yet, price without `offerMembers` instead of showing an error.
+   */
+  partyOptional?: boolean
+  /**
    * True when the operator takes no online payment (derived from the public
    * config's payment methods): the price is shown with "pay directly to
    * <operator>" under the total.
@@ -773,6 +778,7 @@ export default function PriceSidebar(props: Props) {
     onVoucherStatusChange,
     extraLines,
     childAges,
+    partyOptional,
     payDirectly,
     operatorName,
     paymentTerms,
@@ -834,6 +840,7 @@ export default function PriceSidebar(props: Props) {
     voucherCode,
     childAges: product.occupancy_pricing ? childAges : undefined,
     guests,
+    partyOptional,
     participantLanguages,
     enabled: hasSelection,
     debounceMs,
