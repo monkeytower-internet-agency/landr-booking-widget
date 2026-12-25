@@ -26215,6 +26215,11 @@ export interface components {
             from_name?: string | null;
             /** Last Error */
             last_error?: string | null;
+            /**
+             * Send Error
+             * @description A send from this address was refused and no send of the same kind (with / without attachment) has worked since.
+             */
+            send_error?: string | null;
             /** Sending Domain */
             sending_domain?: string | null;
             /**

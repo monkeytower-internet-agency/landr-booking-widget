@@ -16435,6 +16435,18 @@
             ],
             "title": "Last Error"
           },
+          "send_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A send from this address was refused and no send of the same kind (with / without attachment) has worked since.",
+            "title": "Send Error"
+          },
           "sending_domain": {
             "anyOf": [
               {
