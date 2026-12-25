@@ -2,6 +2,10 @@ import path from 'node:path'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
+// landr-55y09: dates and numbers without an explicit locale follow the machine's
+// language, and the suites assert English. The test processes inherit this.
+process.env.LC_ALL = 'en_US.UTF-8'
+
 const shared = {
   plugins: [react()],
   resolve: {

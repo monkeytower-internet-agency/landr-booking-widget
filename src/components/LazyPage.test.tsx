@@ -51,7 +51,8 @@ describe('LazyPage + lazyChunk', () => {
     await vi.waitFor(() => expect(arrive).toBeDefined())
     arrive(Page)
     expect(await screen.findByText('the page')).toBeInTheDocument()
-    expect(document.getElementById(BOOT_SPLASH_ID)).toBeNull()
+    // The splash goes in an effect after the page's paint.
+    await vi.waitFor(() => expect(document.getElementById(BOOT_SPLASH_ID)).toBeNull())
   })
 
   it('reloads once when the chunk is gone', async () => {
