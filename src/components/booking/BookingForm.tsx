@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { checkoutPaymentTermsNote, restCollection, type CheckoutPaymentTerms } from '@/lib/paymentTerms'
+import {
+  checkoutPaymentTermsNote,
+  restCollection,
+  type CheckoutPaymentTerms,
+  voucherPaymentTermsNote,
+} from '@/lib/paymentTerms'
 import { chargePlanLines, showChargeSplit } from '@/lib/chargePlan'
 import { ChargePlanBlock } from '@/components/booking/ChargePlanBlock'
 import {
@@ -2433,6 +2438,7 @@ export function BookingForm({
     selection.kind === 'slot' ? [selection.slot.date] : selection.selectedDays,
     locale,
   )
+  const voucherDeposit = calculatedTotal?.voucherDeposit
   const reviewChargeLines = reviewRest.atOnce
     ? null
     : chargePlanLines(calculatedTotal?.chargePlan, {
@@ -2440,13 +2446,17 @@ export function BookingForm({
         restByDate: reviewRest.restByDate,
         locale,
       })
-  const reviewPaymentTerms = checkoutPaymentTermsNote(
-    paymentTerms,
-    selection.kind === 'slot' ? [selection.slot.date] : selection.selectedDays,
-    locale,
-    undefined,
-    reviewChargeLines !== null,
-  )
+  const reviewDays = selection.kind === 'slot' ? [selection.slot.date] : selection.selectedDays
+  const reviewPaymentTerms =
+    voucherDeposit === 'covered'
+      ? null
+      : voucherDeposit
+        ? voucherPaymentTermsNote(
+            paymentTerms, reviewDays, voucherDeposit, reviewChargeLines !== null, locale,
+          )
+        : checkoutPaymentTermsNote(
+            paymentTerms, reviewDays, locale, undefined, reviewChargeLines !== null,
+          )
 
   return (
     <Card>

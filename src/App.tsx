@@ -36,11 +36,9 @@ import {
   type InlineAnswers,
 } from '@/components/booking/BookingForm'
 import { partyMembers, type OfferPick, type PartyMember } from '@/components/booking/offerCart'
-import { CancelPage } from '@/components/booking/CancelPage'
 import { LegalFooter } from '@/components/LegalFooter'
-import { OfferPage } from '@/components/booking/OfferPage'
-import { DetailsPage } from '@/components/booking/DetailsPage'
-import { ApprovalReplyPage } from '@/components/booking/ApprovalReplyPage'
+import { LazyPage } from '@/components/LazyPage'
+import { lazyChunk } from '@/lib/lazyChunk'
 import { Confirmation } from '@/components/booking/Confirmation'
 import { DetailsStep } from '@/components/booking/DetailsStep'
 import { GuestAttributesStep } from '@/components/booking/GuestAttributesStep'
@@ -54,9 +52,11 @@ import {
   bookerJoins,
   emptyBilling,
   type BookerDetails,
+  type BookerGuestData,
   type CompanionDetails,
   type ParticipantDetails,
 } from '@/components/booking/detailsTypes'
+import { ADULT_FROM } from '@/components/booking/ageBands'
 // landr-uwvl: the draft/step carry the three party maps keyed by a STABLE
 // PartyMemberId; AccommodationStep + BookingForm consume them positionally.
 // App.tsx is the ONLY place the two coordinate systems meet — see the module
@@ -92,11 +92,11 @@ import {
 import { FixedDateWindowPicker } from '@/components/booking/FixedDateWindowPicker'
 import { expandWindowDays } from '@/components/booking/expandWindowDays'
 import { MembershipCheckoutStep } from '@/components/booking/MembershipCheckoutStep'
-import { MembershipReturnPage } from '@/components/booking/MembershipReturnPage'
 import { PassCheckoutStep } from '@/components/booking/PassCheckoutStep'
 import { MultiDayStep } from '@/components/booking/MultiDayStep'
 import { PickupLocationPicker } from '@/components/booking/PickupLocationPicker'
 import { childAgesFromRoster, hasOccupancyPricing } from '@/components/booking/occupancyPricing'
+import { liveOfferMembers } from '@/components/booking/previewParty'
 import { showChargeSplit } from '@/lib/chargePlan'
 import PriceSidebar, { type CalculatedTotal } from '@/components/booking/PriceSidebar'
 import {
@@ -343,6 +343,18 @@ function readQueryParams() {
 const APP_CATALOG_WAIT_MS = 1000
 
 
+// Pages reached from an e-mail link or a payment return, never during a booking:
+// each is fetched only when its route is opened.
+const CancelPage = lazyChunk(() => import('@/components/booking/CancelPage').then((m) => m.CancelPage))
+const OfferPage = lazyChunk(() => import('@/components/booking/OfferPage').then((m) => m.OfferPage))
+const DetailsPage = lazyChunk(() => import('@/components/booking/DetailsPage').then((m) => m.DetailsPage))
+const ApprovalReplyPage = lazyChunk(() =>
+  import('@/components/booking/ApprovalReplyPage').then((m) => m.ApprovalReplyPage),
+)
+const MembershipReturnPage = lazyChunk(() =>
+  import('@/components/booking/MembershipReturnPage').then((m) => m.MembershipReturnPage),
+)
+
 /** The party as the offers name it, before the review step reports its own. */
 function sidebarOfferMembers(
   participants: readonly ParticipantDetails[] | undefined,
@@ -381,12 +393,6 @@ function App() {
       ? new URLSearchParams(window.location.search).get('member')
       : null
   const isMemberReturn = memberParam === '1' || memberParam === 'cancelled'
-  // landr-tkgx8.1: only the booking flow holds the boot splash until its
-  // first step has data; every other page drops it on mount.
-  const holdsBootSplash = route.kind === 'booking' && !isMemberReturn
-  useEffect(() => {
-    if (!holdsBootSplash) dismissBootSplash()
-  }, [holdsBootSplash])
   if (route.kind === 'cancel') {
     return (
       <VariantProvider value={variantFromLocation()}>
@@ -400,7 +406,9 @@ function App() {
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
               <main>
-                <CancelPage token={route.token} />
+                <LazyPage>
+                  <CancelPage token={route.token} />
+                </LazyPage>
               </main>
               <LegalFooter />
             </div>
@@ -418,7 +426,9 @@ function App() {
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
               <main>
-                <OfferPage token={route.token} />
+                <LazyPage>
+                  <OfferPage token={route.token} />
+                </LazyPage>
               </main>
               <LegalFooter />
             </div>
@@ -437,7 +447,9 @@ function App() {
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
               <main>
-                <OfferPage token={route.token} mode="pay" />
+                <LazyPage>
+                  <OfferPage token={route.token} mode="pay" />
+                </LazyPage>
               </main>
               <LegalFooter />
             </div>
@@ -456,7 +468,9 @@ function App() {
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
               <main>
-                <DetailsPage token={route.token} />
+                <LazyPage>
+                  <DetailsPage token={route.token} />
+                </LazyPage>
               </main>
               <LegalFooter />
             </div>
@@ -477,7 +491,9 @@ function App() {
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
               <main>
-                <ApprovalReplyPage token={route.token} intent={route.intent} />
+                <LazyPage>
+                  <ApprovalReplyPage token={route.token} intent={route.intent} />
+                </LazyPage>
               </main>
               <LegalFooter />
             </div>
@@ -502,9 +518,11 @@ function App() {
           <div className="min-h-screen embedded:min-h-0 overscroll-y-contain bg-background text-foreground">
             <div className="mx-auto flex max-w-md flex-col gap-6 p-6 md:max-w-4xl">
               <main>
-                <MembershipReturnPage
-                status={memberParam === '1' ? 'success' : 'cancelled'}
-              />
+                <LazyPage>
+                  <MembershipReturnPage
+                    status={memberParam === '1' ? 'success' : 'cancelled'}
+                  />
+                </LazyPage>
               </main>
               <LegalFooter />
             </div>
@@ -1259,6 +1277,7 @@ function BookingFlowApp() {
     booker: BookerDetails
     participants: ParticipantDetails[]
     companions: CompanionDetails[]
+    bookerData: BookerGuestData
   } | null>(null)
   const persisted = useMemo<Step>(
     () =>
@@ -2164,6 +2183,38 @@ function BookingFlowApp() {
       ? bookingDraft.participants
       : undefined,
   )
+
+  // Before the guest step is confirmed the companions live only in its typed
+  // rows (or the draft, on a participants-first dates step). Send them as the
+  // party, as the submit does. Without companions `child_ages` says it all.
+  // Not memoised: the sidebar's other member list is built per render too.
+  const previewMembers = (() => {
+    if (
+      step.name === 'details' &&
+      liveParticipantCount > 0 &&
+      liveDetails?.key === `${step.name}:${step.product.product_id}` &&
+      // Restored (Back) rows would otherwise be sent stale; a booker above the
+      // lowest adult age is priced by it.
+      (liveDetails.companions.length > 0 ||
+        ('participants' in step && !!step.participants?.length) ||
+        (liveDetails.bookerData.occupant_age ?? ADULT_FROM) > ADULT_FROM)
+    ) {
+      return liveOfferMembers(
+        liveDetails.booker,
+        liveDetails.participants,
+        liveDetails.companions,
+        liveDetails.bookerData,
+      )
+    }
+    if (
+      step.name === 'pick-selection' &&
+      participantsFirstFor(step.product) &&
+      bookingDraft.companions?.length
+    ) {
+      return sidebarOfferMembers(bookingDraft.participants, bookingDraft.companions)
+    }
+    return undefined
+  })()
 
   // landr (breadcrumb): jump back to any prior step with its state restored.
   // navigateTo clears the ephemeral live-selection state (mirroring the back
@@ -3492,12 +3543,13 @@ function BookingFlowApp() {
             // (participants_count) and aren't needed for any live sidebar
             // state on this step (the committed companions land in step state
             // on Continue), so we intentionally ignore the third arg here.
-            onLiveDetailsChange={(booker, participants, companions) =>
+            onLiveDetailsChange={(booker, participants, companions, bookerData) =>
               setLiveDetails({
                 key: `${step.name}:${step.product.product_id}`,
                 booker,
                 participants,
                 companions,
+                bookerData,
               })
             }
             onLiveParticipantsChange={(count, names, _companions, childAges) => {
@@ -4502,10 +4554,12 @@ function BookingFlowApp() {
             offerMembers={
               step.name === 'fill-form' && reviewOfferMembers
                 ? reviewOfferMembers
-                : 'participants' in step && 'companions' in step
-                  ? sidebarOfferMembers(step.participants, step.companions)
-                  : undefined
+                : previewMembers ??
+                  ('participants' in step && 'companions' in step
+                    ? sidebarOfferMembers(step.participants, step.companions)
+                    : undefined)
             }
+            partyOptional={step.name === 'details' || step.name === 'pick-selection'}
             participantLanguages={sidebarParticipantLanguages}
             onLineItemsChange={setEstimateItems}
             // landr-k9pji.25: the committed slot prices start-time adjustments
