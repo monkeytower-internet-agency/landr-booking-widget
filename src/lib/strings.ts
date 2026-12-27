@@ -13,6 +13,7 @@
 import type { ProductKind } from '@/api/types'
 import { isStayKind } from '@/flowPlan'
 import { getAddressForm } from '@/lib/addressForm'
+import { loadDayPickerLocale } from './dayPickerLocales'
 
 export type Bundle = {
   multiDayPickerHelp: string
@@ -595,6 +596,9 @@ export type Bundle = {
   chargeMinimumDeposit: string
   depositTodayNonRefundable: string
   depositPercentNonRefundable: string
+  depositTodayRestOnSite: string
+  depositPartRestBy: string
+  depositPartRestOnSite: string
   // landr-k9pji.15 — OfferPage's /pay/{token} link is valid for 30 days;
   // the operator may have switched payment_mode away from 'online' since it
   // was sent (POST /initiate then 409s payment_mode_not_online). These
@@ -961,6 +965,11 @@ export type Bundle = {
   voucherCodeHint: string
   voucherNotApplicable: string
   voucherFixBeforeConfirm: string
+  voucherRowLabel: string
+  voucherToPayLabel: string
+  voucherPaidTemplate: string
+  voucherRemainingTemplate: string
+  voucherRemainingNoDateTemplate: string
 
   // ---- PriceSidebar ----
   calculatingEllipsis: string
@@ -1825,6 +1834,9 @@ const en: Bundle = {
   chargeMinimumDeposit: 'The minimum deposit is {amount}.',
   depositTodayNonRefundable: '{percent}% deposit today (non-refundable).',
   depositPercentNonRefundable: 'The {percent}% deposit is non-refundable.',
+  depositTodayRestOnSite: '{percent}% deposit today, the rest on site.',
+  depositPartRestBy: 'A deposit is due today, the rest by {date}.',
+  depositPartRestOnSite: 'A deposit is due today, the rest on site.',
   payModeNotOnlineTitle: 'This booking is no longer paid online',
   payModeNotOnlinePayOnSite: 'You pay on the day, at the meeting point.',
   payModeNotOnlineBankTransfer: 'Pay by bank transfer — the details are in your confirmation email.',
@@ -2151,6 +2163,11 @@ const en: Bundle = {
   voucherCodeHint: 'Optional. If it applies, the discount shows in your price summary.',
   voucherNotApplicable: "This code can't be applied to this booking. Check it or clear the field.",
   voucherFixBeforeConfirm: 'Fix or clear the voucher code to continue.',
+  voucherRowLabel: 'Voucher',
+  voucherToPayLabel: 'To pay',
+  voucherPaidTemplate: 'Paid with voucher: {amount}.',
+  voucherRemainingTemplate: '{amount} stays on your voucher, valid until {date}.',
+  voucherRemainingNoDateTemplate: '{amount} stays on your voucher.',
 
   calculatingEllipsis: 'Calculating…',
   couldNotFetchPrice: "Couldn't load the price — you'll see your final total at confirmation.",
@@ -2511,6 +2528,16 @@ function catalogKey(lang: string): string {
 const LOADED: Record<string, Bundle> = { en }
 const IN_FLIGHT = new Map<string, Promise<void>>()
 
+/**
+ * The date picker's month names and aria labels travel with the catalog, so a
+ * calendar is translated as soon as the texts are. A failed locale chunk keeps
+ * the calendar English without costing the texts.
+ */
+async function loadWithDayPickerLocale(key: string, loader: () => Promise<Bundle>): Promise<Bundle> {
+  const [bundle] = await Promise.all([loader(), loadDayPickerLocale(key.split(':')[0]!).catch(() => {})])
+  return bundle
+}
+
 // landr-8r6oc.26: a catalog that lands after first render (slow network, past
 // the wait deadline) must repaint. `pickBundle` is a plain function, not React
 // state, so App subscribes to this counter (useSyncExternalStore) and re-renders
@@ -2556,7 +2583,7 @@ export function loadUiCatalog(locale?: string, maxWaitMs = 3000): Promise<void> 
   if (!loader || LOADED[key]) return Promise.resolve()
   let pending = IN_FLIGHT.get(key)
   if (!pending) {
-    pending = loader()
+    pending = loadWithDayPickerLocale(key, loader)
       .then((bundle) => {
         LOADED[key] = bundle
         catalogVersion += 1
@@ -2582,7 +2609,7 @@ export function loadAllUiCatalogs(): Promise<void> {
   return Promise.all(
     Object.entries(CATALOG_LOADERS).map(async ([key, loader]) => {
       if (LOADED[key]) return
-      LOADED[key] = await loader()
+      LOADED[key] = await loadWithDayPickerLocale(key, loader)
       catalogVersion += 1
       CATALOG_LISTENERS.forEach((listener) => listener())
     }),

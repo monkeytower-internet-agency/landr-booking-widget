@@ -307,6 +307,10 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
     restByDate: string | null
   } | null>(null)
 
+  // landr-4dxw5: set after a 409 amount_changed reload. The positions table
+  // quotes the full price only, so it then names what is still due.
+  const [amountChanged, setAmountChanged] = useState(false)
+
   // landr-bo0wd.5 — offer v3 flow, derived from the server's flags. All
   // false/legacy when the API sends none of them (older deploy, /pay).
   //   needsAccept — the customer still has to say yes
@@ -552,6 +556,20 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
         setNotOnlineMode(paymentModeNotOnlineMode(err))
         setStatus('pay_mode_not_online')
         return
+      }
+      // landr-4dxw5: what is owed changed while the checkout was being made (a
+      // voucher paid a part). Reload once and show the new amount; the customer
+      // clicks again, so there is no automatic retry. A failed reload falls
+      // through to the error card.
+      if (conflictErrorCode(err) === 'amount_changed') {
+        try {
+          setOffer(await getBookingByToken(token))
+          setAmountChanged(true)
+          setStatus('ready')
+          return
+        } catch (reloadErr) {
+          console.error('[landr] offer reload failed', reloadErr)
+        }
       }
       // landr-bo0wd.5: the hotel step started between page load and click --
       // not a failure, the payment link follows by email.
@@ -1638,6 +1656,17 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
                         data-testid="offer-tax-included"
                       >
                         {taxLine('incl', taxAmount)}
+                      </td>
+                    </tr>
+                  )}
+                  {amountChanged && (
+                    <tr>
+                      <td className="px-4 py-1 font-semibold">{tr('amountDueNowLabel', locale)}</td>
+                      <td
+                        className="px-4 py-1 text-right font-semibold tabular-nums"
+                        data-testid="offer-balance-due"
+                      >
+                        {formatCurrency(chargeAmount, currencyCode, locale)}
                       </td>
                     </tr>
                   )}

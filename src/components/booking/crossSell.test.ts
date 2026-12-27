@@ -255,6 +255,46 @@ describe('mergeEstimates', () => {
     expect(merged.savings_total).toBe('10.00')
     expect(merged.amount_due).toBe('90.00')
   })
+
+  const credit = (available: string, applied: string, toPay: string) => ({
+    available,
+    amount_applied: applied,
+    remaining_after: '0.00',
+    amount_to_pay: toPay,
+    currency: 'EUR',
+  })
+
+  it('applies a credit voucher once, to the operator total of the whole cart', () => {
+    const main = est('main', '100.00', {
+      voucher_credit: credit('150.00', '100.00', '0.00'),
+      charge_plan: { amount_now: '0.00', rest_amount: '0.00', is_deposit: false },
+    })
+    const merged = mergeEstimates(main, [{ estimate: est('camping', '40.00'), quantity: 2 }])
+    expect(merged.operator_total).toBe('180.00')
+    expect(merged.voucher_credit).toEqual({
+      available: '150.00',
+      amount_applied: '150.00',
+      remaining_after: '0.00',
+      amount_to_pay: '30.00',
+      currency: 'EUR',
+    })
+    expect(merged.charge_plan).toBeNull()
+  })
+
+  it('keeps what the cart does not use on the voucher', () => {
+    const main = est('main', '100.00', { voucher_credit: credit('500.00', '100.00', '0.00') })
+    const merged = mergeEstimates(main, [{ estimate: est('camping', '40.00'), quantity: 1 }])
+    expect(merged.voucher_credit).toMatchObject({
+      amount_applied: '140.00',
+      remaining_after: '360.00',
+      amount_to_pay: '0.00',
+    })
+  })
+
+  it('adds no voucher field without one', () => {
+    const merged = mergeEstimates(est('main', '100.00'), [{ estimate: est('c', '1.00'), quantity: 1 }])
+    expect(merged).not.toHaveProperty('voucher_credit')
+  })
 })
 
 const ctx: CrossSellContext = {

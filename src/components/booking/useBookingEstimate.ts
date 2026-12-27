@@ -29,7 +29,7 @@
  */
 import { isProductNotEligible } from '@/lib/eligibilityRefusal'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { estimateBookingPrice } from '@/api/client'
+import { estimateBookingPrice, HttpError } from '@/api/client'
 import type {
   EstimateAddonLine,
   EstimateRequestBody,
@@ -61,6 +61,8 @@ export interface UseBookingEstimateArgs {
   childAges?: readonly number[]
   /** The party (refs + answered attributes), for the offer lines. */
   guests?: readonly OfferEvaluateGuest[]
+  /** Retry without `guests` when an answer is still missing (see PriceSidebar). */
+  partyOptional?: boolean
   /** landr-qwamg: one language code per guided participant answered so far (guide-language surcharge). */
   participantLanguages?: readonly string[]
   enabled?: boolean
@@ -70,6 +72,11 @@ export interface UseBookingEstimateArgs {
 
 export interface UseBookingEstimateResult {
   data: EstimateResponse | null
+  /**
+   * The voucher code `data` was priced for ('' without one). Differs from the
+   * field while a re-estimate is pending or after it failed.
+   */
+  dataVoucherCode: string
   isLoading: boolean
   isStale: boolean
   error: Error | null
@@ -91,6 +98,33 @@ function buildKey(
   return JSON.stringify({ operatorToken, productId, ...body })
 }
 
+function isAttributeMissing(err: unknown): boolean {
+  if (!(err instanceof HttpError) || err.status !== 422) return false
+  return (err.detail as { error?: unknown } | null)?.error === 'attribute_missing'
+}
+
+/** One estimate; see `partyOptional`. Offer lines name guests, so they keep them. */
+async function quoteEstimate(
+  operatorToken: string,
+  productId: string,
+  body: EstimateRequestBody,
+  partyOptional: boolean,
+): Promise<EstimateResponse> {
+  try {
+    return await estimateBookingPrice(operatorToken, productId, body)
+  } catch (err) {
+    const retry =
+      partyOptional &&
+      body.guests &&
+      !body.addon_lines?.some((l) => l.offer_id) &&
+      isAttributeMissing(err)
+    if (!retry) throw err
+    const withoutParty = { ...body }
+    delete withoutParty.guests
+    return estimateBookingPrice(operatorToken, productId, withoutParty)
+  }
+}
+
 export function useBookingEstimate(
   args: UseBookingEstimateArgs,
 ): UseBookingEstimateResult {
@@ -104,6 +138,7 @@ export function useBookingEstimate(
     voucherCode,
     childAges,
     guests,
+    partyOptional = false,
     participantLanguages,
     enabled = true,
     debounceMs = 300,
@@ -144,13 +179,15 @@ export function useBookingEstimate(
     [selectedDays, participantCount, addonLines, availabilityId, slotStartTime, voucher, childAges, guests, participantLanguages],
   )
 
+  const optional = partyOptional && !!body.guests
   const liveKey = useMemo(
-    () => buildKey(operatorToken, productId, body),
-    [operatorToken, productId, body],
+    () => buildKey(operatorToken, productId, body) + (optional ? '?' : ''),
+    [operatorToken, productId, body, optional],
   )
   const debouncedKey = useDebouncedValue(liveKey, debounceMs)
 
   const [data, setData] = useState<EstimateResponse | null>(null)
+  const [dataVoucherCode, setDataVoucherCode] = useState('')
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [error, setError] = useState<Error | null>(null)
   const requestIdRef = useRef<number>(0)
@@ -161,10 +198,12 @@ export function useBookingEstimate(
   const productIdRef = useRef(productId)
   const bodyRef = useRef(body)
   const enabledRef = useRef(enabled)
+  const optionalRef = useRef(optional)
   useEffect(() => { operatorTokenRef.current = operatorToken }, [operatorToken])
   useEffect(() => { productIdRef.current = productId }, [productId])
   useEffect(() => { bodyRef.current = body }, [body])
   useEffect(() => { enabledRef.current = enabled }, [enabled])
+  useEffect(() => { optionalRef.current = optional }, [optional])
 
   // The effect re-runs whenever the debounced KEY changes. We don't
   // call setState synchronously inside the effect body — that triggers
@@ -181,9 +220,10 @@ export function useBookingEstimate(
       setIsLoading(true)
       setError(null)
       try {
-        const res = await estimateBookingPrice(operatorToken, productId, body)
+        const res = await quoteEstimate(operatorToken, productId, body, optional)
         if (cancelled || myId !== requestIdRef.current) return
         setData(res)
+        setDataVoucherCode(body.voucher_code ?? '')
         setIsLoading(false)
       } catch (err) {
         if (cancelled || myId !== requestIdRef.current) return
@@ -217,9 +257,10 @@ export function useBookingEstimate(
       setIsLoading(true)
       setError(null)
       try {
-        const res = await estimateBookingPrice(slug, pid, b)
+        const res = await quoteEstimate(slug, pid, b, optionalRef.current)
         if (myId !== requestIdRef.current) return
         setData(res)
+        setDataVoucherCode(b.voucher_code ?? '')
         setIsLoading(false)
       } catch (err) {
         if (myId !== requestIdRef.current) return
@@ -232,6 +273,7 @@ export function useBookingEstimate(
 
   return {
     data,
+    dataVoucherCode,
     isLoading,
     // Stale = inputs changed but the debounce/fetch hasn't caught up.
     // The sidebar uses this to render a small spinner OVER the last

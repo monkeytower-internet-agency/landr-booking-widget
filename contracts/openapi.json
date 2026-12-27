@@ -566,6 +566,52 @@
         "title": "AdjustIn",
         "type": "object"
       },
+      "AgentBookingOut": {
+        "properties": {
+          "commission": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commission"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "guests": {
+            "title": "Guests",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "upcoming",
+              "done",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "guests",
+          "status"
+        ],
+        "title": "AgentBookingOut",
+        "type": "object"
+      },
       "AgentChannelTermsOut": {
         "properties": {
           "enabled": {
@@ -610,6 +656,28 @@
               }
             ],
             "title": "Currency"
+          },
+          "product_group_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Id"
+          },
+          "product_group_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Name"
           },
           "product_id": {
             "anyOf": [
@@ -902,13 +970,299 @@
               }
             ],
             "title": "Join Url"
+          },
+          "wallet": {
+            "$ref": "#/components/schemas/WalletOut"
           }
         },
         "required": [
           "enabled",
-          "join_url"
+          "join_url",
+          "wallet"
         ],
         "title": "AgentJoinOut",
+        "type": "object"
+      },
+      "AgentNumbersOut": {
+        "properties": {
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "month_bookings": {
+            "title": "Month Bookings",
+            "type": "integer"
+          },
+          "month_commission": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Month Commission"
+          },
+          "paid_out": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid Out"
+          },
+          "total_bookings": {
+            "title": "Total Bookings",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month_bookings",
+          "total_bookings"
+        ],
+        "title": "AgentNumbersOut",
+        "type": "object"
+      },
+      "AgentPageOut": {
+        "properties": {
+          "agent_name": {
+            "title": "Agent Name",
+            "type": "string"
+          },
+          "bookings": {
+            "items": {
+              "$ref": "#/components/schemas/AgentBookingOut"
+            },
+            "title": "Bookings",
+            "type": "array"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Url"
+          },
+          "numbers": {
+            "$ref": "#/components/schemas/AgentNumbersOut"
+          },
+          "operator_name": {
+            "title": "Operator Name",
+            "type": "string"
+          },
+          "recruit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentRecruitOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "referral_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referral Url"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "paused"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Theme"
+          },
+          "wallet": {
+            "$ref": "#/components/schemas/WalletOut"
+          }
+        },
+        "required": [
+          "operator_name",
+          "logo_url",
+          "theme",
+          "locale",
+          "agent_name",
+          "state",
+          "numbers",
+          "bookings",
+          "wallet",
+          "recruit"
+        ],
+        "title": "AgentPageOut",
+        "type": "object"
+      },
+      "AgentPassOut": {
+        "properties": {
+          "apple_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apple Url"
+          },
+          "google_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Google Url"
+          },
+          "page_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          },
+          "recruit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentPassRecruitOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "enum": [
+              "active",
+              "paused",
+              "ended"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "wallet": {
+            "$ref": "#/components/schemas/WalletOut"
+          }
+        },
+        "required": [
+          "page_url",
+          "state",
+          "wallet",
+          "google_url",
+          "apple_url",
+          "recruit"
+        ],
+        "title": "AgentPassOut",
+        "type": "object"
+      },
+      "AgentPassRecruitOut": {
+        "properties": {
+          "amounts": {
+            "items": {
+              "$ref": "#/components/schemas/AgentRecruitAmountOut"
+            },
+            "title": "Amounts",
+            "type": "array"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "join_url": {
+            "title": "Join Url",
+            "type": "string"
+          },
+          "month_extra": {
+            "title": "Month Extra",
+            "type": "string"
+          },
+          "months": {
+            "enum": [
+              3,
+              6,
+              12
+            ],
+            "title": "Months",
+            "type": "integer"
+          },
+          "paid_out": {
+            "title": "Paid Out",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          },
+          "wallet": {
+            "$ref": "#/components/schemas/AgentRecruitLinksOut"
+          }
+        },
+        "required": [
+          "join_url",
+          "count",
+          "currency",
+          "month_extra",
+          "total",
+          "paid_out",
+          "months",
+          "amounts",
+          "wallet"
+        ],
+        "title": "AgentPassRecruitOut",
         "type": "object"
       },
       "AgentRateDefaultsIn": {
@@ -1003,6 +1357,17 @@
             ],
             "title": "Currency"
           },
+          "product_group_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Id"
+          },
           "product_id": {
             "anyOf": [
               {
@@ -1037,9 +1402,9 @@
           }
         },
         "required": [
-          "channel",
           "rate_kind",
-          "value"
+          "value",
+          "channel"
         ],
         "title": "AgentRateTermIn",
         "type": "object"
@@ -1069,6 +1434,28 @@
             "title": "Id",
             "type": "string"
           },
+          "product_group_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Id"
+          },
+          "product_group_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Name"
+          },
           "product_id": {
             "anyOf": [
               {
@@ -1096,9 +1483,9 @@
         },
         "required": [
           "id",
-          "channel",
           "rate_kind",
-          "value"
+          "value",
+          "channel"
         ],
         "title": "AgentRateTermOut",
         "type": "object"
@@ -1160,6 +1547,159 @@
           "effective"
         ],
         "title": "AgentRatesOut",
+        "type": "object"
+      },
+      "AgentRecruitAmountOut": {
+        "description": "What the agent earns for who they bring in. No product and no group = all products.",
+        "properties": {
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group"
+          },
+          "kind": {
+            "enum": [
+              "percent",
+              "flat_per_booking",
+              "flat_per_person"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "product": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "value",
+          "currency",
+          "product",
+          "group"
+        ],
+        "title": "AgentRecruitAmountOut",
+        "type": "object"
+      },
+      "AgentRecruitLinksOut": {
+        "description": "Where to save the sign-up pass; null while that wallet is not offered.",
+        "properties": {
+          "apple_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apple Url"
+          },
+          "google_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Google Url"
+          }
+        },
+        "required": [
+          "google_url",
+          "apple_url"
+        ],
+        "title": "AgentRecruitLinksOut",
+        "type": "object"
+      },
+      "AgentRecruitOut": {
+        "properties": {
+          "amounts": {
+            "items": {
+              "$ref": "#/components/schemas/AgentRecruitAmountOut"
+            },
+            "title": "Amounts",
+            "type": "array"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "join_url": {
+            "title": "Join Url",
+            "type": "string"
+          },
+          "month_extra": {
+            "title": "Month Extra",
+            "type": "string"
+          },
+          "months": {
+            "enum": [
+              3,
+              6,
+              12
+            ],
+            "title": "Months",
+            "type": "integer"
+          },
+          "paid_out": {
+            "title": "Paid Out",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          },
+          "wallet": {
+            "$ref": "#/components/schemas/WalletOut"
+          }
+        },
+        "required": [
+          "join_url",
+          "count",
+          "currency",
+          "month_extra",
+          "total",
+          "paid_out",
+          "months",
+          "amounts",
+          "wallet"
+        ],
+        "title": "AgentRecruitOut",
         "type": "object"
       },
       "AiSettingsOut": {
@@ -3884,6 +4424,89 @@
         "title": "BookingCancelIn",
         "type": "object"
       },
+      "BookingCreditVoucherOut": {
+        "properties": {
+          "can_keep": {
+            "title": "Can Keep",
+            "type": "boolean"
+          },
+          "commission_applies": {
+            "title": "Commission Applies",
+            "type": "boolean"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "customer_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Email"
+          },
+          "default_valid_until": {
+            "title": "Default Valid Until",
+            "type": "string"
+          },
+          "kept_amount": {
+            "title": "Kept Amount",
+            "type": "string"
+          },
+          "paid": {
+            "title": "Paid",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "refunded": {
+            "title": "Refunded",
+            "type": "string"
+          },
+          "refunded_elsewhere": {
+            "title": "Refunded Elsewhere",
+            "type": "string"
+          },
+          "voucher": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CreditVoucherOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "can_keep",
+          "reason",
+          "paid",
+          "refunded",
+          "kept_amount",
+          "refunded_elsewhere",
+          "default_valid_until",
+          "currency",
+          "commission_applies",
+          "customer_email",
+          "voucher"
+        ],
+        "title": "BookingCreditVoucherOut",
+        "type": "object"
+      },
       "BookingFormAnswersOut": {
         "description": "GET/PATCH /api/staff/operators/{op}/bookings/{id}/form-answers.",
         "properties": {
@@ -4469,6 +5092,17 @@
             },
             "title": "Totals Before",
             "type": "object"
+          },
+          "voucher_returned_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voucher Returned Amount"
           }
         },
         "required": [
@@ -7138,6 +7772,32 @@
             "default": "0.00",
             "title": "Retained Amount",
             "type": "string"
+          },
+          "voucher_amount": {
+            "default": "0.00",
+            "title": "Voucher Amount",
+            "type": "string"
+          },
+          "voucher_expired": {
+            "default": false,
+            "title": "Voucher Expired",
+            "type": "boolean"
+          },
+          "voucher_paid": {
+            "default": false,
+            "title": "Voucher Paid",
+            "type": "boolean"
+          },
+          "voucher_valid_until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voucher Valid Until"
           }
         },
         "required": [
@@ -7544,6 +8204,25 @@
           }
         },
         "title": "CardTypePatch",
+        "type": "object"
+      },
+      "CardWalletIn": {
+        "additionalProperties": false,
+        "properties": {
+          "locale": {
+            "anyOf": [
+              {
+                "maxLength": 35,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          }
+        },
+        "title": "CardWalletIn",
         "type": "object"
       },
       "CatalogueAddon": {
@@ -11231,6 +11910,355 @@
           "reason"
         ],
         "title": "CreditNoteIn",
+        "type": "object"
+      },
+      "CreditVoucherCloseIn": {
+        "properties": {
+          "expected_amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Amount"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "CreditVoucherCloseIn",
+        "type": "object"
+      },
+      "CreditVoucherCloseOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "commission_credit": {
+            "title": "Commission Credit",
+            "type": "string"
+          },
+          "voucher": {
+            "$ref": "#/components/schemas/CreditVoucherOut"
+          }
+        },
+        "required": [
+          "voucher",
+          "amount",
+          "commission_credit"
+        ],
+        "title": "CreditVoucherCloseOut",
+        "type": "object"
+      },
+      "CreditVoucherCreateIn": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          }
+        },
+        "title": "CreditVoucherCreateIn",
+        "type": "object"
+      },
+      "CreditVoucherEmailPreviewOut": {
+        "properties": {
+          "body_html": {
+            "title": "Body Html",
+            "type": "string"
+          },
+          "body_text": {
+            "title": "Body Text",
+            "type": "string"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "to_address": {
+            "title": "To Address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to_address",
+          "subject",
+          "body_html",
+          "body_text",
+          "locale"
+        ],
+        "title": "CreditVoucherEmailPreviewOut",
+        "type": "object"
+      },
+      "CreditVoucherExtendIn": {
+        "properties": {
+          "valid_until": {
+            "format": "date",
+            "title": "Valid Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "valid_until"
+        ],
+        "title": "CreditVoucherExtendIn",
+        "type": "object"
+      },
+      "CreditVoucherOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mail": {
+            "$ref": "#/components/schemas/VoucherMail"
+          },
+          "paid_out": {
+            "title": "Paid Out",
+            "type": "string"
+          },
+          "payout_manual": {
+            "title": "Payout Manual",
+            "type": "string"
+          },
+          "payout_stripe": {
+            "title": "Payout Stripe",
+            "type": "string"
+          },
+          "remaining": {
+            "title": "Remaining",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "uses": {
+            "items": {
+              "$ref": "#/components/schemas/VoucherUse"
+            },
+            "title": "Uses",
+            "type": "array"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "amount",
+          "remaining",
+          "paid_out",
+          "payout_manual",
+          "payout_stripe",
+          "currency",
+          "valid_until",
+          "created_at",
+          "status",
+          "uses",
+          "mail"
+        ],
+        "title": "CreditVoucherOut",
+        "type": "object"
+      },
+      "CreditVoucherRedeemIn": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "client_request_key": {
+            "format": "uuid",
+            "title": "Client Request Key",
+            "type": "string"
+          },
+          "code": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "client_request_key"
+        ],
+        "title": "CreditVoucherRedeemIn",
+        "type": "object"
+      },
+      "CreditVoucherRedeemOut": {
+        "properties": {
+          "advanced_to_confirmed": {
+            "title": "Advanced To Confirmed",
+            "type": "boolean"
+          },
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "balance_due_after": {
+            "title": "Balance Due After",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "new_stage_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Stage Code"
+          },
+          "payment_id": {
+            "title": "Payment Id",
+            "type": "string"
+          },
+          "voucher_remaining": {
+            "title": "Voucher Remaining",
+            "type": "string"
+          }
+        },
+        "required": [
+          "payment_id",
+          "amount",
+          "currency",
+          "voucher_remaining",
+          "balance_due_after",
+          "new_stage_code",
+          "advanced_to_confirmed"
+        ],
+        "title": "CreditVoucherRedeemOut",
+        "type": "object"
+      },
+      "CreditVoucherSendIn": {
+        "properties": {
+          "email_override": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailOverrideIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "CreditVoucherSendIn",
+        "type": "object"
+      },
+      "CreditVoucherSendOut": {
+        "properties": {
+          "email_id": {
+            "title": "Email Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email_id",
+          "to",
+          "status"
+        ],
+        "title": "CreditVoucherSendOut",
         "type": "object"
       },
       "CurrentLiveUpdate": {
@@ -16130,6 +17158,18 @@
             ],
             "title": "Last Error"
           },
+          "send_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A send from this address was refused and no send of the same kind (with / without attachment) has worked since.",
+            "title": "Send Error"
+          },
           "sending_domain": {
             "anyOf": [
               {
@@ -17152,6 +18192,16 @@
             "title": "Un Priceable",
             "type": "boolean"
           },
+          "voucher_credit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EstimateVoucherCredit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "voucher_status": {
             "anyOf": [
               {
@@ -17183,6 +18233,40 @@
           "currency"
         ],
         "title": "EstimateResponse",
+        "type": "object"
+      },
+      "EstimateVoucherCredit": {
+        "description": "landr-xi7g6.2: what a credit voucher (kept money) pays on this cart. The\ntotals of the estimate stay the full price. ``amount_applied`` never exceeds\n``operator_total``: hotel and performer lines are paid to someone else.",
+        "properties": {
+          "amount_applied": {
+            "title": "Amount Applied",
+            "type": "string"
+          },
+          "amount_to_pay": {
+            "title": "Amount To Pay",
+            "type": "string"
+          },
+          "available": {
+            "title": "Available",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "remaining_after": {
+            "title": "Remaining After",
+            "type": "string"
+          }
+        },
+        "required": [
+          "available",
+          "amount_applied",
+          "remaining_after",
+          "amount_to_pay",
+          "currency"
+        ],
+        "title": "EstimateVoucherCredit",
         "type": "object"
       },
       "EvaluateGuestIn": {
@@ -17931,6 +19015,29 @@
           "occurrences"
         ],
         "title": "EventWindow",
+        "type": "object"
+      },
+      "ExistingMandateIn": {
+        "description": "A SEPA mandate the customer signed outside Landr (landr-bclug). The reference\nmust be the one on the signed paper: the bank matches debits by it.",
+        "properties": {
+          "reference": {
+            "maxLength": 35,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9+?/:().,'-]+$",
+            "title": "Reference",
+            "type": "string"
+          },
+          "signed_on": {
+            "format": "date",
+            "title": "Signed On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference",
+          "signed_on"
+        ],
+        "title": "ExistingMandateIn",
         "type": "object"
       },
       "ExtraMembershipIn": {
@@ -23145,6 +24252,17 @@
       },
       "JoinInfoOut": {
         "properties": {
+          "invited_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invited By"
+          },
           "locale": {
             "anyOf": [
               {
@@ -23188,7 +24306,8 @@
           "operator_name",
           "logo_url",
           "theme",
-          "locale"
+          "locale",
+          "invited_by"
         ],
         "title": "JoinInfoOut",
         "type": "object"
@@ -23203,17 +24322,59 @@
             "title": "Operator Name",
             "type": "string"
           },
+          "page_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          },
           "referral_url": {
             "title": "Referral Url",
             "type": "string"
+          },
+          "wallet": {
+            "$ref": "#/components/schemas/WalletOut"
           }
         },
         "required": [
           "name",
           "operator_name",
-          "referral_url"
+          "referral_url",
+          "page_url",
+          "wallet"
         ],
         "title": "JoinOut",
+        "type": "object"
+      },
+      "JoinPassFileOut": {
+        "properties": {
+          "download_url": {
+            "title": "Download Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "download_url"
+        ],
+        "title": "JoinPassFileOut",
+        "type": "object"
+      },
+      "JoinPassOut": {
+        "properties": {
+          "save_url": {
+            "title": "Save Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "save_url"
+        ],
+        "title": "JoinPassOut",
         "type": "object"
       },
       "KeptVoucherOut": {
@@ -27010,6 +28171,39 @@
           }
         },
         "title": "MyLanguageIn",
+        "type": "object"
+      },
+      "MyRecruitsOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "month_extra": {
+            "title": "Month Extra",
+            "type": "string"
+          },
+          "paid_out": {
+            "title": "Paid Out",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "currency",
+          "month_extra",
+          "total",
+          "paid_out"
+        ],
+        "title": "MyRecruitsOut",
         "type": "object"
       },
       "MyStatusIn": {
@@ -34801,6 +35995,16 @@
               }
             ],
             "title": "Account Holder"
+          },
+          "existing_mandate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExistingMandateIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "iban": {
             "anyOf": [
@@ -44391,6 +45595,143 @@
         "title": "RangeOptionOut",
         "type": "object"
       },
+      "RateTermIn": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "product_group_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Id"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "rate_kind": {
+            "enum": [
+              "percent",
+              "flat_per_booking",
+              "flat_per_person"
+            ],
+            "title": "Rate Kind",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "rate_kind",
+          "value"
+        ],
+        "title": "RateTermIn",
+        "type": "object"
+      },
+      "RateTermOut": {
+        "properties": {
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "product_group_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Id"
+          },
+          "product_group_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group Name"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "rate_kind": {
+            "enum": [
+              "percent",
+              "flat_per_booking",
+              "flat_per_person"
+            ],
+            "title": "Rate Kind",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "rate_kind",
+          "value"
+        ],
+        "title": "RateTermOut",
+        "type": "object"
+      },
       "RecipientSetIn": {
         "additionalProperties": false,
         "description": "One recipient set. Per-type required/forbidden fields are validated\nhere so a malformed combination is a 422 naming the problem.",
@@ -44463,6 +45804,229 @@
           "type"
         ],
         "title": "RecipientSetIn",
+        "type": "object"
+      },
+      "RecruitExtraOut": {
+        "properties": {
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "paid_out": {
+            "title": "Paid Out",
+            "type": "string"
+          },
+          "payable": {
+            "title": "Payable",
+            "type": "string"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "pending",
+          "payable",
+          "paid_out",
+          "total"
+        ],
+        "title": "RecruitExtraOut",
+        "type": "object"
+      },
+      "RecruitOut": {
+        "properties": {
+          "agent_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Name"
+          },
+          "contract_id": {
+            "title": "Contract Id",
+            "type": "string"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "extra": {
+            "items": {
+              "$ref": "#/components/schemas/RecruitExtraOut"
+            },
+            "title": "Extra",
+            "type": "array"
+          },
+          "recruited_at": {
+            "format": "date-time",
+            "title": "Recruited At",
+            "type": "string"
+          },
+          "recruiter_contract_id": {
+            "title": "Recruiter Contract Id",
+            "type": "string"
+          },
+          "recruiter_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recruiter Name"
+          },
+          "source": {
+            "enum": [
+              "qr",
+              "manual"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "running",
+              "over",
+              "ended"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract_id",
+          "agent_name",
+          "recruiter_contract_id",
+          "recruiter_name",
+          "recruited_at",
+          "ends_on",
+          "ended_at",
+          "state",
+          "source",
+          "extra"
+        ],
+        "title": "RecruitOut",
+        "type": "object"
+      },
+      "RecruitSettingsIn": {
+        "additionalProperties": false,
+        "description": "What is left out stays as it is.",
+        "properties": {
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "months": {
+            "anyOf": [
+              {
+                "enum": [
+                  3,
+                  6,
+                  12
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months"
+          },
+          "terms": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RateTermIn"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms"
+          }
+        },
+        "title": "RecruitSettingsIn",
+        "type": "object"
+      },
+      "RecruitSettingsOut": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "months": {
+            "enum": [
+              3,
+              6,
+              12
+            ],
+            "title": "Months",
+            "type": "integer"
+          },
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/RateTermOut"
+            },
+            "title": "Terms",
+            "type": "array"
+          }
+        },
+        "required": [
+          "enabled",
+          "months",
+          "terms"
+        ],
+        "title": "RecruitSettingsOut",
+        "type": "object"
+      },
+      "RecruiterIn": {
+        "additionalProperties": false,
+        "properties": {
+          "recruiter_contract_id": {
+            "format": "uuid",
+            "title": "Recruiter Contract Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recruiter_contract_id"
+        ],
+        "title": "RecruiterIn",
         "type": "object"
       },
       "ReferenceLookupOut": {
@@ -48488,6 +50052,198 @@
         "title": "RideCard",
         "type": "object"
       },
+      "RidersIn": {
+        "properties": {
+          "cash_amount": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cash Amount"
+          },
+          "client_request_key": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 8,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Request Key"
+          },
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Names",
+            "type": "array"
+          },
+          "overbook": {
+            "default": false,
+            "title": "Overbook",
+            "type": "boolean"
+          },
+          "people": {
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "People",
+            "type": "integer"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "required": [
+          "names",
+          "people"
+        ],
+        "title": "RidersIn",
+        "type": "object"
+      },
+      "RidersOut": {
+        "properties": {
+          "amount_to_collect": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount To Collect"
+          },
+          "booking_id": {
+            "title": "Booking Id",
+            "type": "string"
+          },
+          "capacity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "extra": {
+            "title": "Extra",
+            "type": "integer"
+          },
+          "overbooked": {
+            "title": "Overbooked",
+            "type": "boolean"
+          },
+          "people": {
+            "title": "People",
+            "type": "integer"
+          },
+          "price_warning": {
+            "anyOf": [
+              {
+                "enum": [
+                  "price_not_applied",
+                  "amount_unknown"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Warning"
+          },
+          "seats_taken": {
+            "title": "Seats Taken",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "booking_id",
+          "people",
+          "seats_taken",
+          "capacity",
+          "extra",
+          "overbooked"
+        ],
+        "title": "RidersOut",
+        "type": "object"
+      },
+      "RidersQuoteOut": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "people": {
+            "title": "People",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "people",
+          "amount"
+        ],
+        "title": "RidersQuoteOut",
+        "type": "object"
+      },
       "RoleCapabilityLevel": {
         "properties": {
           "level": {
@@ -50667,6 +52423,18 @@
               }
             ],
             "title": "Board Items"
+          },
+          "card_art_url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Card Art Url"
           },
           "card_name": {
             "anyOf": [
@@ -54224,6 +55992,17 @@
         "additionalProperties": true,
         "description": "Response of POST /api/public/bookings (booking submit).\n\nMirrors public_submit_booking's jsonb response (booking_id,\nsemantic_state, stage_code, approval_outcome, next_steps) plus the\nfields this router injects afterwards (confirmation_email_status,\nical_url, calendar_event, payment_link_sent). ``next_steps`` is the\nONE exception to \"mirrors the RPC verbatim\": booking_submit.finalize()\nalways OVERRIDES the RPC's hard-coded string with outcome-based,\nOD-7-compliant copy (landr-5oox.7) \u2014 see\n``next_steps_for_approval_outcome``. Mirrors the widget's\n``SubmitBookingResponse`` TypeScript interface (src/api/types.ts)\nfield-for-field \u2014 including its optional ``token`` field, which is\nnever actually populated by the current RPC (see landr-y3oj.1\nhandoff for this divergence). ``extra=\"allow\"`` keeps this\nforward-compatible with RPC columns not yet consumed here.",
         "properties": {
+          "amount_to_pay": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount To Pay"
+          },
           "approval_outcome": {
             "anyOf": [
               {
@@ -54516,6 +56295,16 @@
               }
             ],
             "title": "Verification"
+          },
+          "voucher_credit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SubmitVoucherCredit"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -54523,6 +56312,36 @@
           "semantic_state"
         ],
         "title": "SubmitBookingResponse",
+        "type": "object"
+      },
+      "SubmitVoucherCredit": {
+        "description": "landr-xi7g6.2: what a credit voucher paid on the new booking.",
+        "properties": {
+          "amount_applied": {
+            "title": "Amount Applied",
+            "type": "string"
+          },
+          "remaining_after": {
+            "title": "Remaining After",
+            "type": "string"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          }
+        },
+        "required": [
+          "amount_applied",
+          "remaining_after"
+        ],
+        "title": "SubmitVoucherCredit",
         "type": "object"
       },
       "Subscription": {
@@ -56659,6 +58478,82 @@
         "title": "TokenHealth",
         "type": "object"
       },
+      "TourDayOut": {
+        "properties": {
+          "can_add_riders": {
+            "title": "Can Add Riders",
+            "type": "boolean"
+          },
+          "capacity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          },
+          "extra": {
+            "title": "Extra",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "name_localized": {
+            "additionalProperties": true,
+            "title": "Name Localized",
+            "type": "object"
+          },
+          "offered": {
+            "title": "Offered",
+            "type": "boolean"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "string"
+          },
+          "seats_taken": {
+            "title": "Seats Taken",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "product_id",
+          "name",
+          "offered",
+          "seats_taken",
+          "capacity",
+          "extra",
+          "can_add_riders"
+        ],
+        "title": "TourDayOut",
+        "type": "object"
+      },
+      "TourDaysOut": {
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "tours": {
+            "items": {
+              "$ref": "#/components/schemas/TourDayOut"
+            },
+            "title": "Tours",
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "tours"
+        ],
+        "title": "TourDaysOut",
+        "type": "object"
+      },
       "TourOfferIn": {
         "properties": {
           "offered": {
@@ -58574,6 +60469,43 @@
         "title": "VoucherIn",
         "type": "object"
       },
+      "VoucherMail": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To"
+          }
+        },
+        "required": [
+          "state",
+          "at",
+          "to"
+        ],
+        "title": "VoucherMail",
+        "type": "object"
+      },
       "VoucherOut": {
         "properties": {
           "amount": {
@@ -58753,6 +60685,41 @@
         "title": "VoucherPatch",
         "type": "object"
       },
+      "VoucherUse": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "booking_id": {
+            "title": "Booking Id",
+            "type": "string"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "booking_id",
+          "reference",
+          "amount",
+          "paid_at"
+        ],
+        "title": "VoucherUse",
+        "type": "object"
+      },
       "WalkInIn": {
         "properties": {
           "display_name": {
@@ -58778,6 +60745,25 @@
           "display_name"
         ],
         "title": "WalkInIn",
+        "type": "object"
+      },
+      "WalletOut": {
+        "description": "Which wallet buttons to show.",
+        "properties": {
+          "apple": {
+            "title": "Apple",
+            "type": "boolean"
+          },
+          "google": {
+            "title": "Google",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "google",
+          "apple"
+        ],
+        "title": "WalletOut",
         "type": "object"
       },
       "WebhookConnectIn": {
@@ -75488,6 +77474,204 @@
         ]
       }
     },
+    "/api/public/agent/{token}": {
+      "get": {
+        "operationId": "agent_page",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Agent Page",
+        "tags": [
+          "public-agent-page"
+        ]
+      }
+    },
+    "/api/public/agent/{token}/recruit/wallet/apple.pkpass": {
+      "get": {
+        "operationId": "public_agent_recruit_wallet_apple",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.apple.pkpass": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Agent Recruit Apple Pass",
+        "tags": [
+          "public-agent-page"
+        ]
+      }
+    },
+    "/api/public/agent/{token}/recruit/wallet/google": {
+      "get": {
+        "operationId": "public_agent_recruit_wallet_google",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Agent Recruit Google Pass",
+        "tags": [
+          "public-agent-page"
+        ]
+      }
+    },
+    "/api/public/agent/{token}/wallet/apple.pkpass": {
+      "get": {
+        "operationId": "public_agent_wallet_apple",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.apple.pkpass": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Agent Apple Pass",
+        "tags": [
+          "public-agent-page"
+        ]
+      }
+    },
+    "/api/public/agent/{token}/wallet/google": {
+      "get": {
+        "operationId": "public_agent_wallet_google",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Agent Google Pass",
+        "tags": [
+          "public-agent-page"
+        ]
+      }
+    },
     "/api/public/approval-requests/{token}": {
       "get": {
         "description": "Read-only context for the reply page. Records NOTHING.\n\nSafe for any email prefetcher to hit: the resolve RPC is STABLE, the\nconfirm-nonce is a stateless HMAC, and the response carries no price, no\ncustomer identity and no participant roster.",
@@ -76815,6 +78999,69 @@
         ]
       }
     },
+    "/api/public/briefings/{token}/wallet/apple.pkpass": {
+      "get": {
+        "operationId": "public_briefing_wallet_apple",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "participant",
+            "required": true,
+            "schema": {
+              "title": "Participant",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "p",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "P"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.apple.pkpass": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Apple Wallet Pass",
+        "tags": [
+          "public-briefings-wallet"
+        ]
+      }
+    },
     "/api/public/briefings/{token}/wallet/google": {
       "get": {
         "operationId": "public_briefing_wallet_google",
@@ -76835,6 +79082,22 @@
             "schema": {
               "title": "Participant",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "p",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "P"
             }
           }
         ],
@@ -80013,6 +82276,82 @@
         ]
       }
     },
+    "/api/public/shuttle/me/cards/{card_id}/wallet/google": {
+      "post": {
+        "description": "The link that saves one of the caller's own paid cards to Google Wallet:\n``{save_url}``. 404 when the key is off and for a card that is not theirs, not paid\nor empty; 502 ``wallet_unavailable`` when Google does not answer.",
+        "operationId": "public_shuttle_me_card_wallet_by_host",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_id",
+            "required": true,
+            "schema": {
+              "title": "Card Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "slug",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardWalletIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Public Shuttle Me Card Wallet By Host",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Card To Google Wallet",
+        "tags": [
+          "public-shuttle"
+        ]
+      }
+    },
     "/api/public/shuttle/me/profile": {
       "put": {
         "description": "Give or edit the short profile this operator asks of its pilots: board\nname, glider, days on the island, WhatsApp number. The first one decides\n``approval`` (pending while \"Approve new pilots\" is on, else approved);\na later edit keeps the decision. Errors ``422 {\"error\": name_* |\nglider_invalid | stay_invalid | whatsapp_invalid}``.",
@@ -80948,6 +83287,82 @@
         ]
       }
     },
+    "/api/public/shuttle/{slug}/me/cards/{card_id}/wallet/google": {
+      "post": {
+        "description": "The link that saves one of the caller's own paid cards to Google Wallet:\n``{save_url}``. 404 when the key is off and for a card that is not theirs, not paid\nor empty; 502 ``wallet_unavailable`` when Google does not answer.",
+        "operationId": "public_shuttle_me_card_wallet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_id",
+            "required": true,
+            "schema": {
+              "title": "Card Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardWalletIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Public Shuttle Me Card Wallet",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Card To Google Wallet",
+        "tags": [
+          "public-shuttle"
+        ]
+      }
+    },
     "/api/public/shuttle/{slug}/me/profile": {
       "put": {
         "description": "Give or edit the short profile this operator asks of its pilots: board\nname, glider, days on the island, WhatsApp number. The first one decides\n``approval`` (pending while \"Approve new pilots\" is on, else approved);\na later edit keeps the decision. Errors ``422 {\"error\": name_* |\nglider_invalid | stay_invalid | whatsapp_invalid}``.",
@@ -81325,7 +83740,7 @@
     },
     "/api/public/signup/pilot": {
       "post": {
-        "description": "Email + password signup for a pilot from the mobile app (landr-0unqx.63).\n\nThe app used to call GoTrue ``/auth/v1/signup`` directly. For an email that\nalready has an UNCONFIRMED user, GoTrue re-sends that user's confirmation\nand keeps its FIRST password, so whoever signed up first with someone\nelse's address could sign in once the real owner confirmed (pre-account\ntakeover, same mechanism as landr-1dnvc).\n\nHere the identity is checked first:\n\n* none -> create it (``generate_link`` type=signup, unconfirmed, no\n  session) with the caller's password and send the confirm link\n  ourselves (``signup_verify`` system mail; the redirect is GoTrue's site\n  URL, as with the old direct call);\n* pending and unheld (:func:`_pilot_identity_is_discardable`) -> deleted,\n  then created fresh, so the password the inbox owner confirms is the one\n  this caller chose;\n* confirmed, signed in, invited, a web self-signup or a member of an\n  operator -> left alone; the owner gets the \"you already have an\n  account\" notice.\n\nThe answer is the same 201 ``verification_email_sent`` body in every case\n(no email-enumeration oracle). No session is ever returned: the user signs\nin after confirming. 422 bad input, 429 over a cap, 503 limiter down (fail\nclosed), 500 create/send failure (the new identity is deleted again).",
+        "description": "Email + password signup for a pilot from the mobile app (landr-0unqx.63).\n\nThe app used to call GoTrue ``/auth/v1/signup`` directly. For an email that\nalready has an UNCONFIRMED user, GoTrue re-sends that user's confirmation\nand keeps its FIRST password, so whoever signed up first with someone\nelse's address could sign in once the real owner confirmed (pre-account\ntakeover, same mechanism as landr-1dnvc).\n\nHere the identity is checked first:\n\n* none -> create it (unconfirmed, no session) with the caller's password,\n  then mint the confirm link and send it ourselves (``signup_verify``\n  system mail; the redirect is GoTrue's site URL, as with the old direct\n  call);\n* pending and unheld (:func:`_pilot_identity_is_discardable`) -> deleted,\n  then created fresh, so the password the inbox owner confirms is the one\n  this caller chose;\n* confirmed, signed in, invited, a web self-signup or a member of an\n  operator -> left alone; the owner gets the \"you already have an\n  account\" notice.\n\nThe answer is the same 201 ``verification_email_sent`` body in every case\n(no email-enumeration oracle). No session is ever returned: the user signs\nin after confirming. 422 bad input, 429 over a cap, 503 limiter down (fail\nclosed), 500 create/send failure (the new identity is deleted again).",
         "operationId": "pilot_signup",
         "requestBody": {
           "content": {
@@ -84646,6 +87061,236 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/agent-contracts/{contract_id}/pass": {
+      "get": {
+        "operationId": "get_agent_pass",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "contract_id",
+            "required": true,
+            "schema": {
+              "title": "Contract Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentPassOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Agent Pass",
+        "tags": [
+          "staff-agent-pass"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/agent-contracts/{contract_id}/pass/reset-page-link": {
+      "post": {
+        "description": "A new page address; the old one answers 404 at once. The pass saved so far no\nlonger counts as issued: somebody with the old address may have saved it.",
+        "operationId": "reset_agent_page_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "contract_id",
+            "required": true,
+            "schema": {
+              "title": "Contract Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentPassOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reset Agent Page Link",
+        "tags": [
+          "staff-agent-pass"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/agent-contracts/{contract_id}/recruiter": {
+      "delete": {
+        "description": "Bookings made from now on pay no extra; what earlier ones earned stays.",
+        "operationId": "delete_agent_recruiter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "contract_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Contract Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Agent Recruiter",
+        "tags": [
+          "staff-agent-recruits"
+        ]
+      },
+      "put": {
+        "description": "Every call is a new promise: it runs from today for the months set now, with\ntoday's amounts, and replaces the one before. Bookings already made keep what\nwas frozen on them.",
+        "operationId": "put_agent_recruiter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "contract_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Contract Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecruiterIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecruitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Agent Recruiter",
+        "tags": [
+          "staff-agent-recruits"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/agent-contracts/{contract_id}/referral-link": {
       "get": {
         "operationId": "get_referral_link",
@@ -84864,7 +87509,7 @@
     },
     "/api/staff/operators/{operator_id}/agent-earnings/summary": {
       "get": {
-        "description": "Per-agent commission totals for the operator, by lifecycle status.\n\nOne row per Sales agent and currency, aggregated IN SQL\n(``agent_payout_summary``, landr-xnbfe.5) over ``commissions WHERE\nrecipient_kind='agent'`` of this operator, with the agent's ``display_name``\nand ``email``. ``earned_total`` is what the customer's payments have earned\nand is not yet paid out (earned_amount), ``projected_total`` the rest of the\nexpected commission, ``accrued_total`` the pre-lifecycle label,\n``paid_total`` what payouts paid. ``dropped_total`` is the part of\n``reversed_total`` cancelled before the customer paid; ``held_total`` /\n``held_count`` / ``no_commission_count`` keep paused-agent and zero-term\nbookings visible; ``open_adjustments_total`` the signed sum of the agent's\nadjustments not yet netted into a payout (negative = to be deducted);\n``payable_total`` = earned + open adjustments, what Mark paid would pay.\n\nlandr-qvttt: ``projected_total`` is PENDING (the flight has not taken place\nyet, or the customer has not paid), ``earned_total`` PAYABLE (service date\nover, booking neither cancelled nor no-show) and ``reversed_total`` VOID\n(cancelled / no-show / deleted, never payable). The operator's open lines\nare settled against today before the totals are read.\n\n``period=YYYY-MM`` narrows the rows to the bookings of that payout month\n(the month of the booking's cancellation_deadline in the operator's\ntimezone, the same predicate mark-paid claims by) and adds the month's\nlatest paid ``batch_id`` / ``batch_status`` (null when none).",
+        "description": "Per-agent commission totals for the operator, by lifecycle status.\n\nOne row per Sales agent and currency, aggregated IN SQL\n(``agent_payout_summary``, landr-xnbfe.5) over ``commissions WHERE\nrecipient_kind='agent'`` of this operator, with the agent's ``display_name``\nand ``email``. ``earned_total`` is what the customer's payments have earned\nand is not yet paid out (earned_amount), ``projected_total`` the rest of the\nexpected commission, ``accrued_total`` the pre-lifecycle label,\n``paid_total`` what payouts paid. ``dropped_total`` is the part of\n``reversed_total`` cancelled before the customer paid; ``held_total`` /\n``held_count`` / ``no_commission_count`` keep paused-agent and zero-term\nbookings visible; ``open_adjustments_total`` the signed sum of the agent's\nadjustments not yet netted into a payout (negative = to be deducted);\n``payable_total`` = earned + open adjustments, what Mark paid would pay.\n\nlandr-qvttt: ``projected_total`` is PENDING (the flight has not taken place\nyet, or the customer has not paid), ``earned_total`` PAYABLE (service date\nover, booking neither cancelled nor no-show) and ``reversed_total`` VOID\n(cancelled / no-show / deleted, never payable). The operator's open lines\nare settled against today before the totals are read.\n\n``period=YYYY-MM`` narrows the rows to the bookings of that payout month\n(the month of the booking's cancellation_deadline in the operator's\ntimezone, the same predicate mark-paid claims by) and adds the month's\nlatest paid ``batch_id`` / ``batch_status`` (null when none).\n\nlandr-2upky.2: ``kind`` is ``agent`` for a person's own bookings and\n``recruiter`` for the extra on the bookings of agents they brought in, a row\nof its own. Mark paid (``recipient_kind='agent'``) settles both at once: with\n``period``, ``payable_total`` over a person's rows of one currency is what it\nwould book. A kind that only has an open correction from another month has a\nrow with ``earning_count`` 0.",
         "operationId": "agent_earnings_summary",
         "parameters": [
           {
@@ -85433,6 +88078,170 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/agent-join/pass/apple": {
+      "post": {
+        "description": "A download cannot carry the login, so this makes a link that needs none. Refused\nlike the Google pass: 404, 403, 409 while the sign-up link is off.",
+        "operationId": "make_join_pass_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinPassFileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Make Join Pass Link",
+        "tags": [
+          "staff-agent-join"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/agent-join/pass/apple.pkpass": {
+      "get": {
+        "description": "No login on purpose: the signature is the credential (:func:`make_join_pass_link`),\nfor this operator, this user and five minutes. Whether they may still have the pass is\nlooked up again. Whatever is wrong, the same 404.",
+        "operationId": "download_join_pass",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "until",
+            "required": true,
+            "schema": {
+              "title": "Until",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "signature",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "title": "Signature",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.apple.pkpass": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Join Pass",
+        "tags": [
+          "staff-agent-join"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/agent-join/pass/google": {
+      "post": {
+        "description": "404 while the operator has no such passes, 403 without an owner or admin\nmembership of one's own (Landr staff), 409 while the sign-up link is off, 502 when\nGoogle does not answer.",
+        "operationId": "save_join_pass",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinPassOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Join Pass",
+        "tags": [
+          "staff-agent-join"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/agent-join/rotate": {
       "post": {
         "operationId": "rotate_agent_join",
@@ -85579,6 +88388,160 @@
         "summary": "Put Agent Rate Defaults",
         "tags": [
           "staff-agent-rates"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/agent-recruit-settings": {
+      "get": {
+        "operationId": "get_agent_recruit_settings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecruitSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Agent Recruit Settings",
+        "tags": [
+          "staff-agent-recruits"
+        ]
+      },
+      "put": {
+        "description": "A change counts for agents who sign up from now on; switching off stops new\npromises only.",
+        "operationId": "put_agent_recruit_settings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecruitSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecruitSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Agent Recruit Settings",
+        "tags": [
+          "staff-agent-recruits"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/agent-recruits": {
+      "get": {
+        "operationId": "list_agent_recruits",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecruitOut"
+                  },
+                  "title": "Response List Agent Recruits",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Agent Recruits",
+        "tags": [
+          "staff-agent-recruits"
         ]
       }
     },
@@ -85740,6 +88703,54 @@
         "summary": "List Agent Earnings",
         "tags": [
           "staff-agent-portal"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/agent/recruits": {
+      "get": {
+        "description": "The caller's own sums, whatever their role.",
+        "operationId": "get_my_agent_recruits",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyRecruitsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get My Agent Recruits",
+        "tags": [
+          "staff-agent-recruits"
         ]
       }
     },
@@ -88526,6 +91537,127 @@
         "summary": "Confirmation Status",
         "tags": [
           "staff-bookings-resend"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/credit-voucher": {
+      "get": {
+        "operationId": "get_booking_credit_voucher",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingCreditVoucherOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Booking Credit Voucher",
+        "tags": [
+          "staff-credit-vouchers"
+        ]
+      },
+      "post": {
+        "description": "Keep the money of a cancelled booking as a voucher. Queues no mail.",
+        "operationId": "create_credit_voucher",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditVoucherCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditVoucherOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Credit Voucher",
+        "tags": [
+          "staff-credit-vouchers"
         ]
       }
     },
@@ -92419,6 +95551,73 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/voucher-payments": {
+      "post": {
+        "description": "Pay a booking with a credit voucher. The same ``client_request_key`` again\nanswers 200 with the first payment.",
+        "operationId": "redeem_credit_voucher",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditVoucherRedeemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditVoucherRedeemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Redeem Credit Voucher",
+        "tags": [
+          "staff-credit-vouchers"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/calendar-blocks": {
       "get": {
         "operationId": "list_calendar_blocks",
@@ -94100,7 +97299,7 @@
     },
     "/api/staff/operators/{operator_id}/commissions/payouts/mark-paid": {
       "post": {
-        "description": "Mark one Sales agent's (or performer's, ``recipient_kind='provider'``,\nlandr-5ndxl.6) earned commission for a month as paid. A report: no money\nmoves. For a performer the month is the one of each line's last job day\nand 404 is ``provider_not_found``.\n\nCreates a NEW paid batch (never reuses one) and claims the agent's EARNED,\nunbatched commissions of ``period`` plus their open adjustments, all in one\ntransaction. 404 ``agent_not_found`` when the user has no agent contract at\nthis operator, 409 ``nothing_to_pay`` when nothing is earned in the month\n(or open reversals outweigh it). Held, projected and reversed rows are\nnever payable: landr-qvttt, an agent line is paid only after its booking's\nservice date and never for a cancelled / no-show booking (the RPC settles\nthe agent's lines first). owner / admin / finance.",
+        "description": "Mark one Sales agent's (or performer's, ``recipient_kind='provider'``,\nlandr-5ndxl.6) earned commission for a month as paid. A report: no money\nmoves. For a performer the month is the one of each line's last job day\nand 404 is ``provider_not_found``.\n\nCreates a NEW paid batch (never reuses one) and claims the agent's EARNED,\nunbatched commissions of ``period`` plus their open adjustments, all in one\ntransaction; the extra for agents they brought in (kind ``recruiter``) goes\ninto the same batch. 404 ``agent_not_found`` when the user has no agent contract at\nthis operator, 409 ``nothing_to_pay`` when nothing is earned in the month\n(or open reversals outweigh it). Held, projected and reversed rows are\nnever payable: landr-qvttt, an agent line is paid only after its booking's\nservice date and never for a cancelled / no-show booking (the RPC settles\nthe agent's lines first). owner / admin / finance.",
         "operationId": "commission_mark_payout_paid",
         "parameters": [
           {
@@ -95360,6 +98559,268 @@
         "summary": "Decide Link Booking",
         "tags": [
           "staff-link-booking-decision"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/credit-vouchers/{voucher_id}": {
+      "patch": {
+        "operationId": "extend_credit_voucher",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "voucher_id",
+            "required": true,
+            "schema": {
+              "title": "Voucher Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditVoucherExtendIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditVoucherOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Extend Credit Voucher",
+        "tags": [
+          "staff-credit-vouchers"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/credit-vouchers/{voucher_id}/close": {
+      "post": {
+        "description": "Record that the rest was handed back by hand (``paid_out``), or void the\nvoucher (``voided``, the money stays with the operator).",
+        "operationId": "close_credit_voucher",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "voucher_id",
+            "required": true,
+            "schema": {
+              "title": "Voucher Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditVoucherCloseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditVoucherCloseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Credit Voucher",
+        "tags": [
+          "staff-credit-vouchers"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/credit-vouchers/{voucher_id}/email-preview": {
+      "get": {
+        "operationId": "preview_credit_voucher_email",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "voucher_id",
+            "required": true,
+            "schema": {
+              "title": "Voucher Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditVoucherEmailPreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Credit Voucher Email",
+        "tags": [
+          "staff-credit-vouchers"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/credit-vouchers/{voucher_id}/send": {
+      "post": {
+        "operationId": "send_credit_voucher",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "voucher_id",
+            "required": true,
+            "schema": {
+              "title": "Voucher Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CreditVoucherSendIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditVoucherSendOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Credit Voucher",
+        "tags": [
+          "staff-credit-vouchers"
         ]
       }
     },
@@ -122070,6 +125531,213 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/tour-days/{day_date}": {
+      "get": {
+        "operationId": "staff_tour_days",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "day_date",
+            "required": true,
+            "schema": {
+              "title": "Day Date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TourDaysOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Tour Days",
+        "tags": [
+          "staff-tour-riders"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/tour-days/{day_date}/{product_id}/riders": {
+      "post": {
+        "operationId": "staff_tour_add_riders",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "day_date",
+            "required": true,
+            "schema": {
+              "title": "Day Date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "title": "Product Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RidersIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RidersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Riders",
+        "tags": [
+          "staff-tour-riders"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/tour-days/{day_date}/{product_id}/riders/quote": {
+      "get": {
+        "operationId": "staff_tour_riders_quote",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "day_date",
+            "required": true,
+            "schema": {
+              "title": "Day Date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "people",
+            "required": true,
+            "schema": {
+              "maximum": 50,
+              "minimum": 1,
+              "title": "People",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RidersQuoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Quote Riders",
+        "tags": [
+          "staff-tour-riders"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/trash/bookings/{booking_id}": {
       "get": {
         "description": "Read ONE soft-deleted booking of the operator, for the read-only view.\n\nScoped by (id, operator_id, deleted_at IS NOT NULL) exactly like\nrestore: a live booking, a booking of another operator and a missing id\nall 404, so this can never become a back door to a row the normal RLS\nread is meant to serve (or to a different tenant's data).\n\nReturns ``{\"booking\": <raw bookings embed + deletion fields>,\n\"has_accommodation\": bool}``. ``has_accommodation`` is true when a\nnon-revoked, non-partner ``booking_approval_requests`` row exists \u2014 the\ncondition for offering the \"accommodation\" tick on the cancellation mail.",
@@ -122638,7 +126306,7 @@
     },
     "/api/staff/operators/{operator_id}/vouchers": {
       "get": {
-        "description": "List all live vouchers for an operator with their used_count.\n\nSoft-deleted rows (deleted_at IS NOT NULL) are excluded.",
+        "description": "List all live vouchers for an operator with their used_count.\n\nSoft-deleted rows (deleted_at IS NOT NULL) and credit vouchers (kept money\nof a cancelled booking, app/routers/staff_credit_vouchers.py) are excluded.",
         "operationId": "list_vouchers",
         "parameters": [
           {

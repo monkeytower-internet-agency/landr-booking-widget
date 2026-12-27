@@ -282,3 +282,37 @@ describe('useBookingEstimate slot fields (landr-k9pji.25)', () => {
     expect(spy.mock.calls[0]![2]).not.toHaveProperty('participant_languages')
   })
 })
+
+describe('useBookingEstimate partyOptional', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  const args = {
+    operatorToken: 'op',
+    productId: 'p-1',
+    selectedDays: ['2026-05-23'],
+    participantCount: 1,
+    addonLines: [],
+    guests: [{ id: 'p0', attributes: { age: 18 } }],
+    debounceMs: 0,
+  }
+  const missing = () =>
+    new client.HttpError(422, 'Unprocessable', JSON.stringify({ detail: { error: 'attribute_missing' } }))
+
+  it('prices without the party while an answer is still missing', async () => {
+    const spy = vi
+      .spyOn(client, 'estimateBookingPrice')
+      .mockRejectedValueOnce(missing())
+      .mockResolvedValue(SAMPLE_ESTIMATE)
+    const { result } = renderHook(() => useBookingEstimate({ ...args, partyOptional: true }))
+    await waitFor(() => expect(result.current.data).toEqual(SAMPLE_ESTIMATE))
+    expect(spy.mock.calls[0]![2].guests).toHaveLength(1)
+    expect(spy.mock.calls[1]![2].guests).toBeUndefined()
+  })
+
+  it('keeps the error once the party is committed', async () => {
+    const spy = vi.spyOn(client, 'estimateBookingPrice').mockRejectedValue(missing())
+    const { result } = renderHook(() => useBookingEstimate(args))
+    await waitFor(() => expect(result.current.error).not.toBeNull())
+    expect(spy).toHaveBeenCalledTimes(1)
+  })
+})

@@ -5536,6 +5536,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/agent/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agent Page */
+        get: operations["agent_page"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/agent/{token}/recruit/wallet/apple.pkpass": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agent Recruit Apple Pass */
+        get: operations["public_agent_recruit_wallet_apple"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/agent/{token}/recruit/wallet/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agent Recruit Google Pass */
+        get: operations["public_agent_recruit_wallet_google"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/agent/{token}/wallet/apple.pkpass": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agent Apple Pass */
+        get: operations["public_agent_wallet_apple"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/agent/{token}/wallet/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agent Google Pass */
+        get: operations["public_agent_wallet_google"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/approval-requests/{token}": {
         parameters: {
             query?: never;
@@ -6134,6 +6219,23 @@ export interface paths {
          * @description Withdraw this booking's pending request (409 once decided).
          */
         delete: operations["public_briefing_withdraw_reschedule_request"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/briefings/{token}/wallet/apple.pkpass": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Apple Wallet Pass */
+        get: operations["public_briefing_wallet_apple"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -7415,6 +7517,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/shuttle/me/cards/{card_id}/wallet/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Card To Google Wallet
+         * @description The link that saves one of the caller's own paid cards to Google Wallet:
+         *     ``{save_url}``. 404 when the key is off and for a card that is not theirs, not paid
+         *     or empty; 502 ``wallet_unavailable`` when Google does not answer.
+         */
+        post: operations["public_shuttle_me_card_wallet_by_host"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/shuttle/me/profile": {
         parameters: {
             query?: never;
@@ -7670,6 +7794,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/shuttle/{slug}/me/cards/{card_id}/wallet/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Card To Google Wallet
+         * @description The link that saves one of the caller's own paid cards to Google Wallet:
+         *     ``{save_url}``. 404 when the key is off and for a card that is not theirs, not paid
+         *     or empty; 502 ``wallet_unavailable`` when Google does not answer.
+         */
+        post: operations["public_shuttle_me_card_wallet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/shuttle/{slug}/me/profile": {
         parameters: {
             query?: never;
@@ -7819,10 +7965,10 @@ export interface paths {
          *
          *     Here the identity is checked first:
          *
-         *     * none -> create it (``generate_link`` type=signup, unconfirmed, no
-         *       session) with the caller's password and send the confirm link
-         *       ourselves (``signup_verify`` system mail; the redirect is GoTrue's site
-         *       URL, as with the old direct call);
+         *     * none -> create it (unconfirmed, no session) with the caller's password,
+         *       then mint the confirm link and send it ourselves (``signup_verify``
+         *       system mail; the redirect is GoTrue's site URL, as with the old direct
+         *       call);
          *     * pending and unheld (:func:`_pilot_identity_is_discardable`) -> deleted,
          *       then created fresh, so the password the inbox owner confirms is the one
          *       this caller chose;
@@ -9158,6 +9304,70 @@ export interface paths {
         patch: operations["patch_operator"];
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/agent-contracts/{contract_id}/pass": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Agent Pass */
+        get: operations["get_agent_pass"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/agent-contracts/{contract_id}/pass/reset-page-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset Agent Page Link
+         * @description A new page address; the old one answers 404 at once. The pass saved so far no
+         *     longer counts as issued: somebody with the old address may have saved it.
+         */
+        post: operations["reset_agent_page_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/agent-contracts/{contract_id}/recruiter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Agent Recruiter
+         * @description Every call is a new promise: it runs from today for the months set now, with
+         *     today's amounts, and replaces the one before. Bookings already made keep what
+         *     was frozen on them.
+         */
+        put: operations["put_agent_recruiter"];
+        post?: never;
+        /**
+         * Delete Agent Recruiter
+         * @description Bookings made from now on pay no extra; what earlier ones earned stays.
+         */
+        delete: operations["delete_agent_recruiter"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/agent-contracts/{contract_id}/referral-link": {
         parameters: {
             query?: never;
@@ -9261,6 +9471,13 @@ export interface paths {
          *     (the month of the booking's cancellation_deadline in the operator's
          *     timezone, the same predicate mark-paid claims by) and adds the month's
          *     latest paid ``batch_id`` / ``batch_status`` (null when none).
+         *
+         *     landr-2upky.2: ``kind`` is ``agent`` for a person's own bookings and
+         *     ``recruiter`` for the extra on the bookings of agents they brought in, a row
+         *     of its own. Mark paid (``recipient_kind='agent'``) settles both at once: with
+         *     ``period``, ``payable_total`` over a person's rows of one currency is what it
+         *     would book. A kind that only has an open correction from another month has a
+         *     row with ``earning_count`` 0.
          */
         get: operations["agent_earnings_summary"];
         put?: never;
@@ -9364,6 +9581,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/agent-join/pass/apple": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make Join Pass Link
+         * @description A download cannot carry the login, so this makes a link that needs none. Refused
+         *     like the Google pass: 404, 403, 409 while the sign-up link is off.
+         */
+        post: operations["make_join_pass_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/agent-join/pass/apple.pkpass": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Join Pass
+         * @description No login on purpose: the signature is the credential (:func:`make_join_pass_link`),
+         *     for this operator, this user and five minutes. Whether they may still have the pass is
+         *     looked up again. Whatever is wrong, the same 404.
+         */
+        get: operations["download_join_pass"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/agent-join/pass/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Join Pass
+         * @description 404 while the operator has no such passes, 403 without an owner or admin
+         *     membership of one's own (Landr staff), 409 while the sign-up link is off, 502 when
+         *     Google does not answer.
+         */
+        post: operations["save_join_pass"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/agent-join/rotate": {
         parameters: {
             query?: never;
@@ -9392,6 +9674,45 @@ export interface paths {
         get: operations["get_agent_rate_defaults"];
         /** Put Agent Rate Defaults */
         put: operations["put_agent_rate_defaults"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/agent-recruit-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Agent Recruit Settings */
+        get: operations["get_agent_recruit_settings"];
+        /**
+         * Put Agent Recruit Settings
+         * @description A change counts for agents who sign up from now on; switching off stops new
+         *     promises only.
+         */
+        put: operations["put_agent_recruit_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/agent-recruits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Agent Recruits */
+        get: operations["list_agent_recruits"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -9449,6 +9770,26 @@ export interface paths {
          *     lines are settled against today first.
          */
         get: operations["staff_agent_earnings_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/agent/recruits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Agent Recruits
+         * @description The caller's own sums, whatever their role.
+         */
+        get: operations["get_my_agent_recruits"];
         put?: never;
         post?: never;
         delete?: never;
@@ -10259,6 +10600,27 @@ export interface paths {
         get: operations["confirmation_status"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/credit-voucher": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Booking Credit Voucher */
+        get: operations["get_booking_credit_voucher"];
+        put?: never;
+        /**
+         * Create Credit Voucher
+         * @description Keep the money of a cancelled booking as a voucher. Queues no mail.
+         */
+        post: operations["create_credit_voucher"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11451,6 +11813,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/voucher-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Redeem Credit Voucher
+         * @description Pay a booking with a credit voucher. The same ``client_request_key`` again
+         *     answers 200 with the first payment.
+         */
+        post: operations["redeem_credit_voucher"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/calendar-blocks": {
         parameters: {
             query?: never;
@@ -11877,7 +12260,8 @@ export interface paths {
          *
          *     Creates a NEW paid batch (never reuses one) and claims the agent's EARNED,
          *     unbatched commissions of ``period`` plus their open adjustments, all in one
-         *     transaction. 404 ``agent_not_found`` when the user has no agent contract at
+         *     transaction; the extra for agents they brought in (kind ``recruiter``) goes
+         *     into the same batch. 404 ``agent_not_found`` when the user has no agent contract at
          *     this operator, 409 ``nothing_to_pay`` when nothing is earned in the month
          *     (or open reversals outweigh it). Held, projected and reversed rows are
          *     never payable: landr-qvttt, an agent line is paid only after its booking's
@@ -12207,6 +12591,78 @@ export interface paths {
         put?: never;
         /** Decide Link Booking */
         post: operations["decide_link_booking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/credit-vouchers/{voucher_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Extend Credit Voucher */
+        patch: operations["extend_credit_voucher"];
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/credit-vouchers/{voucher_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close Credit Voucher
+         * @description Record that the rest was handed back by hand (``paid_out``), or void the
+         *     voucher (``voided``, the money stays with the operator).
+         */
+        post: operations["close_credit_voucher"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/credit-vouchers/{voucher_id}/email-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview Credit Voucher Email */
+        get: operations["preview_credit_voucher_email"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/credit-vouchers/{voucher_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Credit Voucher */
+        post: operations["send_credit_voucher"];
         delete?: never;
         options?: never;
         head?: never;
@@ -19505,6 +19961,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/tour-days/{day_date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Tour Days */
+        get: operations["staff_tour_days"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/tour-days/{day_date}/{product_id}/riders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Riders */
+        post: operations["staff_tour_add_riders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/tour-days/{day_date}/{product_id}/riders/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quote Riders */
+        get: operations["staff_tour_riders_quote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/trash/bookings/{booking_id}": {
         parameters: {
             query?: never;
@@ -19686,7 +20193,8 @@ export interface paths {
          * List Vouchers
          * @description List all live vouchers for an operator with their used_count.
          *
-         *     Soft-deleted rows (deleted_at IS NOT NULL) are excluded.
+         *     Soft-deleted rows (deleted_at IS NOT NULL) and credit vouchers (kept money
+         *     of a cancelled booking, app/routers/staff_credit_vouchers.py) are excluded.
          */
         get: operations["list_vouchers"];
         put?: never;
@@ -20488,6 +20996,20 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** AgentBookingOut */
+        AgentBookingOut: {
+            /** Commission */
+            commission?: string | null;
+            /** Date */
+            date: string | null;
+            /** Guests */
+            guests: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "upcoming" | "done" | "cancelled";
+        };
         /** AgentChannelTermsOut */
         AgentChannelTermsOut: {
             /** Enabled */
@@ -20501,6 +21023,10 @@ export interface components {
         AgentEffectiveTermOut: {
             /** Currency */
             currency?: string | null;
+            /** Product Group Id */
+            product_group_id?: string | null;
+            /** Product Group Name */
+            product_group_name?: string | null;
             /** Product Id */
             product_id?: string | null;
             /** Rate Kind */
@@ -20600,6 +21126,86 @@ export interface components {
             enabled: boolean;
             /** Join Url */
             join_url: string | null;
+            wallet: components["schemas"]["WalletOut"];
+        };
+        /** AgentNumbersOut */
+        AgentNumbersOut: {
+            /** Currency */
+            currency?: string | null;
+            /** Month Bookings */
+            month_bookings: number;
+            /** Month Commission */
+            month_commission?: string | null;
+            /** Paid Out */
+            paid_out?: string | null;
+            /** Total Bookings */
+            total_bookings: number;
+        };
+        /** AgentPageOut */
+        AgentPageOut: {
+            /** Agent Name */
+            agent_name: string;
+            /** Bookings */
+            bookings: components["schemas"]["AgentBookingOut"][];
+            /** Locale */
+            locale: string | null;
+            /** Logo Url */
+            logo_url: string | null;
+            numbers: components["schemas"]["AgentNumbersOut"];
+            /** Operator Name */
+            operator_name: string;
+            recruit: components["schemas"]["AgentRecruitOut"] | null;
+            /** Referral Url */
+            referral_url?: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "active" | "paused";
+            /** Theme */
+            theme: {
+                [key: string]: unknown;
+            } | null;
+            wallet: components["schemas"]["WalletOut"];
+        };
+        /** AgentPassOut */
+        AgentPassOut: {
+            /** Apple Url */
+            apple_url: string | null;
+            /** Google Url */
+            google_url: string | null;
+            /** Page Url */
+            page_url: string | null;
+            recruit: components["schemas"]["AgentPassRecruitOut"] | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "active" | "paused" | "ended";
+            wallet: components["schemas"]["WalletOut"];
+        };
+        /** AgentPassRecruitOut */
+        AgentPassRecruitOut: {
+            /** Amounts */
+            amounts: components["schemas"]["AgentRecruitAmountOut"][];
+            /** Count */
+            count: number;
+            /** Currency */
+            currency: string;
+            /** Join Url */
+            join_url: string;
+            /** Month Extra */
+            month_extra: string;
+            /**
+             * Months
+             * @enum {integer}
+             */
+            months: 3 | 6 | 12;
+            /** Paid Out */
+            paid_out: string;
+            /** Total */
+            total: string;
+            wallet: components["schemas"]["AgentRecruitLinksOut"];
         };
         /** AgentRateDefaultsIn */
         AgentRateDefaultsIn: {
@@ -20628,6 +21234,8 @@ export interface components {
             channel: "assisted" | "self_serve";
             /** Currency */
             currency?: string | null;
+            /** Product Group Id */
+            product_group_id?: string | null;
             /** Product Id */
             product_id?: string | null;
             /**
@@ -20649,6 +21257,10 @@ export interface components {
             currency?: string | null;
             /** Id */
             id: string;
+            /** Product Group Id */
+            product_group_id?: string | null;
+            /** Product Group Name */
+            product_group_name?: string | null;
             /** Product Id */
             product_id?: string | null;
             /**
@@ -20676,6 +21288,58 @@ export interface components {
             effective: components["schemas"]["AgentEffectiveTermsOut"];
             /** Own */
             own: components["schemas"]["AgentRateTermOut"][];
+        };
+        /**
+         * AgentRecruitAmountOut
+         * @description What the agent earns for who they bring in. No product and no group = all products.
+         */
+        AgentRecruitAmountOut: {
+            /** Currency */
+            currency: string | null;
+            /** Group */
+            group: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "percent" | "flat_per_booking" | "flat_per_person";
+            /** Product */
+            product: string | null;
+            /** Value */
+            value: string;
+        };
+        /**
+         * AgentRecruitLinksOut
+         * @description Where to save the sign-up pass; null while that wallet is not offered.
+         */
+        AgentRecruitLinksOut: {
+            /** Apple Url */
+            apple_url: string | null;
+            /** Google Url */
+            google_url: string | null;
+        };
+        /** AgentRecruitOut */
+        AgentRecruitOut: {
+            /** Amounts */
+            amounts: components["schemas"]["AgentRecruitAmountOut"][];
+            /** Count */
+            count: number;
+            /** Currency */
+            currency: string;
+            /** Join Url */
+            join_url: string;
+            /** Month Extra */
+            month_extra: string;
+            /**
+             * Months
+             * @enum {integer}
+             */
+            months: 3 | 6 | 12;
+            /** Paid Out */
+            paid_out: string;
+            /** Total */
+            total: string;
+            wallet: components["schemas"]["WalletOut"];
         };
         /** AiSettingsOut */
         AiSettingsOut: {
@@ -21788,6 +22452,30 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** BookingCreditVoucherOut */
+        BookingCreditVoucherOut: {
+            /** Can Keep */
+            can_keep: boolean;
+            /** Commission Applies */
+            commission_applies: boolean;
+            /** Currency */
+            currency: string;
+            /** Customer Email */
+            customer_email: string | null;
+            /** Default Valid Until */
+            default_valid_until: string;
+            /** Kept Amount */
+            kept_amount: string;
+            /** Paid */
+            paid: string;
+            /** Reason */
+            reason: string | null;
+            /** Refunded */
+            refunded: string;
+            /** Refunded Elsewhere */
+            refunded_elsewhere: string;
+            voucher: components["schemas"]["CreditVoucherOut"] | null;
+        };
         /**
          * BookingFormAnswersOut
          * @description GET/PATCH /api/staff/operators/{op}/bookings/{id}/form-answers.
@@ -21994,6 +22682,8 @@ export interface components {
             totals_before: {
                 [key: string]: string;
             };
+            /** Voucher Returned Amount */
+            voucher_returned_amount?: string | null;
         };
         /**
          * BookingLineProductRef
@@ -22952,6 +23642,23 @@ export interface components {
              * @default 0.00
              */
             retained_amount: string;
+            /**
+             * Voucher Amount
+             * @default 0.00
+             */
+            voucher_amount: string;
+            /**
+             * Voucher Expired
+             * @default false
+             */
+            voucher_expired: boolean;
+            /**
+             * Voucher Paid
+             * @default false
+             */
+            voucher_paid: boolean;
+            /** Voucher Valid Until */
+            voucher_valid_until?: string | null;
         };
         /**
          * CancellationNoticesIn
@@ -23079,6 +23786,11 @@ export interface components {
             rides?: number | null;
             /** Sort */
             sort?: number | null;
+        };
+        /** CardWalletIn */
+        CardWalletIn: {
+            /** Locale */
+            locale?: string | null;
         };
         /**
          * CatalogueAddon
@@ -24321,6 +25033,121 @@ export interface components {
         CreditNoteIn: {
             /** Reason */
             reason: string;
+        };
+        /** CreditVoucherCloseIn */
+        CreditVoucherCloseIn: {
+            /** Expected Amount */
+            expected_amount?: number | string | null;
+            /** Mode */
+            mode: string;
+            /** Note */
+            note?: string | null;
+        };
+        /** CreditVoucherCloseOut */
+        CreditVoucherCloseOut: {
+            /** Amount */
+            amount: string;
+            /** Commission Credit */
+            commission_credit: string;
+            voucher: components["schemas"]["CreditVoucherOut"];
+        };
+        /** CreditVoucherCreateIn */
+        CreditVoucherCreateIn: {
+            /** Amount */
+            amount?: number | string | null;
+            /** Valid Until */
+            valid_until?: string | null;
+        };
+        /** CreditVoucherEmailPreviewOut */
+        CreditVoucherEmailPreviewOut: {
+            /** Body Html */
+            body_html: string;
+            /** Body Text */
+            body_text: string;
+            /** Locale */
+            locale: string;
+            /** Subject */
+            subject: string;
+            /** To Address */
+            to_address: string;
+        };
+        /** CreditVoucherExtendIn */
+        CreditVoucherExtendIn: {
+            /**
+             * Valid Until
+             * Format: date
+             */
+            valid_until: string;
+        };
+        /** CreditVoucherOut */
+        CreditVoucherOut: {
+            /** Amount */
+            amount: string;
+            /** Code */
+            code: string;
+            /** Created At */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /** Id */
+            id: string;
+            mail: components["schemas"]["VoucherMail"];
+            /** Paid Out */
+            paid_out: string;
+            /** Payout Manual */
+            payout_manual: string;
+            /** Payout Stripe */
+            payout_stripe: string;
+            /** Remaining */
+            remaining: string;
+            /** Status */
+            status: string;
+            /** Uses */
+            uses: components["schemas"]["VoucherUse"][];
+            /** Valid Until */
+            valid_until: string | null;
+        };
+        /** CreditVoucherRedeemIn */
+        CreditVoucherRedeemIn: {
+            /** Amount */
+            amount?: number | string | null;
+            /**
+             * Client Request Key
+             * Format: uuid
+             */
+            client_request_key: string;
+            /** Code */
+            code: string;
+        };
+        /** CreditVoucherRedeemOut */
+        CreditVoucherRedeemOut: {
+            /** Advanced To Confirmed */
+            advanced_to_confirmed: boolean;
+            /** Amount */
+            amount: string;
+            /** Balance Due After */
+            balance_due_after: string;
+            /** Currency */
+            currency: string;
+            /** New Stage Code */
+            new_stage_code: string | null;
+            /** Payment Id */
+            payment_id: string;
+            /** Voucher Remaining */
+            voucher_remaining: string;
+        };
+        /** CreditVoucherSendIn */
+        CreditVoucherSendIn: {
+            email_override?: components["schemas"]["EmailOverrideIn"] | null;
+        };
+        /** CreditVoucherSendOut */
+        CreditVoucherSendOut: {
+            /** Email Id */
+            email_id: string;
+            /** Status */
+            status: string;
+            /** To */
+            to: string;
         };
         /**
          * CurrentLiveUpdate
@@ -25974,6 +26801,11 @@ export interface components {
             from_name?: string | null;
             /** Last Error */
             last_error?: string | null;
+            /**
+             * Send Error
+             * @description A send from this address was refused and no send of the same kind (with / without attachment) has worked since.
+             */
+            send_error?: string | null;
             /** Sending Domain */
             sending_domain?: string | null;
             /**
@@ -26265,12 +27097,31 @@ export interface components {
              * @default false
              */
             un_priceable: boolean;
+            voucher_credit?: components["schemas"]["EstimateVoucherCredit"] | null;
             /** Voucher Status */
             voucher_status?: ("applied" | "not_applicable") | null;
             /** Warnings */
             warnings?: string[];
         } & {
             [key: string]: unknown;
+        };
+        /**
+         * EstimateVoucherCredit
+         * @description landr-xi7g6.2: what a credit voucher (kept money) pays on this cart. The
+         *     totals of the estimate stay the full price. ``amount_applied`` never exceeds
+         *     ``operator_total``: hotel and performer lines are paid to someone else.
+         */
+        EstimateVoucherCredit: {
+            /** Amount Applied */
+            amount_applied: string;
+            /** Amount To Pay */
+            amount_to_pay: string;
+            /** Available */
+            available: string;
+            /** Currency */
+            currency: string;
+            /** Remaining After */
+            remaining_after: string;
         };
         /**
          * EvaluateGuestIn
@@ -26564,6 +27415,20 @@ export interface components {
             occurrences: components["schemas"]["EventOccurrence"][];
             /** Start Weekday */
             start_weekday: number;
+        };
+        /**
+         * ExistingMandateIn
+         * @description A SEPA mandate the customer signed outside Landr (landr-bclug). The reference
+         *     must be the one on the signed paper: the bank matches debits by it.
+         */
+        ExistingMandateIn: {
+            /** Reference */
+            reference: string;
+            /**
+             * Signed On
+             * Format: date
+             */
+            signed_on: string;
         };
         /** ExtraMembershipIn */
         ExtraMembershipIn: {
@@ -28433,6 +29298,8 @@ export interface components {
         };
         /** JoinInfoOut */
         JoinInfoOut: {
+            /** Invited By */
+            invited_by: string | null;
             /** Locale */
             locale: string | null;
             /** Logo Url */
@@ -28450,8 +29317,21 @@ export interface components {
             name: string;
             /** Operator Name */
             operator_name: string;
+            /** Page Url */
+            page_url: string | null;
             /** Referral Url */
             referral_url: string;
+            wallet: components["schemas"]["WalletOut"];
+        };
+        /** JoinPassFileOut */
+        JoinPassFileOut: {
+            /** Download Url */
+            download_url: string;
+        };
+        /** JoinPassOut */
+        JoinPassOut: {
+            /** Save Url */
+            save_url: string;
         };
         /** KeptVoucherOut */
         KeptVoucherOut: {
@@ -29698,6 +30578,19 @@ export interface components {
         MyLanguageIn: {
             /** Language */
             language?: string | null;
+        };
+        /** MyRecruitsOut */
+        MyRecruitsOut: {
+            /** Count */
+            count: number;
+            /** Currency */
+            currency: string;
+            /** Month Extra */
+            month_extra: string;
+            /** Paid Out */
+            paid_out: string;
+            /** Total */
+            total: string;
         };
         /**
          * MyStatusIn
@@ -32225,6 +33118,7 @@ export interface components {
             accept_surcharge: boolean;
             /** Account Holder */
             account_holder?: string | null;
+            existing_mandate?: components["schemas"]["ExistingMandateIn"] | null;
             /** Iban */
             iban?: string | null;
             /**
@@ -35272,6 +36166,42 @@ export interface components {
             /** Min */
             min: number;
         };
+        /** RateTermIn */
+        RateTermIn: {
+            /** Currency */
+            currency?: string | null;
+            /** Product Group Id */
+            product_group_id?: string | null;
+            /** Product Id */
+            product_id?: string | null;
+            /**
+             * Rate Kind
+             * @enum {string}
+             */
+            rate_kind: "percent" | "flat_per_booking" | "flat_per_person";
+            /** Value */
+            value: number | string;
+        };
+        /** RateTermOut */
+        RateTermOut: {
+            /** Currency */
+            currency?: string | null;
+            /** Id */
+            id: string;
+            /** Product Group Id */
+            product_group_id?: string | null;
+            /** Product Group Name */
+            product_group_name?: string | null;
+            /** Product Id */
+            product_id?: string | null;
+            /**
+             * Rate Kind
+             * @enum {string}
+             */
+            rate_kind: "percent" | "flat_per_booking" | "flat_per_person";
+            /** Value */
+            value: number;
+        };
         /**
          * RecipientSetIn
          * @description One recipient set. Per-type required/forbidden fields are validated
@@ -35291,6 +36221,86 @@ export interface components {
             type: "participants" | "unit" | "status" | "product_day" | "all_today";
             /** Unit Id */
             unit_id?: string | null;
+        };
+        /** RecruitExtraOut */
+        RecruitExtraOut: {
+            /** Currency */
+            currency: string;
+            /** Paid Out */
+            paid_out: string;
+            /** Payable */
+            payable: string;
+            /** Pending */
+            pending: string;
+            /** Total */
+            total: string;
+        };
+        /** RecruitOut */
+        RecruitOut: {
+            /** Agent Name */
+            agent_name: string | null;
+            /** Contract Id */
+            contract_id: string;
+            /** Ended At */
+            ended_at: string | null;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Extra */
+            extra: components["schemas"]["RecruitExtraOut"][];
+            /**
+             * Recruited At
+             * Format: date-time
+             */
+            recruited_at: string;
+            /** Recruiter Contract Id */
+            recruiter_contract_id: string;
+            /** Recruiter Name */
+            recruiter_name: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "qr" | "manual";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "running" | "over" | "ended";
+        };
+        /**
+         * RecruitSettingsIn
+         * @description What is left out stays as it is.
+         */
+        RecruitSettingsIn: {
+            /** Enabled */
+            enabled?: boolean | null;
+            /** Months */
+            months?: (3 | 6 | 12) | null;
+            /** Terms */
+            terms?: components["schemas"]["RateTermIn"][] | null;
+        };
+        /** RecruitSettingsOut */
+        RecruitSettingsOut: {
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Months
+             * @enum {integer}
+             */
+            months: 3 | 6 | 12;
+            /** Terms */
+            terms: components["schemas"]["RateTermOut"][];
+        };
+        /** RecruiterIn */
+        RecruiterIn: {
+            /**
+             * Recruiter Contract Id
+             * Format: uuid
+             */
+            recruiter_contract_id: string;
         };
         /**
          * ReferenceLookupOut
@@ -36640,6 +37650,54 @@ export interface components {
             /** Valid Until */
             valid_until?: string | null;
         };
+        /** RidersIn */
+        RidersIn: {
+            /** Cash Amount */
+            cash_amount?: number | string | null;
+            /** Client Request Key */
+            client_request_key?: string | null;
+            /** Names */
+            names: string[];
+            /**
+             * Overbook
+             * @default false
+             */
+            overbook: boolean;
+            /** People */
+            people: number;
+            /** Phone */
+            phone?: string | null;
+        };
+        /** RidersOut */
+        RidersOut: {
+            /** Amount To Collect */
+            amount_to_collect?: string | null;
+            /** Booking Id */
+            booking_id: string;
+            /** Capacity */
+            capacity: number | null;
+            /** Currency */
+            currency?: string | null;
+            /** Extra */
+            extra: number;
+            /** Overbooked */
+            overbooked: boolean;
+            /** People */
+            people: number;
+            /** Price Warning */
+            price_warning?: ("price_not_applied" | "amount_unknown") | null;
+            /** Seats Taken */
+            seats_taken: number;
+        };
+        /** RidersQuoteOut */
+        RidersQuoteOut: {
+            /** Amount */
+            amount: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** People */
+            people: number;
+        };
         /** RoleCapabilityLevel */
         RoleCapabilityLevel: {
             /**
@@ -37520,6 +38578,8 @@ export interface components {
             board_enabled?: boolean | null;
             /** Board Items */
             board_items?: components["schemas"]["BoardItem"][] | null;
+            /** Card Art Url */
+            card_art_url?: string | null;
             /** Card Name */
             card_name?: {
                 [key: string]: components["schemas"]["CardNameForms"];
@@ -38726,6 +39786,8 @@ export interface components {
          *     forward-compatible with RPC columns not yet consumed here.
          */
         SubmitBookingResponse: {
+            /** Amount To Pay */
+            amount_to_pay?: string | null;
             /** Approval Outcome */
             approval_outcome?: string | null;
             /** Attribution */
@@ -38782,8 +39844,21 @@ export interface components {
             verification?: {
                 [key: string]: unknown;
             } | null;
+            voucher_credit?: components["schemas"]["SubmitVoucherCredit"] | null;
         } & {
             [key: string]: unknown;
+        };
+        /**
+         * SubmitVoucherCredit
+         * @description landr-xi7g6.2: what a credit voucher paid on the new booking.
+         */
+        SubmitVoucherCredit: {
+            /** Amount Applied */
+            amount_applied: string;
+            /** Remaining After */
+            remaining_after: string;
+            /** Valid Until */
+            valid_until?: string | null;
         };
         /** Subscription */
         Subscription: {
@@ -39564,6 +40639,34 @@ export interface components {
             /** Error */
             error?: string | null;
         };
+        /** TourDayOut */
+        TourDayOut: {
+            /** Can Add Riders */
+            can_add_riders: boolean;
+            /** Capacity */
+            capacity: number | null;
+            /** Extra */
+            extra: number;
+            /** Name */
+            name: string;
+            /** Name Localized */
+            name_localized?: {
+                [key: string]: unknown;
+            };
+            /** Offered */
+            offered: boolean;
+            /** Product Id */
+            product_id: string;
+            /** Seats Taken */
+            seats_taken: number;
+        };
+        /** TourDaysOut */
+        TourDaysOut: {
+            /** Date */
+            date: string;
+            /** Tours */
+            tours: components["schemas"]["TourDayOut"][];
+        };
         /** TourOfferIn */
         TourOfferIn: {
             /** Offered */
@@ -40338,6 +41441,15 @@ export interface components {
             /** Valid Until */
             valid_until?: string | null;
         };
+        /** VoucherMail */
+        VoucherMail: {
+            /** At */
+            at: string | null;
+            /** State */
+            state: string;
+            /** To */
+            to: string | null;
+        };
         /** VoucherOut */
         VoucherOut: {
             /** Amount */
@@ -40379,6 +41491,17 @@ export interface components {
             /** Valid Until */
             valid_until?: string | null;
         };
+        /** VoucherUse */
+        VoucherUse: {
+            /** Amount */
+            amount: string;
+            /** Booking Id */
+            booking_id: string;
+            /** Paid At */
+            paid_at: string | null;
+            /** Reference */
+            reference: string;
+        };
         /** WalkInIn */
         WalkInIn: {
             /** Display Name */
@@ -40393,6 +41516,16 @@ export interface components {
              * @default 1
              */
             seats: number;
+        };
+        /**
+         * WalletOut
+         * @description Which wallet buttons to show.
+         */
+        WalletOut: {
+            /** Apple */
+            apple: boolean;
+            /** Google */
+            google: boolean;
         };
         /**
          * WebhookConnectIn
@@ -50341,6 +51474,161 @@ export interface operations {
             };
         };
     };
+    agent_page: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_agent_recruit_wallet_apple: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.apple.pkpass": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_agent_recruit_wallet_google: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_agent_wallet_apple: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.apple.pkpass": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_agent_wallet_google: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     public_get_approval_request: {
         parameters: {
             query?: never;
@@ -51240,10 +52528,45 @@ export interface operations {
             };
         };
     };
+    public_briefing_wallet_apple: {
+        parameters: {
+            query: {
+                participant: string;
+                p?: string | null;
+            };
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.apple.pkpass": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     public_briefing_wallet_google: {
         parameters: {
             query: {
                 participant: string;
+                p?: string | null;
             };
             header?: never;
             path: {
@@ -53165,6 +54488,45 @@ export interface operations {
             };
         };
     };
+    public_shuttle_me_card_wallet_by_host: {
+        parameters: {
+            query?: {
+                slug?: string | null;
+            };
+            header?: never;
+            path: {
+                card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardWalletIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     public_shuttle_me_profile_by_host: {
         parameters: {
             query?: {
@@ -53641,6 +55003,44 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_shuttle_me_card_wallet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                card_id: string;
+                slug: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardWalletIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -56012,6 +57412,136 @@ export interface operations {
             };
         };
     };
+    get_agent_pass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentPassOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_agent_page_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentPassOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_agent_recruiter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecruiterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecruitOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_agent_recruiter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_referral_link: {
         parameters: {
             query?: never;
@@ -56451,6 +57981,103 @@ export interface operations {
             };
         };
     };
+    make_join_pass_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinPassFileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_join_pass: {
+        parameters: {
+            query: {
+                user: string;
+                until: number;
+                signature: string;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.apple.pkpass": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_join_pass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinPassOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     rotate_agent_join: {
         parameters: {
             query?: never;
@@ -56548,6 +58175,103 @@ export interface operations {
             };
         };
     };
+    get_agent_recruit_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecruitSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_agent_recruit_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecruitSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecruitSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_agent_recruits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecruitOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     staff_agent_bookings_list: {
         parameters: {
             query?: {
@@ -56607,6 +58331,37 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_agent_recruits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyRecruitsOut"];
                 };
             };
             /** @description Validation Error */
@@ -58224,6 +59979,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConfirmationStatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_booking_credit_voucher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingCreditVoucherOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_credit_voucher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditVoucherCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditVoucherOut"];
                 };
             };
             /** @description Validation Error */
@@ -60257,6 +62080,42 @@ export interface operations {
             };
         };
     };
+    redeem_credit_voucher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditVoucherRedeemIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditVoucherRedeemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_calendar_blocks: {
         parameters: {
             query?: {
@@ -61824,6 +63683,146 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DecisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    extend_credit_voucher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                voucher_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditVoucherExtendIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditVoucherOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_credit_voucher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                voucher_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditVoucherCloseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditVoucherCloseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_credit_voucher_email: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                voucher_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditVoucherEmailPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_credit_voucher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                voucher_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreditVoucherSendIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditVoucherSendOut"];
                 };
             };
             /** @description Validation Error */
@@ -76408,6 +78407,110 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_tour_days: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TourDaysOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_tour_add_riders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RidersIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RidersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_tour_riders_quote: {
+        parameters: {
+            query: {
+                people: number;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+                day_date: string;
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RidersQuoteOut"];
                 };
             };
             /** @description Validation Error */
