@@ -1636,7 +1636,7 @@ describe('PriceSidebar voucher preview', () => {
     })
     expect(spy.mock.calls[0]![2]).not.toHaveProperty('voucher_code')
     expect(screen.queryAllByTestId('price-sidebar-voucher-rejected')).toHaveLength(0)
-    expect(onStatus).toHaveBeenLastCalledWith(null)
+    await waitFor(() => expect(onStatus).toHaveBeenLastCalledWith(null))
   })
 })
 
@@ -1713,6 +1713,8 @@ describe('PriceSidebar credit voucher', () => {
     vi.spyOn(client, 'estimateBookingPrice').mockResolvedValue(data)
   const text = (testId: string) =>
     (screen.getByTestId(testId).textContent ?? '').replace(/\s+/g, ' ')
+  // The DOM can show the estimate before the effect that reports it has run, so
+  // every onTotal assertion below waits (landr-0pxen).
   const loaded = () =>
     waitFor(() => expect(screen.getByTestId('price-sidebar-voucher-credit')).toBeInTheDocument())
 
@@ -1727,9 +1729,9 @@ describe('PriceSidebar credit voucher', () => {
     expect(screen.getByTestId('price-sidebar-desktop')).not.toHaveTextContent('You pay now')
     expect(screen.getByTestId('price-sidebar-desktop')).not.toHaveTextContent('Amount due')
     expect(text('price-sidebar-mobile-toggle')).toMatch(/^To pay€80\.00Voucher −€100\.00/)
-    expect(onTotal).toHaveBeenLastCalledWith({
+    await waitFor(() => expect(onTotal).toHaveBeenLastCalledWith({
       amount: '80.00', currency: 'EUR', chargePlan: null, voucherDeposit: 'none',
-    })
+    }))
   })
 
   it('with a deposit plan the bar reads "Pay now" and "To pay", without a minus row', async () => {
@@ -1740,9 +1742,9 @@ describe('PriceSidebar credit voucher', () => {
     expect(text('price-sidebar-mobile-toggle')).not.toContain('Voucher')
     expect(text('price-sidebar-mobile-toggle')).not.toContain('180.00')
     expect(text('price-sidebar-charge-plan')).toContain('€26.00')
-    expect(onTotal).toHaveBeenLastCalledWith({
+    await waitFor(() => expect(onTotal).toHaveBeenLastCalledWith({
       amount: '80.00', currency: 'EUR', chargePlan: PLAN, voucherDeposit: 'exact',
-    })
+    }))
   })
 
   it('states no percentage when the voucher leaves less than the deposit', async () => {
@@ -1754,9 +1756,9 @@ describe('PriceSidebar credit voucher', () => {
     expect(text('price-sidebar-payment-terms')).toBe('The deposit is non-refundable.')
     expect(screen.queryByTestId('price-sidebar-charge-plan')).toBeNull()
     expect(text('price-sidebar-mobile-toggle')).toMatch(/^To pay€40\.00/)
-    expect(onTotal).toHaveBeenLastCalledWith(
+    await waitFor(() => expect(onTotal).toHaveBeenLastCalledWith(
       expect.objectContaining({ amount: '40.00', voucherDeposit: 'none' }),
-    )
+    ))
   })
 
   it('shows "To pay 0.00" under "Your price" and no payment note when covered', async () => {
@@ -1771,9 +1773,9 @@ describe('PriceSidebar credit voucher', () => {
     expect(screen.queryByTestId('price-sidebar-payment-terms')).toBeNull()
     expect(screen.queryByTestId('price-sidebar-charge-plan')).toBeNull()
     expect(screen.queryByTestId('price-sidebar-pay-directly')).toBeNull()
-    expect(onTotal).toHaveBeenLastCalledWith({
+    await waitFor(() => expect(onTotal).toHaveBeenLastCalledWith({
       amount: '0.00', currency: 'EUR', chargePlan: null, voucherDeposit: 'covered',
-    })
+    }))
   })
 
   it('drops the voucher rows and its capped plan as soon as the code is cleared', async () => {
@@ -1787,7 +1789,7 @@ describe('PriceSidebar credit voucher', () => {
     expect(screen.queryByTestId('price-sidebar-charge-plan')).toBeNull()
     expect(text('price-sidebar-amount-due')).toBe('Amount due€180.00')
     expect(text('price-sidebar-mobile-toggle')).toMatch(/^Amount due€180\.00/)
-    expect(onTotal).toHaveBeenLastCalledWith({ amount: '180.00', currency: 'EUR', chargePlan: null })
+    await waitFor(() => expect(onTotal).toHaveBeenLastCalledWith({ amount: '180.00', currency: 'EUR', chargePlan: null }))
   })
 
   it('never shows the credit of another code, also when its estimate fails', async () => {
@@ -1800,7 +1802,7 @@ describe('PriceSidebar credit voucher', () => {
     await waitFor(() => expect(spy).toHaveBeenCalledTimes(2))
     expect(screen.queryByTestId('price-sidebar-voucher-credit')).toBeNull()
     expect(screen.queryByTestId('price-sidebar-charge-plan')).toBeNull()
-    expect(onTotal).toHaveBeenLastCalledWith({ amount: '180.00', currency: 'EUR', chargePlan: null })
+    await waitFor(() => expect(onTotal).toHaveBeenLastCalledWith({ amount: '180.00', currency: 'EUR', chargePlan: null }))
   })
 
   describe('cart with an added product', () => {
@@ -1836,9 +1838,9 @@ describe('PriceSidebar credit voucher', () => {
       expect(text('price-sidebar-payment-terms')).toBe('30% deposit today, the rest on site.')
       expect(screen.getByTestId('price-sidebar-desktop')).toHaveTextContent('Your price')
       expect(screen.queryByTestId('price-sidebar-charge-plan')).toBeNull()
-      expect(onTotal).toHaveBeenLastCalledWith({
+      await waitFor(() => expect(onTotal).toHaveBeenLastCalledWith({
         amount: '160.00', currency: 'EUR', chargePlan: null, voucherDeposit: 'exact',
-      })
+      }))
     })
 
     it('states no percentage when the voucher leaves less than the deposit', async () => {
@@ -1847,9 +1849,9 @@ describe('PriceSidebar credit voucher', () => {
       })
       await waitFor(() => expect(text('price-sidebar-voucher-to-pay')).toBe('To pay€30.00'))
       expect(text('price-sidebar-payment-terms')).toBe('The deposit is non-refundable.')
-      expect(onTotal).toHaveBeenLastCalledWith(
+      await waitFor(() => expect(onTotal).toHaveBeenLastCalledWith(
         expect.objectContaining({ amount: '30.00', voucherDeposit: 'none' }),
-      )
+      ))
     })
   })
 
@@ -1864,6 +1866,6 @@ describe('PriceSidebar credit voucher', () => {
     expect(text('price-sidebar-amount-due')).toBe('Amount due€180.00')
     expect(screen.getByTestId('price-sidebar-desktop')).toHaveTextContent('You pay now')
     expect(screen.getByTestId('price-sidebar-payment-terms')).toBeInTheDocument()
-    expect(onTotal).toHaveBeenLastCalledWith({ amount: '180.00', currency: 'EUR', chargePlan: null })
+    await waitFor(() => expect(onTotal).toHaveBeenLastCalledWith({ amount: '180.00', currency: 'EUR', chargePlan: null }))
   })
 })
