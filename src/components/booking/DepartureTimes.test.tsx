@@ -1,0 +1,225 @@
+/**
+ * Departures with a minimum number of guests and a boarding time: the time
+ * step, the review step and the success screen. Without the three slot fields
+ * all three render as before.
+ */
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { getAvailability } from '@/api/client'
+import type { AvailabilitySlot, Product, SubmitBookingResponse } from '@/api/types'
+import { minimumHint, unmetMinimum } from '@/lib/departure'
+import { loadAllUiCatalogs } from '@/lib/strings'
+import { AvailabilityPicker } from './AvailabilityPicker'
+import { BookingForm } from './BookingForm'
+import { Confirmation } from './Confirmation'
+import { DepartureTimes } from './DepartureTimes'
+import type { BookerDetails } from './detailsTypes'
+
+vi.mock('@/api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/client')>()),
+  getAvailability: vi.fn(),
+  getProductAlternatives: vi.fn().mockResolvedValue([]),
+  getOffers: vi.fn().mockResolvedValue({ offers: [] }),
+}))
+
+const PRODUCT: Product = {
+  product_id: 'p-tour',
+  slug: 'river-tour',
+  name: 'River tour',
+  name_localized: null,
+  short_description: null,
+  short_description_localized: null,
+  description: null,
+  product_kind: 'service',
+  service_time_shape: 'time_slot',
+  is_contiguous: false,
+  duration_minutes: null,
+  fixed_start_date: null,
+  fixed_end_date: null,
+  product_group_id: null,
+  group_slug: null,
+  group_name: null,
+  sort_order: 0,
+  sport_subcategory_codes: [],
+  location_ids: [],
+  needs_pickup: false,
+  daily_start_times: ['06:00'],
+}
+
+const PLAIN: AvailabilitySlot = {
+  availability_id: 'a-1',
+  date: '2026-05-16',
+  start_time: '06:00:00',
+  end_time: null,
+  capacity: 10,
+  capacity_reserved: 0,
+  available_seats: 10,
+  status: 'open',
+}
+const NULLS: AvailabilitySlot = {
+  ...PLAIN,
+  min_participants: null,
+  booked: null,
+  boarding_time: null,
+}
+const TIMED: AvailabilitySlot = {
+  ...PLAIN,
+  min_participants: 4,
+  booked: 0,
+  boarding_time: '05:45',
+}
+
+const BOOKER: BookerDetails = {
+  first_name: 'Ada',
+  last_name: 'Lovelace',
+  email: 'ada@example.com',
+  phone: '+34 600 000 000',
+  billing: {
+    address_line1: 'Calle Mayor 1', address_line2: '', postal_code: '28013',
+    city: 'Madrid', region: '', country: 'ES', company: '', tax_id: '', name: '',
+  },
+}
+
+const RESPONSE: SubmitBookingResponse = {
+  booking_id: '00000000-0000-0000-0000-0000000000bb',
+  semantic_state: 'pending',
+} as SubmitBookingResponse
+
+const LANGUAGES = [
+  {
+    lang: 'en-GB', from: 'from 4 people', more: '2 more needed', start: 'Start',
+    notice: 'River tour runs with 4 or more guests.',
+  },
+  {
+    lang: 'de-DE', from: 'ab 4 Personen', more: 'noch 2 gesucht', start: 'Start',
+    notice: 'River tour findet ab 4 Gästen statt.',
+  },
+  {
+    lang: 'es-ES', from: 'desde 4 personas', more: 'faltan 2', start: 'Inicio',
+    notice: 'River tour sale a partir de 4 personas.',
+  },
+  {
+    lang: 'fr-FR', from: 'à partir de 4 personnes', more: 'encore 2 à réunir', start: 'Départ',
+    notice: 'River tour a lieu à partir de 4 personnes.',
+  },
+]
+
+function speak(language: string) {
+  vi.stubGlobal('navigator', { ...navigator, language, languages: [language] })
+}
+
+beforeAll(() => loadAllUiCatalogs())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.useRealTimers()
+})
+
+describe('time step', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-05-15T12:00:00Z'))
+  })
+
+  async function times(slot: AvailabilitySlot) {
+    vi.mocked(getAvailability).mockResolvedValue([slot])
+    render(<AvailabilityPicker product={PRODUCT} onBack={vi.fn()} onConfirm={vi.fn()} />)
+    await waitFor(() => expect(screen.queryByTestId('availability-loading')).toBeNull())
+    const day = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-day]')).find(
+      (b) => new Date(b.dataset.day!).getDate() === 16 && !b.disabled,
+    )!
+    fireEvent.click(day)
+    return screen.getByTestId('start-time-option')
+  }
+
+  it.each(LANGUAGES)('says the minimum at the start time ($lang)', async ({ lang, from, more }) => {
+    speak(lang)
+    const option = await times(TIMED)
+    expect(option).toHaveTextContent('06:00')
+    expect(screen.getByTestId('slot-minimum').textContent).toBe(from)
+    expect(option).not.toHaveTextContent(more)
+  })
+
+  it.each(LANGUAGES)('adds what is missing once somebody booked ($lang)', async ({ lang, from, more }) => {
+    speak(lang)
+    await times({ ...TIMED, booked: 2 })
+    expect(screen.getByTestId('slot-minimum').textContent).toBe(`${from} · ${more}`)
+  })
+
+  it.each([['absent', PLAIN], ['null', NULLS]])('is unchanged with the fields %s', async (_, slot) => {
+    const option = await times(slot)
+    expect(option.textContent).toBe('06:00')
+    expect(option.className).not.toContain('flex-wrap')
+    expect(screen.queryByTestId('slot-minimum')).toBeNull()
+  })
+
+  it('drops the missing count once the minimum is reached', () => {
+    expect(minimumHint({ ...TIMED, booked: 4 }, 'en')).toBe('from 4 people')
+    expect(unmetMinimum({ ...TIMED, booked: 3 }, 1)).toBeNull()
+  })
+})
+
+function review(slot: AvailabilitySlot) {
+  return render(
+    <BookingForm
+      widgetToken="token"
+      product={PRODUCT}
+      selection={{ kind: 'slot', slot }}
+      booker={BOOKER}
+      participants={[
+        { first_name: 'Ada', last_name: 'Lovelace', email: '', phone: '', service_role_code: '' },
+      ]}
+      pickupLocationId={null}
+      onBack={vi.fn()}
+      onConfirmed={vi.fn()}
+    />,
+  )
+}
+
+function success(slot: AvailabilitySlot) {
+  return render(
+    <Confirmation
+      response={RESPONSE}
+      onRestart={vi.fn()}
+      departure={{ slot, partySize: 1, tourName: 'River tour' }}
+    />,
+  )
+}
+
+describe.each([['review step', review], ['success screen', success]])('%s', (_, show) => {
+  it.each(LANGUAGES)('shows boarding, start and the notice ($lang)', ({ lang, start, notice }) => {
+    speak(lang)
+    show(TIMED)
+    const block = screen.getByTestId('departure-times')
+    expect(block).toHaveTextContent('Boarding')
+    expect(block).toHaveTextContent(start)
+    expect(screen.getByTestId('departure-boarding').textContent).toBe('05:45')
+    expect(screen.getByTestId('departure-start').textContent).toBe('06:00')
+    expect(screen.getByTestId('departure-minimum-notice')).toHaveTextContent(notice)
+  })
+
+  it('keeps the times and drops the notice when this party fills the minimum', () => {
+    show({ ...TIMED, booked: 3 })
+    expect(screen.getByTestId('departure-boarding')).toBeInTheDocument()
+    expect(screen.queryByTestId('departure-minimum-notice')).toBeNull()
+  })
+
+  it.each([['absent', PLAIN], ['null', NULLS]])('is unchanged with the fields %s', (_, slot) => {
+    show(slot)
+    expect(screen.queryByTestId('departure-times')).toBeNull()
+  })
+})
+
+describe('boarding the evening before', () => {
+  it('names the day', () => {
+    render(
+      <DepartureTimes
+        slot={{ ...TIMED, start_time: '00:15:00', boarding_time: '23:45' }}
+        partySize={4}
+        tourName="River tour"
+      />,
+    )
+    expect(screen.getByTestId('departure-boarding').textContent).toContain('15')
+    expect(screen.getByTestId('departure-boarding').textContent).toMatch(/^23:45 \(/)
+  })
+})

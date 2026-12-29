@@ -51,6 +51,7 @@ import {
 import {
   bookerJoins,
   emptyBilling,
+  participantsForSubmit,
   type BookerDetails,
   type BookerGuestData,
   type CompanionDetails,
@@ -4441,6 +4442,18 @@ function BookingFlowApp() {
             onBack={() => setStep(billingAddressStep(step))}
             onConfirmed={(response, email) => {
               setCrossSell({ sig: '', lines: [] })
+              const departure =
+                step.selection.kind === 'slot'
+                  ? {
+                      slot: step.selection.slot,
+                      partySize: participantsForSubmit(step.booker, step.participants).length,
+                      tourName: pickLocalized(
+                        step.product.name,
+                        step.product.name_localized,
+                        browserLocale(),
+                      ),
+                    }
+                  : undefined
               // landr-2mgl: the booking is now placed — drop the persisted
               // snapshot so a reload on the confirmation screen can't replay a
               // completed/stale funnel. The persistence effect also skips the
@@ -4458,6 +4471,7 @@ function BookingFlowApp() {
                 // an older API → false.
                 shareReferenceEnabled: step.product.share_reference_enabled === true,
                 productKind: step.product.product_kind,
+                departure,
               })
             }}
           />
@@ -4488,6 +4502,7 @@ function BookingFlowApp() {
               isSharedDouble={step.isSharedDouble}
               shareReferenceEnabled={step.shareReferenceEnabled}
               productKind={step.productKind}
+              departure={step.departure}
               operatorName={operatorSettings.name ?? null}
               contactEmail={operatorSettings.contact_email ?? null}
               smartDeposit={showChargeSplit(operatorSettings)}

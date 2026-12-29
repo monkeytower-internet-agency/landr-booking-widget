@@ -122,6 +122,11 @@ export const it: Bundle = {
     'Spiacenti, a quell’orario non ci sono più abbastanza posti. Scegli un altro orario e riprova.',
   slotStartTimeInvalidMessage:
     'Spiacenti, quell’orario di inizio non è più disponibile. Scegline un altro e riprova.',
+  boardingLabel: 'Imbarco',
+  boardingStartLabel: 'Inizio',
+  minimumFromTemplate: 'da {n} persone',
+  minimumMoreTemplate: 'ne mancano {n}',
+  minimumNoticeTemplate: '{tour} si svolge a partire da {n} persone. Con un gruppo più piccolo troviamo insieme a te un altro orario o un tour privato.',
   seatsShortOne: 'Il {day} resta solo 1 posto, ma te ne servono {need}.',
   seatsShortOther: 'Il {day} restano solo {n} posti, ma te ne servono {need}.',
   seatsShortNone: 'Il {day} non ci sono più posti: te ne servono {need}.',

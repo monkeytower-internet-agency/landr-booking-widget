@@ -6329,6 +6329,65 @@ describe('App', () => {
       expect(body).not.toHaveProperty('customer_languages')
     })
 
+    it('carries boarding, start and the minimum notice to review and success screen', async () => {
+      mocks.getAvailability.mockResolvedValue([
+        {
+          ...openDay()[0]!,
+          start_time: '06:00:00',
+          min_participants: 4,
+          booked: 0,
+          boarding_time: '05:45',
+        },
+      ])
+      mocks.listProducts.mockResolvedValue([
+        makeProduct({
+          product_kind: 'service',
+          service_time_shape: 'single_date',
+          daily_start_times: ['06:00'],
+          name: 'River Tour',
+          needs_pickup: false,
+          hotel_offering: 'none',
+          guide_languages: [],
+        }),
+      ])
+      render(<App />)
+      await pickProduct('River Tour')
+      await waitFor(() =>
+        expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
+      )
+      const day = screen
+        .getAllByRole('gridcell')
+        .map((cell) => cell.querySelector('button'))
+        .find((b): b is HTMLButtonElement => !!b && !b.disabled)
+      fireEvent.click(day!)
+      fireEvent.click(await screen.findByTestId('start-time-option'))
+      fireEvent.click(screen.getByTestId('availability-picker-submit'))
+      await waitFor(() =>
+        expect(screen.getByText(/your contact details/i)).toBeInTheDocument(),
+      )
+      for (const [name, value] of [
+        ['booker_first_name', 'Ada'],
+        ['booker_last_name', 'Lovelace'],
+        ['booker_email', 'ada@example.com'],
+        ['booker_phone', '+34600000001'],
+      ]) {
+        fireEvent.change(document.querySelector(`input[name="${name}"]`)!, {
+          target: { value },
+        })
+      }
+      fireEvent.click(screen.getByRole('button', { name: /continue/i }))
+      await passAddressStep()
+      expect(screen.getByTestId('departure-boarding').textContent).toBe('05:45')
+
+      fireEvent.click(screen.getByRole('button', { name: /Confirm booking/i }))
+      await screen.findByTestId('confirmation-title')
+      expect(screen.getByTestId('departure-boarding').textContent).toBe('05:45')
+      expect(screen.getByTestId('departure-start').textContent).toBe('06:00')
+      expect(screen.getByTestId('departure-minimum-notice')).toHaveTextContent(
+        'River Tour runs with 4 or more guests.',
+      )
+    })
+
     // An operator that takes no online payment (Personal): the checkout has no
     // payment step, the price says who to pay, and a request held over the
     // operator's cap lands on "request received", not "confirmed".

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ComponentProps } from 'react'
 import { Check, Copy, Mail, MessageCircle, PartyPopper, Users } from 'lucide-react'
 import { HttpError, sendBookingInvite } from '@/api/client'
 import type {
@@ -27,6 +27,7 @@ import {
 import { browserLocale, resolveCustomerStageLabel } from '@/lib/locale'
 import { useStaffMode } from '@/lib/staffMode'
 import { formatCalendarDate, formatDayLabel } from './dateLabel'
+import { DepartureTimes } from './DepartureTimes'
 import { PassTickets } from './PassTickets'
 import { VerificationStatusPanel } from './VerificationStatusPanel'
 import { PeriodsTable } from './PeriodsTable'
@@ -64,6 +65,8 @@ import { chargePlanLines } from '@/lib/chargePlan'
 import { ChargePlanBlock } from './ChargePlanBlock'
 
 interface Props {
+  /** The booked timed departure: boarding, start and the minimum notice. */
+  departure?: ComponentProps<typeof DepartureTimes> | null
   response: SubmitBookingResponse
   onRestart: () => void
   /** Hide the "make another booking" link (demo mode has its own restart CTA). */
@@ -1115,6 +1118,7 @@ export function Confirmation({
   contactEmail = null,
   productKind = null,
   smartDeposit = false,
+  departure = null,
 }: Props) {
   const locale = browserLocale()
   /**
@@ -1420,6 +1424,7 @@ export function Confirmation({
             {tr('awaitingOperatorConfirmation', locale)}
           </p>
         )}
+        {departure ? <DepartureTimes {...departure} /> : null}
         {voucherLine ? (
           <p className="text-sm font-medium" data-testid="confirmation-voucher">
             {voucherLine}

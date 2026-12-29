@@ -28,7 +28,9 @@ import type {
 } from '@/components/booking/detailsTypes'
 import { hasFixedStartTimes } from '@/components/booking/slotKey'
 import { maxPartySize, seatsNeeded } from '@/lib/seatHold'
-import type { Product, ProductGroup, ProductKind, SubmitBookingResponse } from '@/api/types'
+import type { Product, ProductGroup, ProductKind, SubmitBookingResponse,
+  AvailabilitySlot,
+} from '@/api/types'
 import type {
   FlowGuestAttribute,
   FormResponseEntry,
@@ -484,6 +486,9 @@ export type Step =
       // landr-3knn9: the main product's kind, captured at submit time, so the
       // confirmation words a stay's people as guests (the response has none).
       productKind?: ProductKind | null
+      // The booked timed departure (boarding, start, minimum), captured at
+      // submit time like productKind.
+      departure?: { slot: AvailabilitySlot; partySize: number; tourName: string }
     }
 
 /**

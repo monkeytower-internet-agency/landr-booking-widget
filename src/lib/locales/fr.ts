@@ -123,6 +123,11 @@ export const fr: Bundle = {
     'Désolé, il ne reste pas assez de place à cet horaire. Veuillez choisir un autre horaire et réessayer.',
   slotStartTimeInvalidMessage:
     'Désolé, cet horaire n’est plus disponible. Veuillez en choisir un autre et réessayer.',
+  boardingLabel: 'Boarding',
+  boardingStartLabel: 'Départ',
+  minimumFromTemplate: 'à partir de {n} personnes',
+  minimumMoreTemplate: 'encore {n} à réunir',
+  minimumNoticeTemplate: '{tour} a lieu à partir de {n} personnes. Avec un groupe plus petit, nous trouvons avec vous un autre horaire ou une visite privée.',
   seatsShortOne: 'Il ne reste qu’une place le {day} : il vous en faut {need}.',
   seatsShortOther: 'Il ne reste que {n} places le {day} : il vous en faut {need}.',
   seatsShortNone: 'Il ne reste aucune place le {day} : il vous en faut {need}.',
