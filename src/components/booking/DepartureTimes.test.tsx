@@ -229,7 +229,7 @@ const FOLLOWS = [
   { lang: 'en-GB', about: 'around 20:00', follows: 'the exact time follows on the day of the tour' },
   { lang: 'de-DE', about: 'gegen 20:00', follows: 'die genaue Uhrzeit folgt am Tag der Tour' },
   { lang: 'es-ES', about: 'sobre las 20:00', follows: 'la hora exacta se comunica el día del tour' },
-  { lang: 'fr-FR', about: 'vers 20:00', follows: "l'heure exacte suit le jour de la sortie" },
+  { lang: 'fr-FR', about: 'vers 20:00', follows: "l'heure exacte vous sera communiquée le jour de la sortie" },
 ]
 
 describe('a start that follows on the day', () => {
