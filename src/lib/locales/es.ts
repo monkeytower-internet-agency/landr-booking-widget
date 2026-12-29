@@ -121,6 +121,11 @@ export const es: Bundle = {
     'Lo sentimos, ya no quedan plazas suficientes a esa hora. Elige otra hora e inténtalo de nuevo.',
   slotStartTimeInvalidMessage:
     'Lo sentimos, esa hora de inicio ya no está disponible. Elige otra hora e inténtalo de nuevo.',
+  boardingLabel: 'Boarding',
+  boardingStartLabel: 'Inicio',
+  minimumFromTemplate: 'desde {n} personas',
+  minimumMoreTemplate: 'faltan {n}',
+  minimumNoticeTemplate: '{tour} sale a partir de {n} personas. Con un grupo más pequeño, buscamos contigo otro horario o un tour privado.',
   seatsShortOne: 'Solo queda 1 plaza el {day}, y necesitas {need}.',
   seatsShortOther: 'Solo quedan {n} plazas el {day}, y necesitas {need}.',
   seatsShortNone: 'No quedan plazas el {day}, y necesitas {need}.',

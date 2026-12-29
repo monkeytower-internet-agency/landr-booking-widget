@@ -165,6 +165,11 @@ export type Bundle = {
   capacityExceededMessage: string
   slotCapacityExceededMessage: string
   slotStartTimeInvalidMessage: string
+  boardingLabel: string
+  boardingStartLabel: string
+  minimumFromTemplate: string
+  minimumMoreTemplate: string
+  minimumNoticeTemplate: string
   seatsShortOne: string
   seatsShortOther: string
   seatsShortNone: string
@@ -1421,6 +1426,11 @@ const en: Bundle = {
   capacityExceededMessage: "Sorry, one of your dates doesn't have enough space left. Change your dates and try again.",
   slotCapacityExceededMessage: "Sorry, that start time doesn't have enough space left. Pick another time and try again.",
   slotStartTimeInvalidMessage: 'Sorry, that start time is no longer available. Pick another time and try again.',
+  boardingLabel: 'Boarding',
+  boardingStartLabel: 'Start',
+  minimumFromTemplate: 'from {n} people',
+  minimumMoreTemplate: '{n} more needed',
+  minimumNoticeTemplate: '{tour} runs with {n} or more guests. With a smaller group, we find another time or a private tour together with you.',
   seatsShortOne: 'Only 1 seat left on {day} — you need {need}.',
   seatsShortOther: 'Only {n} seats left on {day} — you need {need}.',
   seatsShortNone: 'No seats left on {day} — you need {need}.',

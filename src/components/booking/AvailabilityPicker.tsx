@@ -6,6 +6,7 @@ import { OperatorOverrideBadge } from '@/components/booking/OperatorOverrideBadg
 import { confirmOverride } from '@/lib/confirmOverride'
 import { useStaffMode } from '@/lib/staffMode'
 import { hasFixedStartTimes, slotKey, toHHMM } from '@/components/booking/slotKey'
+import { minimumHint } from '@/lib/departure'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -556,10 +557,13 @@ export function AvailabilityPicker({
               <p className="text-sm text-muted-foreground">{tr('noTimesAvailable', locale)}</p>
             ) : (
               <div className="flex flex-wrap gap-2">
-                {slotsForSelectedDate.map((slot) => (
+                {slotsForSelectedDate.map((slot) => {
+                  const minimum = slotIsPickable(slot) ? minimumHint(slot, locale) : null
+                  return (
                   <Button
                     key={slotKey(slot)}
                     type="button"
+                    className={minimum ? 'h-auto flex-wrap py-2' : undefined}
                     aria-pressed={Boolean(selectedSlot && slotKey(selectedSlot) === slotKey(slot))}
                     // A pick that stopped fitting (stepper raised) no longer reads as chosen.
                     variant={
@@ -604,8 +608,14 @@ export function AvailabilityPicker({
                         {seatsCountLabel(slot.available_seats, locale)}
                       </span>
                     ) : null}
+                    {minimum ? (
+                      <span className="basis-full text-xs font-normal" data-testid="slot-minimum">
+                        {minimum}
+                      </span>
+                    ) : null}
                   </Button>
-                ))}
+                  )
+                })}
               </div>
             )}
             {slotsForSelectedDate.some((slot) => !slot.start_time) ? (

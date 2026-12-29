@@ -1248,6 +1248,15 @@ export interface AvailabilitySlot {
    * Optional: older API revisions omit it.
    */
   seat_limit_source?: 'product' | 'resources' | 'none'
+  /**
+   * Minimum number of guests for this departure. null/absent = no minimum,
+   * or the operator has said that the departure runs anyway.
+   */
+  min_participants?: number | null
+  /** Guests already booked on this departure. */
+  booked?: number | null
+  /** Boarding time "HH:MM" (wall clock at the operator). */
+  boarding_time?: string | null
 }
 
 export interface Participant {
