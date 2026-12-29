@@ -8,7 +8,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 
 import { getAvailability } from '@/api/client'
 import type { AvailabilitySlot, Product, SubmitBookingResponse } from '@/api/types'
-import { departuresOf, minimumHint, unmetMinimum } from '@/lib/departure'
+import { departuresOf, minimumHint, startLabel, unmetMinimum } from '@/lib/departure'
 import { loadAllUiCatalogs } from '@/lib/strings'
 import { useState } from 'react'
 import { AvailabilityPicker } from './AvailabilityPicker'
@@ -118,26 +118,29 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+function dayButton(): HTMLButtonElement {
+  return Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-day]')).find(
+    (b) => new Date(b.dataset.day!).getDate() === 16 && !b.disabled,
+  )!
+}
+
+async function pickDay(slot: AvailabilitySlot) {
+  vi.mocked(getAvailability).mockResolvedValue([slot])
+  render(<AvailabilityPicker product={PRODUCT} onBack={vi.fn()} onConfirm={vi.fn()} />)
+  await waitFor(() => expect(screen.queryByTestId('availability-loading')).toBeNull())
+  fireEvent.click(dayButton())
+  return screen.getByTestId('start-time-option')
+}
+
 describe('time step', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-05-15T12:00:00Z'))
   })
 
-  async function times(slot: AvailabilitySlot) {
-    vi.mocked(getAvailability).mockResolvedValue([slot])
-    render(<AvailabilityPicker product={PRODUCT} onBack={vi.fn()} onConfirm={vi.fn()} />)
-    await waitFor(() => expect(screen.queryByTestId('availability-loading')).toBeNull())
-    const day = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-day]')).find(
-      (b) => new Date(b.dataset.day!).getDate() === 16 && !b.disabled,
-    )!
-    fireEvent.click(day)
-    return screen.getByTestId('start-time-option')
-  }
-
   it.each(LANGUAGES)('says the minimum at the start time ($lang)', async ({ lang, from, more }) => {
     speak(lang)
-    const option = await times(TIMED)
+    const option = await pickDay(TIMED)
     expect(option).toHaveTextContent('06:00')
     expect(screen.getByTestId('slot-minimum').textContent).toBe(from)
     expect(option).not.toHaveTextContent(more)
@@ -145,12 +148,12 @@ describe('time step', () => {
 
   it.each(LANGUAGES)('adds what is missing once somebody booked ($lang)', async ({ lang, from, more }) => {
     speak(lang)
-    await times({ ...TIMED, booked: 2 })
+    await pickDay({ ...TIMED, booked: 2 })
     expect(screen.getByTestId('slot-minimum').textContent).toBe(`${from} · ${more}`)
   })
 
   it.each([['absent', PLAIN], ['null', NULLS]])('is unchanged with the fields %s', async (_, slot) => {
-    const option = await times(slot)
+    const option = await pickDay(slot)
     expect(option.textContent).toBe('06:00')
     expect(option.className).not.toContain('flex-wrap')
     expect(screen.queryByTestId('slot-minimum')).toBeNull()
@@ -210,6 +213,87 @@ describe.each([['review step', review], ['success screen', success]])('%s', (_, 
   it.each([['absent', PLAIN], ['null', NULLS]])('is unchanged with the fields %s', (_, slot) => {
     show(slot)
     expect(screen.queryByTestId('departure-times')).toBeNull()
+  })
+})
+
+/** The start follows on the day of the tour: before and after it is set. */
+const AROUND: AvailabilitySlot = {
+  ...PLAIN,
+  start_time: '20:00:00',
+  start_time_follows: true,
+  boarding_time: null,
+  final_start_time: null,
+}
+const FINAL: AvailabilitySlot = { ...AROUND, boarding_time: '19:15', final_start_time: '19:30' }
+const FOLLOWS = [
+  { lang: 'en-GB', about: 'around 20:00', follows: 'the exact time follows on the day of the tour' },
+  { lang: 'de-DE', about: 'gegen 20:00', follows: 'die genaue Uhrzeit folgt am Tag der Tour' },
+  { lang: 'es-ES', about: 'sobre las 20:00', follows: 'la hora exacta se comunica el día del tour' },
+  { lang: 'fr-FR', about: 'vers 20:00', follows: "l'heure exacte vous sera communiquée le jour de la sortie" },
+]
+
+describe('a start that follows on the day', () => {
+  describe('time step', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2026-05-15T12:00:00Z'))
+    })
+
+    it.each(FOLLOWS)('says about when, without a boarding time ($lang)', async ({ lang, about, follows }) => {
+      speak(lang)
+      expect((await pickDay(AROUND)).textContent).toBe(about)
+      expect(screen.getByTestId('start-follows').textContent?.toLowerCase()).toBe(
+        `${follows.toLowerCase()}.`,
+      )
+      expect(document.body).not.toHaveTextContent('Boarding')
+    })
+
+    it('shows the final start and boarding once they are set', async () => {
+      const option = await pickDay({ ...FINAL, min_participants: 4, booked: 0 })
+      expect(option).toHaveTextContent(/^19:30/)
+      expect(screen.getByTestId('slot-minimum').textContent).toBe('Boarding 19:15 · from 4 people')
+      expect(screen.queryByTestId('start-follows')).toBeNull()
+      expect(document.body).not.toHaveTextContent('20:00')
+    })
+
+    it('books the start it was offered at', async () => {
+      vi.mocked(getAvailability).mockResolvedValue([FINAL])
+      const onConfirm = vi.fn()
+      render(<AvailabilityPicker product={PRODUCT} onBack={vi.fn()} onConfirm={onConfirm} />)
+      await waitFor(() => expect(screen.queryByTestId('availability-loading')).toBeNull())
+      fireEvent.click(dayButton())
+      fireEvent.click(screen.getByTestId('start-time-option'))
+      fireEvent.click(screen.getByRole('button', { name: /continue/i }))
+      expect(onConfirm.mock.calls[0]![0]).toMatchObject({ start_time: '20:00:00' })
+    })
+  })
+
+  describe.each([['review step', review], ['success screen', success]])('%s', (_, show) => {
+    it.each(FOLLOWS)('says about when, without a boarding time ($lang)', ({ lang, about, follows }) => {
+      speak(lang)
+      show(AROUND)
+      expect(screen.getByTestId('departure-start').textContent).toBe(`${about}, ${follows}`)
+      expect(screen.queryByTestId('departure-boarding')).toBeNull()
+      expect(document.body).not.toHaveTextContent('Boarding')
+    })
+
+    it('shows the final times once they are set', () => {
+      show(FINAL)
+      expect(screen.getByTestId('departure-boarding').textContent).toBe('19:15')
+      expect(screen.getByTestId('departure-start').textContent).toBe('19:30')
+      expect(document.body).not.toHaveTextContent('20:00')
+    })
+
+    it('shows the final start alone for a tour without boarding', () => {
+      show({ ...FINAL, boarding_time: null })
+      expect(screen.getByTestId('departure-start').textContent).toBe('19:30')
+      expect(screen.queryByTestId('departure-boarding')).toBeNull()
+    })
+  })
+
+  it('writes the hour like mail and guest page, and leaves other tours alone', () => {
+    expect(startLabel({ ...AROUND, start_time: '06:00:00' }, 'en')).toBe('around 6:00')
+    expect(startLabel({ ...PLAIN, start_time_follows: false }, 'en')).toBe('06:00')
   })
 })
 
@@ -280,6 +364,16 @@ describe('a second timed tour added on the review step', () => {
     expect(screen.getByTestId('departure-minimum-notice')).toHaveTextContent(
       'Cave tour runs with 4 or more guests.',
     )
+  })
+
+  it('says about when it starts while the exact time follows', async () => {
+    vi.mocked(getAvailability).mockResolvedValue([AROUND])
+    render(<Review />)
+    fireEvent.click(await screen.findByRole('button', { name: 'around 20:00' }))
+    expect(await screen.findByTestId('departure-start')).toHaveTextContent(
+      'around 20:00, the exact time follows on the day of the tour',
+    )
+    expect(screen.queryByTestId('departure-boarding')).toBeNull()
   })
 
   it('is unchanged without the fields', async () => {

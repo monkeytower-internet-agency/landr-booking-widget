@@ -17,7 +17,7 @@ import { getAvailability, getFixedDateWindows, getProductFlow, listProducts } fr
 import type { FormResponseEntry, ProductFlowResponse } from '@/api/flowTypes'
 import type { AvailabilitySlot, EstimateLineItem, EvaluatedLine, EvaluatedOffer, FixedDateWindow, Product } from '@/api/types'
 import { Button } from '@/components/ui/button'
-import { minimumHint } from '@/lib/departure'
+import { slotNote, startIsProvisional, startLabel } from '@/lib/departure'
 import { pickLocalized } from '@/lib/locale'
 import { fmt, qtyAdjustAriaLabel, tr } from '@/lib/strings'
 import {
@@ -45,7 +45,6 @@ import { LanguageStep } from './LanguageStep'
 import type { ParticipantLanguageMap } from './participantLanguages'
 import { PickupLocationPicker } from './PickupLocationPicker'
 import type { FormPersonSource } from './formScopes'
-import { toHHMM } from './slotKey'
 import {
   depthOf,
   effectiveSchedule,
@@ -545,7 +544,7 @@ export function AddMoreProducts({
                         const on =
                           line.slot?.availability_id === s.availability_id &&
                           line.slot?.start_time === s.start_time
-                        const minimum = minimumHint(s, locale)
+                        const minimum = slotNote(s, locale)
                         return (
                           <Button
                             key={`${s.availability_id ?? ''}${s.start_time ?? ''}`}
@@ -553,10 +552,10 @@ export function AddMoreProducts({
                             size="sm"
                             variant={on ? 'default' : 'outline'}
                             aria-pressed={on}
-                            className={minimum ? 'h-auto flex-wrap py-2' : undefined}
+                            className={minimum ? 'h-auto flex-wrap py-2 sm:h-auto' : undefined}
                             onClick={() => update(line.key, { slot: s })}
                           >
-                            {toHHMM(s.start_time) ?? formatDayLabel(s.date, locale)}
+                            {startLabel(s, locale) ?? formatDayLabel(s.date, locale)}
                             {minimum ? (
                               <span className="basis-full text-xs font-normal" data-testid="slot-minimum">
                                 {minimum}
@@ -565,6 +564,11 @@ export function AddMoreProducts({
                           </Button>
                         )
                       })}
+                      {slots.some(startIsProvisional) ? (
+                        <p className="basis-full text-xs text-muted-foreground">
+                          {tr('startFollowsHint', locale)}
+                        </p>
+                      ) : null}
                     </div>
                   ) : (
                     <p className="text-sm text-destructive">

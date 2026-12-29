@@ -6,7 +6,7 @@ import { OperatorOverrideBadge } from '@/components/booking/OperatorOverrideBadg
 import { confirmOverride } from '@/lib/confirmOverride'
 import { useStaffMode } from '@/lib/staffMode'
 import { hasFixedStartTimes, slotKey, toHHMM } from '@/components/booking/slotKey'
-import { minimumHint } from '@/lib/departure'
+import { slotNote, startIsProvisional, startLabel } from '@/lib/departure'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -558,12 +558,12 @@ export function AvailabilityPicker({
             ) : (
               <div className="flex flex-wrap gap-2">
                 {slotsForSelectedDate.map((slot) => {
-                  const minimum = slotIsPickable(slot) ? minimumHint(slot, locale) : null
+                  const minimum = slotIsPickable(slot) ? slotNote(slot, locale) : null
                   return (
                   <Button
                     key={slotKey(slot)}
                     type="button"
-                    className={minimum ? 'h-auto flex-wrap py-2' : undefined}
+                    className={minimum ? 'h-auto flex-wrap py-2 sm:h-auto' : undefined}
                     aria-pressed={Boolean(selectedSlot && slotKey(selectedSlot) === slotKey(slot))}
                     // A pick that stopped fitting (stepper raised) no longer reads as chosen.
                     variant={
@@ -586,7 +586,7 @@ export function AvailabilityPicker({
                       setSelectedSlotId(slotKey(slot))
                     }}
                   >
-                    {slot.start_time?.slice(0, 5) ?? tr('timeConfirmedByOperator', locale)}
+                    {startLabel(slot, locale) ?? tr('timeConfirmedByOperator', locale)}
                     {!slotIsPickable(slot) && !isOffSchedule(slot.date) ? (
                       <span
                         className="ml-2 text-xs text-muted-foreground"
@@ -618,6 +618,11 @@ export function AvailabilityPicker({
                 })}
               </div>
             )}
+            {slotsForSelectedDate.some(startIsProvisional) ? (
+              <p className="text-xs text-muted-foreground" data-testid="start-follows">
+                {tr('startFollowsHint', locale)}
+              </p>
+            ) : null}
             {slotsForSelectedDate.some((slot) => !slot.start_time) ? (
               <p
                 className="text-xs text-muted-foreground"
