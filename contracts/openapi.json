@@ -22018,6 +22018,13 @@
             "title": "Updated At",
             "type": "string"
           },
+          "used_by": {
+            "items": {
+              "$ref": "#/components/schemas/DerivedCutSource"
+            },
+            "title": "Used By",
+            "type": "array"
+          },
           "value_type": {
             "enum": [
               "number",
