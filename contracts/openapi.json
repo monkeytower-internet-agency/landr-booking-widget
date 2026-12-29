@@ -103527,6 +103527,63 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/holded/invoices/{sync_log_id}/recreate": {
+      "post": {
+        "description": "Create a transferred invoice again after its draft was deleted in Holded.\n\nHolded decides, not the row: the invoice is read right before anything\nchanges, and only a 404 goes on (the row may not have noticed yet, its\n``invoice_gone`` state comes from the daily payment check). An invoice\nthat still exists 409s, and so does one landr knows as approved: a\nnumbered invoice cannot be deleted, so a 404 for it means the stored key\npoints at another Holded account. The booking must still be finalised; an\nopen one gets its invoice when it is finalised.",
+        "operationId": "recreate_holded_invoice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "sync_log_id",
+            "required": true,
+            "schema": {
+              "title": "Sync Log Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Recreate Holded Invoice",
+        "tags": [
+          "staff-holded-invoicing"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/holded/invoices/{sync_log_id}/retry": {
       "post": {
         "description": "Retry ONE Holded invoice transfer \u2014 landr-g71ua.1.\n\n``run_holded_sync`` selects ``status='pending'``, so a ``failed`` row can\nnever be picked up by any later pass. This route is the only way back:\nit makes the row eligible again and then runs one real pass, reporting\nboth the pass counters and the row's own resulting state.\n\nTwo accepted entry states, deliberately handled differently:\n\n  * ``failed`` -> requeue. ``status='pending'``, ``attempt_count=0``,\n    ``next_retry_at=NULL``, ``failure_reason=NULL``. The attempt counter\n    resets because a human explicitly asked for another go \u2014 otherwise a\n    row that already exhausted ``DEFAULT_MAX_ATTEMPTS`` would fail\n    straight back to ``failed`` on its first transient error.\n  * ``pending`` -> do NOT rewrite the row. It is already eligible; all a\n    retry can add is skipping the remaining backoff, so only\n    ``next_retry_at`` is cleared. Rewriting ``attempt_count`` here would\n    throw away a live retry budget the worker is legitimately using.\n\n  * ``blocked_on_human`` with ``failure_reason='billing_address_missing'``\n    (landr-uuntm.1) -> requeue like ``failed`` but ``attempt_count`` is\n    kept. Staff fixed the booker's address on the contact sheet; if it is\n    still incomplete the pass re-blocks the row. A row blocked on a\n    contact-matching DECISION still 409s.\n\nEvery other state 409s with its own message (see ``_RETRY_CONFLICTS``);\nan unknown/other-operator/non-invoice row 404s.\n\nThe requeue UPDATE is conditional on ``status='failed'`` \u2014 the same\ncompare-and-set discipline ``_claim_row`` uses. A concurrent worker or a\nsecond retry press that got there first therefore cannot be clobbered:\nzero affected rows means we lost, so we re-read and re-run the gate\ninstead of proceeding on a stale view of the row.",

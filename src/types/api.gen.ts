@@ -13649,6 +13649,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/holded/invoices/{sync_log_id}/recreate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recreate Holded Invoice
+         * @description Create a transferred invoice again after its draft was deleted in Holded.
+         *
+         *     Holded decides, not the row: the invoice is read right before anything
+         *     changes, and only a 404 goes on (the row may not have noticed yet, its
+         *     ``invoice_gone`` state comes from the daily payment check). An invoice
+         *     that still exists 409s, and so does one landr knows as approved: a
+         *     numbered invoice cannot be deleted, so a 404 for it means the stored key
+         *     points at another Holded account. The booking must still be finalised; an
+         *     open one gets its invoice when it is finalised.
+         */
+        post: operations["recreate_holded_invoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/holded/invoices/{sync_log_id}/retry": {
         parameters: {
             query?: never;
@@ -66115,6 +66143,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recreate_holded_invoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                sync_log_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetryResponse"];
+                };
             };
             /** @description Validation Error */
             422: {
