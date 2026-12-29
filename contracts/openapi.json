@@ -3531,6 +3531,28 @@
             "title": "Available Seats",
             "type": "integer"
           },
+          "boarding_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boarding Time"
+          },
+          "booked": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booked"
+          },
           "capacity": {
             "title": "Capacity",
             "type": "integer"
@@ -3550,6 +3572,17 @@
               }
             ],
             "title": "End Time"
+          },
+          "min_participants": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Participants"
           },
           "seat_limit_source": {
             "default": "product",
@@ -15792,6 +15825,71 @@
           "destination_id"
         ],
         "title": "DepartureSpec",
+        "type": "object"
+      },
+      "DepartureStatusOut": {
+        "properties": {
+          "booked": {
+            "title": "Booked",
+            "type": "integer"
+          },
+          "kept": {
+            "title": "Kept",
+            "type": "boolean"
+          },
+          "kept_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kept At"
+          },
+          "kept_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kept By"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum"
+          },
+          "missing": {
+            "title": "Missing",
+            "type": "integer"
+          },
+          "open_question": {
+            "title": "Open Question",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "booked",
+          "minimum",
+          "missing",
+          "open_question",
+          "kept",
+          "kept_at",
+          "kept_by"
+        ],
+        "title": "DepartureStatusOut",
         "type": "object"
       },
       "DepositChangeIn": {
@@ -51384,6 +51482,39 @@
           "minutes"
         ],
         "title": "RunningLateIn",
+        "type": "object"
+      },
+      "RunsAnywayIn": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "product_id": {
+            "format": "uuid",
+            "title": "Product Id",
+            "type": "string"
+          },
+          "runs_anyway": {
+            "title": "Runs Anyway",
+            "type": "boolean"
+          },
+          "start_time": {
+            "description": "\"HH:MM\", operator time.",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d(:00)?$",
+            "title": "Start Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id",
+          "date",
+          "start_time",
+          "runs_anyway"
+        ],
+        "title": "RunsAnywayIn",
         "type": "object"
       },
       "SavedOut": {
@@ -100191,6 +100322,64 @@
         "summary": "Sort Day Units",
         "tags": [
           "staff-participant-day-state"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/departures/runs-anyway": {
+      "put": {
+        "description": "Keep a departure that is under its minimum, or take that back.",
+        "operationId": "put_runs_anyway",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunsAnywayIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartureStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Runs Anyway",
+        "tags": [
+          "staff-departures"
         ]
       }
     },
