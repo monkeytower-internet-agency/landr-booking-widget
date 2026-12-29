@@ -12511,6 +12511,32 @@
             ],
             "title": "Holded Sales Tax Key"
           },
+          "paypal_client_id": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paypal Client Id"
+          },
+          "paypal_client_secret": {
+            "anyOf": [
+              {
+                "format": "password",
+                "maxLength": 512,
+                "type": "string",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paypal Client Secret"
+          },
           "stripe_publishable_key": {
             "anyOf": [
               {
@@ -24599,6 +24625,10 @@
             "title": "Items",
             "type": "array"
           },
+          "paypal_mode": {
+            "title": "Paypal Mode",
+            "type": "string"
+          },
           "stripe_connect": {
             "$ref": "#/components/schemas/StripeConnectStatus"
           },
@@ -24610,6 +24640,7 @@
         "required": [
           "items",
           "stripe_mode",
+          "paypal_mode",
           "stripe_connect"
         ],
         "title": "IntegrationCredentialsListOut",
@@ -33570,6 +33601,17 @@
             ],
             "title": "Cancellation Policy Text"
           },
+          "card_on_site_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Card On Site Enabled"
+          },
           "chat_bookings": {
             "anyOf": [
               {
@@ -34047,6 +34089,28 @@
               }
             ],
             "title": "Payment Mode"
+          },
+          "paypal_on_site_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paypal On Site Enabled"
+          },
+          "paypal_widget_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paypal Widget Enabled"
           },
           "pending_booking_expiry_hours": {
             "anyOf": [
@@ -61857,7 +61921,7 @@
         "type": "object"
       },
       "VerifyResult": {
-        "description": "Result of POST .../integrations/{provider}/{mode}/verify. Never\npersisted server-side \u2014 the dashboard holds this in local component state\nonly, so a page refresh reverts to the \"Configured\" (stored) badge.\n\n``checks``/``missing_scopes``/``required_scopes`` are populated only for\nprovider='holded' (landr-g1ao.4's scope preflight \u2014 see\n:meth:`HoldedClient.preflight`); Stripe verification stays a plain\nliveness check and leaves all three at their empty defaults.\n\nFor Holded, ``checks``/``missing_scopes`` cover ONLY the three READ\nscopes :meth:`HoldedClient.preflight` can cheaply probe without writing\ndata \u2014 ``contacts:contacts.read``, ``sales:invoices.read``,\n``accounting:taxes.read``. The two WRITE scopes\n(``contacts:contacts.write``, ``sales:invoices.write``) and\n``sales:invoicing-settings.read`` are ADVERTISED, NOT VERIFIED: Holded\nhas no scope-catalogue endpoint, and a write scope can only be proven\nby an actual write \u2014 which this always-safe \"Test connection\" check\nnever performs. ``required_scopes`` carries the full six-scope set\n(mirrors ``app.integrations.holded.HOLDED_REQUIRED_SCOPES`` verbatim)\nso neither frontend has to hard-code that list; diff it against\n``checks``'s keys to know which three of the six this call actually\nverified, and render the other three as advertised-not-verified.\n\n``detail`` is a SHORT CODE \u2014 one of ``'rejected_key'``,\n``'missing_scope'``, ``'rate_limited'``, or ``'likely_v1_key'`` (see\n``_verify_holded``) \u2014 for the paths this handler fully controls, OR A\nPLAIN-ENGLISH PROSE SENTENCE for the remaining error paths that only\nhave a safe, generic message to give: an unexpected Holded error, an\nunreachable Holded, a stored-credential decrypt failure, \"no\ncredentials configured\", and a probe that got a 200 whose body wasn't\nJSON (Holded is documented to serve its SPA HTML shell with a 200 on\nendpoints it isn't actually answering \u2014 a 200 alone is not proof a\nscope exists). A frontend MUST NOT build a fixed lookup keyed only on\nthe four short codes above and fall through to blank/raw output on\neverything else \u2014 treat any ``detail`` that isn't one of the four known\ncodes as already-safe prose and render it as-is. A scope name itself\nnever goes in ``detail``, only in ``missing_scopes``.\n\n``tax_rate_check`` (landr-g71ua.1) is an ADDITIVE CONFIGURATION\nWARNING and never influences ``ok``: the credential itself genuinely\nworks, and flipping ``ok`` to false would make both frontends render a\nperfectly valid key as broken. ``None`` means NOT CHECKABLE (Stripe, a\ntaxes probe that did not return a usable catalogue, or an operator with\nno ``default_tax_rate``) \u2014 the UI must then render NOTHING, never a\nspeculative \"incompatible\".",
+        "description": "Result of POST .../integrations/{provider}/{mode}/verify. Never\npersisted server-side \u2014 the dashboard holds this in local component state\nonly, so a page refresh reverts to the \"Configured\" (stored) badge. PayPal is\nthe exception (landr-8dv37.1.5): \"needs attention\" is stored, because PayPal is\nnot offered to guests while it stands; ``detail`` is a sentence there.\n\n``checks``/``missing_scopes``/``required_scopes`` are populated only for\nprovider='holded' (landr-g1ao.4's scope preflight \u2014 see\n:meth:`HoldedClient.preflight`); Stripe verification stays a plain\nliveness check and leaves all three at their empty defaults.\n\nFor Holded, ``checks``/``missing_scopes`` cover ONLY the three READ\nscopes :meth:`HoldedClient.preflight` can cheaply probe without writing\ndata \u2014 ``contacts:contacts.read``, ``sales:invoices.read``,\n``accounting:taxes.read``. The two WRITE scopes\n(``contacts:contacts.write``, ``sales:invoices.write``) and\n``sales:invoicing-settings.read`` are ADVERTISED, NOT VERIFIED: Holded\nhas no scope-catalogue endpoint, and a write scope can only be proven\nby an actual write \u2014 which this always-safe \"Test connection\" check\nnever performs. ``required_scopes`` carries the full six-scope set\n(mirrors ``app.integrations.holded.HOLDED_REQUIRED_SCOPES`` verbatim)\nso neither frontend has to hard-code that list; diff it against\n``checks``'s keys to know which three of the six this call actually\nverified, and render the other three as advertised-not-verified.\n\n``detail`` is a SHORT CODE \u2014 one of ``'rejected_key'``,\n``'missing_scope'``, ``'rate_limited'``, or ``'likely_v1_key'`` (see\n``_verify_holded``) \u2014 for the paths this handler fully controls, OR A\nPLAIN-ENGLISH PROSE SENTENCE for the remaining error paths that only\nhave a safe, generic message to give: an unexpected Holded error, an\nunreachable Holded, a stored-credential decrypt failure, \"no\ncredentials configured\", and a probe that got a 200 whose body wasn't\nJSON (Holded is documented to serve its SPA HTML shell with a 200 on\nendpoints it isn't actually answering \u2014 a 200 alone is not proof a\nscope exists). A frontend MUST NOT build a fixed lookup keyed only on\nthe four short codes above and fall through to blank/raw output on\neverything else \u2014 treat any ``detail`` that isn't one of the four known\ncodes as already-safe prose and render it as-is. A scope name itself\nnever goes in ``detail``, only in ``missing_scopes``.\n\n``tax_rate_check`` (landr-g71ua.1) is an ADDITIVE CONFIGURATION\nWARNING and never influences ``ok``: the credential itself genuinely\nworks, and flipping ``ok`` to false would make both frontends render a\nperfectly valid key as broken. ``None`` means NOT CHECKABLE (Stripe, a\ntaxes probe that did not return a usable catalogue, or an operator with\nno ``default_tax_rate``) \u2014 the UI must then render NOTHING, never a\nspeculative \"incompatible\".",
         "properties": {
           "checks": {
             "additionalProperties": {

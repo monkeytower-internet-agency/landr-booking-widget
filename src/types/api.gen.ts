@@ -25425,6 +25425,10 @@ export interface components {
             holded_numbering_series_id?: string | null;
             /** Holded Sales Tax Key */
             holded_sales_tax_key?: string | null;
+            /** Paypal Client Id */
+            paypal_client_id?: string | null;
+            /** Paypal Client Secret */
+            paypal_client_secret?: string | null;
             /** Stripe Publishable Key */
             stripe_publishable_key?: string | null;
             /** Stripe Secret Key */
@@ -29562,6 +29566,8 @@ export interface components {
             items: {
                 [key: string]: unknown;
             }[];
+            /** Paypal Mode */
+            paypal_mode: string;
             stripe_connect: components["schemas"]["StripeConnectStatus"];
             /** Stripe Mode */
             stripe_mode: string;
@@ -32588,6 +32594,8 @@ export interface components {
             cancellation_policy_text?: {
                 [key: string]: string;
             } | null;
+            /** Card On Site Enabled */
+            card_on_site_enabled?: boolean | null;
             /** Chat Bookings */
             chat_bookings?: boolean | null;
             /** Chat Requests */
@@ -32662,6 +32670,10 @@ export interface components {
             payment_methods?: ("online" | "bank_transfer" | "on_site")[] | null;
             /** Payment Mode */
             payment_mode?: ("online" | "bank_transfer" | "on_site") | null;
+            /** Paypal On Site Enabled */
+            paypal_on_site_enabled?: boolean | null;
+            /** Paypal Widget Enabled */
+            paypal_widget_enabled?: boolean | null;
             /** Pending Booking Expiry Hours */
             pending_booking_expiry_hours?: number | null;
             /** Phone */
@@ -41981,7 +41993,9 @@ export interface components {
          * VerifyResult
          * @description Result of POST .../integrations/{provider}/{mode}/verify. Never
          *     persisted server-side — the dashboard holds this in local component state
-         *     only, so a page refresh reverts to the "Configured" (stored) badge.
+         *     only, so a page refresh reverts to the "Configured" (stored) badge. PayPal is
+         *     the exception (landr-8dv37.1.5): "needs attention" is stored, because PayPal is
+         *     not offered to guests while it stands; ``detail`` is a sentence there.
          *
          *     ``checks``/``missing_scopes``/``required_scopes`` are populated only for
          *     provider='holded' (landr-g1ao.4's scope preflight — see
