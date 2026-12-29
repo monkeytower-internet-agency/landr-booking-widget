@@ -30348,6 +30348,16 @@ export interface components {
             sort_order?: number | null;
         };
         /**
+         * MinDecision
+         * @description When an under-minimum departure is decided, in the operator's time zone.
+         */
+        MinDecision: {
+            /** Days Before */
+            days_before: number;
+            /** Time */
+            time: string;
+        };
+        /**
          * MinePrefsIn
          * @description Any subset; a key that is present replaces its value, null clears it.
          *     ``seen`` is merged instead: the keys sent are written into the stored
@@ -32065,6 +32075,10 @@ export interface components {
             google_review_url?: string | null;
             /** Group Discount Threshold */
             group_discount_threshold?: number | null;
+            /** Guides Hide Amounts */
+            guides_hide_amounts?: boolean | null;
+            /** Guides See Only Own Guests */
+            guides_see_only_own_guests?: boolean | null;
             /** Holded Approve Mode */
             holded_approve_mode?: ("never" | "on_push") | null;
             /** Holded Send Mode */
@@ -32133,6 +32147,8 @@ export interface components {
             timezone?: string | null;
             /** Today Participants See Units */
             today_participants_see_units?: boolean | null;
+            /** Tour Reminder Enabled */
+            tour_reminder_enabled?: boolean | null;
             /** Weather Enabled */
             weather_enabled?: boolean | null;
             /** Weather Lat */
@@ -34489,7 +34505,15 @@ export interface components {
          *     * ``booking_mode`` ``on_request`` = the operator confirms each request,
          *       ``scheduled`` = only dates/slots that exist are bookable;
          *     * ``times`` = daily start times (``daily_start_times``);
-         *     * ``price`` per ``price_unit`` (``guest`` = per person, ``booking`` = flat).
+         *     * ``price`` per ``price_unit`` (``guest`` = per person, ``booking`` = flat);
+         *     * ``boarding_lead_minutes`` = guests board this many minutes before the start;
+         *     * ``bring_list_localized`` = what guests bring, ``{"en": ["Rain jacket"]}``;
+         *     * ``min_participants_by_start`` = the tour runs from this many guests in all
+         *       bookings together, per start time in ``times`` (``{"14:00": 4}``);
+         *       ``min_people`` is the minimum of ONE booking;
+         *     * ``min_decision`` = when a too small tour is decided
+         *       (``{"days_before": 1, "time": "18:00"}`` when not given);
+         *     * ``post_booking_*`` = message (simple HTML) and link shown after booking.
          */
         Product: {
             /**
@@ -34499,12 +34523,18 @@ export interface components {
             addon_only: boolean;
             /** Addons */
             addons?: string[];
+            /** Boarding Lead Minutes */
+            boarding_lead_minutes?: number | null;
             /**
              * Booking Mode
              * @default on_request
              * @enum {string}
              */
             booking_mode: "scheduled" | "on_request";
+            /** Bring List Localized */
+            bring_list_localized?: {
+                [key: string]: string[];
+            } | null;
             /** Cancellation Hours */
             cancellation_hours?: number | null;
             /** Daily Capacity */
@@ -34523,10 +34553,29 @@ export interface components {
             max_party_size?: number | null;
             /** Meeting Place */
             meeting_place?: string | null;
+            min_decision?: components["schemas"]["MinDecision"] | null;
+            /** Min Participants By Start */
+            min_participants_by_start?: {
+                [key: string]: number;
+            } | null;
             /** Min People */
             min_people?: number | null;
             /** Name */
             name: string;
+            /** Post Booking Html */
+            post_booking_html?: string | null;
+            /** Post Booking Html Localized */
+            post_booking_html_localized?: {
+                [key: string]: string;
+            } | null;
+            /** Post Booking Link Label */
+            post_booking_link_label?: string | null;
+            /** Post Booking Link Label Localized */
+            post_booking_link_label_localized?: {
+                [key: string]: string;
+            } | null;
+            /** Post Booking Link Url */
+            post_booking_link_url?: string | null;
             /** Price */
             price: number | string;
             /**
@@ -34967,6 +35016,8 @@ export interface components {
              * @default true
              */
             active: boolean;
+            /** Boarding Lead Minutes */
+            boarding_lead_minutes?: number | null;
             /**
              * Booking Mode
              * @default scheduled
@@ -34976,6 +35027,10 @@ export interface components {
             /** Briefing Content */
             briefing_content?: {
                 [key: string]: unknown;
+            } | null;
+            /** Bring List Localized */
+            bring_list_localized?: {
+                [key: string]: string[];
             } | null;
             /** Capacity Per Unit */
             capacity_per_unit?: number | null;
@@ -35063,8 +35118,13 @@ export interface components {
             max_nights?: number | null;
             /** Max Party Size */
             max_party_size?: number | null;
+            min_decision?: components["schemas"]["MinDecision"] | null;
             /** Min Nights */
             min_nights?: number | null;
+            /** Min Participants By Start */
+            min_participants_by_start?: {
+                [key: string]: number;
+            } | null;
             /** Module Key */
             module_key?: string | null;
             /** Name */
@@ -35094,6 +35154,20 @@ export interface components {
             payment_note_localized?: {
                 [key: string]: unknown;
             } | null;
+            /** Post Booking Html */
+            post_booking_html?: string | null;
+            /** Post Booking Html Localized */
+            post_booking_html_localized?: {
+                [key: string]: string;
+            } | null;
+            /** Post Booking Link Label */
+            post_booking_link_label?: string | null;
+            /** Post Booking Link Label Localized */
+            post_booking_link_label_localized?: {
+                [key: string]: string;
+            } | null;
+            /** Post Booking Link Url */
+            post_booking_link_url?: string | null;
             /** Preferred Guide Languages */
             preferred_guide_languages?: string[] | null;
             /** Price Unit */
@@ -35263,11 +35337,17 @@ export interface components {
             accommodation_lead_time_minutes?: number | null;
             /** Active */
             active?: boolean | null;
+            /** Boarding Lead Minutes */
+            boarding_lead_minutes?: number | null;
             /** Booking Mode */
             booking_mode?: ("scheduled" | "on_request") | null;
             /** Briefing Content */
             briefing_content?: {
                 [key: string]: unknown;
+            } | null;
+            /** Bring List Localized */
+            bring_list_localized?: {
+                [key: string]: string[];
             } | null;
             /** Capacity Per Unit */
             capacity_per_unit?: number | null;
@@ -35333,8 +35413,13 @@ export interface components {
             max_nights?: number | null;
             /** Max Party Size */
             max_party_size?: number | null;
+            min_decision?: components["schemas"]["MinDecision"] | null;
             /** Min Nights */
             min_nights?: number | null;
+            /** Min Participants By Start */
+            min_participants_by_start?: {
+                [key: string]: number;
+            } | null;
             /** Module Key */
             module_key?: string | null;
             /** Name */
@@ -35355,6 +35440,20 @@ export interface components {
             payment_note_localized?: {
                 [key: string]: unknown;
             } | null;
+            /** Post Booking Html */
+            post_booking_html?: string | null;
+            /** Post Booking Html Localized */
+            post_booking_html_localized?: {
+                [key: string]: string;
+            } | null;
+            /** Post Booking Link Label */
+            post_booking_link_label?: string | null;
+            /** Post Booking Link Label Localized */
+            post_booking_link_label_localized?: {
+                [key: string]: string;
+            } | null;
+            /** Post Booking Link Url */
+            post_booking_link_url?: string | null;
             /** Preferred Guide Languages */
             preferred_guide_languages?: string[] | null;
             /** Price Unit */
