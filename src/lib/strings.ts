@@ -167,6 +167,12 @@ export type Bundle = {
   slotStartTimeInvalidMessage: string
   boardingLabel: string
   boardingStartLabel: string
+  /** A start that follows on the day: "around 20:00". */
+  startAboutTemplate: string
+  /** After it, joined with a comma. */
+  startFollows: string
+  /** The same as a line of its own under the start times. */
+  startFollowsHint: string
   minimumFromTemplate: string
   minimumMoreTemplate: string
   minimumNoticeTemplate: string
@@ -1428,6 +1434,9 @@ const en: Bundle = {
   slotStartTimeInvalidMessage: 'Sorry, that start time is no longer available. Pick another time and try again.',
   boardingLabel: 'Boarding',
   boardingStartLabel: 'Start',
+  startAboutTemplate: 'around {time}',
+  startFollows: 'the exact time follows on the day of the tour',
+  startFollowsHint: 'The exact time follows on the day of the tour.',
   minimumFromTemplate: 'from {n} people',
   minimumMoreTemplate: '{n} more needed',
   minimumNoticeTemplate: '{tour} runs with {n} or more guests. With a smaller group, we find another time or a private tour together with you.',

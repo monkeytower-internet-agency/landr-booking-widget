@@ -7,6 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import type { BookingSelection } from '@/components/booking/BookingForm'
 import type { Product, ServiceRole, VoucherStatus } from '@/api/types'
 import { requestSubscriptionPerkOtp } from '@/api/client'
+import { startLabel } from '@/lib/departure'
 import { browserLocale, pickLocalized } from '@/lib/locale'
 import { formatDayLabel } from '@/components/booking/dateLabel'
 import {
@@ -396,9 +397,9 @@ function describeSelection(
   locale: string,
 ): string {
   if (selection.kind === 'slot') {
-    const { date, start_time } = selection.slot
-    const label = formatDayLabel(date, locale)
-    return start_time ? `${label} · ${start_time.slice(0, 5)}` : label
+    const label = formatDayLabel(selection.slot.date, locale)
+    const start = startLabel(selection.slot, locale)
+    return start ? `${label} · ${start}` : label
   }
   const days = selection.selectedDays
   if (days.length === 0) return ''

@@ -76,7 +76,7 @@ import { isOwnAccommodation, ownAccommodationWire } from './ownAccommodation'
 import { CustomerCommentField } from './CustomerCommentField'
 import { BillingSummaryCard } from './BillingSummaryCard'
 import { DepartureTimes } from './DepartureTimes'
-import { departuresOf } from '@/lib/departure'
+import { departuresOf, startLabel } from '@/lib/departure'
 import { AddMoreProducts } from './AddMoreProducts'
 import { CrossSellHintCards } from './CrossSellHintCards'
 import {
@@ -1129,9 +1129,9 @@ const describeSelection = (
   locale: string,
 ): string => {
   if (selection.kind === 'slot') {
-    const { date, start_time } = selection.slot
-    const label = formatDayLabel(date, locale)
-    return start_time ? `${label} · ${start_time.slice(0, 5)}` : label
+    const label = formatDayLabel(selection.slot.date, locale)
+    const start = startLabel(selection.slot, locale)
+    return start ? `${label} · ${start}` : label
   }
   const days = selection.selectedDays
   if (days.length === 0) return ''
@@ -2388,7 +2388,7 @@ export function BookingForm({
             seatsShortMessage(
               // landr-xtkae.2: capacity is per slot — name the start time too.
               timedSlot && selection.kind === 'slot' && selection.slot.start_time
-                ? `${formatDayLabel(shortDay.date, locale)} · ${selection.slot.start_time.slice(0, 5)}`
+                ? `${formatDayLabel(shortDay.date, locale)} · ${startLabel(selection.slot, locale)}`
                 : formatDayLabel(shortDay.date, locale),
               Math.max(0, needNow - shortDay.seats_short),
               needNow,

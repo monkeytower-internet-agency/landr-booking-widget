@@ -1257,6 +1257,14 @@ export interface AvailabilitySlot {
   booked?: number | null
   /** Boarding time "HH:MM" (wall clock at the operator). */
   boarding_time?: string | null
+  /**
+   * true = `start_time` is only about when the tour starts; the exact time is
+   * set on the day of the tour. Until then `boarding_time` is null. A booking
+   * is always made with `start_time`.
+   */
+  start_time_follows?: boolean | null
+  /** The exact start "HH:MM", once it is set. */
+  final_start_time?: string | null
 }
 
 export interface Participant {
