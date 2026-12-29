@@ -10,6 +10,8 @@ interface Props {
   /** Guests of this booking on the departure. */
   partySize: number
   tourName: string
+  /** Head the block with the tour name. */
+  named?: boolean
 }
 
 /** The calendar day before an ISO date. */
@@ -23,7 +25,7 @@ function dayBefore(iso: string): string {
  * Boarding and start of the picked departure, plus the notice when it is
  * still under its minimum. Renders nothing when the API sends neither.
  */
-export function DepartureTimes({ slot, partySize, tourName }: Props) {
+export function DepartureTimes({ slot, partySize, tourName, named = false }: Props) {
   const locale = browserLocale()
   const start = toHHMM(slot.start_time)
   const boarding = toHHMM(slot.boarding_time)
@@ -34,6 +36,7 @@ export function DepartureTimes({ slot, partySize, tourName }: Props) {
       data-testid="departure-times"
       className="rounded-lg border bg-surface-raised p-3 text-sm shadow-elev-1"
     >
+      {named ? <h3 className="mb-1 font-semibold">{tourName}</h3> : null}
       {boarding ? (
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
           <dt className="text-muted-foreground">{tr('boardingLabel', locale)}</dt>

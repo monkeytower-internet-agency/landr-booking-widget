@@ -122,7 +122,7 @@ export const it: Bundle = {
     'Spiacenti, a quell’orario non ci sono più abbastanza posti. Scegli un altro orario e riprova.',
   slotStartTimeInvalidMessage:
     'Spiacenti, quell’orario di inizio non è più disponibile. Scegline un altro e riprova.',
-  boardingLabel: 'Imbarco',
+  boardingLabel: 'Boarding',
   boardingStartLabel: 'Inizio',
   minimumFromTemplate: 'da {n} persone',
   minimumMoreTemplate: 'ne mancano {n}',

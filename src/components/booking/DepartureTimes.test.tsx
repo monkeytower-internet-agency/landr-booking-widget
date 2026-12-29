@@ -8,19 +8,22 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 
 import { getAvailability } from '@/api/client'
 import type { AvailabilitySlot, Product, SubmitBookingResponse } from '@/api/types'
-import { minimumHint, unmetMinimum } from '@/lib/departure'
+import { departuresOf, minimumHint, unmetMinimum } from '@/lib/departure'
 import { loadAllUiCatalogs } from '@/lib/strings'
+import { useState } from 'react'
 import { AvailabilityPicker } from './AvailabilityPicker'
 import { BookingForm } from './BookingForm'
 import { Confirmation } from './Confirmation'
 import { DepartureTimes } from './DepartureTimes'
 import type { BookerDetails } from './detailsTypes'
+import type { ExtraLine } from './crossSell'
 
 vi.mock('@/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/client')>()),
   getAvailability: vi.fn(),
   getProductAlternatives: vi.fn().mockResolvedValue([]),
   getOffers: vi.fn().mockResolvedValue({ offers: [] }),
+  listProducts: vi.fn().mockResolvedValue([]),
 }))
 
 const PRODUCT: Product = {
@@ -181,7 +184,7 @@ function success(slot: AvailabilitySlot) {
     <Confirmation
       response={RESPONSE}
       onRestart={vi.fn()}
-      departure={{ slot, partySize: 1, tourName: 'River tour' }}
+      departures={[{ key: 'main', slot, partySize: 1, tourName: 'River tour' }]}
     />,
   )
 }
@@ -221,5 +224,86 @@ describe('boarding the evening before', () => {
     )
     expect(screen.getByTestId('departure-boarding').textContent).toContain('15')
     expect(screen.getByTestId('departure-boarding').textContent).toMatch(/^23:45 \(/)
+  })
+})
+
+describe('a second timed tour added on the review step', () => {
+  const CAVE: Product = { ...PRODUCT, product_id: 'p-cave', slug: 'cave-tour', name: 'Cave tour' }
+  const ADDED: ExtraLine = {
+    key: 'x-o1',
+    product: CAVE,
+    mode: 'slot',
+    days: ['2026-05-16'],
+    slot: null,
+    windowId: null,
+    quantity: 1,
+    unavailableDays: [],
+    checking: true,
+  }
+
+  function Review() {
+    const [lines, setLines] = useState<ExtraLine[]>([ADDED])
+    return (
+      <BookingForm
+        widgetToken="token"
+        product={PRODUCT}
+        selection={{ kind: 'days', selectedDays: ['2026-05-16'] }}
+        booker={BOOKER}
+        participants={[
+          { first_name: 'Ada', last_name: 'Lovelace', email: '', phone: '', service_role_code: '' },
+        ]}
+        pickupLocationId={null}
+        extraLines={lines}
+        onExtraLinesChange={setLines}
+        onBack={vi.fn()}
+        onConfirmed={vi.fn()}
+      />
+    )
+  }
+
+  async function pickTime(slot: AvailabilitySlot) {
+    vi.mocked(getAvailability).mockResolvedValue([slot])
+    render(<Review />)
+    const time = await screen.findByRole('button', { name: /^06:00/ })
+    fireEvent.click(time)
+    await waitFor(() => expect(time).toHaveAttribute('aria-pressed', 'true'))
+    return time
+  }
+
+  it('says the minimum at its time and shows its boarding, start and notice', async () => {
+    await pickTime({ ...TIMED, booked: 2 })
+    expect(screen.getByTestId('slot-minimum').textContent).toBe('from 4 people · 2 more needed')
+    const block = screen.getByTestId('departure-times')
+    expect(block).toHaveTextContent('Cave tour')
+    expect(screen.getByTestId('departure-boarding').textContent).toBe('05:45')
+    expect(screen.getByTestId('departure-start').textContent).toBe('06:00')
+    expect(screen.getByTestId('departure-minimum-notice')).toHaveTextContent(
+      'Cave tour runs with 4 or more guests.',
+    )
+  })
+
+  it('is unchanged without the fields', async () => {
+    const time = await pickTime(PLAIN)
+    expect(time.textContent).toBe('06:00')
+    expect(screen.queryByTestId('slot-minimum')).toBeNull()
+    expect(screen.queryByTestId('departure-times')).toBeNull()
+  })
+
+  it('reaches the success screen beside the main tour, each under its name', () => {
+    render(
+      <Confirmation
+        response={RESPONSE}
+        onRestart={vi.fn()}
+        departures={departuresOf(
+          { slot: TIMED, name: 'River tour' },
+          [{ ...ADDED, slot: TIMED, checking: false }],
+          1,
+          'en',
+        )}
+      />,
+    )
+    const [main, added] = screen.getAllByTestId('departure-times')
+    expect(main).toHaveTextContent('River tour')
+    expect(added).toHaveTextContent('Cave tour')
   })
 })

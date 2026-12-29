@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentProps } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Check, Copy, Mail, MessageCircle, PartyPopper, Users } from 'lucide-react'
 import { HttpError, sendBookingInvite } from '@/api/client'
 import type {
@@ -28,6 +28,7 @@ import { browserLocale, resolveCustomerStageLabel } from '@/lib/locale'
 import { useStaffMode } from '@/lib/staffMode'
 import { formatCalendarDate, formatDayLabel } from './dateLabel'
 import { DepartureTimes } from './DepartureTimes'
+import type { Departure } from '@/lib/departure'
 import { PassTickets } from './PassTickets'
 import { VerificationStatusPanel } from './VerificationStatusPanel'
 import { PeriodsTable } from './PeriodsTable'
@@ -65,8 +66,8 @@ import { chargePlanLines } from '@/lib/chargePlan'
 import { ChargePlanBlock } from './ChargePlanBlock'
 
 interface Props {
-  /** The booked timed departure: boarding, start and the minimum notice. */
-  departure?: ComponentProps<typeof DepartureTimes> | null
+  /** The booked timed tours: boarding, start and the minimum notice. */
+  departures?: readonly Departure[]
   response: SubmitBookingResponse
   onRestart: () => void
   /** Hide the "make another booking" link (demo mode has its own restart CTA). */
@@ -1118,7 +1119,7 @@ export function Confirmation({
   contactEmail = null,
   productKind = null,
   smartDeposit = false,
-  departure = null,
+  departures = [],
 }: Props) {
   const locale = browserLocale()
   /**
@@ -1424,7 +1425,9 @@ export function Confirmation({
             {tr('awaitingOperatorConfirmation', locale)}
           </p>
         )}
-        {departure ? <DepartureTimes {...departure} /> : null}
+        {departures.map(({ key, ...departure }) => (
+          <DepartureTimes key={key} {...departure} />
+        ))}
         {voucherLine ? (
           <p className="text-sm font-medium" data-testid="confirmation-voucher">
             {voucherLine}

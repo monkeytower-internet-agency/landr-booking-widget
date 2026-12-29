@@ -57,6 +57,7 @@ import {
   type CompanionDetails,
   type ParticipantDetails,
 } from '@/components/booking/detailsTypes'
+import { departuresOf } from '@/lib/departure'
 import { ADULT_FROM } from '@/components/booking/ageBands'
 // landr-uwvl: the draft/step carry the three party maps keyed by a STABLE
 // PartyMemberId; AccommodationStep + BookingForm consume them positionally.
@@ -4442,18 +4443,16 @@ function BookingFlowApp() {
             onBack={() => setStep(billingAddressStep(step))}
             onConfirmed={(response, email) => {
               setCrossSell({ sig: '', lines: [] })
-              const departure =
-                step.selection.kind === 'slot'
-                  ? {
-                      slot: step.selection.slot,
-                      partySize: participantsForSubmit(step.booker, step.participants).length,
-                      tourName: pickLocalized(
-                        step.product.name,
-                        step.product.name_localized,
-                        browserLocale(),
-                      ),
-                    }
-                  : undefined
+              const departures = departuresOf(
+                {
+                  slot: step.selection.kind === 'slot' ? step.selection.slot : null,
+                  name: step.product.name,
+                  localized: step.product.name_localized,
+                },
+                extraLines,
+                participantsForSubmit(step.booker, step.participants).length,
+                browserLocale(),
+              )
               // landr-2mgl: the booking is now placed — drop the persisted
               // snapshot so a reload on the confirmation screen can't replay a
               // completed/stale funnel. The persistence effect also skips the
@@ -4471,7 +4470,7 @@ function BookingFlowApp() {
                 // an older API → false.
                 shareReferenceEnabled: step.product.share_reference_enabled === true,
                 productKind: step.product.product_kind,
-                departure,
+                departures,
               })
             }}
           />
@@ -4502,7 +4501,7 @@ function BookingFlowApp() {
               isSharedDouble={step.isSharedDouble}
               shareReferenceEnabled={step.shareReferenceEnabled}
               productKind={step.productKind}
-              departure={step.departure}
+              departures={step.departures}
               operatorName={operatorSettings.name ?? null}
               contactEmail={operatorSettings.contact_email ?? null}
               smartDeposit={showChargeSplit(operatorSettings)}

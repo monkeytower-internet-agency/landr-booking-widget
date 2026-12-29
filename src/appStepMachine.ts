@@ -4,6 +4,7 @@
  * (App.tsx exports a React component as default — adding non-component
  * exports there would trigger the rule and block CI).
  */
+import type { Departure } from '@/lib/departure'
 import type { AccommodationMode } from '@/components/booking/AccommodationStep'
 import type { RoomSelection } from '@/components/booking/accommodationCalc'
 // landr-uwvl: the step machine + the persistent draft carry the three
@@ -29,7 +30,6 @@ import type {
 import { hasFixedStartTimes } from '@/components/booking/slotKey'
 import { maxPartySize, seatsNeeded } from '@/lib/seatHold'
 import type { Product, ProductGroup, ProductKind, SubmitBookingResponse,
-  AvailabilitySlot,
 } from '@/api/types'
 import type {
   FlowGuestAttribute,
@@ -486,9 +486,9 @@ export type Step =
       // landr-3knn9: the main product's kind, captured at submit time, so the
       // confirmation words a stay's people as guests (the response has none).
       productKind?: ProductKind | null
-      // The booked timed departure (boarding, start, minimum), captured at
+      // The booked timed tours (boarding, start, minimum), captured at
       // submit time like productKind.
-      departure?: { slot: AvailabilitySlot; partySize: number; tourName: string }
+      departures?: Departure[]
     }
 
 /**

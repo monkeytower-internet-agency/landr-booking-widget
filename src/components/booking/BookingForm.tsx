@@ -76,6 +76,7 @@ import { isOwnAccommodation, ownAccommodationWire } from './ownAccommodation'
 import { CustomerCommentField } from './CustomerCommentField'
 import { BillingSummaryCard } from './BillingSummaryCard'
 import { DepartureTimes } from './DepartureTimes'
+import { departuresOf } from '@/lib/departure'
 import { AddMoreProducts } from './AddMoreProducts'
 import { CrossSellHintCards } from './CrossSellHintCards'
 import {
@@ -2506,13 +2507,18 @@ export function BookingForm({
         ) : null}
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
-        {selection.kind === 'slot' ? (
-          <DepartureTimes
-            slot={selection.slot}
-            partySize={participantsForSubmit(booker, participants).length}
-            tourName={pickLocalized(product.name, product.name_localized, locale)}
-          />
-        ) : null}
+        {departuresOf(
+          {
+            slot: selection.kind === 'slot' ? selection.slot : null,
+            name: product.name,
+            localized: product.name_localized,
+          },
+          crossSellLines,
+          participantsForSubmit(booker, participants).length,
+          locale,
+        ).map(({ key, ...departure }) => (
+          <DepartureTimes key={key} {...departure} />
+        ))}
 
         {/* Booker summary — pulled from DetailsStep upstream.
             landr-3mo4: review sections are raised sub-cards so each block of

@@ -113,7 +113,7 @@ export const tr: Bundle = {
   capacityExceededMessage: 'Üzgünüz, seçtiğiniz tarihlerden birinde yeterli yer kalmadı. Tarihlerinizi değiştirip tekrar deneyin.',
   slotCapacityExceededMessage: 'Üzgünüz, bu başlangıç saatinde yeterli yer kalmadı. Başka bir saat seçip tekrar deneyin.',
   slotStartTimeInvalidMessage: 'Üzgünüz, bu başlangıç saati artık müsait değil. Başka bir saat seçip tekrar deneyin.',
-  boardingLabel: 'Biniş',
+  boardingLabel: 'Boarding',
   boardingStartLabel: 'Başlangıç',
   minimumFromTemplate: 'en az {n} kişi',
   minimumMoreTemplate: '{n} kişi daha gerekli',
