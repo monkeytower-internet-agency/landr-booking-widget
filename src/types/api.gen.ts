@@ -1097,6 +1097,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/ai-wishes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Wish */
+        post: operations["create_wish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/billing/invoices": {
         parameters: {
             query?: never;
@@ -8561,6 +8578,40 @@ export interface paths {
         get: operations["public_list_ui_locales"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/ai-wishes/{wish_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Wish */
+        get: operations["read_wish"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/ai-wishes/{wish_id}/used": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Use Wish */
+        post: operations["use_wish"];
         delete?: never;
         options?: never;
         head?: never;
@@ -42423,6 +42474,38 @@ export interface components {
             /** Start Date */
             start_date?: string | null;
         };
+        /** WishCreatedOut */
+        WishCreatedOut: {
+            /** Expires At */
+            expires_at: string;
+            /** Helper Enabled */
+            helper_enabled: boolean;
+            /** Id */
+            id: string;
+            /** Operator Id */
+            operator_id: string;
+            /** Url */
+            url: string;
+        };
+        /** WishIn */
+        WishIn: {
+            /** Operator */
+            operator: string;
+            /** Text */
+            text: string;
+            /**
+             * Ttl Hours
+             * @default 72
+             */
+            ttl_hours: number;
+        };
+        /** WishOut */
+        WishOut: {
+            /** Operator Id */
+            operator_id: string;
+            /** Text */
+            text: string;
+        };
         /** WithdrawIn */
         WithdrawIn: {
             /** Days */
@@ -44475,6 +44558,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AiUsageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_wish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WishIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WishCreatedOut"];
                 };
             };
             /** @description Validation Error */
@@ -57016,6 +57132,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UiLocaleRegistryOut"];
+                };
+            };
+        };
+    };
+    read_wish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                wish_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WishOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    use_wish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                wish_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

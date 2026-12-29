@@ -62779,6 +62779,87 @@
         "title": "WindowPatch",
         "type": "object"
       },
+      "WishCreatedOut": {
+        "properties": {
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "helper_enabled": {
+            "title": "Helper Enabled",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "operator_id": {
+            "title": "Operator Id",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "operator_id",
+          "url",
+          "expires_at",
+          "helper_enabled"
+        ],
+        "title": "WishCreatedOut",
+        "type": "object"
+      },
+      "WishIn": {
+        "additionalProperties": false,
+        "properties": {
+          "operator": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Operator",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "ttl_hours": {
+            "default": 72,
+            "maximum": 168.0,
+            "minimum": 1.0,
+            "title": "Ttl Hours",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "operator",
+          "text"
+        ],
+        "title": "WishIn",
+        "type": "object"
+      },
+      "WishOut": {
+        "properties": {
+          "operator_id": {
+            "title": "Operator Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operator_id",
+          "text"
+        ],
+        "title": "WishOut",
+        "type": "object"
+      },
       "WithdrawIn": {
         "properties": {
           "days": {
@@ -66835,6 +66916,52 @@
         "summary": "Get Ai Usage",
         "tags": [
           "landr-staff-ai-usage"
+        ]
+      }
+    },
+    "/api/landr-staff/ai-wishes": {
+      "post": {
+        "operationId": "create_wish",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WishIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WishCreatedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Wish",
+        "tags": [
+          "landr-staff-ai-wishes"
         ]
       }
     },
@@ -87070,6 +87197,93 @@
         "summary": "List Ui Locales",
         "tags": [
           "staff-profile"
+        ]
+      }
+    },
+    "/api/staff/ai-wishes/{wish_id}": {
+      "get": {
+        "operationId": "read_wish",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "wish_id",
+            "required": true,
+            "schema": {
+              "title": "Wish Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WishOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Wish",
+        "tags": [
+          "ai-onboarding"
+        ]
+      }
+    },
+    "/api/staff/ai-wishes/{wish_id}/used": {
+      "post": {
+        "operationId": "use_wish",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "wish_id",
+            "required": true,
+            "schema": {
+              "title": "Wish Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Use Wish",
+        "tags": [
+          "ai-onboarding"
         ]
       }
     },
