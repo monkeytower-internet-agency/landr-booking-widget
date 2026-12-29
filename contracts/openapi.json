@@ -27473,6 +27473,29 @@
         "title": "MessageTemplatePatch",
         "type": "object"
       },
+      "MinDecision": {
+        "additionalProperties": false,
+        "description": "When an under-minimum departure is decided, in the operator's time zone.",
+        "properties": {
+          "days_before": {
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Days Before",
+            "type": "integer"
+          },
+          "time": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "days_before",
+          "time"
+        ],
+        "title": "MinDecision",
+        "type": "object"
+      },
       "MinePrefsIn": {
         "additionalProperties": false,
         "description": "Any subset; a key that is present replaces its value, null clears it.\n``seen`` is merged instead: the keys sent are written into the stored\nobject, a key sent as null is removed.",
@@ -32661,6 +32684,28 @@
             ],
             "title": "Group Discount Threshold"
           },
+          "guides_hide_amounts": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guides Hide Amounts"
+          },
+          "guides_see_only_own_guests": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guides See Only Own Guests"
+          },
           "holded_approve_mode": {
             "anyOf": [
               {
@@ -33083,6 +33128,17 @@
               }
             ],
             "title": "Today Participants See Units"
+          },
+          "tour_reminder_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tour Reminder Enabled"
           },
           "weather_enabled": {
             "anyOf": [
@@ -39856,7 +39912,7 @@
       },
       "Product": {
         "additionalProperties": false,
-        "description": "A bookable product (kind ``service``) or an add-on (``addon_only``).\n\nField meanings follow ``ProductIn`` (app/routers/staff_products.py):\n\n* ``time_shape`` ``single_date`` = one day, ``fixed_window`` = set dates\n  (``windows``), ``days_range`` = several days the guest picks;\n* ``booking_mode`` ``on_request`` = the operator confirms each request,\n  ``scheduled`` = only dates/slots that exist are bookable;\n* ``times`` = daily start times (``daily_start_times``);\n* ``price`` per ``price_unit`` (``guest`` = per person, ``booking`` = flat).",
+        "description": "A bookable product (kind ``service``) or an add-on (``addon_only``).\n\nField meanings follow ``ProductIn`` (app/routers/staff_products.py):\n\n* ``time_shape`` ``single_date`` = one day, ``fixed_window`` = set dates\n  (``windows``), ``days_range`` = several days the guest picks;\n* ``booking_mode`` ``on_request`` = the operator confirms each request,\n  ``scheduled`` = only dates/slots that exist are bookable;\n* ``times`` = daily start times (``daily_start_times``);\n* ``price`` per ``price_unit`` (``guest`` = per person, ``booking`` = flat);\n* ``boarding_lead_minutes`` = guests board this many minutes before the start;\n* ``bring_list_localized`` = what guests bring, ``{\"en\": [\"Rain jacket\"]}``;\n* ``min_participants_by_start`` = the tour runs from this many guests in all\n  bookings together, per start time in ``times`` (``{\"14:00\": 4}``);\n  ``min_people`` is the minimum of ONE booking;\n* ``min_decision`` = when a too small tour is decided\n  (``{\"days_before\": 1, \"time\": \"18:00\"}`` when not given);\n* ``post_booking_*`` = message (simple HTML) and link shown after booking.",
         "properties": {
           "addon_only": {
             "default": false,
@@ -39874,6 +39930,19 @@
             "title": "Addons",
             "type": "array"
           },
+          "boarding_lead_minutes": {
+            "anyOf": [
+              {
+                "maximum": 240.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boarding Lead Minutes"
+          },
           "booking_mode": {
             "default": "on_request",
             "enum": [
@@ -39882,6 +39951,23 @@
             ],
             "title": "Booking Mode",
             "type": "string"
+          },
+          "bring_list_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bring List Localized"
           },
           "cancellation_hours": {
             "anyOf": [
@@ -39993,6 +40079,30 @@
             ],
             "title": "Meeting Place"
           },
+          "min_decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MinDecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "min_participants_by_start": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Participants By Start"
+          },
           "min_people": {
             "anyOf": [
               {
@@ -40011,6 +40121,69 @@
             "minLength": 1,
             "title": "Name",
             "type": "string"
+          },
+          "post_booking_html": {
+            "anyOf": [
+              {
+                "maxLength": 100000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Html"
+          },
+          "post_booking_html_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Html Localized"
+          },
+          "post_booking_link_label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Link Label"
+          },
+          "post_booking_link_label_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Link Label Localized"
+          },
+          "post_booking_link_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Link Url"
           },
           "price": {
             "anyOf": [
@@ -41353,6 +41526,7 @@
         "type": "object"
       },
       "ProductIn": {
+        "additionalProperties": false,
         "properties": {
           "accommodation_checkin_offset_days": {
             "default": 1,
@@ -41372,6 +41546,19 @@
             "default": true,
             "title": "Active",
             "type": "boolean"
+          },
+          "boarding_lead_minutes": {
+            "anyOf": [
+              {
+                "maximum": 240.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boarding Lead Minutes"
           },
           "booking_mode": {
             "default": "scheduled",
@@ -41393,6 +41580,23 @@
               }
             ],
             "title": "Briefing Content"
+          },
+          "bring_list_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bring List Localized"
           },
           "capacity_per_unit": {
             "anyOf": [
@@ -41733,6 +41937,16 @@
             ],
             "title": "Max Party Size"
           },
+          "min_decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MinDecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "min_nights": {
             "anyOf": [
               {
@@ -41745,6 +41959,20 @@
               }
             ],
             "title": "Min Nights"
+          },
+          "min_participants_by_start": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Participants By Start"
           },
           "module_key": {
             "anyOf": [
@@ -41822,6 +42050,69 @@
               }
             ],
             "title": "Payment Note Localized"
+          },
+          "post_booking_html": {
+            "anyOf": [
+              {
+                "maxLength": 100000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Html"
+          },
+          "post_booking_html_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Html Localized"
+          },
+          "post_booking_link_label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Link Label"
+          },
+          "post_booking_link_label_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Link Label Localized"
+          },
+          "post_booking_link_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Link Url"
           },
           "preferred_guide_languages": {
             "anyOf": [
@@ -42363,6 +42654,7 @@
         "type": "object"
       },
       "ProductPatch": {
+        "additionalProperties": false,
         "properties": {
           "accommodation_checkin_offset_days": {
             "anyOf": [
@@ -42401,6 +42693,19 @@
             ],
             "title": "Active"
           },
+          "boarding_lead_minutes": {
+            "anyOf": [
+              {
+                "maximum": 240.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boarding Lead Minutes"
+          },
           "booking_mode": {
             "anyOf": [
               {
@@ -42427,6 +42732,23 @@
               }
             ],
             "title": "Briefing Content"
+          },
+          "bring_list_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bring List Localized"
           },
           "capacity_per_unit": {
             "anyOf": [
@@ -42809,6 +43131,16 @@
             ],
             "title": "Max Party Size"
           },
+          "min_decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MinDecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "min_nights": {
             "anyOf": [
               {
@@ -42821,6 +43153,20 @@
               }
             ],
             "title": "Min Nights"
+          },
+          "min_participants_by_start": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Participants By Start"
           },
           "module_key": {
             "anyOf": [
@@ -42923,6 +43269,69 @@
               }
             ],
             "title": "Payment Note Localized"
+          },
+          "post_booking_html": {
+            "anyOf": [
+              {
+                "maxLength": 100000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Html"
+          },
+          "post_booking_html_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Html Localized"
+          },
+          "post_booking_link_label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Link Label"
+          },
+          "post_booking_link_label_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Link Label Localized"
+          },
+          "post_booking_link_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Link Url"
           },
           "preferred_guide_languages": {
             "anyOf": [
