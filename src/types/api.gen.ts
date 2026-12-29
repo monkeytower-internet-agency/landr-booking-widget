@@ -12923,6 +12923,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/departures/final-start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Final Start
+         * @description Set or correct the final start and tell the guests.
+         */
+        put: operations["put_final_start"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/departures/final-start/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Final Start Preview
+         * @description Who would hear this final start by mail, and who has to be called.
+         */
+        get: operations["get_final_start_preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/departures/guide-remark": {
         parameters: {
             query?: never;
@@ -22169,6 +22209,8 @@ export interface components {
             date: string;
             /** End Time */
             end_time?: string | null;
+            /** Final Start Time */
+            final_start_time?: string | null;
             /** Min Participants */
             min_participants?: number | null;
             /**
@@ -22179,6 +22221,8 @@ export interface components {
             seat_limit_source: "product" | "resources" | "none";
             /** Start Time */
             start_time?: string | null;
+            /** Start Time Follows */
+            start_time_follows?: boolean | null;
             /** Status */
             status: string;
         } & {
@@ -22522,6 +22566,8 @@ export interface components {
             booking_count: number;
             /** Bookings */
             bookings?: components["schemas"]["BoardingBooking"][];
+            /** Final Start Time */
+            final_start_time?: string | null;
             /** Guest Count */
             guest_count: number;
             /** Guides */
@@ -22535,8 +22581,18 @@ export interface components {
             product_id?: string | null;
             /** Product Name */
             product_name?: string | null;
+            /**
+             * Provisional
+             * @default false
+             */
+            provisional: boolean;
             /** Start Time */
             start_time?: string | null;
+            /**
+             * Start Time Follows
+             * @default false
+             */
+            start_time_follows: boolean;
             /** Starts At */
             starts_at?: string | null;
         };
@@ -27762,6 +27818,63 @@ export interface components {
              */
             required: boolean;
         };
+        /** FinalStart */
+        FinalStart: {
+            /** Boarding Date */
+            boarding_date: string | null;
+            /** Boarding Time */
+            boarding_time: string | null;
+            /** Current Final Start Time */
+            current_final_start_time: string | null;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Final Start Set At */
+            final_start_set_at: string | null;
+            /** Final Start Time */
+            final_start_time: string | null;
+            /** Guest Count */
+            guest_count: number;
+            /** Guests */
+            guests: components["schemas"]["Guest"][];
+            /** Last Sent At */
+            last_sent_at: string | null;
+            /** Mail Count */
+            mail_count: number;
+            /** Product Id */
+            product_id: string;
+            /** Product Name */
+            product_name: string;
+            /** Start Time */
+            start_time: string;
+            /** Text */
+            text: string;
+        };
+        /** FinalStartIn */
+        FinalStartIn: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Final Start Time
+             * @description "HH:MM" on the same day, operator time.
+             */
+            final_start_time: string;
+            /**
+             * Product Id
+             * Format: uuid
+             */
+            product_id: string;
+            /**
+             * Start Time
+             * @description The BOOKED start, "HH:MM", operator time.
+             */
+            start_time: string;
+        };
         /**
          * FixedDateWindow
          * @description One row returned by the public_get_product_fixed_date_windows RPC.
@@ -28356,6 +28469,31 @@ export interface components {
             operator_count: number;
             /** Questions Asked */
             questions_asked: number;
+        };
+        /** Guest */
+        Guest: {
+            /** Booking Id */
+            booking_id: string;
+            /** Booking Ref */
+            booking_ref: string;
+            /** Gets Mail */
+            gets_mail: boolean;
+            /** Language */
+            language: string;
+            /** Name */
+            name: string;
+            /** No Mail Reason */
+            no_mail_reason: string | null;
+            /** Opened Since Final Start */
+            opened_since_final_start: boolean | null;
+            /** Participant Id */
+            participant_id: string | null;
+            /** Phone */
+            phone: string | null;
+            /** Text */
+            text: string;
+            /** Whatsapp Url */
+            whatsapp_url: string | null;
         };
         /**
          * GuestAttributeDefinition
@@ -34774,6 +34912,8 @@ export interface components {
          *     * ``times`` = daily start times (``daily_start_times``);
          *     * ``price`` per ``price_unit`` (``guest`` = per person, ``booking`` = flat);
          *     * ``boarding_lead_minutes`` = guests board this many minutes before the start;
+         *     * ``start_time_follows`` = ``times`` are provisional, the final start is set on
+         *       the day of the tour (only without pick-up);
          *     * ``bring_list_localized`` = what guests bring, ``{"en": ["Rain jacket"]}``;
          *     * ``min_participants_by_start`` = the tour runs from this many guests in all
          *       bookings together, per start time in ``times`` (``{"14:00": 4}``);
@@ -34862,6 +35002,8 @@ export interface components {
             slot_capacity?: number | null;
             /** Source */
             source?: string | null;
+            /** Start Time Follows */
+            start_time_follows?: boolean | null;
             /**
              * Time Shape
              * @default single_date
@@ -35479,6 +35621,8 @@ export interface components {
              * @default 0
              */
             sort_order: number;
+            /** Start Time Follows */
+            start_time_follows?: boolean | null;
             /** Waiver Text Localized */
             waiver_text_localized?: {
                 [key: string]: unknown;
@@ -35751,6 +35895,8 @@ export interface components {
             slot_capacity?: number | null;
             /** Sort Order */
             sort_order?: number | null;
+            /** Start Time Follows */
+            start_time_follows?: boolean | null;
             /** Waiver Text Localized */
             waiver_text_localized?: {
                 [key: string]: unknown;
@@ -64689,6 +64835,78 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_final_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinalStartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalStart"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_final_start_preview: {
+        parameters: {
+            query: {
+                product_id: string;
+                date: string;
+                start_time: string;
+                /** @description Without it: the departure with the stored final start, if any. */
+                final_start_time?: string | null;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalStart"];
                 };
             };
             /** @description Validation Error */
