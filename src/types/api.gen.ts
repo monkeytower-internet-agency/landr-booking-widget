@@ -12923,6 +12923,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/departures/runs-anyway": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Runs Anyway
+         * @description Keep a departure that is under its minimum, or take that back.
+         */
+        put: operations["put_runs_anyway"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/email-templates": {
         parameters: {
             query?: never;
@@ -22119,6 +22139,10 @@ export interface components {
             availability_id: string | null;
             /** Available Seats */
             available_seats: number;
+            /** Boarding Time */
+            boarding_time?: string | null;
+            /** Booked */
+            booked?: number | null;
             /** Capacity */
             capacity: number;
             /**
@@ -22128,6 +22152,8 @@ export interface components {
             date: string;
             /** End Time */
             end_time?: string | null;
+            /** Min Participants */
+            min_participants?: number | null;
             /**
              * Seat Limit Source
              * @default product
@@ -26278,6 +26304,23 @@ export interface components {
              * @default false
              */
             time_tbc: boolean;
+        };
+        /** DepartureStatusOut */
+        DepartureStatusOut: {
+            /** Booked */
+            booked: number;
+            /** Kept */
+            kept: boolean;
+            /** Kept At */
+            kept_at: string | null;
+            /** Kept By */
+            kept_by: string | null;
+            /** Minimum */
+            minimum: number | null;
+            /** Missing */
+            missing: number;
+            /** Open Question */
+            open_question: boolean;
         };
         /** DepositChangeIn */
         DepositChangeIn: {
@@ -38102,6 +38145,26 @@ export interface components {
              * @description Made up by the client, one per tap. The same id again returns the first result.
              */
             request_id: string;
+        };
+        /** RunsAnywayIn */
+        RunsAnywayIn: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Product Id
+             * Format: uuid
+             */
+            product_id: string;
+            /** Runs Anyway */
+            runs_anyway: boolean;
+            /**
+             * Start Time
+             * @description "HH:MM", operator time.
+             */
+            start_time: string;
         };
         /** SavedOut */
         SavedOut: {
@@ -64437,6 +64500,41 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_runs_anyway: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunsAnywayIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartureStatusOut"];
                 };
             };
             /** @description Validation Error */
