@@ -28561,6 +28561,8 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /** Used By */
+            used_by?: components["schemas"]["DerivedCutSource"][];
             /**
              * Value Type
              * @enum {string}
