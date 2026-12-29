@@ -563,7 +563,7 @@ export function AvailabilityPicker({
                   <Button
                     key={slotKey(slot)}
                     type="button"
-                    className={minimum ? 'h-auto flex-wrap py-2' : undefined}
+                    className={minimum ? 'h-auto flex-wrap py-2 sm:h-auto' : undefined}
                     aria-pressed={Boolean(selectedSlot && slotKey(selectedSlot) === slotKey(slot))}
                     // A pick that stopped fitting (stepper raised) no longer reads as chosen.
                     variant={

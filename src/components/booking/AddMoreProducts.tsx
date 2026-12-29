@@ -552,7 +552,7 @@ export function AddMoreProducts({
                             size="sm"
                             variant={on ? 'default' : 'outline'}
                             aria-pressed={on}
-                            className={minimum ? 'h-auto flex-wrap py-2' : undefined}
+                            className={minimum ? 'h-auto flex-wrap py-2 sm:h-auto' : undefined}
                             onClick={() => update(line.key, { slot: s })}
                           >
                             {startLabel(s, locale) ?? formatDayLabel(s.date, locale)}
