@@ -3573,6 +3573,17 @@
             ],
             "title": "End Time"
           },
+          "final_start_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Start Time"
+          },
           "min_participants": {
             "anyOf": [
               {
@@ -3604,6 +3615,17 @@
               }
             ],
             "title": "Start Time"
+          },
+          "start_time_follows": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time Follows"
           },
           "status": {
             "title": "Status",
@@ -4529,6 +4551,17 @@
             "title": "Bookings",
             "type": "array"
           },
+          "final_start_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Start Time"
+          },
           "guest_count": {
             "title": "Guest Count",
             "type": "integer"
@@ -4587,6 +4620,11 @@
             ],
             "title": "Product Name"
           },
+          "provisional": {
+            "default": false,
+            "title": "Provisional",
+            "type": "boolean"
+          },
           "start_time": {
             "anyOf": [
               {
@@ -4597,6 +4635,11 @@
               }
             ],
             "title": "Start Time"
+          },
+          "start_time_follows": {
+            "default": false,
+            "title": "Start Time Follows",
+            "type": "boolean"
           },
           "starts_at": {
             "anyOf": [
@@ -19926,6 +19969,168 @@
         "title": "FieldSpec",
         "type": "object"
       },
+      "FinalStart": {
+        "properties": {
+          "boarding_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boarding Date"
+          },
+          "boarding_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boarding Time"
+          },
+          "current_final_start_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Final Start Time"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "final_start_set_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Start Set At"
+          },
+          "final_start_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Start Time"
+          },
+          "guest_count": {
+            "title": "Guest Count",
+            "type": "integer"
+          },
+          "guests": {
+            "items": {
+              "$ref": "#/components/schemas/Guest"
+            },
+            "title": "Guests",
+            "type": "array"
+          },
+          "last_sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Sent At"
+          },
+          "mail_count": {
+            "title": "Mail Count",
+            "type": "integer"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "string"
+          },
+          "product_name": {
+            "title": "Product Name",
+            "type": "string"
+          },
+          "start_time": {
+            "title": "Start Time",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id",
+          "product_name",
+          "date",
+          "start_time",
+          "final_start_time",
+          "boarding_time",
+          "boarding_date",
+          "current_final_start_time",
+          "final_start_set_at",
+          "last_sent_at",
+          "guest_count",
+          "mail_count",
+          "text",
+          "guests"
+        ],
+        "title": "FinalStart",
+        "type": "object"
+      },
+      "FinalStartIn": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "final_start_time": {
+            "description": "\"HH:MM\" on the same day, operator time.",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d(:00)?$",
+            "title": "Final Start Time",
+            "type": "string"
+          },
+          "product_id": {
+            "format": "uuid",
+            "title": "Product Id",
+            "type": "string"
+          },
+          "start_time": {
+            "description": "The BOOKED start, \"HH:MM\", operator time.",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d(:00)?$",
+            "title": "Start Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id",
+          "date",
+          "start_time",
+          "final_start_time"
+        ],
+        "title": "FinalStartIn",
+        "type": "object"
+      },
       "FixedDateWindow": {
         "additionalProperties": true,
         "description": "One row returned by the public_get_product_fixed_date_windows RPC.\nMirrors the widget's ``FixedDateWindow`` TypeScript interface\n(src/api/types.ts) field-for-field.",
@@ -21583,6 +21788,104 @@
           "operator_count"
         ],
         "title": "GroupNumbers",
+        "type": "object"
+      },
+      "Guest": {
+        "properties": {
+          "booking_id": {
+            "title": "Booking Id",
+            "type": "string"
+          },
+          "booking_ref": {
+            "title": "Booking Ref",
+            "type": "string"
+          },
+          "gets_mail": {
+            "title": "Gets Mail",
+            "type": "boolean"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "no_mail_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No Mail Reason"
+          },
+          "opened_since_final_start": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened Since Final Start"
+          },
+          "participant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Participant Id"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "whatsapp_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whatsapp Url"
+          }
+        },
+        "required": [
+          "booking_id",
+          "booking_ref",
+          "participant_id",
+          "name",
+          "phone",
+          "whatsapp_url",
+          "gets_mail",
+          "no_mail_reason",
+          "language",
+          "text",
+          "opened_since_final_start"
+        ],
+        "title": "Guest",
         "type": "object"
       },
       "GuestAttributeDefinition": {
@@ -40628,7 +40931,7 @@
       },
       "Product": {
         "additionalProperties": false,
-        "description": "A bookable product (kind ``service``) or an add-on (``addon_only``).\n\nField meanings follow ``ProductIn`` (app/routers/staff_products.py):\n\n* ``time_shape`` ``single_date`` = one day, ``fixed_window`` = set dates\n  (``windows``), ``days_range`` = several days the guest picks;\n* ``booking_mode`` ``on_request`` = the operator confirms each request,\n  ``scheduled`` = only dates/slots that exist are bookable;\n* ``times`` = daily start times (``daily_start_times``);\n* ``price`` per ``price_unit`` (``guest`` = per person, ``booking`` = flat);\n* ``boarding_lead_minutes`` = guests board this many minutes before the start;\n* ``bring_list_localized`` = what guests bring, ``{\"en\": [\"Rain jacket\"]}``;\n* ``min_participants_by_start`` = the tour runs from this many guests in all\n  bookings together, per start time in ``times`` (``{\"14:00\": 4}``);\n  ``min_people`` is the minimum of ONE booking;\n* ``min_decision`` = when a too small tour is decided\n  (``{\"days_before\": 1, \"time\": \"18:00\"}`` when not given);\n* ``post_booking_*`` = message (simple HTML) and link shown after booking.",
+        "description": "A bookable product (kind ``service``) or an add-on (``addon_only``).\n\nField meanings follow ``ProductIn`` (app/routers/staff_products.py):\n\n* ``time_shape`` ``single_date`` = one day, ``fixed_window`` = set dates\n  (``windows``), ``days_range`` = several days the guest picks;\n* ``booking_mode`` ``on_request`` = the operator confirms each request,\n  ``scheduled`` = only dates/slots that exist are bookable;\n* ``times`` = daily start times (``daily_start_times``);\n* ``price`` per ``price_unit`` (``guest`` = per person, ``booking`` = flat);\n* ``boarding_lead_minutes`` = guests board this many minutes before the start;\n* ``start_time_follows`` = ``times`` are provisional, the final start is set on\n  the day of the tour (only without pick-up);\n* ``bring_list_localized`` = what guests bring, ``{\"en\": [\"Rain jacket\"]}``;\n* ``min_participants_by_start`` = the tour runs from this many guests in all\n  bookings together, per start time in ``times`` (``{\"14:00\": 4}``);\n  ``min_people`` is the minimum of ONE booking;\n* ``min_decision`` = when a too small tour is decided\n  (``{\"days_before\": 1, \"time\": \"18:00\"}`` when not given);\n* ``post_booking_*`` = message (simple HTML) and link shown after booking.",
         "properties": {
           "addon_only": {
             "default": false,
@@ -40965,6 +41268,17 @@
               }
             ],
             "title": "Source"
+          },
+          "start_time_follows": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time Follows"
           },
           "time_shape": {
             "default": "single_date",
@@ -43007,6 +43321,17 @@
             "title": "Sort Order",
             "type": "integer"
           },
+          "start_time_follows": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time Follows"
+          },
           "waiver_text_localized": {
             "anyOf": [
               {
@@ -44243,6 +44568,17 @@
               }
             ],
             "title": "Sort Order"
+          },
+          "start_time_follows": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time Follows"
           },
           "waiver_text_localized": {
             "anyOf": [
@@ -100914,6 +101250,161 @@
         "summary": "Sort Day Units",
         "tags": [
           "staff-participant-day-state"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/departures/final-start": {
+      "put": {
+        "description": "Set or correct the final start and tell the guests.",
+        "operationId": "put_final_start",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinalStartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinalStart"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Final Start",
+        "tags": [
+          "staff-departures"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/departures/final-start/preview": {
+      "get": {
+        "description": "Who would hear this final start by mail, and who has to be called.",
+        "operationId": "get_final_start_preview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start_time",
+            "required": true,
+            "schema": {
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d(:00)?$",
+              "title": "Start Time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Without it: the departure with the stored final start, if any.",
+            "in": "query",
+            "name": "final_start_time",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d(:00)?$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Without it: the departure with the stored final start, if any.",
+              "title": "Final Start Time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinalStart"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Final Start Preview",
+        "tags": [
+          "staff-departures"
         ]
       }
     },
