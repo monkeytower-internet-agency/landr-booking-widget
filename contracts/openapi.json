@@ -9493,6 +9493,68 @@
         "title": "ChargePlanOut",
         "type": "object"
       },
+      "ChatSpaceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "space_name": {
+            "pattern": "^spaces/[A-Za-z0-9_-]{1,64}$",
+            "title": "Space Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "space_name"
+        ],
+        "title": "ChatSpaceIn",
+        "type": "object"
+      },
+      "ChatSpaceOut": {
+        "properties": {
+          "destination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination"
+          },
+          "feature_on": {
+            "title": "Feature On",
+            "type": "boolean"
+          },
+          "operator_id": {
+            "title": "Operator Id",
+            "type": "string"
+          },
+          "sender_enabled": {
+            "title": "Sender Enabled",
+            "type": "boolean"
+          },
+          "space_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Space Name"
+          }
+        },
+        "required": [
+          "operator_id",
+          "space_name",
+          "destination",
+          "feature_on",
+          "sender_enabled"
+        ],
+        "title": "ChatSpaceOut",
+        "type": "object"
+      },
       "CheckIn": {
         "properties": {
           "trello_board_id": {
@@ -67210,6 +67272,149 @@
         "summary": "Landr Staff Get Operator",
         "tags": [
           "landr-staff-operators"
+        ]
+      }
+    },
+    "/api/landr-staff/operators/{operator_id}/chat-space": {
+      "delete": {
+        "operationId": "delete_chat_space",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Chat Space",
+        "tags": [
+          "landr-staff-chat-spaces"
+        ]
+      },
+      "get": {
+        "operationId": "get_chat_space",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatSpaceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Chat Space",
+        "tags": [
+          "landr-staff-chat-spaces"
+        ]
+      },
+      "put": {
+        "operationId": "put_chat_space",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatSpaceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatSpaceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Chat Space",
+        "tags": [
+          "landr-staff-chat-spaces"
         ]
       }
     },
