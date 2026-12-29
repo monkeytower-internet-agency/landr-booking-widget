@@ -4353,6 +4353,443 @@
         "title": "BoardItem",
         "type": "object"
       },
+      "BoardingAssignment": {
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "provider_id": {
+            "title": "Provider Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "provider_id",
+          "status"
+        ],
+        "title": "BoardingAssignment",
+        "type": "object"
+      },
+      "BoardingBooking": {
+        "properties": {
+          "amount_due": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Due"
+          },
+          "assignments": {
+            "items": {
+              "$ref": "#/components/schemas/BoardingAssignment"
+            },
+            "title": "Assignments",
+            "type": "array"
+          },
+          "booking_id": {
+            "title": "Booking Id",
+            "type": "string"
+          },
+          "booking_ref": {
+            "title": "Booking Ref",
+            "type": "string"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "guest_count": {
+            "title": "Guest Count",
+            "type": "integer"
+          },
+          "guide_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Guide Ids",
+            "type": "array"
+          },
+          "participant_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Participant Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "booking_id",
+          "booking_ref",
+          "participant_ids",
+          "guest_count"
+        ],
+        "title": "BoardingBooking",
+        "type": "object"
+      },
+      "BoardingDay": {
+        "properties": {
+          "departures": {
+            "items": {
+              "$ref": "#/components/schemas/BoardingDeparture"
+            },
+            "title": "Departures",
+            "type": "array"
+          },
+          "guides": {
+            "items": {
+              "$ref": "#/components/schemas/BoardingGuide"
+            },
+            "title": "Guides",
+            "type": "array"
+          },
+          "here": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardingStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "no_show": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardingStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "BoardingDay",
+        "type": "object"
+      },
+      "BoardingDeparture": {
+        "properties": {
+          "boarding_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boarding At"
+          },
+          "boarding_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boarding Time"
+          },
+          "booking_count": {
+            "title": "Booking Count",
+            "type": "integer"
+          },
+          "bookings": {
+            "items": {
+              "$ref": "#/components/schemas/BoardingBooking"
+            },
+            "title": "Bookings",
+            "type": "array"
+          },
+          "guest_count": {
+            "title": "Guest Count",
+            "type": "integer"
+          },
+          "guides": {
+            "items": {
+              "$ref": "#/components/schemas/BoardingDepartureGuide"
+            },
+            "title": "Guides",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardingMinimum"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "needs_pickup": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needs Pickup"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "product_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Name"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
+          }
+        },
+        "required": [
+          "key",
+          "booking_count",
+          "guest_count"
+        ],
+        "title": "BoardingDeparture",
+        "type": "object"
+      },
+      "BoardingDepartureGuide": {
+        "properties": {
+          "booking_count": {
+            "default": 0,
+            "title": "Booking Count",
+            "type": "integer"
+          },
+          "capacity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          },
+          "guest_count": {
+            "default": 0,
+            "title": "Guest Count",
+            "type": "integer"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "over_capacity": {
+            "default": false,
+            "title": "Over Capacity",
+            "type": "boolean"
+          },
+          "provider_id": {
+            "title": "Provider Id",
+            "type": "string"
+          },
+          "remark": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remark"
+          }
+        },
+        "required": [
+          "provider_id"
+        ],
+        "title": "BoardingDepartureGuide",
+        "type": "object"
+      },
+      "BoardingGuide": {
+        "properties": {
+          "capacity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "provider_id": {
+            "title": "Provider Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider_id",
+          "name"
+        ],
+        "title": "BoardingGuide",
+        "type": "object"
+      },
+      "BoardingMinimum": {
+        "properties": {
+          "booked": {
+            "title": "Booked",
+            "type": "integer"
+          },
+          "kept": {
+            "title": "Kept",
+            "type": "boolean"
+          },
+          "minimum": {
+            "title": "Minimum",
+            "type": "integer"
+          },
+          "missing": {
+            "title": "Missing",
+            "type": "integer"
+          },
+          "open_question": {
+            "title": "Open Question",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "booked",
+          "minimum",
+          "missing",
+          "open_question",
+          "kept"
+        ],
+        "title": "BoardingMinimum",
+        "type": "object"
+      },
+      "BoardingStatus": {
+        "description": "An operator day status to send as ``status_id`` to PUT .../day-status.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "colour": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colour"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "label_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Localized"
+          },
+          "status_id": {
+            "title": "Status Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status_id",
+          "code",
+          "label"
+        ],
+        "title": "BoardingStatus",
+        "type": "object"
+      },
       "BookingCalendarEvent": {
         "description": "Parsed calendar event for client-side Google Calendar / Outlook deep-links.\n\nlandr-odsr: mirrors the widget's ``BookingCalendarEvent`` TypeScript interface\n(src/api/types.ts) exactly \u2014 field names must not diverge or the confirmation\nscreen goes blank (landr-9ut4).",
         "properties": {
@@ -14386,6 +14823,16 @@
       },
       "DayManifestOut": {
         "properties": {
+          "boarding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardingDay"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "date": {
             "anyOf": [
               {
@@ -21787,6 +22234,93 @@
         "title": "GuideLanguageSurchargeIn",
         "type": "object"
       },
+      "GuideRemarkIn": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "provider_id": {
+            "format": "uuid",
+            "title": "Provider Id",
+            "type": "string"
+          },
+          "remark": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remark"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\"HH:MM\"",
+            "title": "Start Time"
+          }
+        },
+        "required": [
+          "date",
+          "provider_id",
+          "remark"
+        ],
+        "title": "GuideRemarkIn",
+        "type": "object"
+      },
+      "GuideRemarkOut": {
+        "properties": {
+          "departure_key": {
+            "title": "Departure Key",
+            "type": "string"
+          },
+          "provider_id": {
+            "title": "Provider Id",
+            "type": "string"
+          },
+          "remark": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remark"
+          }
+        },
+        "required": [
+          "departure_key",
+          "provider_id"
+        ],
+        "title": "GuideRemarkOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -26421,7 +26955,7 @@
         "type": "object"
       },
       "ManifestOnSiteLine": {
-        "description": "One pay-on-arrival offer line the participant-day owes (landr-tm48v.8).\n\nRead from the ``booking_products`` columns (collection = on_site). A\nperson-bound line lists under each guest it covers; a booking-bound line\n(``booking_bound``) under every guest of its booking. ``collection_amount``\nis money: absent (None) for a role that cannot see money (field).",
+        "description": "One pay-on-arrival offer line the participant-day owes (landr-tm48v.8).\n\nRead from the ``booking_products`` columns (collection = on_site). A\nperson-bound line lists under each guest it covers; a booking-bound line\n(``booking_bound``) under every guest of its booking. ``collection_amount``\nis money: None for a role that cannot see money (field), and left out\naltogether when the operator hides amounts from guides (landr-l939q.7).",
         "properties": {
           "booking_bound": {
             "default": false,
@@ -100322,6 +100856,63 @@
         "summary": "Sort Day Units",
         "tags": [
           "staff-participant-day-state"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/departures/guide-remark": {
+      "put": {
+        "operationId": "staff_set_departure_guide_remark",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuideRemarkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuideRemarkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Guide Remark",
+        "tags": [
+          "staff-providers"
         ]
       }
     },

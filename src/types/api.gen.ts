@@ -12923,6 +12923,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/departures/guide-remark": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Guide Remark */
+        put: operations["staff_set_departure_guide_remark"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/departures/runs-anyway": {
         parameters: {
             query?: never;
@@ -22456,6 +22473,139 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** BoardingAssignment */
+        BoardingAssignment: {
+            /** Assignment Id */
+            assignment_id: string;
+            /** Name */
+            name?: string | null;
+            /** Provider Id */
+            provider_id: string;
+            /** Status */
+            status: string;
+        };
+        /** BoardingBooking */
+        BoardingBooking: {
+            /** Amount Due */
+            amount_due?: string | null;
+            /** Assignments */
+            assignments?: components["schemas"]["BoardingAssignment"][];
+            /** Booking Id */
+            booking_id: string;
+            /** Booking Ref */
+            booking_ref: string;
+            /** Currency */
+            currency?: string | null;
+            /** Guest Count */
+            guest_count: number;
+            /** Guide Ids */
+            guide_ids?: string[];
+            /** Participant Ids */
+            participant_ids: string[];
+        };
+        /** BoardingDay */
+        BoardingDay: {
+            /** Departures */
+            departures?: components["schemas"]["BoardingDeparture"][];
+            /** Guides */
+            guides?: components["schemas"]["BoardingGuide"][];
+            here?: components["schemas"]["BoardingStatus"] | null;
+            no_show?: components["schemas"]["BoardingStatus"] | null;
+        };
+        /** BoardingDeparture */
+        BoardingDeparture: {
+            /** Boarding At */
+            boarding_at?: string | null;
+            /** Boarding Time */
+            boarding_time?: string | null;
+            /** Booking Count */
+            booking_count: number;
+            /** Bookings */
+            bookings?: components["schemas"]["BoardingBooking"][];
+            /** Guest Count */
+            guest_count: number;
+            /** Guides */
+            guides?: components["schemas"]["BoardingDepartureGuide"][];
+            /** Key */
+            key: string;
+            minimum?: components["schemas"]["BoardingMinimum"] | null;
+            /** Needs Pickup */
+            needs_pickup?: boolean | null;
+            /** Product Id */
+            product_id?: string | null;
+            /** Product Name */
+            product_name?: string | null;
+            /** Start Time */
+            start_time?: string | null;
+            /** Starts At */
+            starts_at?: string | null;
+        };
+        /** BoardingDepartureGuide */
+        BoardingDepartureGuide: {
+            /**
+             * Booking Count
+             * @default 0
+             */
+            booking_count: number;
+            /** Capacity */
+            capacity?: number | null;
+            /**
+             * Guest Count
+             * @default 0
+             */
+            guest_count: number;
+            /** Name */
+            name?: string | null;
+            /**
+             * Over Capacity
+             * @default false
+             */
+            over_capacity: boolean;
+            /** Provider Id */
+            provider_id: string;
+            /** Remark */
+            remark?: string | null;
+        };
+        /** BoardingGuide */
+        BoardingGuide: {
+            /** Capacity */
+            capacity?: number | null;
+            /** Name */
+            name: string;
+            /** Provider Id */
+            provider_id: string;
+        };
+        /** BoardingMinimum */
+        BoardingMinimum: {
+            /** Booked */
+            booked: number;
+            /** Kept */
+            kept: boolean;
+            /** Minimum */
+            minimum: number;
+            /** Missing */
+            missing: number;
+            /** Open Question */
+            open_question: boolean;
+        };
+        /**
+         * BoardingStatus
+         * @description An operator day status to send as ``status_id`` to PUT .../day-status.
+         */
+        BoardingStatus: {
+            /** Code */
+            code: string;
+            /** Colour */
+            colour?: string | null;
+            /** Label */
+            label: string;
+            /** Label Localized */
+            label_localized?: {
+                [key: string]: string;
+            } | null;
+            /** Status Id */
+            status_id: string;
+        };
         /**
          * BookingCalendarEvent
          * @description Parsed calendar event for client-side Google Calendar / Outlook deep-links.
@@ -25861,6 +26011,7 @@ export interface components {
         };
         /** DayManifestOut */
         DayManifestOut: {
+            boarding?: components["schemas"]["BoardingDay"] | null;
             /** Date */
             date?: string | null;
             /** From */
@@ -28449,6 +28600,37 @@ export interface components {
              */
             unit: "person" | "booking";
         };
+        /** GuideRemarkIn */
+        GuideRemarkIn: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Product Id */
+            product_id?: string | null;
+            /**
+             * Provider Id
+             * Format: uuid
+             */
+            provider_id: string;
+            /** Remark */
+            remark: string | null;
+            /**
+             * Start Time
+             * @description "HH:MM"
+             */
+            start_time?: string | null;
+        };
+        /** GuideRemarkOut */
+        GuideRemarkOut: {
+            /** Departure Key */
+            departure_key: string;
+            /** Provider Id */
+            provider_id: string;
+            /** Remark */
+            remark?: string | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -30030,7 +30212,8 @@ export interface components {
          *     Read from the ``booking_products`` columns (collection = on_site). A
          *     person-bound line lists under each guest it covers; a booking-bound line
          *     (``booking_bound``) under every guest of its booking. ``collection_amount``
-         *     is money: absent (None) for a role that cannot see money (field).
+         *     is money: None for a role that cannot see money (field), and left out
+         *     altogether when the operator hides amounts from guides (landr-l939q.7).
          */
         ManifestOnSiteLine: {
             /**
@@ -64500,6 +64683,41 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_set_departure_guide_remark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuideRemarkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuideRemarkOut"];
                 };
             };
             /** @description Validation Error */
