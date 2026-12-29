@@ -62418,7 +62418,9 @@ export interface operations {
     share_message: {
         parameters: {
             query: {
-                kind: "confirmation" | "cancellation";
+                kind: "confirmation" | "cancellation" | "offer_other_time" | "offer_private_tour";
+                product_id?: string | null;
+                date?: string | null;
             };
             header?: never;
             path: {
