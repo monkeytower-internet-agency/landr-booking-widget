@@ -32322,6 +32322,10 @@ export interface components {
             default_tax_rate?: number | string | null;
             /** Default Ui Locale */
             default_ui_locale?: string | null;
+            /** Departure Alert Chat */
+            departure_alert_chat?: boolean | null;
+            /** Departure Alert Mail */
+            departure_alert_mail?: boolean | null;
             /** Deposit Min Amount */
             deposit_min_amount?: number | string | null;
             /** Deposit Percent */

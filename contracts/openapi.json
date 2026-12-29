@@ -33271,6 +33271,28 @@
             ],
             "title": "Default Ui Locale"
           },
+          "departure_alert_chat": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Departure Alert Chat"
+          },
+          "departure_alert_mail": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Departure Alert Mail"
+          },
           "deposit_min_amount": {
             "anyOf": [
               {
