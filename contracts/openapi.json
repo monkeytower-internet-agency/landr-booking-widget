@@ -6886,6 +6886,44 @@
         "title": "BookingSummaryStayWindow",
         "type": "object"
       },
+      "BookingsSpaceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "main_space_name": {
+            "pattern": "^spaces/[A-Za-z0-9_-]{1,64}$",
+            "title": "Main Space Name",
+            "type": "string"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "replace": {
+            "default": false,
+            "title": "Replace",
+            "type": "boolean"
+          },
+          "space_name": {
+            "pattern": "^spaces/[A-Za-z0-9_-]{1,64}$",
+            "title": "Space Name",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "space_name",
+          "title",
+          "main_space_name",
+          "ready"
+        ],
+        "title": "BookingsSpaceIn",
+        "type": "object"
+      },
       "BriefingDayIn": {
         "description": "PUT body for one day card \u2014 the operator's nightly update.",
         "properties": {
@@ -10013,6 +10051,19 @@
             "pattern": "^spaces/[A-Za-z0-9_-]{1,64}$",
             "title": "Space Name",
             "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
           }
         },
         "required": [
@@ -10023,6 +10074,43 @@
       },
       "ChatSpaceOut": {
         "properties": {
+          "bookings_destination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bookings Destination"
+          },
+          "bookings_ready": {
+            "title": "Bookings Ready",
+            "type": "boolean"
+          },
+          "bookings_space_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bookings Space Name"
+          },
+          "bookings_space_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bookings Space Title"
+          },
           "destination": {
             "anyOf": [
               {
@@ -10056,6 +10144,17 @@
               }
             ],
             "title": "Space Name"
+          },
+          "space_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Space Title"
           }
         },
         "required": [
@@ -10063,7 +10162,12 @@
           "space_name",
           "destination",
           "feature_on",
-          "sender_enabled"
+          "sender_enabled",
+          "space_title",
+          "bookings_space_name",
+          "bookings_space_title",
+          "bookings_destination",
+          "bookings_ready"
         ],
         "title": "ChatSpaceOut",
         "type": "object"
@@ -33466,6 +33570,39 @@
             ],
             "title": "Cancellation Policy Text"
           },
+          "chat_bookings": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Bookings"
+          },
+          "chat_requests": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Requests"
+          },
+          "chat_whats_new": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Whats New"
+          },
           "city": {
             "anyOf": [
               {
@@ -37161,6 +37298,67 @@
           "currency"
         ],
         "title": "PayoutMarkPaidIn",
+        "type": "object"
+      },
+      "PendingBookingsSpace": {
+        "properties": {
+          "bookings_space_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bookings Space Name"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "main_space_name": {
+            "title": "Main Space Name",
+            "type": "string"
+          },
+          "operator_id": {
+            "title": "Operator Id",
+            "type": "string"
+          },
+          "operator_name": {
+            "title": "Operator Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operator_id",
+          "operator_name",
+          "locale",
+          "main_space_name",
+          "bookings_space_name"
+        ],
+        "title": "PendingBookingsSpace",
+        "type": "object"
+      },
+      "PendingBookingsSpaces": {
+        "properties": {
+          "environment": {
+            "title": "Environment",
+            "type": "string"
+          },
+          "operators": {
+            "items": {
+              "$ref": "#/components/schemas/PendingBookingsSpace"
+            },
+            "title": "Operators",
+            "type": "array"
+          }
+        },
+        "required": [
+          "environment",
+          "operators"
+        ],
+        "title": "PendingBookingsSpaces",
         "type": "object"
       },
       "PendingDecisionDetail": {
@@ -67763,6 +67961,33 @@
         ]
       }
     },
+    "/api/landr-staff/chat-bookings-spaces/pending": {
+      "get": {
+        "description": "Who waits for a bookings space. Always empty outside production.",
+        "operationId": "pending_bookings_spaces",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingBookingsSpaces"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pending Bookings Spaces",
+        "tags": [
+          "landr-staff-chat-spaces"
+        ]
+      }
+    },
     "/api/landr-staff/cloudflare-access": {
       "get": {
         "operationId": "get_cloudflare_access",
@@ -68443,6 +68668,64 @@
           }
         ],
         "summary": "Put Chat Space",
+        "tags": [
+          "landr-staff-chat-spaces"
+        ]
+      }
+    },
+    "/api/landr-staff/operators/{operator_id}/chat-space/bookings": {
+      "put": {
+        "operationId": "put_bookings_space",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingsSpaceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatSpaceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Bookings Space",
         "tags": [
           "landr-staff-chat-spaces"
         ]
