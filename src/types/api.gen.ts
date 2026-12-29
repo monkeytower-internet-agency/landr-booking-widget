@@ -1388,6 +1388,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/chat-bookings-spaces/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pending Bookings Spaces
+         * @description Who waits for a bookings space. Always empty outside production.
+         */
+        get: operations["pending_bookings_spaces"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/cloudflare-access": {
         parameters: {
             query?: never;
@@ -1615,6 +1635,23 @@ export interface paths {
         post?: never;
         /** Delete Chat Space */
         delete: operations["delete_chat_space"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/operators/{operator_id}/chat-space/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Bookings Space */
+        put: operations["put_bookings_space"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -23449,6 +23486,22 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** BookingsSpaceIn */
+        BookingsSpaceIn: {
+            /** Main Space Name */
+            main_space_name: string;
+            /** Ready */
+            ready: boolean;
+            /**
+             * Replace
+             * @default false
+             */
+            replace: boolean;
+            /** Space Name */
+            space_name: string;
+            /** Title */
+            title: string;
+        };
         /**
          * BriefingDayIn
          * @description PUT body for one day card — the operator's nightly update.
@@ -24542,9 +24595,19 @@ export interface components {
         ChatSpaceIn: {
             /** Space Name */
             space_name: string;
+            /** Title */
+            title?: string | null;
         };
         /** ChatSpaceOut */
         ChatSpaceOut: {
+            /** Bookings Destination */
+            bookings_destination: string | null;
+            /** Bookings Ready */
+            bookings_ready: boolean;
+            /** Bookings Space Name */
+            bookings_space_name: string | null;
+            /** Bookings Space Title */
+            bookings_space_title: string | null;
             /** Destination */
             destination: string | null;
             /** Feature On */
@@ -24555,6 +24618,8 @@ export interface components {
             sender_enabled: boolean;
             /** Space Name */
             space_name: string | null;
+            /** Space Title */
+            space_title: string | null;
         };
         /** CheckIn */
         CheckIn: {
@@ -32472,6 +32537,12 @@ export interface components {
             cancellation_policy_text?: {
                 [key: string]: string;
             } | null;
+            /** Chat Bookings */
+            chat_bookings?: boolean | null;
+            /** Chat Requests */
+            chat_requests?: boolean | null;
+            /** Chat Whats New */
+            chat_whats_new?: boolean | null;
             /** City */
             city?: string | null;
             /** Country */
@@ -33596,6 +33667,26 @@ export interface components {
              * Format: uuid
              */
             recipient_user_id: string;
+        };
+        /** PendingBookingsSpace */
+        PendingBookingsSpace: {
+            /** Bookings Space Name */
+            bookings_space_name: string | null;
+            /** Locale */
+            locale: string;
+            /** Main Space Name */
+            main_space_name: string;
+            /** Operator Id */
+            operator_id: string;
+            /** Operator Name */
+            operator_name: string;
+        };
+        /** PendingBookingsSpaces */
+        PendingBookingsSpaces: {
+            /** Environment */
+            environment: string;
+            /** Operators */
+            operators: components["schemas"]["PendingBookingsSpace"][];
         };
         /**
          * PendingDecisionDetail
@@ -45052,6 +45143,26 @@ export interface operations {
             };
         };
     };
+    pending_bookings_spaces: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingBookingsSpaces"];
+                };
+            };
+        };
+    };
     get_cloudflare_access: {
         parameters: {
             query?: never;
@@ -45489,6 +45600,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_bookings_space: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingsSpaceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatSpaceOut"];
+                };
             };
             /** @description Validation Error */
             422: {
