@@ -12683,6 +12683,8 @@ export interface paths {
          *
          *     Returns ``{"updated": bool, "contact_id", "billing_address_source"}``.
          *     ``updated`` is false only when ``only_if_missing`` found an address.
+         *     A written address re-queues the contact's Holded invoices parked on
+         *     ``billing_address_missing``; the next worker pass sends them.
          */
         patch: operations["patch_contact_billing_address"];
         trace?: never;
