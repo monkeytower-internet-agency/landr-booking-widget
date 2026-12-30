@@ -8399,6 +8399,109 @@
         "title": "CapabilityKey",
         "type": "object"
       },
+      "CapturePaymentIn": {
+        "properties": {
+          "booking_token": {
+            "title": "Booking Token",
+            "type": "string"
+          },
+          "payment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Id"
+          }
+        },
+        "required": [
+          "booking_token"
+        ],
+        "title": "CapturePaymentIn",
+        "type": "object"
+      },
+      "CapturePaymentOut": {
+        "description": "What became of this one payment.\n\n* ``received``: ``amount`` was paid, ``rest_amount`` is still open.\n* ``checking``: PayPal has no answer yet; ask again.\n* ``declined``: the guest's way to pay was declined; nothing was taken.\n* ``nothing_taken``: ``reason`` says why.\n\n``new_amount`` is what a new payment would ask for now, after the last two.",
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "balance_due_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance Due Date"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "deposit": {
+            "title": "Deposit",
+            "type": "boolean"
+          },
+          "new_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Amount"
+          },
+          "payment_id": {
+            "title": "Payment Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "rest_amount": {
+            "title": "Rest Amount",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "received",
+              "checking",
+              "declined",
+              "nothing_taken"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "payment_id",
+          "state",
+          "amount",
+          "currency",
+          "deposit",
+          "rest_amount"
+        ],
+        "title": "CapturePaymentOut",
+        "type": "object"
+      },
       "CarPatch": {
         "properties": {
           "driver_provider_id": {
@@ -24325,6 +24428,21 @@
             "minLength": 1,
             "title": "Return Url",
             "type": "string"
+          },
+          "way": {
+            "anyOf": [
+              {
+                "enum": [
+                  "card",
+                  "paypal"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Way"
           }
         },
         "required": [
@@ -24423,6 +24541,15 @@
               }
             ],
             "title": "Stripe Payment Intent Id"
+          },
+          "way": {
+            "default": "card",
+            "enum": [
+              "card",
+              "paypal"
+            ],
+            "title": "Way",
+            "type": "string"
           }
         },
         "required": [
@@ -31492,8 +31619,19 @@
         "type": "object"
       },
       "OfferPayment": {
-        "description": "How THIS booking can be paid, resolved from the operator's ticked\npayment methods (landr-t63w0). ``bank`` is only present when\n``bank_transfer`` is ticked AND an IBAN is on file \u2014 same rule as the\nbooking_payment_link email, so page and email never disagree.\n``online_available`` = ``online`` ticked AND the operator's own Stripe key\non file (the /pay checkout gate).",
+        "description": "How THIS booking can be paid, resolved from the operator's ticked\npayment methods (landr-t63w0). ``bank`` is only present when\n``bank_transfer`` is ticked AND an IBAN is on file \u2014 same rule as the\nbooking_payment_link email, so page and email never disagree.\n``online_available`` = CARD on /pay (``online`` ticked AND the operator's own\nStripe key on file; the name widgets already deployed read),\n``paypal_available`` = PayPal on /pay (landr-8dv37.1.7).",
         "properties": {
+          "amount_now": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Now"
+          },
           "bank": {
             "anyOf": [
               {
@@ -31514,6 +31652,11 @@
           "online_available": {
             "default": false,
             "title": "Online Available",
+            "type": "boolean"
+          },
+          "paypal_available": {
+            "default": false,
+            "title": "Paypal Available",
             "type": "boolean"
           }
         },
@@ -37150,6 +37293,81 @@
           "months"
         ],
         "title": "PauseIn",
+        "type": "object"
+      },
+      "PayPalResolveIn": {
+        "properties": {
+          "confirmed": {
+            "const": true,
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "taken": {
+            "title": "Taken",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "taken",
+          "confirmed",
+          "note"
+        ],
+        "title": "PayPalResolveIn",
+        "type": "object"
+      },
+      "PayPalResolveOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "decided_by": {
+            "enum": [
+              "paypal",
+              "staff"
+            ],
+            "title": "Decided By",
+            "type": "string"
+          },
+          "payment_id": {
+            "title": "Payment Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "payment_id",
+          "status",
+          "reason",
+          "amount",
+          "currency",
+          "decided_by"
+        ],
+        "title": "PayPalResolveOut",
         "type": "object"
       },
       "PaymentIn": {
@@ -70377,6 +70595,89 @@
         ]
       }
     },
+    "/api/landr-staff/promotions/merge-pause": {
+      "delete": {
+        "description": "Merges go on at once. Without a pause this changes nothing.",
+        "operationId": "end_merge_pause",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response End Merge Pause",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "End Merge Pause",
+        "tags": [
+          "landr-staff-promotions"
+        ]
+      },
+      "get": {
+        "description": "The pause of merges into landr-api dev, for dd.dalm.de and the merge\nscripts: ``{active: {id, pressed_at, expires_at} | null, last: {id,\npressed_at, ended_at, end_reason: promoted|expired|cancelled, promotion:\nbool} | null}``. ``promotion``: one with the API was started during the pause\nand is running or completed.",
+        "operationId": "get_merge_pause",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Merge Pause",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Merge Pause",
+        "tags": [
+          "landr-staff-promotions"
+        ]
+      },
+      "post": {
+        "description": "Pause merges for at most 2 h. A second call keeps the pause and its end.\n409 ``nothing_to_promote`` when dev holds nothing that staging lacks.",
+        "operationId": "start_merge_pause",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Start Merge Pause",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Merge Pause",
+        "tags": [
+          "landr-staff-promotions"
+        ]
+      }
+    },
     "/api/landr-staff/promotions/one-hop/{repo}/live": {
       "post": {
         "description": "landr-2w9hj \u2014 merge dev into main for a one-hop component (Onboarding).\n\nApprover-only (it goes live on merge), dev api only (same tier as\ndev-to-staging), never part of a batch run and never automatic.",
@@ -82747,6 +83048,48 @@
           }
         },
         "summary": "Initiate Payment",
+        "tags": [
+          "public-payments"
+        ]
+      }
+    },
+    "/api/public/payments/paypal/capture": {
+      "post": {
+        "description": "Take the money the guest agreed to at PayPal, and say where the payment is.\n\nSafe to repeat. The token names the booking, the booking its operator; a payment of any\nother booking is not found.",
+        "operationId": "capture_paypal_payment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapturePaymentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapturePaymentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Capture Paypal Payment",
         "tags": [
           "public-payments"
         ]
@@ -96533,6 +96876,83 @@
         "summary": "Payment Link",
         "tags": [
           "staff-bookings-customer-messages"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/payments/{payment_id}/paypal-resolve": {
+      "post": {
+        "operationId": "resolve_paypal_payment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayPalResolveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayPalResolveOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Resolve Paypal Payment",
+        "tags": [
+          "staff-booking-paypal-resolve"
         ]
       }
     },
@@ -130104,6 +130524,50 @@
         "summary": "Holded Webhook",
         "tags": [
           "holded-webhook"
+        ]
+      }
+    },
+    "/api/webhooks/paypal/{operator_key}": {
+      "post": {
+        "operationId": "paypal_webhook",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_key",
+            "required": true,
+            "schema": {
+              "title": "Operator Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Paypal Webhook",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Paypal Webhook",
+        "tags": [
+          "paypal-webhook"
         ]
       }
     },
