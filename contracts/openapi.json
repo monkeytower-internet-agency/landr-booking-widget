@@ -4093,6 +4093,17 @@
             ],
             "title": "Billing Starts On"
           },
+          "fee_in_advance": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fee In Advance"
+          },
           "trial_month": {
             "anyOf": [
               {

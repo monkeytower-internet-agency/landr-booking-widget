@@ -22743,6 +22743,8 @@ export interface components {
             billing_interval: "monthly" | "annual";
             /** Billing Starts On */
             billing_starts_on?: string | null;
+            /** Fee In Advance */
+            fee_in_advance?: boolean | null;
             /** Trial Month */
             trial_month?: string | null;
         };
