@@ -67,6 +67,12 @@ import {
  */
 export interface BookingDraft {
   /**
+   * Units of one product, carried over when the guest takes the other product
+   * out of a cart that cannot be paid together. `max` is what the guest had
+   * picked. Only applies while that product is the one being booked.
+   */
+  lineQuantity?: { productId: string; quantity: number; max: number }
+  /**
    * landr-rmcsu.5: the group size (seats needed on every day — guiding
    * participants + held separate_guiding invitees) from the dates step's
    * "How many of you?" stepper. Re-seeds that stepper, drives the seat-aware
@@ -1879,6 +1885,31 @@ export function stepForAlternativeSwitch(args: AlternativeSwitchArgs): Step {
       selectedDays: target.service_time_shape === 'single_date' ? [days[0] as string] : days,
     },
   }
+}
+
+/**
+ * What goes along when a suggested or added product opens as its own booking:
+ * its days and party, and for an added line its course window, start time and
+ * units.
+ */
+export interface HintCarry {
+  days: string[]
+  seats: number
+  windowId?: string
+  startTime?: string
+  quantity?: number
+}
+
+/** The date step such a product opens on. */
+export function stepForHintSwitch(target: Product, carry: HintCarry): Step {
+  // A course takes its own windows, not carried days.
+  const takesDays = target.service_time_shape !== 'fixed_window' || carry.windowId !== undefined
+  return stepForAlternativeSwitch({
+    target,
+    days: takesDays ? carry.days : [],
+    windowId: carry.windowId,
+    startTime: carry.startTime,
+  })
 }
 
 /**

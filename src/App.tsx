@@ -176,6 +176,8 @@ import {
   stepBeforeReview,
   draftForProductSwitch,
   stepForAlternativeSwitch,
+  stepForHintSwitch,
+  type HintCarry,
   stepForAlternativeBack,
   type AlternativeBack,
   partyClampForSwitch,
@@ -219,7 +221,8 @@ import {
 } from '@/lib/locale'
 import { setAddressForm } from '@/lib/addressForm'
 import { seatsNeeded } from '@/lib/seatHold'
-import { paysDirectly } from '@/lib/paymentMode'
+import type { CartWays } from '@/lib/cartWays'
+import { bookingTerms, paysDirectly } from '@/lib/paymentMode'
 import { InviteHoldNote } from '@/components/booking/InviteHoldNote'
 import { CategoryStep } from '@/components/booking/CategoryStep'
 import { ExpandedCatalog } from '@/components/booking/ExpandedCatalog'
@@ -938,6 +941,9 @@ function BookingFlowApp() {
   // Confirm CTA must be blocked instead of submitting against a price the
   // API will 422 anyway.
   const [estimateUnPriceable, setEstimateUnPriceable] = useState(false)
+  // The cart's ways to pay as the sidebar's estimates give them; null while the
+  // operator setting applies.
+  const [cartWays, setCartWays] = useState<CartWays | null>(null)
   // landr-h0opd.3: the same estimate's calculated total, for the staff
   // price-override placeholder in BookingForm (same lifting pattern).
   const [estimateTotal, setEstimateTotal] = useState<CalculatedTotal | null>(null)
@@ -2519,8 +2525,8 @@ function BookingFlowApp() {
   // was (snapshot below) and the back button returns to it. Fully booked on
   // those days -> the notice plus the existing "Also available" panel.
   const onOpenCrossSellHint = async (
-    hint: ProductHint,
-    carry: { days: string[]; seats: number },
+    hint: Pick<ProductHint, 'product_id'>,
+    carry: HintCarry,
   ) => {
     if (!token || step.name !== 'fill-form') return
     const from = step
@@ -2536,6 +2542,9 @@ function BookingFlowApp() {
     if (!target) return
     // A course takes its own windows, not carried days: its date step opens empty.
     const takesDays = target.service_time_shape !== 'fixed_window'
+    const units = carry.quantity ?? 1
+    const carriedQuantity =
+      units > 1 ? { productId: target.product_id, quantity: units, max: units } : undefined
     const soldOut = await hintSoldOut(target, carry, seq)
     if (soldOut === null) return
     alternativeSwitchRef.current = true
@@ -2564,11 +2573,14 @@ function BookingFlowApp() {
             ),
           },
     )
-    setBookingDraft((prev) => draftForProductSwitch(prev, target))
+    setBookingDraft((prev) => ({
+      ...draftForProductSwitch(prev, target),
+      ...(carriedQuantity ? { lineQuantity: carriedQuantity } : {}),
+    }))
     setStep(
       soldOut
         ? { name: 'fully-booked', product: target, fromHint: true }
-        : stepForAlternativeSwitch({ target, days: takesDays ? carry.days : [] }),
+        : stepForHintSwitch(target, carry),
     )
   }
   // landr-p2du5: return from an alternative to the product the guest left,
@@ -4417,6 +4429,19 @@ function BookingFlowApp() {
             // landr-zenj.1: gates the Confirm CTA — see PriceSidebar's
             // onUnPriceableChange prop for where this state comes from.
             unPriceable={estimateUnPriceable}
+            cartWays={cartWays}
+            mainQuantity={
+              bookingDraft.lineQuantity?.productId === step.product.product_id
+                ? bookingDraft.lineQuantity
+                : undefined
+            }
+            onMainQuantityChange={(quantity) =>
+              setBookingDraft((prev) =>
+                prev.lineQuantity
+                  ? { ...prev, lineQuantity: { ...prev.lineQuantity, quantity } }
+                  : prev,
+              )
+            }
             // landr-h0opd.3: the calculated total for the staff override
             // placeholder — see PriceSidebar's onCalculatedTotalChange.
             calculatedTotal={estimateTotal}
@@ -4504,7 +4529,9 @@ function BookingFlowApp() {
               departures={step.departures}
               operatorName={operatorSettings.name ?? null}
               contactEmail={operatorSettings.contact_email ?? null}
-              smartDeposit={showChargeSplit(operatorSettings)}
+              smartDeposit={showChargeSplit(
+                bookingTerms(operatorSettings, step.response.ways_to_pay),
+              )}
             />
             {/* landr-atwy: the account-link prompt creates a real LANDR
                 account, so it only shows when the operator opts in. */}
@@ -4592,6 +4619,12 @@ function BookingFlowApp() {
             // flag up so BookingForm (a sibling, not a child) can block
             // its Confirm CTA on it — see the prop's doc on PriceSidebar.
             onUnPriceableChange={setEstimateUnPriceable}
+            onCartWaysChange={setCartWays}
+            mainQuantity={
+              bookingDraft.lineQuantity?.productId === sidebarInputs.product.product_id
+                ? bookingDraft.lineQuantity.quantity
+                : 1
+            }
             onCalculatedTotalChange={setEstimateTotal}
             voucherCode={voucherCode}
             onVoucherStatusChange={setVoucherStatus}

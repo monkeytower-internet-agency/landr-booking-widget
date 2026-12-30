@@ -268,6 +268,8 @@ export interface ProductGroup {
  */
 export interface Product {
   product_id: string
+  /** This product's own ways to pay; null / absent = the operator setting. */
+  payment_methods?: components['schemas']['OperatorProduct']['payment_methods']
   slug: string
   name: string
   name_localized: Record<string, string> | null
@@ -1864,6 +1866,11 @@ export interface BookingCalendarEvent {
 }
 
 export interface SubmitBookingResponse {
+  /**
+   * With what this booking can be paid now, when its products decide it. Null /
+   * absent = read `payment_methods`. [] = ask the guest to contact the operator.
+   */
+  ways_to_pay?: components['schemas']['SubmitBookingResponse']['ways_to_pay']
   /** landr-5h28p.3: what is paid now and the rest (deposit bookings only). */
   charge_plan?: ChargePlan | null
   booking_id: string
@@ -2600,6 +2607,13 @@ export interface ChargePlan {
  * above). Codegen gap, not something to paper over.
  */
 export interface EstimateResponse {
+  /**
+   * With what this cart can be paid now, when its products decide it. Null /
+   * absent = the operator setting. [] = nothing: with `payment_conflict` the
+   * products have no way in common, without it none of their ways works now.
+   */
+  ways_to_pay?: components['schemas']['EstimateResponse']['ways_to_pay']
+  payment_conflict?: components['schemas']['EstimateResponse']['payment_conflict']
   /** landr-5h28p.3: the pay-now / rest split for this cart; absent/null when no deposit applies. */
   charge_plan?: ChargePlan | null
   line_items: EstimateLineItem[]
