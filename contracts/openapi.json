@@ -5524,6 +5524,17 @@
             ],
             "title": "Price Old Total"
           },
+          "refund_pending_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refund Pending Amount"
+          },
           "refunded_amount": {
             "anyOf": [
               {
@@ -8280,6 +8291,7 @@
               {
                 "enum": [
                   "refunded",
+                  "refund_pending",
                   "manual_refund_needed",
                   "not_applicable"
                 ],
@@ -37631,6 +37643,127 @@
         "title": "PauseIn",
         "type": "object"
       },
+      "PayPalRefundByHandIn": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,13}0*$)\\d{0,10}\\.\\d{0,2}0*$)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "confirmed": {
+            "const": true,
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirmed",
+          "note"
+        ],
+        "title": "PayPalRefundByHandIn",
+        "type": "object"
+      },
+      "PayPalRefundOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "decided_by": {
+            "enum": [
+              "paypal",
+              "staff"
+            ],
+            "title": "Decided By",
+            "type": "string"
+          },
+          "payment_id": {
+            "title": "Payment Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "refund_id": {
+            "title": "Refund Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "succeeded",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "refund_id",
+          "payment_id",
+          "status",
+          "reason",
+          "amount",
+          "currency",
+          "decided_by"
+        ],
+        "title": "PayPalRefundOut",
+        "type": "object"
+      },
+      "PayPalRefundResolveIn": {
+        "properties": {
+          "confirmed": {
+            "const": true,
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "returned": {
+            "title": "Returned",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "returned",
+          "confirmed",
+          "note"
+        ],
+        "title": "PayPalRefundResolveIn",
+        "type": "object"
+      },
       "PayPalResolveIn": {
         "properties": {
           "confirmed": {
@@ -47355,6 +47488,7 @@
               {
                 "enum": [
                   "refunded",
+                  "refund_pending",
                   "manual_refund_needed",
                   "not_applicable"
                 ],
@@ -48584,6 +48718,18 @@
             ],
             "title": "Amount"
           },
+          "client_request_key": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Request Key"
+          },
           "reason": {
             "anyOf": [
               {
@@ -48643,6 +48789,15 @@
           },
           "refundable_remaining_after": {
             "title": "Refundable Remaining After",
+            "type": "string"
+          },
+          "status": {
+            "default": "succeeded",
+            "enum": [
+              "succeeded",
+              "pending"
+            ],
+            "title": "Status",
             "type": "string"
           }
         },
@@ -97561,6 +97716,84 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/payments/{payment_id}/paypal-refund-by-hand": {
+      "post": {
+        "description": "409 ``paypal_refund_possible``: Landr can make this refund itself.\n409 ``refund_found_in_paypal``: PayPal showed one Landr did not know; it is stored now.",
+        "operationId": "record_paypal_refund_by_hand",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayPalRefundByHandIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayPalRefundOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Paypal Refund By Hand",
+        "tags": [
+          "staff-booking-paypal-resolve"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/bookings/{booking_id}/payments/{payment_id}/paypal-resolve": {
       "post": {
         "operationId": "resolve_paypal_payment",
@@ -98152,6 +98385,83 @@
         "summary": "Create Assignment",
         "tags": [
           "staff-providers"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/refunds/{refund_id}/paypal-resolve": {
+      "post": {
+        "operationId": "resolve_paypal_refund",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "refund_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Refund Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayPalRefundResolveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayPalRefundOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Resolve Paypal Refund",
+        "tags": [
+          "staff-booking-paypal-resolve"
         ]
       }
     },

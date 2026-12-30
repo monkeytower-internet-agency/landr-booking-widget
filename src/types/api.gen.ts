@@ -11681,6 +11681,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/payments/{payment_id}/paypal-refund-by-hand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Paypal Refund By Hand
+         * @description 409 ``paypal_refund_possible``: Landr can make this refund itself.
+         *     409 ``refund_found_in_paypal``: PayPal showed one Landr did not know; it is stored now.
+         */
+        post: operations["record_paypal_refund_by_hand"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/bookings/{booking_id}/payments/{payment_id}/paypal-resolve": {
         parameters: {
             query?: never;
@@ -11809,6 +11830,23 @@ export interface paths {
         put?: never;
         /** Create Assignment */
         post: operations["create_assignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/refunds/{refund_id}/paypal-resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve Paypal Refund */
+        post: operations["resolve_paypal_refund"];
         delete?: never;
         options?: never;
         head?: never;
@@ -23175,6 +23213,8 @@ export interface components {
             price_new_total?: string | null;
             /** Price Old Total */
             price_old_total?: string | null;
+            /** Refund Pending Amount */
+            refund_pending_amount?: string | null;
             /** Refunded Amount */
             refunded_amount?: string | null;
             /** Removed Lines */
@@ -24151,7 +24191,7 @@ export interface components {
             policy_text?: string | null;
             refund: components["schemas"]["CancelRefund"];
             /** Refund Status */
-            refund_status?: ("refunded" | "manual_refund_needed" | "not_applicable") | null;
+            refund_status?: ("refunded" | "refund_pending" | "manual_refund_needed" | "not_applicable") | null;
             /** Timezone */
             timezone: string;
         };
@@ -33986,6 +34026,53 @@ export interface components {
             /** Months */
             months: number;
         };
+        /** PayPalRefundByHandIn */
+        PayPalRefundByHandIn: {
+            /** Amount */
+            amount?: number | string | null;
+            /**
+             * Confirmed
+             * @constant
+             */
+            confirmed: true;
+            /** Note */
+            note: string;
+        };
+        /** PayPalRefundOut */
+        PayPalRefundOut: {
+            /** Amount */
+            amount: string;
+            /** Currency */
+            currency: string;
+            /**
+             * Decided By
+             * @enum {string}
+             */
+            decided_by: "paypal" | "staff";
+            /** Payment Id */
+            payment_id: string;
+            /** Reason */
+            reason: string | null;
+            /** Refund Id */
+            refund_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "succeeded" | "failed";
+        };
+        /** PayPalRefundResolveIn */
+        PayPalRefundResolveIn: {
+            /**
+             * Confirmed
+             * @constant
+             */
+            confirmed: true;
+            /** Note */
+            note: string;
+            /** Returned */
+            returned: boolean;
+        };
         /** PayPalResolveIn */
         PayPalResolveIn: {
             /**
@@ -37045,7 +37132,7 @@ export interface components {
             /** Ok */
             ok: boolean;
             /** Refund Status */
-            refund_status?: ("refunded" | "manual_refund_needed" | "not_applicable") | null;
+            refund_status?: ("refunded" | "refund_pending" | "manual_refund_needed" | "not_applicable") | null;
         };
         /** PublicRescheduleRequestOut */
         PublicRescheduleRequestOut: {
@@ -37439,6 +37526,8 @@ export interface components {
         RefundIn: {
             /** Amount */
             amount?: number | string | null;
+            /** Client Request Key */
+            client_request_key?: string | null;
             /** Reason */
             reason?: string | null;
         };
@@ -37462,6 +37551,12 @@ export interface components {
             refund_id: string;
             /** Refundable Remaining After */
             refundable_remaining_after: string;
+            /**
+             * Status
+             * @default succeeded
+             * @enum {string}
+             */
+            status: "succeeded" | "pending";
         };
         /** ReissueApprovalRequestIn */
         ReissueApprovalRequestIn: {
@@ -63011,6 +63106,43 @@ export interface operations {
             };
         };
     };
+    record_paypal_refund_by_hand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                booking_id: string;
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayPalRefundByHandIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayPalRefundOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     resolve_paypal_payment: {
         parameters: {
             query?: never;
@@ -63313,6 +63445,43 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolve_paypal_refund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                booking_id: string;
+                refund_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayPalRefundResolveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayPalRefundOut"];
                 };
             };
             /** @description Validation Error */
