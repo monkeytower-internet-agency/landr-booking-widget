@@ -21,6 +21,7 @@ import type {
 } from '@/components/booking/partyIdentity'
 import type { OfferPick } from '@/components/booking/offerCart'
 import type { BookingSelection } from '@/components/booking/BookingForm'
+import type { VerificationInput } from '@/components/booking/verification'
 
 import type {
   BookerDetails,
@@ -1932,6 +1933,8 @@ export interface AlternativeBack {
   startTime?: string | null
   /** The draft (party, booker, participants) as it was before the switch. */
   draft: BookingDraft
+  /** Documents + signed waiver entered for the product being left (memory only). */
+  verification?: VerificationInput
 }
 
 /** The origin step re-seeded with the picks it had when the guest left it. */

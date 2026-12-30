@@ -1290,6 +1290,70 @@ describe('App', () => {
       )
     })
 
+    // Same detour with documents and a waiver: they come back too, and never
+    // show up on the suggested product.
+    it.each([
+      ['the widget back button', async () => {
+        fireEvent.click(
+          (await screen.findAllByRole('button', { name: /back to your booking/i }))[0]!,
+        )
+      }],
+      ['browser Back', async () => {
+        window.history.back()
+      }],
+    ])('keeps documents and waiver after a look at a suggested product (%s)', async (_n, goBack) => {
+      const { pickDay, fillDetails } = declarationsSwitchSetup()
+      const withDocs = (id: string, name: string) =>
+        makeProduct({
+          product_id: id,
+          slug: id,
+          service_time_shape: 'single_date',
+          name,
+          needs_pickup: false,
+          hotel_offering: 'none',
+          requires_verification: true,
+          waiver_text_localized: { en: 'At my own risk.' },
+        })
+      mocks.listProducts.mockResolvedValue([
+        withDocs('p-tandem', 'Tandem flight'),
+        withDocs('p-action', 'Action flight'),
+      ])
+      mocks.getProductFlow.mockResolvedValue({ steps: null })
+      mocks.getOperatorSettings.mockResolvedValue({
+        name: 'Op',
+        cross_sell_hints_enabled: true,
+      })
+      mocks.getProductSuggestions.mockResolvedValue([
+        { product_id: 'p-action', name: 'Action flight', source: 'product' },
+      ])
+      const upload = (id: string, f: File) =>
+        fireEvent.change(screen.getByTestId(id), { target: { files: [f] } })
+      render(<App />)
+      await pickProduct('Tandem flight')
+      await pickDay()
+      fireEvent.click(await screen.findByRole('button', { name: /continue/i }))
+      await screen.findByTestId('verification-fields')
+      upload('verification-licence', new File(['x'], 'licence.jpg', { type: 'image/jpeg' }))
+      upload('verification-insurance', new File(['x'], 'insurance.pdf', { type: 'application/pdf' }))
+      fireEvent.change(screen.getByTestId('verification-signature'), {
+        target: { value: 'Pat Example' },
+      })
+      fireEvent.click(screen.getByTestId('verification-accept'))
+      await fillDetails()
+      await passLanguageStep()
+      await passAddressStep()
+      expect(await screen.findByTestId('review-verification')).toHaveTextContent('licence.jpg')
+      fireEvent.click((await screen.findAllByTestId('cross-sell-hint-p-action'))[0]!)
+      await waitFor(() =>
+        expect(screen.queryByRole('button', { name: /confirm booking/i })).toBeNull(),
+      )
+      expect(document.body).not.toHaveTextContent('licence.jpg')
+      await goBack()
+      expect(await screen.findByTestId('review-verification')).toHaveTextContent('licence.jpg')
+      expect(screen.getByTestId('review-verification')).toHaveTextContent('Signed by Pat Example')
+      expect(screen.getByRole('button', { name: /confirm booking/i })).toBeEnabled()
+    })
+
     // Shared setup for the switch edge cases below: a roomy Tandem (cap 8)
     // and a small Action (cap 2), both single_date, both offered to each other.
     function switchSetup(opts: { actionFlow?: unknown } = {}) {

@@ -2380,6 +2380,9 @@ function BookingFlowApp() {
     setJoinRef(null)
     clearLiveAccommodation()
     setBookingDraft(back.draft)
+    // Same for the documents and the signed waiver of the product returned to.
+    setVerificationFor(back.from.product.product_id)
+    setVerification(back.verification ?? EMPTY_VERIFICATION)
     // landr-f210e.5: a hint detour leaves the review's cart (extra lines,
     // offers) behind; the way back puts it exactly as it was.
     if (hintReturnCart !== null) {
@@ -2603,6 +2606,7 @@ function BookingFlowApp() {
       toProductId: target.product_id,
       days: takesDays ? carry.days : [],
       draft: bookingDraft,
+      verification,
     })
     setHintReturnCart(crossSell)
     setLiveSelectionDays([])
