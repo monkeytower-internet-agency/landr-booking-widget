@@ -1304,7 +1304,14 @@ function BookingFlowApp() {
   }, [persisted, bookingDraft, group, token])
   // One browser-history entry per step, so Back goes one step back; and a
   // leave warning once the guest has typed details that were never sent.
-  useStepHistory(step, setStep, persisted)
+  // landr-wqd4w: browser Back out of a suggested product must bring the left
+  // product's answers back too, not only its step (set where the way back is).
+  const restoreLeftProductRef = useRef<((to: Step) => boolean) | null>(null)
+  const setStepFromHistory = useCallback<typeof setStep>((next) => {
+    if (typeof next !== 'function' && restoreLeftProductRef.current?.(next)) return
+    setStep(next)
+  }, [])
+  useStepHistory(step, setStepFromHistory, persisted)
   useLeaveGuard(hasTypedEntries(persisted, bookingDraft))
 
   // Operator-level flags (landr-e10.9). Defaults to the safe value
@@ -2354,6 +2361,48 @@ function BookingFlowApp() {
     if (bootReady) dismissBootSplash()
   }, [bootReady])
 
+  // landr-p2du5: return from an alternative to the product the guest left,
+  // its day(s)/window/start time and the pre-switch draft restored.
+  const goBackFromAlternative = (to?: Step) => {
+    const back = alternativeBack
+    if (!back) return
+    ++switchSeqRef.current
+    // landr-wqd4w: the restored draft already belongs to this product. Without
+    // this the product-change effect wipes its form answers again and the
+    // booking is refused (422 form_responses_required).
+    lastProductIdRef.current = back.from.product.product_id
+    alternativeSwitchRef.current = false
+    setAlternativeBack(null)
+    setAlternativeOrigin(null)
+    setPartyClampNote(null)
+    setLiveSelectionDays([])
+    setLiveSlot(null)
+    setJoinRef(null)
+    clearLiveAccommodation()
+    setBookingDraft(back.draft)
+    // landr-f210e.5: a hint detour leaves the review's cart (extra lines,
+    // offers) behind; the way back puts it exactly as it was.
+    if (hintReturnCart !== null) {
+      setCrossSell(hintReturnCart)
+      setHintReturnCart(null)
+    }
+    setStep(to ?? stepForAlternativeBack(back))
+  }
+  useEffect(() => {
+    restoreLeftProductRef.current = (to) => {
+      if (
+        !alternativeBack ||
+        !('product' in step) ||
+        step.product.product_id !== alternativeBack.toProductId ||
+        !('product' in to) ||
+        to.product.product_id !== alternativeBack.from.product.product_id
+      ) {
+        return false
+      }
+      goBackFromAlternative(to)
+      return true
+    }
+  })
   // landr-il9f.2: no token or unknown token → show the generic landing page.
   if (showLanding) return <LandingPage />
 
@@ -2582,29 +2631,6 @@ function BookingFlowApp() {
         ? { name: 'fully-booked', product: target, fromHint: true }
         : stepForHintSwitch(target, carry),
     )
-  }
-  // landr-p2du5: return from an alternative to the product the guest left,
-  // its day(s)/window/start time and the pre-switch draft restored.
-  const goBackFromAlternative = () => {
-    const back = alternativeBack
-    if (!back) return
-    ++switchSeqRef.current
-    alternativeSwitchRef.current = true
-    setAlternativeBack(null)
-    setAlternativeOrigin(null)
-    setPartyClampNote(null)
-    setLiveSelectionDays([])
-    setLiveSlot(null)
-    setJoinRef(null)
-    clearLiveAccommodation()
-    setBookingDraft(back.draft)
-    // landr-f210e.5: a hint detour leaves the review's cart (extra lines,
-    // offers) behind; the way back puts it exactly as it was.
-    if (hintReturnCart !== null) {
-      setCrossSell(hintReturnCart)
-      setHintReturnCart(null)
-    }
-    setStep(stepForAlternativeBack(back))
   }
   const showAlternativeBack =
     alternativeBack !== null &&
@@ -2892,7 +2918,7 @@ function BookingFlowApp() {
                   ...breadcrumbNav,
                   detourBack: {
                     label: tr('crossSellBackToBooking', browserLocale()),
-                    onBack: goBackFromAlternative,
+                    onBack: () => goBackFromAlternative(),
                   },
                 }
               : breadcrumbNav
@@ -3097,7 +3123,7 @@ function BookingFlowApp() {
               browserLocale(),
             )}
             keepsDates={alternativeBack.days.length > 0}
-            onBack={goBackFromAlternative}
+            onBack={() => goBackFromAlternative()}
           />
         ) : null}
 

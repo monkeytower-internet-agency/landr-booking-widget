@@ -44,6 +44,8 @@ const { mocks } = vi.hoisted(() => ({
     getContactPagePrefill: vi.fn(),
     // The "Also available" panel on the date step.
     getProductAlternatives: vi.fn(),
+    // The suggestion cards on the review step.
+    getProductSuggestions: vi.fn(),
   },
 }))
 
@@ -72,6 +74,7 @@ vi.mock('@/api/client', async (importOriginal) => {
     getInvitePrefill: mocks.getInvitePrefill,
     getContactPagePrefill: mocks.getContactPagePrefill,
     getProductAlternatives: mocks.getProductAlternatives,
+    getProductSuggestions: mocks.getProductSuggestions,
   }
 })
 
@@ -221,6 +224,7 @@ describe('App', () => {
     mocks.getAvailability.mockResolvedValue([])
     mocks.getFixedDateWindows.mockResolvedValue([])
     mocks.getProductAlternatives.mockResolvedValue([])
+    mocks.getProductSuggestions.mockResolvedValue([])
     mocks.listLocations.mockResolvedValue([])
     mocks.listPickupLocationsForOperator.mockResolvedValue([])
     // landr-87n9: safe hotel-flow + estimate defaults so any test that
@@ -1234,6 +1238,55 @@ describe('App', () => {
       await waitFor(() => expect(mocks.submitBooking).toHaveBeenCalled())
       await waitFor(() =>
         expect(screen.getByTestId('cf-field-license_valid')).toBeInTheDocument(),
+      )
+    })
+
+    // landr-wqd4w: review -> suggested product -> back. The answers given before
+    // the detour must still be on the submit, whichever Back the guest uses.
+    it.each([
+      ['the widget back button', async () => {
+        fireEvent.click(
+          (await screen.findAllByRole('button', { name: /back to your booking/i }))[0]!,
+        )
+      }],
+      ['browser Back', async () => {
+        window.history.back()
+      }],
+    ])('keeps the form answers after a look at a suggested product (%s)', async (_n, goBack) => {
+      const { pickDay, fillDetails } = declarationsSwitchSetup()
+      mocks.getOperatorSettings.mockResolvedValue({
+        name: 'Op',
+        cross_sell_hints_enabled: true,
+      })
+      mocks.getProductSuggestions.mockResolvedValue([
+        { product_id: 'p-action', name: 'Action flight', source: 'product' },
+      ])
+      mocks.getProductFlow.mockImplementation(async (_t: string, id: string) =>
+        id === 'p-tandem' ? declarationsFlow() : { steps: null },
+      )
+      mocks.submitBooking.mockRejectedValue(new Error('stop here'))
+      render(<App />)
+      await pickProduct('Tandem flight')
+      await pickDay()
+      fireEvent.click(await screen.findByRole('button', { name: /continue/i }))
+      await fillDetails()
+      await passLanguageStep()
+      fireEvent.click(await screen.findByTestId('cf-checkbox-license_valid-yes'))
+      fireEvent.change(screen.getByTestId('cf-field-language'), { target: { value: 'en' } })
+      fireEvent.click(screen.getByTestId('cf-submit'))
+      await passAddressStep()
+      fireEvent.click((await screen.findAllByTestId('cross-sell-hint-p-action'))[0]!)
+      await waitFor(() =>
+        expect(mocks.getProductFlow).toHaveBeenCalledWith(MOCK_TOKEN, 'p-action'),
+      )
+      await waitFor(() =>
+        expect(screen.queryByRole('button', { name: /confirm booking/i })).toBeNull(),
+      )
+      await goBack()
+      fireEvent.click(await screen.findByRole('button', { name: /confirm booking/i }))
+      await waitFor(() => expect(mocks.submitBooking).toHaveBeenCalled())
+      expect(JSON.stringify(mocks.submitBooking.mock.calls[0])).toContain(
+        '"form_key":"customer_declarations"',
       )
     })
 
