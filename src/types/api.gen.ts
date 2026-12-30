@@ -7072,6 +7072,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/payments/on-site/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get On Site Payment Page
+         * @description The payment page behind the QR code. Takes the on-site token only.
+         *
+         *     ``card_session`` comes from the address Stripe sends the guest back to.
+         */
+        get: operations["get_on_site_payment_page"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/payments/paypal/capture": {
         parameters: {
             query?: never;
@@ -11253,6 +11275,29 @@ export interface paths {
          *     No payment request is sent: the money is collected right after.
          */
         post: operations["staff_on_site_add_line"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/on-site/payment-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get On Site Payment Link
+         * @description The link the guest pays the whole open balance with, for the QR code and to share. It
+         *     can only pay, lasts up to two hours and is the same for a quarter of an hour. The sheet
+         *     asks again while it is open: ``payment`` says when the money arrived. 503
+         *     ``payment_link_not_configured`` without a token secret or widget address.
+         */
+        get: operations["staff_on_site_payment_link"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -24263,6 +24308,21 @@ export interface components {
              */
             type_id: string;
         };
+        /**
+         * CardPaymentOut
+         * @description What became of the card payment the guest comes back from.
+         */
+        CardPaymentOut: {
+            /** Amount */
+            amount: string;
+            /** Currency */
+            currency: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "received" | "checking" | "nothing_taken";
+        };
         /** CardTypeIn */
         CardTypeIn: {
             /** Label */
@@ -32443,6 +32503,38 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /**
+         * OnSitePaymentLinkOut
+         * @description ``url`` only while ``state`` is ``open``. Otherwise there is nothing to show a code for:
+         *     ``checking`` (PayPal is deciding), ``nothing_due`` (paid), ``not_payable`` (not live, not
+         *     approved yet, offer not accepted) or ``no_way`` (nothing can be paid online on site).
+         */
+        OnSitePaymentLinkOut: {
+            /** Amount */
+            amount?: string | null;
+            /**
+             * Card
+             * @default false
+             */
+            card: boolean;
+            /** Currency */
+            currency: string;
+            /** Expires At */
+            expires_at?: string | null;
+            payment?: components["schemas"]["OnlinePaymentOut"] | null;
+            /**
+             * Paypal
+             * @default false
+             */
+            paypal: boolean;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "checking" | "nothing_due" | "not_payable" | "no_way";
+            /** Url */
+            url?: string | null;
+        };
         /** OnSitePaymentOut */
         OnSitePaymentOut: {
             /** Amount */
@@ -32465,6 +32557,43 @@ export interface components {
              */
             replayed: boolean;
         };
+        /**
+         * OnSitePaymentPageOut
+         * @description Everything the on-site link shows. Whoever photographs the code sees this, so it
+         *     names nobody and nothing of what was booked.
+         *
+         *     * ``open``: ``amount`` can be paid now, with what ``card`` and ``paypal`` say.
+         *     * ``checking``: PayPal has not decided about a payment yet.
+         *     * ``nothing_due``: paid.
+         *     * ``not_payable`` / ``no_way``: ask the guide.
+         *     * ``expired``: ask the guide for a new code.
+         */
+        OnSitePaymentPageOut: {
+            /** Amount */
+            amount?: string | null;
+            /** Booking Reference */
+            booking_reference: string;
+            /**
+             * Card
+             * @default false
+             */
+            card: boolean;
+            /** Currency */
+            currency: string;
+            /** Operator Name */
+            operator_name: string;
+            payment?: components["schemas"]["CardPaymentOut"] | null;
+            /**
+             * Paypal
+             * @default false
+             */
+            paypal: boolean;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "checking" | "nothing_due" | "not_payable" | "no_way" | "expired";
+        };
         /** OnSiteSummaryOut */
         OnSiteSummaryOut: {
             /** Addons */
@@ -32486,6 +32615,7 @@ export interface components {
              * @default false
              */
             deposit_paid: boolean;
+            online_payment?: components["schemas"]["OnlinePaymentOut"] | null;
             /** Participant Count */
             participant_count: number;
             /** Rest Due Date */
@@ -32519,6 +32649,28 @@ export interface components {
         OneHopShipIn: {
             /** Expected Sha */
             expected_sha: string;
+        };
+        /**
+         * OnlinePaymentOut
+         * @description The booking's online payment staff on site should know about.
+         */
+        OnlinePaymentOut: {
+            /** Amount */
+            amount: string;
+            /** Currency */
+            currency: string;
+            /** Paid At */
+            paid_at?: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "checking" | "paid";
+            /**
+             * Way
+             * @enum {string}
+             */
+            way: "card" | "paypal";
         };
         /**
          * OperatorDetails
@@ -54763,6 +54915,39 @@ export interface operations {
             };
         };
     };
+    get_on_site_payment_page: {
+        parameters: {
+            query?: {
+                card_session?: string | null;
+            };
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnSitePaymentPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     capture_paypal_payment: {
         parameters: {
             query?: never;
@@ -62136,6 +62321,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OnSiteLineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_on_site_payment_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnSitePaymentLinkOut"];
                 };
             };
             /** @description Validation Error */
