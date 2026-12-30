@@ -13896,6 +13896,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/holded/invoices/{sync_log_id}/check-approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Holded Approval
+         * @description Look at ONE failed approval in Holded: a single read, never an approval.
+         *
+         *     Landr does not poll Holded for the state of invoices, so this click is how
+         *     a failed approval clears after somebody approved the invoice by hand.
+         *     Only for a row in ``holded_approve_state='failed'`` (409 otherwise, without
+         *     a Holded call). No sync pass runs. When Holded does not answer: 502 and the
+         *     row is unchanged.
+         */
+        post: operations["check_holded_approval"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/holded/invoices/{sync_log_id}/recreate": {
         parameters: {
             query?: never;
@@ -24925,6 +24951,24 @@ export interface components {
             space_name: string | null;
             /** Space Title */
             space_title: string | null;
+        };
+        /**
+         * CheckApprovalResponse
+         * @description Result of POST .../check-approval: the row's approval after the read.
+         *
+         *     ``approve_state``: approved_in_holded | invoice_gone | failed (still a
+         *     draft, ``approve_error`` says why the approval failed).
+         */
+        CheckApprovalResponse: {
+            /** Approve Error */
+            approve_error?: string | null;
+            /** Approve State */
+            approve_state?: string | null;
+            /**
+             * Holded Not Connected
+             * @default false
+             */
+            holded_not_connected: boolean;
         };
         /** CheckIn */
         CheckIn: {
@@ -67291,6 +67335,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_holded_approval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                sync_log_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckApprovalResponse"];
+                };
             };
             /** @description Validation Error */
             422: {
