@@ -2214,6 +2214,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/promotions/merge-pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Merge Pause
+         * @description The pause of merges into landr-api dev, for dd.dalm.de and the merge
+         *     scripts: ``{active: {id, pressed_at, expires_at} | null, last: {id,
+         *     pressed_at, ended_at, end_reason: promoted|expired|cancelled, promotion:
+         *     bool} | null}``. ``promotion``: one with the API was started during the pause
+         *     and is running or completed.
+         */
+        get: operations["get_merge_pause"];
+        put?: never;
+        /**
+         * Start Merge Pause
+         * @description Pause merges for at most 2 h. A second call keeps the pause and its end.
+         *     409 ``nothing_to_promote`` when dev holds nothing that staging lacks.
+         */
+        post: operations["start_merge_pause"];
+        /**
+         * End Merge Pause
+         * @description Merges go on at once. Without a pause this changes nothing.
+         */
+        delete: operations["end_merge_pause"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/promotions/one-hop/{repo}/live": {
         parameters: {
             query?: never;
@@ -7039,6 +7072,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/payments/paypal/capture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Capture Paypal Payment
+         * @description Take the money the guest agreed to at PayPal, and say where the payment is.
+         *
+         *     Safe to repeat. The token names the booking, the booking its operator; a payment of any
+         *     other booking is not found.
+         */
+        post: operations["capture_paypal_payment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/post-trip-thanks/{token}/review": {
         parameters: {
             query?: never;
@@ -11574,6 +11630,23 @@ export interface paths {
         put?: never;
         /** Payment Link */
         post: operations["payment_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/payments/{payment_id}/paypal-resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve Paypal Payment */
+        post: operations["resolve_paypal_payment"];
         delete?: never;
         options?: never;
         head?: never;
@@ -20833,6 +20906,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/webhooks/paypal/{operator_key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Paypal Webhook */
+        post: operations["paypal_webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/webhooks/stripe-connect": {
         parameters: {
             query?: never;
@@ -24064,6 +24154,47 @@ export interface components {
         CapabilityKey: {
             /** Key */
             key: string;
+        };
+        /** CapturePaymentIn */
+        CapturePaymentIn: {
+            /** Booking Token */
+            booking_token: string;
+            /** Payment Id */
+            payment_id?: string | null;
+        };
+        /**
+         * CapturePaymentOut
+         * @description What became of this one payment.
+         *
+         *     * ``received``: ``amount`` was paid, ``rest_amount`` is still open.
+         *     * ``checking``: PayPal has no answer yet; ask again.
+         *     * ``declined``: the guest's way to pay was declined; nothing was taken.
+         *     * ``nothing_taken``: ``reason`` says why.
+         *
+         *     ``new_amount`` is what a new payment would ask for now, after the last two.
+         */
+        CapturePaymentOut: {
+            /** Amount */
+            amount: string;
+            /** Balance Due Date */
+            balance_due_date?: string | null;
+            /** Currency */
+            currency: string;
+            /** Deposit */
+            deposit: boolean;
+            /** New Amount */
+            new_amount?: string | null;
+            /** Payment Id */
+            payment_id: string;
+            /** Reason */
+            reason?: string | null;
+            /** Rest Amount */
+            rest_amount: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "received" | "checking" | "declined" | "nothing_taken";
         };
         /** CarPatch */
         CarPatch: {
@@ -29466,6 +29597,8 @@ export interface components {
             cancel_url: string;
             /** Return Url */
             return_url: string;
+            /** Way */
+            way?: ("card" | "paypal") | null;
         };
         /**
          * InitiatePaymentOut
@@ -29509,6 +29642,12 @@ export interface components {
             rest_amount?: string | null;
             /** Stripe Payment Intent Id */
             stripe_payment_intent_id: string | null;
+            /**
+             * Way
+             * @default card
+             * @enum {string}
+             */
+            way: "card" | "paypal";
         };
         /** InsuranceCreateRequest */
         InsuranceCreateRequest: {
@@ -31882,10 +32021,13 @@ export interface components {
          *     payment methods (landr-t63w0). ``bank`` is only present when
          *     ``bank_transfer`` is ticked AND an IBAN is on file — same rule as the
          *     booking_payment_link email, so page and email never disagree.
-         *     ``online_available`` = ``online`` ticked AND the operator's own Stripe key
-         *     on file (the /pay checkout gate).
+         *     ``online_available`` = CARD on /pay (``online`` ticked AND the operator's own
+         *     Stripe key on file; the name widgets already deployed read),
+         *     ``paypal_available`` = PayPal on /pay (landr-8dv37.1.7).
          */
         OfferPayment: {
+            /** Amount Now */
+            amount_now?: string | null;
             bank?: components["schemas"]["OfferBankDetails"] | null;
             /** Methods */
             methods?: string[];
@@ -31894,6 +32036,11 @@ export interface components {
              * @default false
              */
             online_available: boolean;
+            /**
+             * Paypal Available
+             * @default false
+             */
+            paypal_available: boolean;
         };
         /**
          * OfferPositionIn
@@ -33659,6 +33806,36 @@ export interface components {
         PauseIn: {
             /** Months */
             months: number;
+        };
+        /** PayPalResolveIn */
+        PayPalResolveIn: {
+            /**
+             * Confirmed
+             * @constant
+             */
+            confirmed: true;
+            /** Note */
+            note: string;
+            /** Taken */
+            taken: boolean;
+        };
+        /** PayPalResolveOut */
+        PayPalResolveOut: {
+            /** Amount */
+            amount: string;
+            /** Currency */
+            currency: string;
+            /**
+             * Decided By
+             * @enum {string}
+             */
+            decided_by: "paypal" | "staff";
+            /** Payment Id */
+            payment_id: string;
+            /** Reason */
+            reason: string | null;
+            /** Status */
+            status: string;
         };
         /** PaymentIn */
         PaymentIn: {
@@ -46745,6 +46922,72 @@ export interface operations {
             };
         };
     };
+    get_merge_pause: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    start_merge_pause: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    end_merge_pause: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     ship_one_hop: {
         parameters: {
             query?: never;
@@ -54507,6 +54750,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InitiatePaymentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    capture_paypal_payment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CapturePaymentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapturePaymentOut"];
                 };
             };
             /** @description Validation Error */
@@ -62420,6 +62696,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentLinkShare"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolve_paypal_payment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                booking_id: string;
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayPalResolveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayPalResolveOut"];
                 };
             };
             /** @description Validation Error */
@@ -80771,6 +81084,39 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    paypal_webhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
