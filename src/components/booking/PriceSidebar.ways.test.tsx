@@ -130,16 +130,54 @@ describe('PriceSidebar: ways to pay of the booking', () => {
     expect(report).toHaveBeenLastCalledWith({ ways: ['on_site'], conflict: null })
   })
 
-  it('an extra paid to the pilot never causes it', async () => {
+  it('a line paid to the pilot never causes it', async () => {
+    // Its own choice and nothing in common: only "paid to the pilot" keeps it out.
     const report = renderSidebar(
       {
         flight: { ways_to_pay: ['on_site'] },
-        course: { line_items: estimate('course').line_items.map((l) => ({ ...l, paid_to: 'performer' })) },
+        course: {
+          ways_to_pay: ['card'],
+          line_items: estimate('course').line_items.map((l) => ({ ...l, paid_to: 'performer' })),
+        },
       },
-      [added()],
+      [added(['card'])],
+    )
+    await waitFor(() => expect(desktop()).toHaveTextContent('240'))
+    expect(report).toHaveBeenLastCalledWith({ ways: ['on_site'], conflict: null })
+  })
+
+  it('a cart in which nothing costs anything is never a conflict', async () => {
+    const free = (id: string) =>
+      estimate(id).line_items.map((l) => ({ ...l, unit_price: '0.00', line_total: '0.00' }))
+    const report = renderSidebar(
+      {
+        flight: { ways_to_pay: ['on_site'], line_items: free('flight') },
+        course: { ways_to_pay: ['card'], line_items: free('course') },
+      },
+      [added(['card'])],
     )
     await waitFor(() =>
       expect(report).toHaveBeenLastCalledWith({ ways: ['on_site'], conflict: null }),
     )
+  })
+
+  it('carried units are priced on top and no one-unit split is shown', async () => {
+    vi.spyOn(client, 'estimateBookingPrice').mockImplementation(async (_t, id) => estimate(id))
+    render(
+      <PriceSidebar
+        operatorToken="tok"
+        product={product('flight')}
+        selectedDays={DAYS}
+        participantCount={1}
+        accommodationRooms={[]}
+        offerPicks={[]}
+        mainQuantity={3}
+      />,
+    )
+    await waitFor(() => expect(desktop()).toHaveTextContent('360'))
+    expect(client.estimateBookingPrice).toHaveBeenCalledTimes(2)
+    // One row for the three units.
+    expect(desktop()).not.toHaveTextContent('240')
+    expect(desktop().querySelectorAll('li').length).toBe(1)
   })
 })

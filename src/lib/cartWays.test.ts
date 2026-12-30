@@ -105,6 +105,14 @@ describe('cartWays', () => {
     ).toEqual({ ways: ['on_site'], conflict: null })
   })
 
+  it('a cart in which nothing costs anything is never a conflict', () => {
+    const free = [
+      group('walk', ['on_site'], { total: '0.00' }),
+      group('talk', ['card'], { total: '0.00' }),
+    ]
+    expect(cartWays(free, ['online'])).toEqual({ ways: ['on_site'], conflict: null })
+  })
+
   it('words the ways in the guest language', () => {
     expect(waysText(['card', 'paypal', 'on_site'], 'en')).toBe('card, PayPal or on site')
     expect(waysToPayLine(['bank_transfer'], 'en')).toBe('Ways to pay: bank transfer')

@@ -169,12 +169,55 @@ describe('review step: ways to pay of the booking', () => {
     const update = onExtraLinesChange.mock.lastCall![0] as (l: ExtraLine[]) => ExtraLine[]
     expect(update([COURSE_LINE])).toEqual([])
 
-    // Taking the main product out = book the added one as its own booking.
+  })
+
+  it.each([
+    ['its own days', { days: ['2031-03-12', '2031-03-13'], quantity: 2 }, {}],
+    [
+      'its own start time',
+      {
+        mode: 'slot' as const,
+        days: ['2031-03-12'],
+        slot: { start_time: '14:00:00' } as ExtraLine['slot'],
+      },
+      { startTime: '14:00:00' },
+    ],
+    [
+      'its own course window',
+      { mode: 'window' as const, days: ['2031-05-04', '2031-05-05'], windowId: 'may' },
+      { windowId: 'may' },
+    ],
+  ])('taking the main product out opens the added one with %s', async (_name, over, extra) => {
+    const onOpenCrossSellHint = vi.fn()
+    const line: ExtraLine = { ...COURSE_LINE, ...over }
+    await renderForm({
+      extraLines: [line],
+      onExtraLinesChange: vi.fn(),
+      onOpenCrossSellHint,
+      cartWays: CONFLICT,
+    })
     fireEvent.click(screen.getByRole('button', { name: 'Remove Tandem flight' }))
     expect(onOpenCrossSellHint).toHaveBeenCalledExactlyOnceWith(
       { product_id: 'course' },
-      { days: DAYS, seats: 1 },
+      { days: line.days, seats: 1, quantity: line.quantity, ...extra },
     )
+  })
+
+  it('carried units are shown, can be lowered, and go into the submit', async () => {
+    vi.mocked(submitBooking).mockRejectedValue(new Error('stop here'))
+    const onMainQuantityChange = vi.fn()
+    await renderForm({ mainQuantity: { quantity: 2, max: 2 }, onMainQuantityChange })
+    expect(screen.getByTestId('review-main-quantity-value')).toHaveTextContent('2')
+    expect(screen.getByRole('button', { name: /increase tandem flight/i })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: /decrease tandem flight/i }))
+    expect(onMainQuantityChange).toHaveBeenCalledExactlyOnceWith(1)
+    await act(async () => {
+      fireEvent.click(confirmButton())
+    })
+    expect(vi.mocked(submitBooking).mock.lastCall![0].products[0]).toMatchObject({
+      product_id: 'flight',
+      quantity: 2,
+    })
   })
 
   it('a line the guest cannot remove offers no button for it', async () => {

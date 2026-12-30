@@ -60,7 +60,8 @@ function settingWays(methods: readonly PaymentMethod[]): ShownWay[] {
 
 /**
  * Null when no product in the cart has its own choice: everything is then as
- * the operator setting says. `owed` is false when nothing is left to pay.
+ * the operator setting says. `owed` is false when a voucher leaves nothing to
+ * pay; a cart in which nothing costs anything owes nothing either.
  */
 export function cartWays(
   groups: readonly WaysGroup[],
@@ -91,8 +92,9 @@ export function cartWays(
   if (judged.length === 0) common = []
   const serverConflict = decided.some((g) => g.estimate.payment_conflict != null)
   const noneCommon = judged.length > 1 && common.length === 0 && judged.some((j) => j.ways.length > 0)
+  const free = charged.length === 0 && noneCommon && !serverConflict
 
-  if (owed && (serverConflict || noneCommon)) {
+  if (owed && !free && (serverConflict || noneCommon)) {
     const products = new Map<string, WaysProduct>()
     for (const g of decided) {
       for (const p of g.estimate.payment_conflict?.products ?? []) {
@@ -111,7 +113,7 @@ export function cartWays(
     }
     return { ways: [], conflict: [...products.values()] }
   }
-  if (!owed && common.length === 0) return { ways: ['on_site'], conflict: null }
+  if ((!owed || free) && common.length === 0) return { ways: ['on_site'], conflict: null }
   if (judged.length === 0) return null
   // The setting does not tell card from PayPal: word them as one.
   if (judged.some((j) => j.fromSetting) && common.includes('card') && common.includes('paypal')) {

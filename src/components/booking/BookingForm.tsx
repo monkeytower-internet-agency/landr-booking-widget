@@ -102,6 +102,7 @@ import { noCommonWayProducts } from './noCommonWay'
 import type { CartWays, WaysProduct } from '@/lib/cartWays'
 import { bookingTerms, waysAsMethods } from '@/lib/paymentMode'
 import { waysToPayLine } from '@/lib/waysText'
+import type { HintCarry } from '../../appStepMachine'
 import {
   additionalAccommodationHeading,
   fmt,
@@ -112,6 +113,7 @@ import {
   seatsShortMessage,
   seatsShortDaysMessage,
   tr,
+  qtyAdjustAriaLabel,
   type ForceReason,
 } from '@/lib/strings'
 import {
@@ -316,7 +318,7 @@ interface Props {
   /** A hint card was tapped: open that product as its own booking. */
   onOpenCrossSellHint?: (
     hint: Pick<ProductHint, 'product_id'>,
-    carry: { days: string[]; seats: number },
+    carry: HintCarry,
   ) => void
   /**
    * The suggested products' own availability check on the booking's dates and
@@ -546,6 +548,9 @@ interface Props {
    * onCartWaysChange). Null / absent = the operator setting.
    */
   cartWays?: CartWays | null
+  /** Units of the product being booked, when more than one was carried over. */
+  mainQuantity?: { quantity: number; max: number }
+  onMainQuantityChange?: (quantity: number) => void
   /**
    * landr-h0opd.3: the calculated booking total from App.tsx's PriceSidebar
    * estimate (see its onCalculatedTotalChange doc). Shown as the staff
@@ -1240,6 +1245,8 @@ export function BookingForm({
   viaAlternativeOf,
   joinRef,
   unPriceable = false,
+  mainQuantity,
+  onMainQuantityChange,
   cartWays: cartWaysProp = null,
   calculatedTotal = null,
   onCompanionContactRequired,
@@ -1556,10 +1563,18 @@ export function BookingForm({
         (p) => p.productId !== productId && crossSellLines.some((l) => l.product.product_id === p.productId),
       )
       if (!other || !onOpenCrossSellHint) return undefined
+      // Its own days, window, start time and units, not those of the one removed.
+      const staying = crossSellLines.find((l) => l.product.product_id === other.productId)!
       return () =>
         onOpenCrossSellHint(
           { product_id: other.productId },
-          { days: mainDays, seats: seatsNeeded(participants.length, companions, product.invite_hold_hours) },
+          {
+            days: staying.days,
+            seats: seatsNeeded(participants.length, companions, product.invite_hold_hours),
+            windowId: staying.windowId ?? undefined,
+            startTime: staying.slot?.start_time ?? undefined,
+            quantity: staying.quantity,
+          },
         )
     }
     const lines = crossSellLines.filter((l) => l.product.product_id === productId)
@@ -1998,7 +2013,7 @@ export function BookingForm({
       const productLines: ProductLine[] = [
         {
           product_id: product.product_id,
-          quantity: 1,
+          quantity: mainQuantity?.quantity ?? 1,
           selected_days: selectedDaysForSubmit,
           // The cart tree's root: every offer line names it (or a line under it).
           line_id: MAIN_LINE_ID,
@@ -2531,6 +2546,40 @@ export function BookingForm({
           {pickLocalized(product.name, product.name_localized, locale)} · {describeSelection(selection, locale)}
           {showTimezone ? ` · ${timezone}` : ''}
         </CardDescription>
+        {mainQuantity && onMainQuantityChange ? (
+          <div className="mt-2 flex items-center gap-2 text-sm" data-testid="review-main-quantity">
+            <span>{tr('addMoreQuantity', locale)}</span>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="outline"
+              aria-label={qtyAdjustAriaLabel(
+                'decrease',
+                pickLocalized(product.name, product.name_localized, locale),
+                locale,
+              )}
+              disabled={mainQuantity.quantity <= 1}
+              onClick={() => onMainQuantityChange(mainQuantity.quantity - 1)}
+            >
+              −
+            </Button>
+            <span data-testid="review-main-quantity-value">{mainQuantity.quantity}</span>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="outline"
+              aria-label={qtyAdjustAriaLabel(
+                'increase',
+                pickLocalized(product.name, product.name_localized, locale),
+                locale,
+              )}
+              disabled={mainQuantity.quantity >= mainQuantity.max}
+              onClick={() => onMainQuantityChange(mainQuantity.quantity + 1)}
+            >
+              +
+            </Button>
+          </div>
+        ) : null}
         {bookingWays && !waysConflict && voucherDeposit !== 'covered' &&
         Number(calculatedTotal?.amount ?? 1) !== 0 ? (
           <p className="mt-1 text-sm" data-testid="review-ways">

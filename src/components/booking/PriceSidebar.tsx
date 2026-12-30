@@ -83,7 +83,12 @@ import { PerformerPaySections } from './PerformerPaySections'
 import { PriceBreakdown } from './PriceBreakdown'
 import { taxedGuestsLine } from './taxedGuests'
 import { useBookingEstimate } from './useBookingEstimate'
-import { extraEstimateRequests, mergeEstimates, type ExtraLine } from './crossSell'
+import {
+  extraEstimateRequests,
+  mergeEstimates,
+  type ExtraEstimateRequest,
+  type ExtraLine,
+} from './crossSell'
 import {
   cartTree,
   extraOfferEstimateLines,
@@ -192,6 +197,8 @@ interface Props {
    * the guest step. Sent as `child_ages` only to occupancy-priced stays.
    */
   childAges?: readonly number[]
+  /** Units of the product being booked (more than 1 only when carried over). */
+  mainQuantity?: number
   /**
    * The party is still being typed: if the server needs an answer a guest has
    * not given yet, price without `offerMembers` instead of showing an error.
@@ -816,6 +823,7 @@ export default function PriceSidebar(props: Props) {
     onVoucherStatusChange,
     extraLines,
     childAges,
+    mainQuantity = 1,
     partyOptional,
     payDirectly,
     operatorName,
@@ -888,7 +896,7 @@ export default function PriceSidebar(props: Props) {
   // selection exists; collapses to the no-data empty state ("Pick your
   // options to see the price.") when nothing is selected.
   const requestLocale = browserLocale()
-  const extraRequests = useMemo(
+  const lineRequests = useMemo(
     () =>
       extraEstimateRequests(extraLines ?? [], participantCount, requestLocale, childAges, {
         linesFor: (lineId) => extraOfferEstimateLines(lineId, offerPicks ?? [], offerTree, members),
@@ -896,15 +904,48 @@ export default function PriceSidebar(props: Props) {
       }, participantLanguages),
     [extraLines, participantCount, requestLocale, childAges, offerPicks, offerTree, members, guests, participantLanguages],
   )
+  // Further units of the product itself are priced like an added line of it,
+  // without the offers: those are counted once, on the main estimate.
+  const slotId = slot?.product_availability_id
+  const slotStart = slot?.slot_start_time
+  const extraRequests = useMemo(() => {
+    if (mainQuantity <= 1 || selectedDays.length === 0) return lineRequests
+    const units: ExtraEstimateRequest = {
+      key: 'main-units',
+      productId: product.product_id,
+      quantity: mainQuantity - 1,
+      body: {
+        selected_days: [...selectedDays].sort(),
+        participants_count: Math.max(1, participantCount),
+        addon_lines: [],
+        ...(requestLocale ? { locale: requestLocale } : {}),
+        ...(slotId ? { product_availability_id: slotId } : {}),
+        ...(slotStart ? { slot_start_time: slotStart } : {}),
+        ...(product.occupancy_pricing && childAges?.length ? { child_ages: [...childAges] } : {}),
+        ...(participantLanguages?.length
+          ? { participant_languages: [...participantLanguages] }
+          : {}),
+      },
+    }
+    return [...lineRequests, units]
+  }, [lineRequests, mainQuantity, product, selectedDays, participantCount, requestLocale, slotId, slotStart, childAges, participantLanguages])
   const extras = useExtraLineEstimates(operatorToken, extraRequests)
   // The main estimate with every added line folded in. While an added line's
   // estimate is in flight the panel marks the main figure stale; a failed one
   // shows the error state — never a total that silently misses a line.
+  // Further units read as one row with the product, not as a second one.
+  const withUnitRows = (data: ReturnType<typeof mergeEstimates>): ReturnType<typeof mergeEstimates> =>
+    mainQuantity > 1
+      ? {
+          ...data,
+          line_items: mergeSameLines(data.line_items),
+        }
+      : data
   const combined: typeof estimate =
     extraRequests.length === 0 || !estimate.data
       ? estimate
       : extras.data
-        ? { ...estimate, data: mergeEstimates(estimate.data, extras.data) }
+        ? { ...estimate, data: withUnitRows(mergeEstimates(estimate.data, extras.data)) }
         : extras.error
           ? { ...estimate, data: null, isStale: false, error: extras.error }
           : { ...estimate, isStale: true }
@@ -963,7 +1004,8 @@ export default function PriceSidebar(props: Props) {
   }, [waysKey, onCartWaysChange])
   // A plan capped by a voucher that does not apply here describes no booking.
   const unusablePlan = covered || (dataCredit !== null && voucherCredit === null)
-  const plan = unusablePlan ? null : (visible.data?.charge_plan ?? null)
+  // The server's split is for one unit, so it is not shown for more.
+  const plan = unusablePlan || mainQuantity > 1 ? null : (visible.data?.charge_plan ?? null)
   const chargeLines = rest.atOnce || !upfront
     ? null
     : chargePlanLines(plan, {
