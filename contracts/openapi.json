@@ -101517,7 +101517,7 @@
     },
     "/api/staff/operators/{operator_id}/contacts/{contact_id}/billing-address": {
       "patch": {
-        "description": "Write the billing address (invoice recipient) onto one contact.\n\nReturns ``{\"updated\": bool, \"contact_id\", \"billing_address_source\"}``.\n``updated`` is false only when ``only_if_missing`` found an address.",
+        "description": "Write the billing address (invoice recipient) onto one contact.\n\nReturns ``{\"updated\": bool, \"contact_id\", \"billing_address_source\"}``.\n``updated`` is false only when ``only_if_missing`` found an address.\nA written address re-queues the contact's Holded invoices parked on\n``billing_address_missing``; the next worker pass sends them.",
         "operationId": "patch_contact_billing_address",
         "parameters": [
           {
