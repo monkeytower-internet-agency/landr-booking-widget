@@ -10,6 +10,7 @@ import {
   paymentErrorCode,
   isCustomerDetailsRequired,
   isPaymentModeNotOnline,
+  isNoWayToPay,
   paymentModeNotOnlineMode,
   putBookingDetails,
   type AcceptOfferResponse,
@@ -30,6 +31,7 @@ import {
 } from '@/components/ui/card'
 import { browserLocale, configureCustomerLocale, resolveCustomerStageLabel } from '@/lib/locale'
 import { fmt, partyTr, pickBundle, plural, tr } from '@/lib/strings'
+import { waysToPayLine } from '@/lib/waysText'
 import type { ChargePlan, ProductKind } from '@/api/types'
 import { chargePlanLines, restDueLabel } from '@/lib/chargePlan'
 import { arrivedSince, readAttempt, saveAttempt, type CheckoutAttempt } from '@/lib/checkoutAttempt'
@@ -348,6 +350,8 @@ function BookingPayPage({ token, mode = 'offer' }: Props) {
   // body, so the 'pay_mode_not_online' card can show pay-on-site vs.
   // bank-transfer instructions instead of one generic message.
   const [notOnlineMode, setNotOnlineMode] = useState<'bank_transfer' | 'on_site' | null>(null)
+  // The 409 said none of this booking's own ways works right now.
+  const [noWayNow, setNoWayNow] = useState(false)
   // landr-k9pji.5 — set once POST /initiate comes back with `amount` strictly
   // less than the balance being offered (a deposit_percent operator, API
   // landr-k9pji.4). Rather than hard-navigate straight to Stripe (today's
@@ -703,6 +707,7 @@ function BookingPayPage({ token, mode = 'offer' }: Props) {
       // pay_error path below.
       if (isPaymentModeNotOnline(err)) {
         setNotOnlineMode(paymentModeNotOnlineMode(err))
+        setNoWayNow(isNoWayToPay(err))
         setStatus('pay_mode_not_online')
         return
       }
@@ -1015,9 +1020,13 @@ function BookingPayPage({ token, mode = 'offer' }: Props) {
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <p className="text-sm">
-            {offer?.payment?.bank ? tr('payModeNotOnlineGeneric', locale) : body}
+            {noWayNow
+              ? waysToPayLine([], locale, offer?.operator_name)
+              : offer?.payment?.bank
+                ? tr('payModeNotOnlineGeneric', locale)
+                : body}
           </p>
-          {offer?.payment ? (
+          {offer?.payment && !noWayNow ? (
             <PaymentRails payment={offer.payment} locale={locale} cardShown={false} />
           ) : null}
         </CardContent>
@@ -2199,7 +2208,10 @@ function BookingPayPage({ token, mode = 'offer' }: Props) {
                 everything else (totals table, CTA, initiatePayment) is shared. */}
             <p className="text-sm text-muted-foreground" data-testid="offer-description">
               {mode === 'pay'
-                ? tr('payModeDescription', locale)
+                ? // Nothing to pay with below, so do not ask for it.
+                  payment?.ways_to_pay?.length === 0
+                  ? tr('bookingConfirmedInboxNote', locale)
+                  : tr('payModeDescription', locale)
                 : !flagsPresent
                   ? tr('offerModeDescription', locale)
                   : !requiresAcceptance
@@ -2274,6 +2286,12 @@ function BookingPayPage({ token, mode = 'offer' }: Props) {
         )}
 
         {/* landr-t63w0: bank details + pay-on-site hint (pay mode only) */}
+        {payment?.ways_to_pay?.length === 0 &&
+        !alreadySettled && !hotelPending && !hotelDeclined && !needsAccept ? (
+          <p className="text-sm font-medium" data-testid="offer-pay-contact">
+            {waysToPayLine([], locale, operatorName)}
+          </p>
+        ) : null}
         {payment && !alreadySettled && !hotelPending && !hotelDeclined && !needsAccept ? (
           <PaymentRails
             payment={payment}

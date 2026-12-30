@@ -35,14 +35,17 @@ type VoucherKeys =
   | 'voucher_paid'
 type GenCancel = components['schemas']['PublicCancelResponse']
 
+/** PayPal refunds answer this once the API has them; the synced schema may lag. */
+type PendingStatus = 'refund_pending'
+
 export type _MethodMatches = Expect<
   Equal<components['schemas']['CancelRefund']['method'], CancelRefundMethod>
 >
 export type _PreviewStatusMatches = Expect<
-  Equal<NonNullable<GenPreview['refund_status']>, CancelRefundStatus>
+  Equal<NonNullable<GenPreview['refund_status']> | PendingStatus, CancelRefundStatus>
 >
 export type _CancelStatusMatches = Expect<
-  Equal<NonNullable<GenCancel['refund_status']>, CancelRefundStatus>
+  Equal<NonNullable<GenCancel['refund_status']> | PendingStatus, CancelRefundStatus>
 >
 export type _VoucherFieldsMatch = Expect<
   Equal<

@@ -23,6 +23,7 @@ import type {
   OfferEvaluateGuest,
   Product,
   ProductLine,
+  OfferCollection,
 } from '@/api/types'
 import type { FlowAgeBand, FlowFormDef, ProductFlowResponse } from '@/api/flowTypes'
 import { adultBandsOf, guestsToReask, isValidExactAge, mergeBands } from './ageBands'
@@ -57,6 +58,8 @@ export interface ExtraLine {
   parentLineId?: string
   /** Added from a mandatory offer: the guest cannot remove it. */
   mandatory?: boolean
+  /** The offer's collection; absent = collected with the booking. */
+  collection?: OfferCollection
   product: Product
   mode: ExtraLineMode
   /** Booked days ('days'), nights ('nights'), the slot date ('slot') or the window's days. */
@@ -78,6 +81,26 @@ export interface ExtraLine {
    * days ('days' / 'nights' modes); null/absent = unknown (no inventory cap).
    */
   freeUnits?: number | null
+}
+
+/**
+ * The keys of an added line and of every line hanging off it: what goes when
+ * the guest removes it.
+ */
+export function extraLineFamily(lines: readonly ExtraLine[], line: ExtraLine): Set<string> {
+  const gone = new Set<string>([line.key])
+  if (!line.lineId) return gone
+  const queue = [line.lineId]
+  while (queue.length > 0) {
+    const cur = queue.shift()!
+    for (const l of lines) {
+      if (l.parentLineId === cur && l.lineId && !gone.has(l.key)) {
+        gone.add(l.key)
+        queue.push(l.lineId)
+      }
+    }
+  }
+  return gone
 }
 
 export function lineMode(product: Product): ExtraLineMode {

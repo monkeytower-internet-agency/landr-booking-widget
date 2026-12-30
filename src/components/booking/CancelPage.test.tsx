@@ -174,6 +174,15 @@ describe('CancelPage', () => {
     expect(screen.getByText(/refund is on its way/i)).toBeInTheDocument()
   })
 
+  it('a refund PayPal has not confirmed yet is on its way', async () => {
+    mocks.cancelBooking.mockResolvedValue({
+      ok: true, booking_id: 'x', message: 'booking cancelled', refund_status: 'refund_pending',
+    })
+    await renderLoaded()
+    fireEvent.click(screen.getByRole('button', { name: /yes, cancel booking/i }))
+    await waitFor(() => expect(screen.getByText(/refund is on its way/i)).toBeInTheDocument())
+  })
+
   it('a manual refund outcome names the operator', async () => {
     mocks.cancelBooking.mockResolvedValue({
       ok: true, booking_id: 'x', message: 'booking cancelled',

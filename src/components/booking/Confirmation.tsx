@@ -62,6 +62,7 @@ import {
 } from '@/lib/strings'
 import { formatHoldDeadline, formatRequestDeadline } from '@/lib/seatHold'
 import { paysDirectly } from '@/lib/paymentMode'
+import { waysToPayLine } from '@/lib/waysText'
 import { chargePlanLines } from '@/lib/chargePlan'
 import { ChargePlanBlock } from './ChargePlanBlock'
 
@@ -856,6 +857,8 @@ function BookingDetailsCard({
  */
 function paymentModeNote(response: SubmitBookingResponse, locale?: string): string | null {
   const t = pickBundle(locale)
+  // Nothing of this booking's ways works right now: the ways line says whom to ask.
+  if (response.ways_to_pay?.length === 0) return null
   switch (response.payment_mode) {
     case 'on_site':
       return t.payOnSiteNote
@@ -1217,6 +1220,8 @@ export function Confirmation({
   const held = response.held_over_cap === true && !staff.active
   const heldDeadline = held ? formatRequestDeadline(response.hold_expires_at, locale) : null
   const payDirectly = paysDirectly(response.payment_methods)
+  // The booking's own ways to pay, when its products decide them.
+  const bookingWays = !staff.active && !held && !nothingOwed ? response.ways_to_pay : null
 
   return (
     <Card>
@@ -1425,6 +1430,11 @@ export function Confirmation({
             {tr('awaitingOperatorConfirmation', locale)}
           </p>
         )}
+        {bookingWays ? (
+          <p className="text-sm" data-testid="confirmation-ways">
+            {waysToPayLine(bookingWays, locale, changeHintOperator)}
+          </p>
+        ) : null}
         {departures.map(({ key, ...departure }) => (
           <DepartureTimes key={key} {...departure} />
         ))}

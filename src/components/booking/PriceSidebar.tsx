@@ -40,6 +40,8 @@ import {
   type CheckoutPaymentTerms,
   type VoucherDeposit,
 } from '@/lib/paymentTerms'
+import { cartWays, type CartWays, type WaysGroup } from '@/lib/cartWays'
+import { bookingTerms, paysDirectly, waysAsMethods } from '@/lib/paymentMode'
 import { chargePlanLines, showChargeSplit, type ChargePlan, type ChargePlanLines } from '@/lib/chargePlan'
 import {
   ALTERNATIVE_BACK_SLOT_ID,
@@ -151,6 +153,11 @@ interface Props {
    */
   onUnPriceableChange?: (unPriceable: boolean) => void
   /**
+   * The ways to pay of the whole cart (and the products without a common one),
+   * for the review step. Null = as the operator setting says.
+   */
+  onCartWaysChange?: (ways: CartWays | null) => void
+  /**
    * landr-h0opd.3: fires with the visible estimate's calculated booking total
    * (`amount_due`, falling back to `operator_total` on an older API — the
    * figure a booking's `gross_total` is stamped from; hotel lines are paid
@@ -259,6 +266,8 @@ interface BookingOverviewBodyProps
   voucherCredit?: EstimateVoucherCredit | null
   /** No online payment: show "pay directly to <operator>" under the total. */
   payDirectly?: boolean
+  /** The products leave no way to pay now: the price is not "paid now". */
+  noWayNow?: boolean
   operatorName?: string | null
   /** Payment terms line under the total (checkoutPaymentTermsNote). */
   paymentTermsNote?: string | null
@@ -298,6 +307,7 @@ function BookingOverviewBody({
   voucherRejected = false,
   voucherCredit = null,
   payDirectly = false,
+  noWayNow = false,
   operatorName = null,
   paymentTermsNote = null,
   chargeLines = null,
@@ -470,7 +480,7 @@ function BookingOverviewBody({
         <section data-testid="price-sidebar-operator-section">
           <h4 className="mb-1 text-sm font-semibold text-foreground">
             {tr(
-              payDirectly || chargeLines || voucherCredit ? 'yourPriceHeading' : 'youPayNowHeading',
+              payDirectly || noWayNow || chargeLines || voucherCredit ? 'yourPriceHeading' : 'youPayNowHeading',
               locale,
             )}
           </h4>
@@ -800,6 +810,7 @@ export default function PriceSidebar(props: Props) {
     slot,
     debounceMs,
     onUnPriceableChange,
+    onCartWaysChange,
     onCalculatedTotalChange,
     voucherCode,
     onVoucherStatusChange,
@@ -925,13 +936,38 @@ export default function PriceSidebar(props: Props) {
       ? dataCredit
       : null
   const covered = voucherCredit !== null && Number(voucherCredit.amount_to_pay) === 0
+  // Ways to pay come from the products, one estimate per added product. A staff
+  // booking is never blocked by them, so it keeps the operator setting.
+  const waysGroups: WaysGroup[] = []
+  if (!staff.active && hasSelection && estimate.data) {
+    waysGroups.push({ product, estimate: estimate.data, limits: true })
+    extras.data?.forEach((extra, i) => {
+      const line = extraLines?.find((l) => l.key === extraRequests[i]?.key)
+      if (!line) return
+      waysGroups.push({
+        product: line.product,
+        estimate: extra.estimate,
+        limits:
+          (line.collection ?? 'online') === 'online' &&
+          // Without its own choice an extra follows the line it hangs on.
+          !(line.offerId && !line.product.payment_methods?.length),
+      })
+    })
+  }
+  const ways = cartWays(waysGroups, paymentTerms?.payment_methods, !covered)
+  const terms = paymentTerms && bookingTerms(paymentTerms, ways?.ways)
+  const upfront = !ways || waysAsMethods(ways.ways).some((m) => m !== 'on_site')
+  const waysKey = JSON.stringify(ways)
+  useEffect(() => {
+    onCartWaysChange?.(JSON.parse(waysKey) as CartWays | null)
+  }, [waysKey, onCartWaysChange])
   // A plan capped by a voucher that does not apply here describes no booking.
   const unusablePlan = covered || (dataCredit !== null && voucherCredit === null)
   const plan = unusablePlan ? null : (visible.data?.charge_plan ?? null)
-  const chargeLines = rest.atOnce
+  const chargeLines = rest.atOnce || !upfront
     ? null
     : chargePlanLines(plan, {
-        smartOn: showChargeSplit(paymentTerms),
+        smartOn: showChargeSplit(terms),
         restByDate: rest.restByDate,
         locale: browserLocale(),
       })
@@ -941,7 +977,7 @@ export default function PriceSidebar(props: Props) {
     else if (extraRequests.length === 0) voucherDeposit = plan?.is_deposit ? 'exact' : 'none'
     else {
       voucherDeposit = cartVoucherDeposit(
-        paymentTerms,
+        terms,
         visible.data?.amount_due ?? visible.data?.operator_total ?? '0',
         voucherCredit.amount_to_pay,
       )
@@ -951,10 +987,10 @@ export default function PriceSidebar(props: Props) {
     ? null
     : voucherDeposit
       ? voucherPaymentTermsNote(
-          paymentTerms, selectedDays, voucherDeposit, chargeLines !== null, browserLocale(),
+          terms, selectedDays, voucherDeposit, chargeLines !== null, browserLocale(),
         )
       : checkoutPaymentTermsNote(
-          paymentTerms, selectedDays, browserLocale(), undefined, chargeLines !== null,
+          terms, selectedDays, browserLocale(), undefined, chargeLines !== null,
         )
 
   useEffect(() => {
@@ -1166,7 +1202,8 @@ export default function PriceSidebar(props: Props) {
             hasHotelRoom={hasHotelRoom}
             voucherRejected={voucherStatus === 'not_applicable'}
             voucherCredit={voucherCredit}
-            payDirectly={payDirectly}
+            payDirectly={ways ? paysDirectly(waysAsMethods(ways.ways)) : payDirectly}
+            noWayNow={ways?.ways.length === 0}
             operatorName={operatorName}
             paymentTermsNote={paymentTermsNote}
             chargeLines={chargeLines}
@@ -1333,7 +1370,8 @@ export default function PriceSidebar(props: Props) {
             hasHotelRoom={hasHotelRoom}
             voucherRejected={voucherStatus === 'not_applicable'}
             voucherCredit={voucherCredit}
-            payDirectly={payDirectly}
+            payDirectly={ways ? paysDirectly(waysAsMethods(ways.ways)) : payDirectly}
+            noWayNow={ways?.ways.length === 0}
             operatorName={operatorName}
             paymentTermsNote={paymentTermsNote}
             chargeLines={chargeLines}

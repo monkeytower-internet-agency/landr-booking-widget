@@ -879,6 +879,8 @@ export type CancelRefundMethod = 'stripe_auto' | 'manual' | 'none'
 /** bookings.cancellation_refund_status — what actually happened. */
 export type CancelRefundStatus =
   | 'refunded'
+  /** On its way: PayPal has not confirmed it yet. */
+  | 'refund_pending'
   | 'manual_refund_needed'
   | 'not_applicable'
 
@@ -985,6 +987,16 @@ export function isPaymentModeNotOnline(err: unknown): boolean {
   if (!(err instanceof HttpError) || err.status !== 409) return false
   const detail = err.detail as { error?: unknown } | undefined
   return detail?.error === 'payment_mode_not_online'
+}
+
+/**
+ * The same 409 when the booking has ways to pay of its own and none of them
+ * works right now (`detail.payment_methods` is []).
+ */
+export function isNoWayToPay(err: unknown): boolean {
+  if (!isPaymentModeNotOnline(err)) return false
+  const detail = (err as HttpError).detail as { payment_methods?: unknown } | undefined
+  return Array.isArray(detail?.payment_methods) && detail.payment_methods.length === 0
 }
 
 /**
@@ -1199,6 +1211,11 @@ export interface OfferPayment {
   online_available: boolean
   /** PayPal can be paid online. Absent on an older API => the page as before. */
   paypal_available?: boolean
+  /**
+   * The booking's own ways to pay, when its products decide them. Null / absent
+   * = the operator setting; [] = ask the guest to contact the operator.
+   */
+  ways_to_pay?: Array<'card' | 'paypal' | 'bank_transfer' | 'on_site'> | null
   /** What a card payment started now would charge (deposit, or the rest). */
   amount_now?: string | null
   bank: {

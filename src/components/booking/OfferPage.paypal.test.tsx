@@ -608,3 +608,56 @@ describe('offer page: a start that fails right after Accept & pay', () => {
     expect(screen.getByTestId('offer-description')).toHaveTextContent(/accepted/i)
   })
 })
+
+describe('payment page: ways to pay of the booking', () => {
+  it('PayPal only: only the PayPal button', async () => {
+    mocks.getBookingByToken.mockResolvedValue(
+      offer({}, { online_available: false, paypal_available: true, ways_to_pay: ['paypal'] }),
+    )
+    render(<OfferPage token={TOKEN} mode="pay" />)
+    expect(await screen.findByTestId('pay-way-paypal')).toBeInTheDocument()
+    expect(screen.queryByTestId('pay-way-card')).toBeNull()
+    expect(screen.queryByTestId('offer-pay-contact')).toBeNull()
+  })
+
+  it('none works right now: whom to ask, no button', async () => {
+    mocks.getBookingByToken.mockResolvedValue(
+      offer(
+        {},
+        { methods: [], online_available: false, paypal_available: false, ways_to_pay: [] },
+      ),
+    )
+    render(<OfferPage token={TOKEN} mode="pay" />)
+    expect(await screen.findByTestId('offer-pay-contact')).toHaveTextContent(
+      'Please contact Example Tours to arrange payment.',
+    )
+    expect(screen.queryByTestId('pay-ways')).toBeNull()
+    expect(screen.queryByTestId('offer-accept-pay-btn')).toBeNull()
+    expect(screen.getByTestId('offer-description')).not.toHaveTextContent(/below/i)
+  })
+
+  it('refused at the click because none works: the same sentence', async () => {
+    mocks.getBookingByToken.mockResolvedValue(offer({}, { paypal_available: false }))
+    mocks.initiatePayment.mockRejectedValue(
+      new HttpError(
+        409,
+        'Conflict',
+        JSON.stringify({
+          detail: {
+            error: 'payment_mode_not_online',
+            reason: 'payment_mode=None',
+            payment_methods: [],
+          },
+        }),
+      ),
+    )
+    render(<OfferPage token={TOKEN} mode="pay" />)
+    const button = await screen.findByTestId('offer-accept-pay-btn')
+    await act(async () => {
+      fireEvent.click(button)
+    })
+    expect(screen.getByTestId('offer-pay-mode-not-online')).toHaveTextContent(
+      'Please contact Example Tours to arrange payment.',
+    )
+  })
+})

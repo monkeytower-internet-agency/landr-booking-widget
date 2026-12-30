@@ -23,6 +23,7 @@ import { fmt, qtyAdjustAriaLabel, tr } from '@/lib/strings'
 import {
   bookingLanguageOffer,
   crossSellExclusion,
+  extraLineFamily,
   inheritLine,
   languagesCover,
   lineNeeds,
@@ -331,6 +332,7 @@ export function AddMoreProducts({
           offerId: o.id,
           parentLineId,
           ...(o.mode === 'mandatory' ? { mandatory: true } : {}),
+          collection: o.collection,
           checking: true,
         },
       ]
@@ -364,21 +366,9 @@ export function AddMoreProducts({
   }, [missingKey])
 
   const removeExtra = (line: ExtraLine) => {
-    const gone = new Set<string>([line.key])
-    if (line.lineId) {
-      // Everything hanging off the line goes with it: its picks and lines.
-      offers.onPicksChange((prev) => removeLine(prev, line.lineId!))
-      const queue = [line.lineId]
-      while (queue.length > 0) {
-        const cur = queue.shift()!
-        for (const l of lines) {
-          if (l.parentLineId === cur && l.lineId && !gone.has(l.key)) {
-            gone.add(l.key)
-            queue.push(l.lineId)
-          }
-        }
-      }
-    }
+    const gone = extraLineFamily(lines, line)
+    // Everything hanging off the line goes with it: its picks and lines.
+    if (line.lineId) offers.onPicksChange((prev) => removeLine(prev, line.lineId!))
     onLinesChange((prev) => prev.filter((l) => !gone.has(l.key)))
   }
   const treeProps = {

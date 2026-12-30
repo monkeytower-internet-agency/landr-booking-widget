@@ -5455,6 +5455,16 @@
             "title": "Participants Unassigned",
             "type": "integer"
           },
+          "payment_ways_hint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentWaysHintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "price_decision": {
             "anyOf": [
               {
@@ -19013,6 +19023,16 @@
             "title": "Operator Total",
             "type": "string"
           },
+          "payment_conflict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentWaysHintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "performer_total": {
             "title": "Performer Total",
             "type": "string"
@@ -19135,6 +19155,26 @@
             },
             "title": "Warnings",
             "type": "array"
+          },
+          "ways_to_pay": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ways To Pay"
           }
         },
         "required": [
@@ -22705,6 +22745,16 @@
             "format": "uuid",
             "title": "Participant Id",
             "type": "string"
+          },
+          "payment_ways_hint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentWaysHintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "reprice_skipped": {
             "anyOf": [
@@ -31687,6 +31737,26 @@
             "default": false,
             "title": "Paypal Available",
             "type": "boolean"
+          },
+          "ways_to_pay": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ways To Pay"
           }
         },
         "title": "OfferPayment",
@@ -32680,6 +32750,16 @@
           "paid_to_performer": {
             "title": "Paid To Performer",
             "type": "boolean"
+          },
+          "payment_ways_hint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentWaysHintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "product_id": {
             "title": "Product Id",
@@ -35256,6 +35336,26 @@
               }
             ]
           },
+          "payment_methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Methods"
+          },
           "preferred_guide_languages": {
             "items": {
               "type": "string"
@@ -37768,6 +37868,91 @@
           "method"
         ],
         "title": "PaymentMethodIn",
+        "type": "object"
+      },
+      "PaymentWayOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "not_in_plan",
+                  "not_connected",
+                  "currency",
+                  "no_bank_details"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "way": {
+            "enum": [
+              "card",
+              "paypal",
+              "bank_transfer",
+              "on_site"
+            ],
+            "title": "Way",
+            "type": "string"
+          }
+        },
+        "required": [
+          "way",
+          "available"
+        ],
+        "title": "PaymentWayOut",
+        "type": "object"
+      },
+      "PaymentWaysHintOut": {
+        "description": "The products of this booking have no common way to pay: it became pay on site.",
+        "properties": {
+          "code": {
+            "const": "no_common_payment_method",
+            "title": "Code",
+            "type": "string"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/ProductWaysOut"
+            },
+            "title": "Products",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "products"
+        ],
+        "title": "PaymentWaysHintOut",
+        "type": "object"
+      },
+      "PaymentWaysOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "ways": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentWayOut"
+            },
+            "title": "Ways",
+            "type": "array"
+          }
+        },
+        "required": [
+          "active",
+          "ways"
+        ],
+        "title": "PaymentWaysOut",
         "type": "object"
       },
       "PayoutMarkPaidIn": {
@@ -42148,6 +42333,26 @@
             ],
             "title": "Name Localized"
           },
+          "payment_methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Methods"
+          },
           "pool_ids": {
             "default": [],
             "items": {
@@ -43792,6 +43997,26 @@
             ],
             "title": "Paid To"
           },
+          "payment_methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Methods"
+          },
           "payment_note_localized": {
             "anyOf": [
               {
@@ -45022,6 +45247,26 @@
             ],
             "title": "Paid To"
           },
+          "payment_methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Methods"
+          },
           "payment_note_localized": {
             "anyOf": [
               {
@@ -45666,6 +45911,51 @@
           "suggested_product_ids"
         ],
         "title": "ProductSuggestionsIn",
+        "type": "object"
+      },
+      "ProductWaysOut": {
+        "description": "A product of a booking without a common way to pay.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "name_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Localized"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "string"
+          },
+          "ways": {
+            "items": {
+              "enum": [
+                "card",
+                "paypal",
+                "bank_transfer",
+                "on_site"
+              ],
+              "type": "string"
+            },
+            "title": "Ways",
+            "type": "array"
+          }
+        },
+        "required": [
+          "product_id",
+          "name",
+          "ways"
+        ],
+        "title": "ProductWaysOut",
         "type": "object"
       },
       "ProductsCount": {
@@ -47697,6 +47987,16 @@
           "contact_id": {
             "title": "Contact Id",
             "type": "string"
+          },
+          "payment_ways_hint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentWaysHintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -52355,6 +52655,16 @@
           "overbooked": {
             "title": "Overbooked",
             "type": "boolean"
+          },
+          "payment_ways_hint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentWaysHintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "people": {
             "title": "People",
@@ -58522,6 +58832,26 @@
                 "type": "null"
               }
             ]
+          },
+          "ways_to_pay": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ways To Pay"
           }
         },
         "required": [
@@ -111346,6 +111676,53 @@
         "summary": "Payment Standing",
         "tags": [
           "billing-payments"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/payment-ways": {
+      "get": {
+        "operationId": "staff_list_payment_ways",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentWaysOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Payment Ways",
+        "tags": [
+          "staff-products"
         ]
       }
     },

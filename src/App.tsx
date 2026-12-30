@@ -219,7 +219,8 @@ import {
 } from '@/lib/locale'
 import { setAddressForm } from '@/lib/addressForm'
 import { seatsNeeded } from '@/lib/seatHold'
-import { paysDirectly } from '@/lib/paymentMode'
+import type { CartWays } from '@/lib/cartWays'
+import { bookingTerms, paysDirectly } from '@/lib/paymentMode'
 import { InviteHoldNote } from '@/components/booking/InviteHoldNote'
 import { CategoryStep } from '@/components/booking/CategoryStep'
 import { ExpandedCatalog } from '@/components/booking/ExpandedCatalog'
@@ -938,6 +939,9 @@ function BookingFlowApp() {
   // Confirm CTA must be blocked instead of submitting against a price the
   // API will 422 anyway.
   const [estimateUnPriceable, setEstimateUnPriceable] = useState(false)
+  // The cart's ways to pay as the sidebar's estimates give them; null while the
+  // operator setting applies.
+  const [cartWays, setCartWays] = useState<CartWays | null>(null)
   // landr-h0opd.3: the same estimate's calculated total, for the staff
   // price-override placeholder in BookingForm (same lifting pattern).
   const [estimateTotal, setEstimateTotal] = useState<CalculatedTotal | null>(null)
@@ -2519,7 +2523,7 @@ function BookingFlowApp() {
   // was (snapshot below) and the back button returns to it. Fully booked on
   // those days -> the notice plus the existing "Also available" panel.
   const onOpenCrossSellHint = async (
-    hint: ProductHint,
+    hint: Pick<ProductHint, 'product_id'>,
     carry: { days: string[]; seats: number },
   ) => {
     if (!token || step.name !== 'fill-form') return
@@ -4417,6 +4421,7 @@ function BookingFlowApp() {
             // landr-zenj.1: gates the Confirm CTA — see PriceSidebar's
             // onUnPriceableChange prop for where this state comes from.
             unPriceable={estimateUnPriceable}
+            cartWays={cartWays}
             // landr-h0opd.3: the calculated total for the staff override
             // placeholder — see PriceSidebar's onCalculatedTotalChange.
             calculatedTotal={estimateTotal}
@@ -4504,7 +4509,9 @@ function BookingFlowApp() {
               departures={step.departures}
               operatorName={operatorSettings.name ?? null}
               contactEmail={operatorSettings.contact_email ?? null}
-              smartDeposit={showChargeSplit(operatorSettings)}
+              smartDeposit={showChargeSplit(
+                bookingTerms(operatorSettings, step.response.ways_to_pay),
+              )}
             />
             {/* landr-atwy: the account-link prompt creates a real LANDR
                 account, so it only shows when the operator opts in. */}
@@ -4592,6 +4599,7 @@ function BookingFlowApp() {
             // flag up so BookingForm (a sibling, not a child) can block
             // its Confirm CTA on it — see the prop's doc on PriceSidebar.
             onUnPriceableChange={setEstimateUnPriceable}
+            onCartWaysChange={setCartWays}
             onCalculatedTotalChange={setEstimateTotal}
             voucherCode={voucherCode}
             onVoucherStatusChange={setVoucherStatus}

@@ -15615,6 +15615,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/payment-ways": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Payment Ways */
+        get: operations["staff_list_payment_ways"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/plan-change": {
         parameters: {
             query?: never;
@@ -23147,6 +23164,7 @@ export interface components {
              * @default 0
              */
             participants_unassigned: number;
+            payment_ways_hint?: components["schemas"]["PaymentWaysHintOut"] | null;
             /** Price Decision */
             price_decision?: ("apply" | "keep") | null;
             /** Price Difference */
@@ -27703,6 +27721,7 @@ export interface components {
             on_site_total?: string | null;
             /** Operator Total */
             operator_total: string;
+            payment_conflict?: components["schemas"]["PaymentWaysHintOut"] | null;
             /** Performer Total */
             performer_total: string;
             /** Savings */
@@ -27728,6 +27747,8 @@ export interface components {
             voucher_status?: ("applied" | "not_applicable") | null;
             /** Warnings */
             warnings?: string[];
+            /** Ways To Pay */
+            ways_to_pay?: ("card" | "paypal" | "bank_transfer" | "on_site")[] | null;
         } & {
             [key: string]: unknown;
         };
@@ -29048,6 +29069,7 @@ export interface components {
              * Format: uuid
              */
             participant_id: string;
+            payment_ways_hint?: components["schemas"]["PaymentWaysHintOut"] | null;
             /** Reprice Skipped */
             reprice_skipped?: string | null;
             /** Repriced */
@@ -32101,6 +32123,8 @@ export interface components {
              * @default false
              */
             paypal_available: boolean;
+            /** Ways To Pay */
+            ways_to_pay?: ("card" | "paypal" | "bank_transfer" | "on_site")[] | null;
         };
         /**
          * OfferPositionIn
@@ -32479,6 +32503,7 @@ export interface components {
             line_gross: string;
             /** Paid To Performer */
             paid_to_performer: boolean;
+            payment_ways_hint?: components["schemas"]["PaymentWaysHintOut"] | null;
             /** Product Id */
             product_id: string;
             /** Quantity */
@@ -33126,6 +33151,8 @@ export interface components {
             /** Next Window Start */
             next_window_start?: string | null;
             occupancy_pricing?: components["schemas"]["OccupancyPricingConfig"] | null;
+            /** Payment Methods */
+            payment_methods?: ("card" | "paypal" | "bank_transfer" | "on_site")[] | null;
             /** Preferred Guide Languages */
             preferred_guide_languages?: string[];
             /** Price Base */
@@ -34040,6 +34067,38 @@ export interface components {
              * @enum {string}
              */
             method: "sepa_core" | "open_invoice";
+        };
+        /** PaymentWayOut */
+        PaymentWayOut: {
+            /** Available */
+            available: boolean;
+            /** Reason */
+            reason?: ("not_in_plan" | "not_connected" | "currency" | "no_bank_details") | null;
+            /**
+             * Way
+             * @enum {string}
+             */
+            way: "card" | "paypal" | "bank_transfer" | "on_site";
+        };
+        /**
+         * PaymentWaysHintOut
+         * @description The products of this booking have no common way to pay: it became pay on site.
+         */
+        PaymentWaysHintOut: {
+            /**
+             * Code
+             * @constant
+             */
+            code: "no_common_payment_method";
+            /** Products */
+            products: components["schemas"]["ProductWaysOut"][];
+        };
+        /** PaymentWaysOut */
+        PaymentWaysOut: {
+            /** Active */
+            active: boolean;
+            /** Ways */
+            ways: components["schemas"]["PaymentWayOut"][];
         };
         /** PayoutMarkPaidIn */
         PayoutMarkPaidIn: {
@@ -35575,6 +35634,8 @@ export interface components {
             name_localized?: {
                 [key: string]: string;
             } | null;
+            /** Payment Methods */
+            payment_methods?: ("card" | "paypal" | "bank_transfer" | "on_site")[] | null;
             /**
              * Pool Ids
              * @default []
@@ -36072,6 +36133,8 @@ export interface components {
             on_request_daily_capacity: number;
             /** Paid To */
             paid_to?: ("operator" | "hotel" | "performer") | null;
+            /** Payment Methods */
+            payment_methods?: ("card" | "paypal" | "bank_transfer" | "on_site")[] | null;
             /** Payment Note Localized */
             payment_note_localized?: {
                 [key: string]: unknown;
@@ -36360,6 +36423,8 @@ export interface components {
             on_request_daily_capacity?: number | null;
             /** Paid To */
             paid_to?: ("operator" | "hotel" | "performer") | null;
+            /** Payment Methods */
+            payment_methods?: ("card" | "paypal" | "bank_transfer" | "on_site")[] | null;
             /** Payment Note Localized */
             payment_note_localized?: {
                 [key: string]: unknown;
@@ -36542,6 +36607,22 @@ export interface components {
         ProductSuggestionsIn: {
             /** Suggested Product Ids */
             suggested_product_ids: string[];
+        };
+        /**
+         * ProductWaysOut
+         * @description A product of a booking without a common way to pay.
+         */
+        ProductWaysOut: {
+            /** Name */
+            name: string;
+            /** Name Localized */
+            name_localized?: {
+                [key: string]: unknown;
+            } | null;
+            /** Product Id */
+            product_id: string;
+            /** Ways */
+            ways: ("card" | "paypal" | "bank_transfer" | "on_site")[];
         };
         /**
          * ProductsCount
@@ -37158,6 +37239,7 @@ export interface components {
             capacity_warnings: string[];
             /** Contact Id */
             contact_id: string;
+            payment_ways_hint?: components["schemas"]["PaymentWaysHintOut"] | null;
         };
         /** RaiseSosRequest */
         RaiseSosRequest: {
@@ -38707,6 +38789,7 @@ export interface components {
             extra: number;
             /** Overbooked */
             overbooked: boolean;
+            payment_ways_hint?: components["schemas"]["PaymentWaysHintOut"] | null;
             /** People */
             people: number;
             /** Price Warning */
@@ -40890,6 +40973,8 @@ export interface components {
                 [key: string]: unknown;
             } | null;
             voucher_credit?: components["schemas"]["SubmitVoucherCredit"] | null;
+            /** Ways To Pay */
+            ways_to_pay?: ("card" | "paypal" | "bank_transfer" | "on_site")[] | null;
         } & {
             [key: string]: unknown;
         };
@@ -70726,6 +70811,37 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_list_payment_ways: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentWaysOut"];
                 };
             };
             /** @description Validation Error */

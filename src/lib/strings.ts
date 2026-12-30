@@ -627,6 +627,23 @@ export type Bundle = {
   bankReferenceLabel: string
   bankTransferReferenceHint: string
   payOnSiteAlsoHint: string
+  // Ways to pay of one booking, and products that share none.
+  waysSeparateTwoTitle: string
+  waysSeparateTitle: string
+  waysSeparateIntro: string
+  waysSeparateThen: string
+  waysSeparateAsk: string
+  waysRemoveTemplate: string
+  wayCard: string
+  wayPaypal: string
+  wayBankTransfer: string
+  wayOnSite: string
+  wayOnline: string
+  wayAskOrganiser: string
+  waysOrTemplate: string
+  waysToPayTemplate: string
+  waysContactTemplate: string
+  waysContactOrganiser: string
   awaitingOperatorConfirmation: string
   participantCountSingular: string
   participantCountPlural: string
@@ -1912,6 +1929,23 @@ const en: Bundle = {
   bankReferenceLabel: 'Reference',
   bankTransferReferenceHint: 'Include the reference so we can match your payment.',
   payOnSiteAlsoHint: 'You can also pay on site, on the day.',
+  // Ways to pay of one booking, and products that share none.
+  waysSeparateTwoTitle: 'Please book these two separately',
+  waysSeparateTitle: 'Please book these separately',
+  waysSeparateIntro: 'They are paid in different ways:',
+  waysSeparateThen: 'Remove one now and book it right after this one.',
+  waysSeparateAsk: 'Please contact the organiser to book these.',
+  waysRemoveTemplate: 'Remove {product}',
+  wayCard: 'card',
+  wayPaypal: 'PayPal',
+  wayBankTransfer: 'bank transfer',
+  wayOnSite: 'on site',
+  wayOnline: 'online',
+  wayAskOrganiser: 'ask the organiser',
+  waysOrTemplate: '{first} or {last}',
+  waysToPayTemplate: 'Ways to pay: {ways}',
+  waysContactTemplate: 'Please contact {operator} to arrange payment.',
+  waysContactOrganiser: 'Please contact the organiser to arrange payment.',
   awaitingOperatorConfirmation: 'Your booking is waiting for the operator to confirm.',
   participantCountSingular: '{n} participant',
   participantCountPlural: '{n} participants',

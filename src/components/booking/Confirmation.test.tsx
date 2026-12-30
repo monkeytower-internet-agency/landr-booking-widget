@@ -2291,3 +2291,62 @@ describe('Confirmation — credit voucher', () => {
     expect(screen.getByTestId('confirmation-pay-directly')).toBeInTheDocument()
   })
 })
+
+describe('Confirmation — ways to pay of the booking', () => {
+  const booked = (over: Partial<SubmitBookingResponse>) =>
+    baseResponse({ approval_outcome: 'auto_approved', ...over })
+
+  it('without the field: no ways line', () => {
+    render(<Confirmation response={booked({ payment_methods: ['on_site'] })} onRestart={vi.fn()} />)
+    expect(screen.queryByTestId('confirmation-ways')).toBeNull()
+  })
+
+  it('lists the ways of the booking and words the notes by them', () => {
+    render(
+      <Confirmation
+        response={booked({
+          ways_to_pay: ['on_site'],
+          payment_mode: 'on_site',
+          payment_methods: ['on_site'],
+        })}
+        onRestart={vi.fn()}
+      />,
+    )
+    expect(screen.getByTestId('confirmation-ways')).toHaveTextContent('Ways to pay: on site')
+    expect(screen.getByTestId('confirmation-payment-mode-note')).toBeInTheDocument()
+  })
+
+  it('card and PayPal', () => {
+    render(
+      <Confirmation
+        response={booked({
+          ways_to_pay: ['card', 'paypal'],
+          payment_mode: 'online',
+          payment_methods: ['online'],
+          payment_link_sent: true,
+        })}
+        onRestart={vi.fn()}
+      />,
+    )
+    expect(screen.getByTestId('confirmation-ways')).toHaveTextContent('Ways to pay: card or PayPal')
+  })
+
+  it('none works right now: whom to ask, and no payment note', () => {
+    render(
+      <Confirmation
+        response={booked({
+          ways_to_pay: [],
+          payment_mode: null,
+          payment_methods: null,
+          payment_link_sent: true,
+        })}
+        operatorName="Sky Op"
+        onRestart={vi.fn()}
+      />,
+    )
+    expect(screen.getByTestId('confirmation-ways')).toHaveTextContent(
+      'Please contact Sky Op to arrange payment.',
+    )
+    expect(screen.queryByTestId('confirmation-payment-mode-note')).toBeNull()
+  })
+})
