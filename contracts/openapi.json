@@ -5455,6 +5455,16 @@
             "title": "Participants Unassigned",
             "type": "integer"
           },
+          "payment_ways_hint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentWaysHintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "price_decision": {
             "anyOf": [
               {
@@ -5513,6 +5523,17 @@
               }
             ],
             "title": "Price Old Total"
+          },
+          "refund_pending_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refund Pending Amount"
           },
           "refunded_amount": {
             "anyOf": [
@@ -8270,6 +8291,7 @@
               {
                 "enum": [
                   "refunded",
+                  "refund_pending",
                   "manual_refund_needed",
                   "not_applicable"
                 ],
@@ -19013,6 +19035,16 @@
             "title": "Operator Total",
             "type": "string"
           },
+          "payment_conflict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentWaysHintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "performer_total": {
             "title": "Performer Total",
             "type": "string"
@@ -19135,6 +19167,26 @@
             },
             "title": "Warnings",
             "type": "array"
+          },
+          "ways_to_pay": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ways To Pay"
           }
         },
         "required": [
@@ -22705,6 +22757,16 @@
             "format": "uuid",
             "title": "Participant Id",
             "type": "string"
+          },
+          "payment_ways_hint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentWaysHintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "reprice_skipped": {
             "anyOf": [
@@ -31687,6 +31749,26 @@
             "default": false,
             "title": "Paypal Available",
             "type": "boolean"
+          },
+          "ways_to_pay": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ways To Pay"
           }
         },
         "title": "OfferPayment",
@@ -32680,6 +32762,16 @@
           "paid_to_performer": {
             "title": "Paid To Performer",
             "type": "boolean"
+          },
+          "payment_ways_hint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentWaysHintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "product_id": {
             "title": "Product Id",
@@ -35256,6 +35348,26 @@
               }
             ]
           },
+          "payment_methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Methods"
+          },
           "preferred_guide_languages": {
             "items": {
               "type": "string"
@@ -37531,6 +37643,127 @@
         "title": "PauseIn",
         "type": "object"
       },
+      "PayPalRefundByHandIn": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,13}0*$)\\d{0,10}\\.\\d{0,2}0*$)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "confirmed": {
+            "const": true,
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirmed",
+          "note"
+        ],
+        "title": "PayPalRefundByHandIn",
+        "type": "object"
+      },
+      "PayPalRefundOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "decided_by": {
+            "enum": [
+              "paypal",
+              "staff"
+            ],
+            "title": "Decided By",
+            "type": "string"
+          },
+          "payment_id": {
+            "title": "Payment Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "refund_id": {
+            "title": "Refund Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "succeeded",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "refund_id",
+          "payment_id",
+          "status",
+          "reason",
+          "amount",
+          "currency",
+          "decided_by"
+        ],
+        "title": "PayPalRefundOut",
+        "type": "object"
+      },
+      "PayPalRefundResolveIn": {
+        "properties": {
+          "confirmed": {
+            "const": true,
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "returned": {
+            "title": "Returned",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "returned",
+          "confirmed",
+          "note"
+        ],
+        "title": "PayPalRefundResolveIn",
+        "type": "object"
+      },
       "PayPalResolveIn": {
         "properties": {
           "confirmed": {
@@ -37768,6 +38001,91 @@
           "method"
         ],
         "title": "PaymentMethodIn",
+        "type": "object"
+      },
+      "PaymentWayOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "not_in_plan",
+                  "not_connected",
+                  "currency",
+                  "no_bank_details"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "way": {
+            "enum": [
+              "card",
+              "paypal",
+              "bank_transfer",
+              "on_site"
+            ],
+            "title": "Way",
+            "type": "string"
+          }
+        },
+        "required": [
+          "way",
+          "available"
+        ],
+        "title": "PaymentWayOut",
+        "type": "object"
+      },
+      "PaymentWaysHintOut": {
+        "description": "The products of this booking have no common way to pay: it became pay on site.",
+        "properties": {
+          "code": {
+            "const": "no_common_payment_method",
+            "title": "Code",
+            "type": "string"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/ProductWaysOut"
+            },
+            "title": "Products",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "products"
+        ],
+        "title": "PaymentWaysHintOut",
+        "type": "object"
+      },
+      "PaymentWaysOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "ways": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentWayOut"
+            },
+            "title": "Ways",
+            "type": "array"
+          }
+        },
+        "required": [
+          "active",
+          "ways"
+        ],
+        "title": "PaymentWaysOut",
         "type": "object"
       },
       "PayoutMarkPaidIn": {
@@ -42148,6 +42466,26 @@
             ],
             "title": "Name Localized"
           },
+          "payment_methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Methods"
+          },
           "pool_ids": {
             "default": [],
             "items": {
@@ -43792,6 +44130,26 @@
             ],
             "title": "Paid To"
           },
+          "payment_methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Methods"
+          },
           "payment_note_localized": {
             "anyOf": [
               {
@@ -45022,6 +45380,26 @@
             ],
             "title": "Paid To"
           },
+          "payment_methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Methods"
+          },
           "payment_note_localized": {
             "anyOf": [
               {
@@ -45666,6 +46044,51 @@
           "suggested_product_ids"
         ],
         "title": "ProductSuggestionsIn",
+        "type": "object"
+      },
+      "ProductWaysOut": {
+        "description": "A product of a booking without a common way to pay.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "name_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Localized"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "string"
+          },
+          "ways": {
+            "items": {
+              "enum": [
+                "card",
+                "paypal",
+                "bank_transfer",
+                "on_site"
+              ],
+              "type": "string"
+            },
+            "title": "Ways",
+            "type": "array"
+          }
+        },
+        "required": [
+          "product_id",
+          "name",
+          "ways"
+        ],
+        "title": "ProductWaysOut",
         "type": "object"
       },
       "ProductsCount": {
@@ -47065,6 +47488,7 @@
               {
                 "enum": [
                   "refunded",
+                  "refund_pending",
                   "manual_refund_needed",
                   "not_applicable"
                 ],
@@ -47697,6 +48121,16 @@
           "contact_id": {
             "title": "Contact Id",
             "type": "string"
+          },
+          "payment_ways_hint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentWaysHintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -48284,6 +48718,18 @@
             ],
             "title": "Amount"
           },
+          "client_request_key": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Request Key"
+          },
           "reason": {
             "anyOf": [
               {
@@ -48343,6 +48789,15 @@
           },
           "refundable_remaining_after": {
             "title": "Refundable Remaining After",
+            "type": "string"
+          },
+          "status": {
+            "default": "succeeded",
+            "enum": [
+              "succeeded",
+              "pending"
+            ],
+            "title": "Status",
             "type": "string"
           }
         },
@@ -52355,6 +52810,16 @@
           "overbooked": {
             "title": "Overbooked",
             "type": "boolean"
+          },
+          "payment_ways_hint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentWaysHintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "people": {
             "title": "People",
@@ -58522,6 +58987,26 @@
                 "type": "null"
               }
             ]
+          },
+          "ways_to_pay": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ways To Pay"
           }
         },
         "required": [
@@ -97231,6 +97716,84 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/payments/{payment_id}/paypal-refund-by-hand": {
+      "post": {
+        "description": "409 ``paypal_refund_possible``: Landr can make this refund itself.\n409 ``refund_found_in_paypal``: PayPal showed one Landr did not know; it is stored now.",
+        "operationId": "record_paypal_refund_by_hand",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayPalRefundByHandIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayPalRefundOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Paypal Refund By Hand",
+        "tags": [
+          "staff-booking-paypal-resolve"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/bookings/{booking_id}/payments/{payment_id}/paypal-resolve": {
       "post": {
         "operationId": "resolve_paypal_payment",
@@ -97822,6 +98385,83 @@
         "summary": "Create Assignment",
         "tags": [
           "staff-providers"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/refunds/{refund_id}/paypal-resolve": {
+      "post": {
+        "operationId": "resolve_paypal_refund",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "refund_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Refund Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayPalRefundResolveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayPalRefundOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Resolve Paypal Refund",
+        "tags": [
+          "staff-booking-paypal-resolve"
         ]
       }
     },
@@ -111346,6 +111986,53 @@
         "summary": "Payment Standing",
         "tags": [
           "billing-payments"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/payment-ways": {
+      "get": {
+        "operationId": "staff_list_payment_ways",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentWaysOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Payment Ways",
+        "tags": [
+          "staff-products"
         ]
       }
     },
