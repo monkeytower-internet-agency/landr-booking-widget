@@ -1195,7 +1195,12 @@ export interface OfferCustomer {
  */
 export interface OfferPayment {
   methods: Array<'online' | 'bank_transfer' | 'on_site'>
+  /** CARD can be paid online (the name deployed widgets already read). */
   online_available: boolean
+  /** PayPal can be paid online. Absent on an older API => the page as before. */
+  paypal_available?: boolean
+  /** What a card payment started now would charge (deposit, or the rest). */
+  amount_now?: string | null
   bank: {
     iban: string
     bic?: string | null
@@ -1481,8 +1486,12 @@ export function detailsFieldErrors(err: unknown): DetailsFieldError[] | null {
 /**
  * Request body for POST /api/public/payments/initiate.
  */
+export type PaymentWay = 'card' | 'paypal'
+
 export interface InitiatePaymentRequest {
   booking_token: string
+  /** Left out = card, or PayPal when the operator takes no card. */
+  way?: PaymentWay
   return_url: string
   cancel_url: string
 }
@@ -1519,6 +1528,8 @@ export interface InitiatePaymentResponse {
   adjusted?: 'none' | 'minimum' | 'rounding' | 'both' | null
   currency?: string | null
   balance_due_date?: string | null
+  /** What the booking owed when this checkout was started. */
+  balance_due?: number
 }
 
 /**
@@ -1560,6 +1571,7 @@ export async function initiatePayment(
   // non-numeric/absent value coerces to `undefined` (never NaN) so
   // OfferPage's `resp.amount != null` deposit check stays false-safe.
   const amount = raw.amount != null ? Number(raw.amount) : undefined
+  const balanceDue = raw.balance_due != null ? Number(raw.balance_due) : undefined
   return {
     checkout_url: raw.checkout_url,
     payment_id: raw.payment_id,
@@ -1569,7 +1581,51 @@ export async function initiatePayment(
     adjusted: (raw.adjusted as InitiatePaymentResponse['adjusted']) ?? null,
     currency: raw.currency ?? null,
     balance_due_date: raw.balance_due_date ?? null,
+    balance_due: balanceDue != null && Number.isFinite(balanceDue) ? balanceDue : undefined,
   }
+}
+
+/** What became of one PayPal payment (amounts are decimal strings). */
+export type CapturePaymentResponse = components['schemas']['CapturePaymentOut']
+
+/**
+ * The guest is back from PayPal: take the money they agreed to and say where
+ * the payment is. Safe to repeat. POST /api/public/payments/paypal/capture.
+ * Without `paymentId` the API takes the booking's newest PayPal payment (the
+ * on-site link has to name it).
+ */
+export async function capturePayPalPayment(
+  token: string,
+  paymentId?: string,
+): Promise<CapturePaymentResponse> {
+  return http<CapturePaymentResponse>('/api/public/payments/paypal/capture', {
+    method: 'POST',
+    body: JSON.stringify({ booking_token: token, ...(paymentId ? { payment_id: paymentId } : {}) }),
+  })
+}
+
+/** The page behind the on-site QR code. */
+export type OnSitePaymentPage = components['schemas']['OnSitePaymentPageOut']
+
+/**
+ * GET /api/public/payments/on-site/{token}: the only read the on-site token
+ * allows. `cardSession` comes from the address Stripe sends the guest back to.
+ */
+export async function getOnSitePaymentPage(
+  token: string,
+  cardSession?: string | null,
+): Promise<OnSitePaymentPage> {
+  const query = cardSession ? `?card_session=${encodeURIComponent(cardSession)}` : ''
+  return http<OnSitePaymentPage>(
+    `/api/public/payments/on-site/${encodeURIComponent(token)}${query}`,
+  )
+}
+
+/** The `detail.error` code of any failed call (403, 409, 503, ...), else null. */
+export function paymentErrorCode(err: unknown): string | null {
+  if (!(err instanceof HttpError)) return null
+  const detail = err.detail as { error?: unknown } | undefined
+  return typeof detail?.error === 'string' ? detail.error : null
 }
 
 /**

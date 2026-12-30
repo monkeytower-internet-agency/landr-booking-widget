@@ -128,6 +128,8 @@ const ALLOWED_LITERALS: Record<string, string[]> = {
     'Google Maps',
     'Waze',
   ],
+  // Payment brand names (the marks and their alt text), never translated.
+  'PayWays.tsx': ['[alt] PayPal', '[alt] Visa', 'Mastercard'],
   // Domain name — a URL, not prose; the page's own title IS translated
   // (landingPageTitle in src/lib/strings.ts).
   'LandingPage.tsx': ['www.landr.de'],
