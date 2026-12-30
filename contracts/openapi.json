@@ -10791,6 +10791,24 @@
         "title": "CodeIn",
         "type": "object"
       },
+      "CollectBySepaIn": {
+        "properties": {
+          "debit_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Debit Date"
+          }
+        },
+        "title": "CollectBySepaIn",
+        "type": "object"
+      },
       "CollectCardIn": {
         "properties": {
           "card_id": {
@@ -68137,6 +68155,121 @@
           }
         ],
         "summary": "Staff Invoice Booking Details",
+        "tags": [
+          "landr-staff-billing"
+        ]
+      }
+    },
+    "/api/landr-staff/billing/invoices/{invoice_id}/collect-by-sepa": {
+      "delete": {
+        "operationId": "undo_collect_by_sepa",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Invoice Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Undo Collect By Sepa",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Undo Collect By Sepa",
+        "tags": [
+          "landr-staff-billing"
+        ]
+      },
+      "post": {
+        "operationId": "collect_by_sepa",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Invoice Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CollectBySepaIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Collect By Sepa",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Collect By Sepa",
         "tags": [
           "landr-staff-billing"
         ]
