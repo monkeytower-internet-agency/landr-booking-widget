@@ -8717,6 +8717,35 @@
         "title": "CardOrderIn",
         "type": "object"
       },
+      "CardPaymentOut": {
+        "description": "What became of the card payment the guest comes back from.",
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "received",
+              "checking",
+              "nothing_taken"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "amount",
+          "currency"
+        ],
+        "title": "CardPaymentOut",
+        "type": "object"
+      },
       "CardTypeIn": {
         "properties": {
           "label": {
@@ -32733,6 +32762,86 @@
         "title": "OnSitePaymentIn",
         "type": "object"
       },
+      "OnSitePaymentLinkOut": {
+        "description": "``url`` only while ``state`` is ``open``. Otherwise there is nothing to show a code for:\n``checking`` (PayPal is deciding), ``nothing_due`` (paid), ``not_payable`` (not live, not\napproved yet, offer not accepted) or ``no_way`` (nothing can be paid online on site).",
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "card": {
+            "default": false,
+            "title": "Card",
+            "type": "boolean"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OnlinePaymentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paypal": {
+            "default": false,
+            "title": "Paypal",
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "checking",
+              "nothing_due",
+              "not_payable",
+              "no_way"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "state",
+          "currency"
+        ],
+        "title": "OnSitePaymentLinkOut",
+        "type": "object"
+      },
       "OnSitePaymentOut": {
         "properties": {
           "amount": {
@@ -32781,6 +32890,74 @@
         "title": "OnSitePaymentOut",
         "type": "object"
       },
+      "OnSitePaymentPageOut": {
+        "description": "Everything the on-site link shows. Whoever photographs the code sees this, so it\nnames nobody and nothing of what was booked.\n\n* ``open``: ``amount`` can be paid now, with what ``card`` and ``paypal`` say.\n* ``checking``: PayPal has not decided about a payment yet.\n* ``nothing_due``: paid.\n* ``not_payable`` / ``no_way``: ask the guide.\n* ``expired``: ask the guide for a new code.",
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "booking_reference": {
+            "title": "Booking Reference",
+            "type": "string"
+          },
+          "card": {
+            "default": false,
+            "title": "Card",
+            "type": "boolean"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "operator_name": {
+            "title": "Operator Name",
+            "type": "string"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CardPaymentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paypal": {
+            "default": false,
+            "title": "Paypal",
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "checking",
+              "nothing_due",
+              "not_payable",
+              "no_way",
+              "expired"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "operator_name",
+          "booking_reference",
+          "currency"
+        ],
+        "title": "OnSitePaymentPageOut",
+        "type": "object"
+      },
       "OnSiteSummaryOut": {
         "properties": {
           "addons": {
@@ -32825,6 +33002,16 @@
             "default": false,
             "title": "Deposit Paid",
             "type": "boolean"
+          },
+          "online_payment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OnlinePaymentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "participant_count": {
             "title": "Participant Count",
@@ -32928,6 +33115,55 @@
           "expected_sha"
         ],
         "title": "OneHopShipIn",
+        "type": "object"
+      },
+      "OnlinePaymentOut": {
+        "description": "The booking's online payment staff on site should know about.",
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "state": {
+            "enum": [
+              "checking",
+              "paid"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "way": {
+            "enum": [
+              "card",
+              "paypal"
+            ],
+            "title": "Way",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "way",
+          "amount",
+          "currency"
+        ],
+        "title": "OnlinePaymentOut",
         "type": "object"
       },
       "OperatorDetails": {
@@ -83053,6 +83289,65 @@
         ]
       }
     },
+    "/api/public/payments/on-site/{token}": {
+      "get": {
+        "description": "The payment page behind the QR code. Takes the on-site token only.\n\n``card_session`` comes from the address Stripe sends the guest back to.",
+        "operationId": "get_on_site_payment_page",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "card_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Card Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnSitePaymentPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get On Site Payment Page",
+        "tags": [
+          "public-payments"
+        ]
+      }
+    },
     "/api/public/payments/paypal/capture": {
       "post": {
         "description": "Take the money the guest agreed to at PayPal, and say where the payment is.\n\nSafe to repeat. The token names the booking, the booking its operator; a payment of any\nother booking is not found.",
@@ -95702,6 +95997,63 @@
           }
         ],
         "summary": "Add On Site Line",
+        "tags": [
+          "staff-bookings-on-site"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/on-site/payment-link": {
+      "get": {
+        "description": "The link the guest pays the whole open balance with, for the QR code and to share. It\ncan only pay, lasts up to two hours and is the same for a quarter of an hour. The sheet\nasks again while it is open: ``payment`` says when the money arrived. 503\n``payment_link_not_configured`` without a token secret or widget address.",
+        "operationId": "staff_on_site_payment_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnSitePaymentLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get On Site Payment Link",
         "tags": [
           "staff-bookings-on-site"
         ]
