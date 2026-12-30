@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import {
   getOnSitePaymentPage,
@@ -9,12 +9,14 @@ import {
 } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { browserLocale, configureCustomerLocale } from '@/lib/locale'
+import { saveAttempt, type CheckoutAttempt } from '@/lib/checkoutAttempt'
 import { allowUnload } from '@/lib/stepHistory'
 import { pickBundle } from '@/lib/strings'
 import { formatCurrency } from './accommodationCalc'
 import { ConfirmAmount, type Confirm } from './ConfirmAmount'
 import { AmountRow, ResultCard } from './PaymentResult'
 import { PayPalReturn, type WaysNow } from './PayPalReturn'
+import { OnSitePaymentWait } from './PaymentWait'
 import { PayWays } from './PayWays'
 import { usePaymentPoll } from './usePaymentPoll'
 
@@ -24,7 +26,12 @@ import { usePaymentPoll } from './usePaymentPoll'
  * reads nothing but GET /api/public/payments/on-site/{token}.
  */
 
-type Note = 'paymentReplacedNote' | 'paypalUnavailableNote' | 'cardUnavailableNote' | 'couldNotStartPayment'
+type Note =
+  | 'paymentReceivedTitle'
+  | 'paymentReplacedNote'
+  | 'paypalUnavailableNote'
+  | 'cardUnavailableNote'
+  | 'couldNotStartPayment'
 
 /** Start errors after which the page asks again and says what changed. */
 const RELOAD_NOTES: Record<string, Note | null> = {
@@ -65,6 +72,9 @@ function waysOf(page: OnSitePaymentPage): WaysNow {
     paypal: open && !!page.paypal,
     cardAmount: page.amount != null ? Number(page.amount) : null,
     currency: page.currency,
+    due:
+      page.state === 'nothing_due' ? 0 : open && page.amount != null ? Number(page.amount) : null,
+    gross: null,
   }
 }
 
@@ -81,13 +91,26 @@ export function OnSitePayPage({ token }: { token: string }) {
   const [note, setNote] = useState<Note | null>(null)
   // What a start was refused for, when asking the page again would not show it.
   const [refused, setRefused] = useState<'expired' | 'checking' | null>(null)
-  const [confirm, setConfirm] = useState<Confirm | null>(null)
+  const [refusedAmount, setRefusedAmount] = useState<number | null>(null)
+  const [confirm, setConfirm] = useState<(Confirm & { attempt: CheckoutAttempt | null }) | null>(
+    null,
+  )
   const [fromReturn, setFromReturn] = useState(address.paypalPayment != null)
 
-  const go = (url: string) => {
+  const go = (url: string, attempt: CheckoutAttempt | null) => {
+    if (attempt) saveAttempt(token, attempt)
     allowUnload()
     window.location.href = url
   }
+
+  const settled = useCallback((received: boolean) => {
+    setRefused(null)
+    setNote(received ? 'paymentReceivedTitle' : null)
+    setRound((n) => n + 1)
+  }, [])
+
+  // Nothing can be paid from the PayPal screen: show what the server says.
+  const leaveReturn = useCallback(() => setFromReturn(false), [])
 
   const pay = async (way: PaymentWay, shown: number | null) => {
     setStarting(true)
@@ -101,6 +124,11 @@ export function OnSitePayPage({ token }: { token: string }) {
         return_url: way === 'paypal' ? base : `${base}?paid=1`,
         cancel_url: `${base}?paid=cancelled`,
       })
+      const due = resp.balance_due ?? shown
+      const attempt: CheckoutAttempt | null =
+        due != null
+          ? { way, due, gross: null, amount: resp.amount ?? null, restBy: null }
+          : null
       if (resp.amount != null && shown != null && Math.abs(resp.amount - shown) >= 0.005) {
         setConfirm({
           way,
@@ -109,12 +137,13 @@ export function OnSitePayPage({ token }: { token: string }) {
           restBy: null,
           currency: resp.currency ?? 'EUR',
           url: resp.checkout_url,
+          attempt,
         })
         setFromReturn(false)
         setStarting(false)
         return
       }
-      go(resp.checkout_url)
+      go(resp.checkout_url, attempt)
     } catch (err) {
       console.error('[landr] on-site payment start failed', err)
       const code = paymentErrorCode(err)
@@ -123,6 +152,7 @@ export function OnSitePayPage({ token }: { token: string }) {
       if (code === 'link_expired' || code === 'invalid_token') {
         setRefused('expired')
       } else if (code === 'payment_in_progress') {
+        setRefusedAmount(shown)
         setRefused('checking')
       } else if (code != null && code in RELOAD_NOTES) {
         setNote(RELOAD_NOTES[code] ?? null)
@@ -136,16 +166,23 @@ export function OnSitePayPage({ token }: { token: string }) {
   if (refused === 'expired') return <Expired locale={locale} />
   if (refused === 'checking') {
     return (
-      <ResultCard testId="pay-checking" icon="wait" title={t.paymentCheckingTitle}>
-        <p>{t.paymentCheckingBody}</p>
-      </ResultCard>
+      <OnSitePaymentWait
+        token={token}
+        locale={locale}
+        amount={refusedAmount}
+        onSettled={settled}
+      />
     )
   }
 
   if (confirm) {
     return (
       <ResultCard testId="onsite-confirm" title={t.paymentPageTitle}>
-        <ConfirmAmount confirm={confirm} locale={locale} onContinue={() => go(confirm.url)} />
+        <ConfirmAmount
+          confirm={confirm}
+          locale={locale}
+          onContinue={() => go(confirm.url, confirm.attempt)}
+        />
       </ResultCard>
     )
   }
@@ -160,6 +197,7 @@ export function OnSitePayPage({ token }: { token: string }) {
         loadWays={async () => waysOf(await getOnSitePaymentPage(token))}
         onPay={(way, shown) => void pay(way, shown)}
         busy={starting}
+        onNoWay={leaveReturn}
       />
     )
   }

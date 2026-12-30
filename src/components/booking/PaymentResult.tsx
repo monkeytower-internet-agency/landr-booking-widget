@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { CircleCheck, Clock, RefreshCw, X } from 'lucide-react'
 
+import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
@@ -8,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { allowUnload } from '@/lib/stepHistory'
 
 /** The card a guest sees after paying: an icon, what happened, the amounts. */
 
@@ -73,5 +75,22 @@ export function AmountRow({
         {value}
       </span>
     </p>
+  )
+}
+
+/** Back to the page itself (no return address), which says what can be done now. */
+export function CleanPageButton({ label, testId }: { label: string; testId?: string }) {
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      data-testid={testId}
+      onClick={() => {
+        allowUnload()
+        window.location.href = `${window.location.origin}${window.location.pathname}`
+      }}
+    >
+      {label}
+    </Button>
   )
 }

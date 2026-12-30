@@ -170,17 +170,87 @@ describe('on-site link', () => {
     expect(await screen.findByTestId('onsite-expired')).toBeInTheDocument()
   })
 
-  it.each([
-    ['link_expired', 403, 'onsite-expired'],
-    ['payment_in_progress', 409, 'pay-checking'],
-  ])('a start refused with %s', async (error, status, testId) => {
+  it('a start refused with link_expired asks for a new code', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     mocks.getOnSitePaymentPage.mockResolvedValue(page())
-    mocks.initiatePayment.mockRejectedValue(refusal(status, error))
+    mocks.initiatePayment.mockRejectedValue(refusal(403, 'link_expired'))
     renderPage()
     await screen.findByTestId('onsite-open')
     await click('pay-way-card')
+    expect(await screen.findByTestId('onsite-expired')).toBeInTheDocument()
+  })
+
+  async function refuseInProgress() {
+    vi.useFakeTimers()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    mocks.initiatePayment.mockRejectedValue(refusal(409, 'payment_in_progress'))
+    renderPage()
+    await act(async () => {})
+    await click('pay-way-card')
+    await act(async () => {})
+  }
+  const later = () =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(3000)
+    })
+
+  it('payment_in_progress, card money not booked yet: keeps asking until it is', async () => {
+    mocks.getOnSitePaymentPage
+      .mockResolvedValueOnce(page())
+      .mockResolvedValueOnce(page())
+      .mockResolvedValue(page({ state: 'nothing_due', amount: null }))
+    await refuseInProgress()
+
+    expect(screen.getByTestId('pay-checking')).toHaveTextContent('One payment is enough')
+    expect(screen.queryByTestId('pay-ways')).not.toBeInTheDocument()
+    await later()
+    expect(screen.getByTestId('onsite-nothing-due')).toBeInTheDocument()
+  })
+
+  it('payment_in_progress, PayPal ends without money: the page is open again', async () => {
+    mocks.getOnSitePaymentPage
+      .mockResolvedValueOnce(page())
+      .mockResolvedValueOnce(page({ state: 'checking', amount: null }))
+      .mockResolvedValue(page())
+    await refuseInProgress()
+
+    expect(screen.getByTestId('pay-checking')).toBeInTheDocument()
+    await later()
+    expect(screen.getByTestId('onsite-open')).toBeInTheDocument()
+    expect(screen.queryByTestId('onsite-note')).not.toBeInTheDocument()
+  })
+
+  it('payment_in_progress, then less is owed: says a payment arrived', async () => {
+    mocks.getOnSitePaymentPage
+      .mockResolvedValueOnce(page())
+      .mockResolvedValue(page({ amount: '35.00' }))
+    await refuseInProgress()
+    expect(screen.getByTestId('onsite-note')).toHaveTextContent('Payment received')
+    expect(screen.getByTestId('onsite-open')).toHaveTextContent('€35.00')
+  })
+
+  it.each([
+    ['expired', 'onsite-expired'],
+    ['nothing_due', 'onsite-nothing-due'],
+    ['checking', 'pay-checking'],
+    ['not_payable', 'onsite-ask-guide'],
+  ])('declined on PayPal and the page is %s: shows that', async (state, testId) => {
+    visit('?paypal_payment=pay-9')
+    mocks.capturePayPalPayment.mockResolvedValue({
+      payment_id: 'pay-9',
+      state: 'declined',
+      amount: '224.00',
+      currency: 'EUR',
+      rest_amount: '224.00',
+      new_amount: '224.00',
+    })
+    mocks.getOnSitePaymentPage.mockResolvedValue(
+      page({ state, amount: null, card: false, paypal: false }),
+    )
+    renderPage()
     expect(await screen.findByTestId(testId)).toBeInTheDocument()
+    expect(screen.queryByTestId('pay-declined')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('pay-ways')).not.toBeInTheDocument()
   })
 
   it('another payment started meanwhile: asks again and says so', async () => {

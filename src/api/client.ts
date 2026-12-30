@@ -1591,14 +1591,16 @@ export type CapturePaymentResponse = components['schemas']['CapturePaymentOut']
 /**
  * The guest is back from PayPal: take the money they agreed to and say where
  * the payment is. Safe to repeat. POST /api/public/payments/paypal/capture.
+ * Without `paymentId` the API takes the booking's newest PayPal payment (the
+ * on-site link has to name it).
  */
 export async function capturePayPalPayment(
   token: string,
-  paymentId: string,
+  paymentId?: string,
 ): Promise<CapturePaymentResponse> {
   return http<CapturePaymentResponse>('/api/public/payments/paypal/capture', {
     method: 'POST',
-    body: JSON.stringify({ booking_token: token, payment_id: paymentId }),
+    body: JSON.stringify({ booking_token: token, ...(paymentId ? { payment_id: paymentId } : {}) }),
   })
 }
 

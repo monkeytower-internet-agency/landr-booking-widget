@@ -32,7 +32,7 @@ import { browserLocale, configureCustomerLocale, resolveCustomerStageLabel } fro
 import { fmt, partyTr, pickBundle, plural, tr } from '@/lib/strings'
 import type { ChargePlan, ProductKind } from '@/api/types'
 import { chargePlanLines, restDueLabel } from '@/lib/chargePlan'
-import { arrivedSince, readCardAttempt, saveCardAttempt, type CardAttempt } from '@/lib/cardAttempt'
+import { arrivedSince, readAttempt, saveAttempt, type CheckoutAttempt } from '@/lib/checkoutAttempt'
 import { isOnSiteToken } from '@/lib/onSiteToken'
 import { formatCurrency } from './accommodationCalc'
 import { ChargePlanBlock } from './ChargePlanBlock'
@@ -53,6 +53,7 @@ import { hasSaving } from './offerPositions'
 import { OnSitePayPage } from './OnSitePayPage'
 import { AmountRow, ResultCard } from './PaymentResult'
 import { PayPalReturn, type WaysNow } from './PayPalReturn'
+import { BookingPaymentWait, type Owed } from './PaymentWait'
 import { PayWays } from './PayWays'
 import { PerformerPaySections } from './PerformerPaySections'
 import { groupPerformerLines } from './priceSidebarHelpers'
@@ -295,6 +296,8 @@ function waysOf(offer: PublicBookingOffer): OfferWays {
     paypal: !!offer.payment?.paypal_available,
     cardAmount: amountNow != null ? Number(amountNow) : null,
     currency: offer.totals.currency,
+    due: offer.totals.balance_due ?? offer.totals.gross_total,
+    gross: offer.totals.gross_total,
     offer,
   }
 }
@@ -367,9 +370,12 @@ function BookingPayPage({ token, mode = 'offer' }: Props) {
   // Which way is being started, a figure to confirm before
   // leaving, why the last start failed, and what a card return found.
   const [starting, setStarting] = useState(false)
-  const [confirm, setConfirm] = useState<(Confirm & { snapshot: CardAttempt | null }) | null>(null)
+  const [confirm, setConfirm] = useState<(Confirm & { snapshot: CheckoutAttempt | null }) | null>(null)
   const [payNote, setPayNote] = useState<PayNote | null>(null)
-  const [pendingAttempt, setPendingAttempt] = useState<CardAttempt | null>(null)
+  const [pendingAttempt, setPendingAttempt] = useState<CheckoutAttempt | null>(null)
+  // What was owed when a start was refused with payment_in_progress.
+  // `round` restarts the wait when a later start is refused again.
+  const [waitFrom, setWaitFrom] = useState<(Owed & { round: number }) | null>(null)
   const [received, setReceived] = useState<{ amount: number; restBy: string | null } | null>(null)
 
   // landr-bo0wd.5 — offer v3 flow, derived from the server's flags. All
@@ -472,7 +478,7 @@ function BookingPayPage({ token, mode = 'offer' }: Props) {
           }
           // A deposit leaves a balance. It has arrived when
           // the server's balance dropped by it since the guest left.
-          const attempt = readCardAttempt(token)
+          const attempt = readAttempt(token, 'card')
           const amount =
             attempt &&
             arrivedSince(attempt, {
@@ -593,9 +599,10 @@ function BookingPayPage({ token, mode = 'offer' }: Props) {
         return_url: way === 'paypal' ? base : `${base}?paid=1`,
         cancel_url: `${base}?paid=cancelled`,
       })
-      const snapshot: CardAttempt | null =
-        way !== 'paypal' && data
+      const snapshot: CheckoutAttempt | null =
+        data
           ? {
+              way: way ?? 'card',
               due: resp.balance_due ?? chargeRemaining(data.totals),
               gross: data.totals.gross_total,
               amount: resp.amount ?? null,
@@ -624,7 +631,6 @@ function BookingPayPage({ token, mode = 'offer' }: Props) {
           url: resp.checkout_url,
           snapshot,
         })
-        setOffer(data)
         setStarting(false)
         setStatus('ready')
         return
@@ -666,10 +672,16 @@ function BookingPayPage({ token, mode = 'offer' }: Props) {
       // the friendly copy below, and no secret is ever in this payload.
       console.error('[landr] initiatePayment failed', err)
       setStarting(false)
-      if (data) setOffer(data)
       // No second payment while one is being checked.
       const code = paymentErrorCode(err)
       if (code === 'payment_in_progress') {
+        if (data) {
+          setWaitFrom((prev) => ({
+            due: chargeRemaining(data.totals),
+            gross: data.totals.gross_total,
+            round: (prev?.round ?? 0) + 1,
+          }))
+        }
         setStatus('checking_other')
         return
       }
@@ -745,41 +757,48 @@ function BookingPayPage({ token, mode = 'offer' }: Props) {
     goToCheckout(depositPreview.checkoutUrl, pendingAttempt)
   }
 
-  const goToCheckout = (url: string, attempt: CardAttempt | null) => {
+  const goToCheckout = (url: string, attempt: CheckoutAttempt | null) => {
     if (typeof window === 'undefined') return
-    if (attempt) saveCardAttempt(token, attempt)
+    if (attempt) saveAttempt(token, attempt)
     allowUnload()
     // eslint-disable-next-line react-hooks/immutability -- click-handler navigation, not render; the compiler rule over-flags it
     window.location.href = url
   }
 
   // ── Back from PayPal ─────────────────────────────────────────────────────
-  if (status === 'paypal_return' && paypalPayment) {
+  const paypalScreen = (paymentId: string) => (
+    <PayPalReturn<OfferWays>
+      token={token}
+      paymentId={paymentId}
+      locale={locale}
+      loadWays={async () => waysOf(await getBookingByToken(token))}
+      busy={starting}
+      onPay={(way, shown, ways) => {
+        // This screen came without the booking: keep the one just read, so a
+        // failed start has a page to show.
+        setOffer(ways.offer)
+        setStarting(true)
+        void startPayment(ways.offer, way, shown)
+      }}
+    />
+  )
+
+  if (status === 'paypal_return' && paypalPayment) return paypalScreen(paypalPayment)
+
+  if (status === 'checking_other' && waitFrom) {
     return (
-      <PayPalReturn<OfferWays>
+      <BookingPaymentWait
+        key={waitFrom.round}
         token={token}
-        paymentId={paypalPayment}
         locale={locale}
-        loadWays={async () => waysOf(await getBookingByToken(token))}
-        busy={starting}
-        onPay={(way, shown, ways) => {
-          setStarting(true)
-          void startPayment(ways.offer, way, shown)
+        from={waitFrom}
+        renderPayPal={paypalScreen}
+        onRepriced={(fresh) => {
+          setOffer(fresh)
+          setAmountChanged(true)
+          setStatus('ready')
         }}
       />
-    )
-  }
-
-  if (status === 'checking_other') {
-    return (
-      <ResultCard
-        testId="pay-checking"
-        icon="wait"
-        title={tr('paymentCheckingTitle', locale)}
-        description={tr('bookingStaysReserved', locale)}
-      >
-        <p>{tr('paymentCheckingBody', locale)}</p>
-      </ResultCard>
     )
   }
 

@@ -808,6 +808,9 @@ export type Bundle = {
   onSiteExpiredTitle: string
   onSiteExpiredBody: string
   onSiteNothingDueTitle: string
+  checkAgain: string
+  paymentAlreadyReceivedTitle: string
+  paypalAlreadyReceivedBody: string
   offerLinkPersonal: string
   // landr-bo0wd.5 — offer v3: acceptance flow, hotel note, savings layout
   offerAcceptLabel: string
@@ -2070,6 +2073,9 @@ const en: Bundle = {
   onSiteExpiredTitle: 'This code has expired',
   onSiteExpiredBody: 'Please ask your guide for a new code.',
   onSiteNothingDueTitle: 'Nothing left to pay',
+  checkAgain: 'Check again',
+  paymentAlreadyReceivedTitle: 'Payment already received',
+  paypalAlreadyReceivedBody: 'A payment for this booking has already arrived, so PayPal took nothing.',
   offerLinkPersonal: "This offer link is personal. Don't share it.",
   offerAcceptLabel: 'Accept offer',
   offerAcceptingEllipsis: 'Accepting…',

@@ -6,7 +6,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { HttpError } from '@/api/client'
-import { readCardAttempt, saveCardAttempt } from '@/lib/cardAttempt'
+import { readAttempt, saveAttempt } from '@/lib/checkoutAttempt'
 
 import { OfferPage } from './OfferPage'
 
@@ -81,6 +81,11 @@ const started = (over: Record<string, unknown> = {}) => ({
   balance_due_date: null,
   ...over,
 })
+
+const withBalance = (due: number) =>
+  offer({
+    totals: { gross_total: 280, tax_total: 0, net_total: 280, balance_due: due, currency: 'EUR' },
+  })
 
 const answer = (over: Record<string, unknown> = {}) => ({
   payment_id: 'pay-1',
@@ -188,7 +193,13 @@ describe('the ways to pay', () => {
       cancel_url: `${BASE}?paid=cancelled`,
     })
     expect(visited).toEqual(['https://checkout.invalid/go'])
-    expect(readCardAttempt(TOKEN)).toEqual({ due: 280, gross: 280, amount: 56, restBy: null })
+    expect(readAttempt(TOKEN, 'card')).toEqual({
+      way: 'card',
+      due: 280,
+      gross: 280,
+      amount: 56,
+      restBy: null,
+    })
   })
 
   it('PayPal opens by redirect, returning to this page', async () => {
@@ -218,19 +229,6 @@ describe('the ways to pay', () => {
     expect(visited).toEqual([])
     await click('pay-confirm-btn')
     expect(visited).toEqual(['https://checkout.invalid/go'])
-  })
-
-  it('a payment already being checked: no second one', async () => {
-    mocks.getBookingByToken.mockResolvedValue(offer())
-    mocks.initiatePayment.mockRejectedValue(
-      new HttpError(409, 'Conflict', JSON.stringify({ detail: { error: 'payment_in_progress' } })),
-    )
-    renderPay()
-    await screen.findByTestId('pay-way-card')
-    await click('pay-way-card')
-
-    expect(await screen.findByTestId('pay-checking')).toHaveTextContent('One payment is enough')
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
   it('PayPal gone since the page loaded: says so and shows what is left', async () => {
@@ -355,17 +353,85 @@ describe('back from PayPal', () => {
     expect(screen.getByTestId('pay-way-card')).toHaveTextContent('Pay €64.00 by card')
   })
 
-  it.each([
-    ['paid_by_card', 'paid by card, so PayPal took nothing'],
-    ['not_approved', "PayPal didn't complete the payment"],
-  ])('nothing taken (%s) says why', async (reason, text) => {
+  it('nothing taken (not_approved) says why and offers both again', async () => {
     mocks.capturePayPalPayment.mockResolvedValue(
-      answer({ state: 'nothing_taken', reason, new_amount: '56.00' }),
+      answer({ state: 'nothing_taken', reason: 'not_approved', new_amount: '56.00' }),
     )
     mocks.getBookingByToken.mockResolvedValue(offer())
     renderPay()
-    expect(await screen.findByTestId('pay-nothing-taken')).toHaveTextContent(text)
+    expect(await screen.findByTestId('pay-nothing-taken')).toHaveTextContent(
+      "PayPal didn't complete the payment",
+    )
     expect(await screen.findByTestId('pay-way-paypal')).toBeInTheDocument()
+  })
+
+  it('paid by card meanwhile: never offers to pay again, reads until it is booked', async () => {
+    vi.useFakeTimers()
+    saveAttempt(TOKEN, { way: 'paypal', due: 280, gross: 280, amount: 56, restBy: null })
+    mocks.capturePayPalPayment.mockResolvedValue(
+      answer({
+        state: 'nothing_taken',
+        reason: 'paid_by_card',
+        rest_amount: '280.00',
+        new_amount: '56.00',
+      }),
+    )
+    mocks.getBookingByToken
+      .mockResolvedValueOnce(offer())
+      .mockResolvedValue(withBalance(224))
+    renderPay()
+    await act(async () => {})
+
+    const card = screen.getByTestId('pay-nothing-taken')
+    expect(card).toHaveTextContent('paid by card, so PayPal took nothing')
+    expect(screen.queryByTestId('pay-ways')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('pay-result-rest')).not.toBeInTheDocument()
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000)
+    })
+    expect(screen.getByTestId('pay-result-rest')).toHaveTextContent('Pay on site€224.00')
+    expect(screen.queryByTestId('pay-ways')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['a card deposit arrived', 224, '56.00', 'Pay on site€224.00'],
+    ['nothing is due any more', 0, null, 'Nothing left to pay'],
+  ])('amount_changed because %s: already received', async (_name, due, newAmount, text) => {
+    saveAttempt(TOKEN, { way: 'paypal', due: 280, gross: 280, amount: 56, restBy: null })
+    mocks.capturePayPalPayment.mockResolvedValue(
+      answer({
+        state: 'nothing_taken',
+        reason: 'amount_changed',
+        rest_amount: `${due}.00`,
+        new_amount: newAmount,
+      }),
+    )
+    mocks.getBookingByToken.mockResolvedValue(withBalance(due))
+    renderPay()
+
+    const card = await screen.findByTestId('pay-already-received')
+    expect(card).toHaveTextContent('Payment already received')
+    expect(card).toHaveTextContent(text)
+    expect(card).not.toHaveTextContent("haven't been charged")
+    expect(card).not.toHaveTextContent('price of your booking changed')
+    expect(screen.queryByTestId('pay-ways')).not.toBeInTheDocument()
+  })
+
+  it('declined with PayPal and card both gone: no empty box, a way on', async () => {
+    mocks.capturePayPalPayment.mockResolvedValue(
+      answer({ state: 'declined', new_amount: '56.00' }),
+    )
+    mocks.getBookingByToken.mockResolvedValue(
+      offer({}, { online_available: false, paypal_available: false }),
+    )
+    renderPay()
+    await screen.findByRole('button', { name: 'Continue' })
+    expect(screen.queryByTestId('pay-ways')).not.toBeInTheDocument()
+    expect(screen.getByTestId('pay-declined')).not.toHaveTextContent('Choose another')
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    })
+    expect(visited).toEqual([`http://stub.invalid/pay/${TOKEN}`])
   })
 
   it('a booking that can no longer be paid offers no retry', async () => {
@@ -399,7 +465,7 @@ describe('back from the card page with a deposit', () => {
     })
 
   it('AC-03: received once the server balance dropped by it', async () => {
-    saveCardAttempt(TOKEN, { due: 280, gross: 280, amount: 56, restBy: null })
+    saveAttempt(TOKEN, { way: 'card', due: 280, gross: 280, amount: 56, restBy: null })
     mocks.getBookingByToken.mockResolvedValue(afterDeposit())
     renderPay()
     const card = await screen.findByTestId('pay-deposit-received')
@@ -412,7 +478,7 @@ describe('back from the card page with a deposit', () => {
     ['the price changed too', { gross_total: 250, balance_due: 224 }],
   ])('keeps confirming while %s', async (_name, totals) => {
     vi.useFakeTimers()
-    saveCardAttempt(TOKEN, { due: 280, gross: 280, amount: 56, restBy: null })
+    saveAttempt(TOKEN, { way: 'card', due: 280, gross: 280, amount: 56, restBy: null })
     mocks.getBookingByToken.mockResolvedValue(afterDeposit(totals))
     renderPay()
     await act(async () => {
@@ -429,5 +495,116 @@ describe('back from the card page with a deposit', () => {
       await vi.advanceTimersByTimeAsync(20_000)
     })
     expect(screen.getByTestId('offer-payment-pending')).toBeInTheDocument()
+  })
+})
+
+describe('refused with payment_in_progress: the page keeps asking', () => {
+  const refused = () =>
+    new HttpError(409, 'Conflict', JSON.stringify({ detail: { error: 'payment_in_progress' } }))
+  const noPayPalPayment = () =>
+    new HttpError(404, 'Not Found', JSON.stringify({ detail: { error: 'payment_not_found' } }))
+
+  async function refuseCard() {
+    vi.useFakeTimers()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    mocks.initiatePayment.mockRejectedValue(refused())
+    renderPay()
+    await act(async () => {})
+    await click('pay-way-card')
+    await act(async () => {})
+  }
+  const later = () =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(3000)
+    })
+
+  it('a PayPal payment: follows it, declined shows by itself', async () => {
+    mocks.getBookingByToken.mockResolvedValue(offer())
+    mocks.capturePayPalPayment
+      .mockResolvedValueOnce(answer({ state: 'checking' }))
+      .mockResolvedValueOnce(answer({ state: 'checking' }))
+      .mockResolvedValue(answer({ state: 'declined', new_amount: '56.00' }))
+    await refuseCard()
+
+    expect(mocks.capturePayPalPayment).toHaveBeenNthCalledWith(1, TOKEN)
+    expect(screen.getByTestId('pay-checking')).toHaveTextContent('PayPal is checking')
+    await later()
+    expect(screen.getByTestId('pay-declined')).toBeInTheDocument()
+  })
+
+  it('a card payment being booked: shows it once the balance dropped', async () => {
+    mocks.getBookingByToken
+      .mockResolvedValueOnce(offer())
+      .mockResolvedValueOnce(offer())
+      .mockResolvedValue(withBalance(224))
+    mocks.capturePayPalPayment.mockRejectedValue(noPayPalPayment())
+    await refuseCard()
+
+    expect(screen.getByTestId('pay-checking')).toHaveTextContent('One payment is enough')
+    expect(screen.queryByTestId('pay-ways')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Check again' })).toBeInTheDocument()
+    await later()
+    const card = screen.getByTestId('pay-deposit-received')
+    expect(card).toHaveTextContent('Payment received')
+    expect(card).toHaveTextContent('Pay on site€224.00')
+  })
+
+  it('paid in full meanwhile', async () => {
+    mocks.getBookingByToken.mockResolvedValueOnce(offer()).mockResolvedValue(withBalance(0))
+    mocks.capturePayPalPayment.mockRejectedValue(noPayPalPayment())
+    await refuseCard()
+    expect(screen.getByTestId('offer-paid')).toHaveTextContent('Payment complete')
+  })
+
+  it('the price changed meanwhile: back to the page with the new figures', async () => {
+    mocks.getBookingByToken
+      .mockResolvedValueOnce(offer())
+      .mockResolvedValue(
+        offer({
+          totals: { gross_total: 320, tax_total: 0, net_total: 320, balance_due: 320, currency: 'EUR' },
+        }),
+      )
+    mocks.capturePayPalPayment.mockRejectedValue(noPayPalPayment())
+    await refuseCard()
+    expect(screen.getByTestId('offer-balance-due')).toHaveTextContent('€320.00')
+    expect(screen.getByTestId('pay-ways')).toBeInTheDocument()
+  })
+})
+
+describe('offer page: a start that fails right after Accept & pay', () => {
+  const unaccepted = (payment: Record<string, unknown>) =>
+    offer({ offer_requires_acceptance: true, offer_accepted_at: null }, payment)
+  const unavailable = () =>
+    new HttpError(503, 'Unavailable', JSON.stringify({ detail: { error: 'try_again' } }))
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    mocks.getBookingDetails.mockResolvedValue({ pending: false, forms: [] })
+    mocks.acceptOffer.mockResolvedValue({
+      offer_accepted_at: '2026-12-30T10:00:00Z',
+      offer_hotel_pending: false,
+      payment_allowed: true,
+    })
+  })
+
+  it('without PayPal: stays accepted, Try again shows Pay now', async () => {
+    mocks.getBookingByToken.mockResolvedValue(unaccepted({ paypal_available: false }))
+    mocks.initiatePayment.mockRejectedValue(unavailable())
+    render(<OfferPage token={TOKEN} />)
+    await screen.findByTestId('offer-accept-pay-btn')
+    await click('offer-accept-pay-btn')
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    })
+    expect(screen.getByTestId('offer-accept-pay-btn')).toHaveTextContent('Pay now')
+  })
+
+  it('with PayPal: the confirm stop keeps the offer accepted', async () => {
+    mocks.getBookingByToken.mockResolvedValue(unaccepted({}))
+    mocks.initiatePayment.mockResolvedValue(started({ amount: 57, rest_amount: '223.00' }))
+    render(<OfferPage token={TOKEN} />)
+    expect(await screen.findByTestId('pay-way-paypal')).toHaveTextContent('Accept & pay')
+    await click('pay-way-paypal')
+    expect(screen.getByTestId('pay-confirm-amount')).toBeInTheDocument()
+    expect(screen.getByTestId('offer-description')).toHaveTextContent(/accepted/i)
   })
 })
