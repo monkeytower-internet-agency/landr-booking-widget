@@ -13766,91 +13766,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/staff/operators/{operator_id}/holded/early-contact-failures": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Early Contact Failures
-         * @description Contacts whose early Holded contact failed and is parked until a
-         *     manual retry, newest first.
-         */
-        get: operations["list_early_contact_failures"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/staff/operators/{operator_id}/holded/early-contact-failures/retry": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Retry Early Contact Failures
-         * @description Manual retry of parked early contacts, synchronously. Every id must be
-         *     a parked contact of this operator (otherwise 404, nothing runs). Failures
-         *     re-park with the new error; successes clear the park.
-         */
-        post: operations["retry_early_contact_failures"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/staff/operators/{operator_id}/holded/id-type-todos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Id Type Todos
-         * @description Contacts already created in Holded whose ID Type the operator still has
-         *     to set there. Empty when the power-up is off.
-         */
-        get: operations["list_id_type_todos"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/staff/operators/{operator_id}/holded/id-type-todos/{contact_id}/done": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Confirm Id Type Todo
-         * @description Tick "Done": the operator set the ID Type in Holded. Idempotent; a
-         *     contact of another operator (or an unknown id) is a 404.
-         */
-        post: operations["confirm_id_type_todo"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/staff/operators/{operator_id}/holded/invoices": {
         parameters: {
             query?: never;
@@ -27328,45 +27243,6 @@ export interface components {
             /** Driver Provider Id */
             driver_provider_id?: string | null;
         };
-        /** EarlyContactFailure */
-        EarlyContactFailure: {
-            /** Contact Id */
-            contact_id: string;
-            /** Country */
-            country: string | null;
-            /** Email */
-            email: string | null;
-            /** Error */
-            error: string | null;
-            /** Failed At */
-            failed_at: string;
-            /** Name */
-            name: string | null;
-        };
-        /** EarlyContactFailuresResponse */
-        EarlyContactFailuresResponse: {
-            /** Items */
-            items: components["schemas"]["EarlyContactFailure"][];
-        };
-        /** EarlyContactRetryRequest */
-        EarlyContactRetryRequest: {
-            /** Contact Ids */
-            contact_ids: string[];
-        };
-        /** EarlyContactRetryResponse */
-        EarlyContactRetryResponse: {
-            /** Results */
-            results: components["schemas"]["EarlyContactRetryResult"][];
-        };
-        /** EarlyContactRetryResult */
-        EarlyContactRetryResult: {
-            /** Contact Id */
-            contact_id: string;
-            /** Error */
-            error?: string | null;
-            /** Ok */
-            ok: boolean;
-        };
         /**
          * EligibilityReasonParams
          * @description The failing rule item behind a ``guest_attr.<key>`` /
@@ -29674,24 +29550,6 @@ export interface components {
              */
             variant: "heart" | "wing" | "face" | "people";
         };
-        /** IdTypeTodo */
-        IdTypeTodo: {
-            /** Contact Id */
-            contact_id: string;
-            /** Customer Number */
-            customer_number?: string | null;
-            /** External Contact Id */
-            external_contact_id: string;
-            /** Name */
-            name?: string | null;
-            /** Next Booking Date */
-            next_booking_date?: string | null;
-        };
-        /** IdTypeTodosResponse */
-        IdTypeTodosResponse: {
-            /** Todos */
-            todos: components["schemas"]["IdTypeTodo"][];
-        };
         /**
          * ImpactPreviewIn
          * @description ``POST .../impact-preview`` — "what would this change break?"
@@ -30096,11 +29954,6 @@ export interface components {
              * @default 0
              */
             transferred: number;
-            /**
-             * Waiting Id Type
-             * @default 0
-             */
-            waiting_id_type: number;
         };
         /** InvoicesResponse */
         InvoicesResponse: {
@@ -31507,7 +31360,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "approve" | "send_offer" | "review_change_request" | "remind_hotel" | "ask_partner_again" | "open_booking" | "resend_email" | "send_payment_link" | "remind_payment" | "record_payment" | "retry_holded" | "open_invoicing" | "open_holded_id_types";
+            key: "approve" | "send_offer" | "review_change_request" | "remind_hotel" | "ask_partner_again" | "open_booking" | "resend_email" | "send_payment_link" | "remind_payment" | "record_payment" | "retry_holded" | "open_invoicing";
             /** Target Id */
             target_id: string | null;
         };
@@ -33041,8 +32894,6 @@ export interface components {
             holded_send_mode?: ("manual" | "after_approval") | null;
             /** Holded Transfer Mode */
             holded_transfer_mode?: ("all_finalized" | "only_paid") | null;
-            /** Holded Unconfirmed Id Mode */
-            holded_unconfirmed_id_mode?: ("wait" | "draft") | null;
             /** Hotel Email Locale */
             hotel_email_locale?: string | null;
             /** Invoice Notes */
@@ -67158,133 +67009,6 @@ export interface operations {
                         [key: string]: unknown;
                     };
                 };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_early_contact_failures: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                operator_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EarlyContactFailuresResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    retry_early_contact_failures: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                operator_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EarlyContactRetryRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EarlyContactRetryResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_id_type_todos: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                operator_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IdTypeTodosResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    confirm_id_type_todo: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                operator_id: string;
-                contact_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Validation Error */
             422: {
