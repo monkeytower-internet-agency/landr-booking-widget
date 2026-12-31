@@ -17,11 +17,13 @@ import { getAvailability, getFixedDateWindows, getProductFlow, listProducts } fr
 import type { FormResponseEntry, ProductFlowResponse } from '@/api/flowTypes'
 import type { AvailabilitySlot, EstimateLineItem, EvaluatedLine, EvaluatedOffer, FixedDateWindow, Product } from '@/api/types'
 import { Button } from '@/components/ui/button'
+import { slotNote, startIsProvisional, startLabel } from '@/lib/departure'
 import { pickLocalized } from '@/lib/locale'
 import { fmt, qtyAdjustAriaLabel, tr } from '@/lib/strings'
 import {
   bookingLanguageOffer,
   crossSellExclusion,
+  extraLineFamily,
   inheritLine,
   languagesCover,
   lineNeeds,
@@ -44,7 +46,6 @@ import { LanguageStep } from './LanguageStep'
 import type { ParticipantLanguageMap } from './participantLanguages'
 import { PickupLocationPicker } from './PickupLocationPicker'
 import type { FormPersonSource } from './formScopes'
-import { toHHMM } from './slotKey'
 import {
   depthOf,
   effectiveSchedule,
@@ -331,6 +332,7 @@ export function AddMoreProducts({
           offerId: o.id,
           parentLineId,
           ...(o.mode === 'mandatory' ? { mandatory: true } : {}),
+          collection: o.collection,
           checking: true,
         },
       ]
@@ -364,21 +366,9 @@ export function AddMoreProducts({
   }, [missingKey])
 
   const removeExtra = (line: ExtraLine) => {
-    const gone = new Set<string>([line.key])
-    if (line.lineId) {
-      // Everything hanging off the line goes with it: its picks and lines.
-      offers.onPicksChange((prev) => removeLine(prev, line.lineId!))
-      const queue = [line.lineId]
-      while (queue.length > 0) {
-        const cur = queue.shift()!
-        for (const l of lines) {
-          if (l.parentLineId === cur && l.lineId && !gone.has(l.key)) {
-            gone.add(l.key)
-            queue.push(l.lineId)
-          }
-        }
-      }
-    }
+    const gone = extraLineFamily(lines, line)
+    // Everything hanging off the line goes with it: its picks and lines.
+    if (line.lineId) offers.onPicksChange((prev) => removeLine(prev, line.lineId!))
     onLinesChange((prev) => prev.filter((l) => !gone.has(l.key)))
   }
   const treeProps = {
@@ -544,6 +534,7 @@ export function AddMoreProducts({
                         const on =
                           line.slot?.availability_id === s.availability_id &&
                           line.slot?.start_time === s.start_time
+                        const minimum = slotNote(s, locale)
                         return (
                           <Button
                             key={`${s.availability_id ?? ''}${s.start_time ?? ''}`}
@@ -551,12 +542,23 @@ export function AddMoreProducts({
                             size="sm"
                             variant={on ? 'default' : 'outline'}
                             aria-pressed={on}
+                            className={minimum ? 'h-auto flex-wrap py-2 sm:h-auto' : undefined}
                             onClick={() => update(line.key, { slot: s })}
                           >
-                            {toHHMM(s.start_time) ?? formatDayLabel(s.date, locale)}
+                            {startLabel(s, locale) ?? formatDayLabel(s.date, locale)}
+                            {minimum ? (
+                              <span className="basis-full text-xs font-normal" data-testid="slot-minimum">
+                                {minimum}
+                              </span>
+                            ) : null}
                           </Button>
                         )
                       })}
+                      {slots.some(startIsProvisional) ? (
+                        <p className="basis-full text-xs text-muted-foreground">
+                          {tr('startFollowsHint', locale)}
+                        </p>
+                      ) : null}
                     </div>
                   ) : (
                     <p className="text-sm text-destructive">

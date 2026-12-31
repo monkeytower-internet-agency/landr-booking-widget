@@ -27,6 +27,8 @@ import {
 import { browserLocale, resolveCustomerStageLabel } from '@/lib/locale'
 import { useStaffMode } from '@/lib/staffMode'
 import { formatCalendarDate, formatDayLabel } from './dateLabel'
+import { DepartureTimes } from './DepartureTimes'
+import type { Departure } from '@/lib/departure'
 import { PassTickets } from './PassTickets'
 import { VerificationStatusPanel } from './VerificationStatusPanel'
 import { PeriodsTable } from './PeriodsTable'
@@ -60,10 +62,13 @@ import {
 } from '@/lib/strings'
 import { formatHoldDeadline, formatRequestDeadline } from '@/lib/seatHold'
 import { paysDirectly } from '@/lib/paymentMode'
+import { waysToPayLine } from '@/lib/waysText'
 import { chargePlanLines } from '@/lib/chargePlan'
 import { ChargePlanBlock } from './ChargePlanBlock'
 
 interface Props {
+  /** The booked timed tours: boarding, start and the minimum notice. */
+  departures?: readonly Departure[]
   response: SubmitBookingResponse
   onRestart: () => void
   /** Hide the "make another booking" link (demo mode has its own restart CTA). */
@@ -852,6 +857,8 @@ function BookingDetailsCard({
  */
 function paymentModeNote(response: SubmitBookingResponse, locale?: string): string | null {
   const t = pickBundle(locale)
+  // Nothing of this booking's ways works right now: the ways line says whom to ask.
+  if (response.ways_to_pay?.length === 0) return null
   switch (response.payment_mode) {
     case 'on_site':
       return t.payOnSiteNote
@@ -1115,6 +1122,7 @@ export function Confirmation({
   contactEmail = null,
   productKind = null,
   smartDeposit = false,
+  departures = [],
 }: Props) {
   const locale = browserLocale()
   /**
@@ -1212,6 +1220,8 @@ export function Confirmation({
   const held = response.held_over_cap === true && !staff.active
   const heldDeadline = held ? formatRequestDeadline(response.hold_expires_at, locale) : null
   const payDirectly = paysDirectly(response.payment_methods)
+  // The booking's own ways to pay, when its products decide them.
+  const bookingWays = !staff.active && !held && !nothingOwed ? response.ways_to_pay : null
 
   return (
     <Card>
@@ -1420,6 +1430,14 @@ export function Confirmation({
             {tr('awaitingOperatorConfirmation', locale)}
           </p>
         )}
+        {bookingWays ? (
+          <p className="text-sm" data-testid="confirmation-ways">
+            {waysToPayLine(bookingWays, locale, changeHintOperator)}
+          </p>
+        ) : null}
+        {departures.map(({ key, ...departure }) => (
+          <DepartureTimes key={key} {...departure} />
+        ))}
         {voucherLine ? (
           <p className="text-sm font-medium" data-testid="confirmation-voucher">
             {voucherLine}

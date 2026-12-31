@@ -144,3 +144,12 @@ describe('locale-agnostic helper phrases (landr-8r6oc.4)', () => {
     expect(fmt('{a} {b}', { a: 1 })).toBe('1 {b}')
   })
 })
+
+describe('payment button labels', () => {
+  it.each(SUPPORTED_UI_LANGUAGES)('%s: every PayPal label names a place for the mark', (lang) => {
+    const t = pickBundle(lang)
+    for (const label of [t.payWith, t.payWithTemplate, t.acceptPayWith, t.acceptPayWithTemplate, t.tryAgainWith]) {
+      expect(label.split('{logo}')).toHaveLength(2)
+    }
+  })
+})

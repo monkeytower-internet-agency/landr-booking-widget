@@ -1097,6 +1097,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/ai-wishes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Wish */
+        post: operations["create_wish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/billing/invoices": {
         parameters: {
             query?: never;
@@ -1131,6 +1148,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/billing/invoices/{invoice_id}/collect-by-sepa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Collect By Sepa */
+        post: operations["collect_by_sepa"];
+        /** Undo Collect By Sepa */
+        delete: operations["undo_collect_by_sepa"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/billing/invoices/{invoice_id}/credit-note": {
         parameters: {
             query?: never;
@@ -1142,6 +1177,23 @@ export interface paths {
         put?: never;
         /** Create Credit Note */
         post: operations["create_credit_note"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/billing/invoices/{invoice_id}/debit-date": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Debit Date */
+        post: operations["set_debit_date"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1286,6 +1338,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/billing/sepa/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sepa Exports */
+        get: operations["sepa_exports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/billing/sepa/exports/{export_id}/pain008": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sepa Export File */
+        get: operations["sepa_export_file"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/billing/sepa/exports/{export_id}/take-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sepa Export Take Back */
+        post: operations["sepa_export_take_back"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/billing/sepa/pain008": {
         parameters: {
             query?: never;
@@ -1382,6 +1485,26 @@ export interface paths {
         put?: never;
         /** Rebuild Statement */
         post: operations["rebuild_statement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/chat-bookings-spaces/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pending Bookings Spaces
+         * @description Who waits for a bookings space. Always empty outside production.
+         */
+        get: operations["pending_bookings_spaces"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1594,6 +1717,42 @@ export interface paths {
         /** Landr Staff Get Operator */
         get: operations["landr_staff_get_operator"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/operators/{operator_id}/chat-space": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Chat Space */
+        get: operations["get_chat_space"];
+        /** Put Chat Space */
+        put: operations["put_chat_space"];
+        post?: never;
+        /** Delete Chat Space */
+        delete: operations["delete_chat_space"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/operators/{operator_id}/chat-space/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Bookings Space */
+        put: operations["put_bookings_space"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2136,6 +2295,39 @@ export interface paths {
          */
         post: operations["pull_local_worktree"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landr-staff/promotions/merge-pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Merge Pause
+         * @description The pause of merges into landr-api dev, for dd.dalm.de and the merge
+         *     scripts: ``{active: {id, pressed_at, expires_at} | null, last: {id,
+         *     pressed_at, ended_at, end_reason: promoted|expired|cancelled, promotion:
+         *     bool} | null}``. ``promotion``: one with the API was started during the pause
+         *     and is running or completed.
+         */
+        get: operations["get_merge_pause"];
+        put?: never;
+        /**
+         * Start Merge Pause
+         * @description Pause merges for at most 2 h. A second call keeps the pause and its end.
+         *     409 ``nothing_to_promote`` when dev holds nothing that staging lacks.
+         */
+        post: operations["start_merge_pause"];
+        /**
+         * End Merge Pause
+         * @description Merges go on at once. Without a pause this changes nothing.
+         */
+        delete: operations["end_merge_pause"];
         options?: never;
         head?: never;
         patch?: never;
@@ -6966,6 +7158,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/payments/on-site/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get On Site Payment Page
+         * @description The payment page behind the QR code. Takes the on-site token only.
+         *
+         *     ``card_session`` comes from the address Stripe sends the guest back to.
+         */
+        get: operations["get_on_site_payment_page"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/payments/paypal/capture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Capture Paypal Payment
+         * @description Take the money the guest agreed to at PayPal, and say where the payment is.
+         *
+         *     Safe to repeat. The token names the booking, the booking its operator; a payment of any
+         *     other booking is not found.
+         */
+        post: operations["capture_paypal_payment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/post-trip-thanks/{token}/review": {
         parameters: {
             query?: never;
@@ -8505,6 +8742,40 @@ export interface paths {
         get: operations["public_list_ui_locales"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/ai-wishes/{wish_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Wish */
+        get: operations["read_wish"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/ai-wishes/{wish_id}/used": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Use Wish */
+        post: operations["use_wish"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11096,6 +11367,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/on-site/payment-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get On Site Payment Link
+         * @description The link the guest pays the whole open balance with, for the QR code and to share. It
+         *     can only pay, lasts up to two hours and is the same for a quarter of an hour. The sheet
+         *     asks again while it is open: ``payment`` says when the money arrived. 503
+         *     ``payment_link_not_configured`` without a token secret or widget address.
+         */
+        get: operations["staff_on_site_payment_link"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/bookings/{booking_id}/on-site/payments": {
         parameters: {
             query?: never;
@@ -11473,6 +11767,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/payments/{payment_id}/paypal-refund-by-hand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Paypal Refund By Hand
+         * @description 409 ``paypal_refund_possible``: Landr can make this refund itself.
+         *     409 ``refund_found_in_paypal``: PayPal showed one Landr did not know; it is stored now.
+         */
+        post: operations["record_paypal_refund_by_hand"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/payments/{payment_id}/paypal-resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve Paypal Payment */
+        post: operations["resolve_paypal_payment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/bookings/{booking_id}/payments/{payment_id}/refund": {
         parameters: {
             query?: never;
@@ -11584,6 +11916,23 @@ export interface paths {
         put?: never;
         /** Create Assignment */
         post: operations["create_assignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/refunds/{refund_id}/paypal-resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve Paypal Refund */
+        post: operations["resolve_paypal_refund"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12420,6 +12769,8 @@ export interface paths {
          *
          *     Returns ``{"updated": bool, "contact_id", "billing_address_source"}``.
          *     ``updated`` is false only when ``only_if_missing`` found an address.
+         *     A written address re-queues the contact's Holded invoices parked on
+         *     ``billing_address_missing``; the next worker pass sends them.
          */
         patch: operations["patch_contact_billing_address"];
         trace?: never;
@@ -12898,6 +13249,83 @@ export interface paths {
          *     and rolls back the WHOLE batch — a rejected batch writes nothing.
          */
         post: operations["staff_sort_participant_day_units"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/departures/final-start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Final Start
+         * @description Set or correct the final start and tell the guests.
+         */
+        put: operations["put_final_start"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/departures/final-start/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Final Start Preview
+         * @description Who would hear this final start by mail, and who has to be called.
+         */
+        get: operations["get_final_start_preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/departures/guide-remark": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Guide Remark */
+        put: operations["staff_set_departure_guide_remark"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/departures/runs-anyway": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Runs Anyway
+         * @description Keep a departure that is under its minimum, or take that back.
+         */
+        put: operations["put_runs_anyway"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -13406,91 +13834,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/staff/operators/{operator_id}/holded/early-contact-failures": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Early Contact Failures
-         * @description Contacts whose early Holded contact failed and is parked until a
-         *     manual retry, newest first.
-         */
-        get: operations["list_early_contact_failures"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/staff/operators/{operator_id}/holded/early-contact-failures/retry": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Retry Early Contact Failures
-         * @description Manual retry of parked early contacts, synchronously. Every id must be
-         *     a parked contact of this operator (otherwise 404, nothing runs). Failures
-         *     re-park with the new error; successes clear the park.
-         */
-        post: operations["retry_early_contact_failures"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/staff/operators/{operator_id}/holded/id-type-todos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Id Type Todos
-         * @description Contacts already created in Holded whose ID Type the operator still has
-         *     to set there. Empty when the power-up is off.
-         */
-        get: operations["list_id_type_todos"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/staff/operators/{operator_id}/holded/id-type-todos/{contact_id}/done": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Confirm Id Type Todo
-         * @description Tick "Done": the operator set the ID Type in Holded. Idempotent; a
-         *     contact of another operator (or an unknown id) is a 404.
-         */
-        post: operations["confirm_id_type_todo"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/staff/operators/{operator_id}/holded/invoices": {
         parameters: {
             query?: never;
@@ -13547,6 +13890,60 @@ export interface paths {
          *     Response ``{sent_at}``.
          */
         post: operations["ask_billing_address"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/holded/invoices/{sync_log_id}/check-approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Holded Approval
+         * @description Look at ONE failed approval in Holded: a single read, never an approval.
+         *
+         *     Landr does not poll Holded for the state of invoices, so this click is how
+         *     a failed approval clears after somebody approved the invoice by hand.
+         *     Only for a row in ``holded_approve_state='failed'`` (409 otherwise, without
+         *     a Holded call). No sync pass runs. When Holded does not answer: 502 and the
+         *     row is unchanged.
+         */
+        post: operations["check_holded_approval"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/holded/invoices/{sync_log_id}/recreate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recreate Holded Invoice
+         * @description Create a transferred invoice again after its draft was deleted in Holded.
+         *
+         *     Holded decides, not the row: the invoice is read right before anything
+         *     changes, and only a 404 goes on (the row may not have noticed yet, its
+         *     ``invoice_gone`` state comes from the daily payment check). An invoice
+         *     that still exists 409s, and so does one landr knows as approved: a
+         *     numbered invoice cannot be deleted, so a 404 for it means the stored key
+         *     points at another Holded account. The booking must still be finalised; an
+         *     open one gets its invoice when it is finalised.
+         */
+        post: operations["recreate_holded_invoice"];
         delete?: never;
         options?: never;
         head?: never;
@@ -15277,6 +15674,23 @@ export interface paths {
         };
         /** Payment Standing */
         get: operations["payment_standing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/payment-ways": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Payment Ways */
+        get: operations["staff_list_payment_ways"];
         put?: never;
         post?: never;
         delete?: never;
@@ -20621,6 +21035,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/webhooks/paypal/{operator_key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Paypal Webhook */
+        post: operations["paypal_webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/webhooks/stripe-connect": {
         parameters: {
             query?: never;
@@ -22100,6 +22531,10 @@ export interface components {
             availability_id: string | null;
             /** Available Seats */
             available_seats: number;
+            /** Boarding Time */
+            boarding_time?: string | null;
+            /** Booked */
+            booked?: number | null;
             /** Capacity */
             capacity: number;
             /**
@@ -22109,6 +22544,10 @@ export interface components {
             date: string;
             /** End Time */
             end_time?: string | null;
+            /** Final Start Time */
+            final_start_time?: string | null;
+            /** Min Participants */
+            min_participants?: number | null;
             /**
              * Seat Limit Source
              * @default product
@@ -22117,6 +22556,8 @@ export interface components {
             seat_limit_source: "product" | "resources" | "none";
             /** Start Time */
             start_time?: string | null;
+            /** Start Time Follows */
+            start_time_follows?: boolean | null;
             /** Status */
             status: string;
         } & {
@@ -22329,6 +22770,8 @@ export interface components {
             billing_interval: "monthly" | "annual";
             /** Billing Starts On */
             billing_starts_on?: string | null;
+            /** Fee In Advance */
+            fee_in_advance?: boolean | null;
             /** Trial Month */
             trial_month?: string | null;
         };
@@ -22410,6 +22853,151 @@ export interface components {
             teaser?: {
                 [key: string]: string;
             };
+        };
+        /** BoardingAssignment */
+        BoardingAssignment: {
+            /** Assignment Id */
+            assignment_id: string;
+            /** Name */
+            name?: string | null;
+            /** Provider Id */
+            provider_id: string;
+            /** Status */
+            status: string;
+        };
+        /** BoardingBooking */
+        BoardingBooking: {
+            /** Amount Due */
+            amount_due?: string | null;
+            /** Assignments */
+            assignments?: components["schemas"]["BoardingAssignment"][];
+            /** Booking Id */
+            booking_id: string;
+            /** Booking Ref */
+            booking_ref: string;
+            /** Currency */
+            currency?: string | null;
+            /** Guest Count */
+            guest_count: number;
+            /** Guide Ids */
+            guide_ids?: string[];
+            /** Participant Ids */
+            participant_ids: string[];
+        };
+        /** BoardingDay */
+        BoardingDay: {
+            /** Departures */
+            departures?: components["schemas"]["BoardingDeparture"][];
+            /** Guides */
+            guides?: components["schemas"]["BoardingGuide"][];
+            here?: components["schemas"]["BoardingStatus"] | null;
+            no_show?: components["schemas"]["BoardingStatus"] | null;
+        };
+        /** BoardingDeparture */
+        BoardingDeparture: {
+            /** Boarding At */
+            boarding_at?: string | null;
+            /** Boarding Time */
+            boarding_time?: string | null;
+            /** Booking Count */
+            booking_count: number;
+            /** Bookings */
+            bookings?: components["schemas"]["BoardingBooking"][];
+            /** Final Start Time */
+            final_start_time?: string | null;
+            /** Guest Count */
+            guest_count: number;
+            /** Guides */
+            guides?: components["schemas"]["BoardingDepartureGuide"][];
+            /** Key */
+            key: string;
+            minimum?: components["schemas"]["BoardingMinimum"] | null;
+            /** Needs Pickup */
+            needs_pickup?: boolean | null;
+            /** Product Id */
+            product_id?: string | null;
+            /** Product Name */
+            product_name?: string | null;
+            /**
+             * Provisional
+             * @default false
+             */
+            provisional: boolean;
+            /** Start Time */
+            start_time?: string | null;
+            /**
+             * Start Time Follows
+             * @default false
+             */
+            start_time_follows: boolean;
+            /** Starts At */
+            starts_at?: string | null;
+        };
+        /** BoardingDepartureGuide */
+        BoardingDepartureGuide: {
+            /**
+             * Booking Count
+             * @default 0
+             */
+            booking_count: number;
+            /** Capacity */
+            capacity?: number | null;
+            /**
+             * Guest Count
+             * @default 0
+             */
+            guest_count: number;
+            /** Name */
+            name?: string | null;
+            /**
+             * Over Capacity
+             * @default false
+             */
+            over_capacity: boolean;
+            /** Provider Id */
+            provider_id: string;
+            /** Remark */
+            remark?: string | null;
+        };
+        /** BoardingGuide */
+        BoardingGuide: {
+            /** Capacity */
+            capacity?: number | null;
+            /** Name */
+            name: string;
+            /** Provider Id */
+            provider_id: string;
+        };
+        /** BoardingMinimum */
+        BoardingMinimum: {
+            /** Booked */
+            booked: number;
+            /** Kept */
+            kept: boolean;
+            /** Minimum */
+            minimum: number;
+            /** Missing */
+            missing: number;
+            /** Open Question */
+            open_question: boolean;
+        };
+        /**
+         * BoardingStatus
+         * @description An operator day status to send as ``status_id`` to PUT .../day-status.
+         */
+        BoardingStatus: {
+            /** Code */
+            code: string;
+            /** Colour */
+            colour?: string | null;
+            /** Label */
+            label: string;
+            /** Label Localized */
+            label_localized?: {
+                [key: string]: string;
+            } | null;
+            /** Status Id */
+            status_id: string;
         };
         /**
          * BookingCalendarEvent
@@ -22645,6 +23233,7 @@ export interface components {
              * @default 0
              */
             participants_unassigned: number;
+            payment_ways_hint?: components["schemas"]["PaymentWaysHintOut"] | null;
             /** Price Decision */
             price_decision?: ("apply" | "keep") | null;
             /** Price Difference */
@@ -22655,6 +23244,8 @@ export interface components {
             price_new_total?: string | null;
             /** Price Old Total */
             price_old_total?: string | null;
+            /** Refund Pending Amount */
+            refund_pending_amount?: string | null;
             /** Refunded Amount */
             refunded_amount?: string | null;
             /** Removed Lines */
@@ -23170,6 +23761,22 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** BookingsSpaceIn */
+        BookingsSpaceIn: {
+            /** Main Space Name */
+            main_space_name: string;
+            /** Ready */
+            ready: boolean;
+            /**
+             * Replace
+             * @default false
+             */
+            replace: boolean;
+            /** Space Name */
+            space_name: string;
+            /** Title */
+            title: string;
+        };
         /**
          * BriefingDayIn
          * @description PUT body for one day card — the operator's nightly update.
@@ -23615,7 +24222,7 @@ export interface components {
             policy_text?: string | null;
             refund: components["schemas"]["CancelRefund"];
             /** Refund Status */
-            refund_status?: ("refunded" | "manual_refund_needed" | "not_applicable") | null;
+            refund_status?: ("refunded" | "refund_pending" | "manual_refund_needed" | "not_applicable") | null;
             /** Timezone */
             timezone: string;
         };
@@ -23681,6 +24288,47 @@ export interface components {
         CapabilityKey: {
             /** Key */
             key: string;
+        };
+        /** CapturePaymentIn */
+        CapturePaymentIn: {
+            /** Booking Token */
+            booking_token: string;
+            /** Payment Id */
+            payment_id?: string | null;
+        };
+        /**
+         * CapturePaymentOut
+         * @description What became of this one payment.
+         *
+         *     * ``received``: ``amount`` was paid, ``rest_amount`` is still open.
+         *     * ``checking``: PayPal has no answer yet; ask again.
+         *     * ``declined``: the guest's way to pay was declined; nothing was taken.
+         *     * ``nothing_taken``: ``reason`` says why.
+         *
+         *     ``new_amount`` is what a new payment would ask for now, after the last two.
+         */
+        CapturePaymentOut: {
+            /** Amount */
+            amount: string;
+            /** Balance Due Date */
+            balance_due_date?: string | null;
+            /** Currency */
+            currency: string;
+            /** Deposit */
+            deposit: boolean;
+            /** New Amount */
+            new_amount?: string | null;
+            /** Payment Id */
+            payment_id: string;
+            /** Reason */
+            reason?: string | null;
+            /** Rest Amount */
+            rest_amount: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "received" | "checking" | "declined" | "nothing_taken";
         };
         /** CarPatch */
         CarPatch: {
@@ -23748,6 +24396,21 @@ export interface components {
              * Format: uuid
              */
             type_id: string;
+        };
+        /**
+         * CardPaymentOut
+         * @description What became of the card payment the guest comes back from.
+         */
+        CardPaymentOut: {
+            /** Amount */
+            amount: string;
+            /** Currency */
+            currency: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "received" | "checking" | "nothing_taken";
         };
         /** CardTypeIn */
         CardTypeIn: {
@@ -24259,6 +24922,54 @@ export interface components {
             /** Rest Amount */
             rest_amount: string;
         };
+        /** ChatSpaceIn */
+        ChatSpaceIn: {
+            /** Space Name */
+            space_name: string;
+            /** Title */
+            title?: string | null;
+        };
+        /** ChatSpaceOut */
+        ChatSpaceOut: {
+            /** Bookings Destination */
+            bookings_destination: string | null;
+            /** Bookings Ready */
+            bookings_ready: boolean;
+            /** Bookings Space Name */
+            bookings_space_name: string | null;
+            /** Bookings Space Title */
+            bookings_space_title: string | null;
+            /** Destination */
+            destination: string | null;
+            /** Feature On */
+            feature_on: boolean;
+            /** Operator Id */
+            operator_id: string;
+            /** Sender Enabled */
+            sender_enabled: boolean;
+            /** Space Name */
+            space_name: string | null;
+            /** Space Title */
+            space_title: string | null;
+        };
+        /**
+         * CheckApprovalResponse
+         * @description Result of POST .../check-approval: the row's approval after the read.
+         *
+         *     ``approve_state``: approved_in_holded | invoice_gone | failed (still a
+         *     draft, ``approve_error`` says why the approval failed).
+         */
+        CheckApprovalResponse: {
+            /** Approve Error */
+            approve_error?: string | null;
+            /** Approve State */
+            approve_state?: string | null;
+            /**
+             * Holded Not Connected
+             * @default false
+             */
+            holded_not_connected: boolean;
+        };
         /** CheckIn */
         CheckIn: {
             /** Trello Board Id */
@@ -24444,6 +25155,11 @@ export interface components {
         CodeIn: {
             /** Code */
             code: string;
+        };
+        /** CollectBySepaIn */
+        CollectBySepaIn: {
+            /** Debit Date */
+            debit_date?: string | null;
         };
         /** CollectCardIn */
         CollectCardIn: {
@@ -25012,6 +25728,10 @@ export interface components {
             holded_numbering_series_id?: string | null;
             /** Holded Sales Tax Key */
             holded_sales_tax_key?: string | null;
+            /** Paypal Client Id */
+            paypal_client_id?: string | null;
+            /** Paypal Client Secret */
+            paypal_client_secret?: string | null;
             /** Stripe Publishable Key */
             stripe_publishable_key?: string | null;
             /** Stripe Secret Key */
@@ -25798,6 +26518,7 @@ export interface components {
         };
         /** DayManifestOut */
         DayManifestOut: {
+            boarding?: components["schemas"]["BoardingDay"] | null;
             /** Date */
             date?: string | null;
             /** From */
@@ -26143,6 +26864,11 @@ export interface components {
             /** Unit Id */
             unit_id?: string | null;
         };
+        /** DebitDateIn */
+        DebitDateIn: {
+            /** Debit Date */
+            debit_date?: string | null;
+        };
         /** DecisionIn */
         DecisionIn: {
             /**
@@ -26241,6 +26967,23 @@ export interface components {
              * @default false
              */
             time_tbc: boolean;
+        };
+        /** DepartureStatusOut */
+        DepartureStatusOut: {
+            /** Booked */
+            booked: number;
+            /** Kept */
+            kept: boolean;
+            /** Kept At */
+            kept_at: string | null;
+            /** Kept By */
+            kept_by: string | null;
+            /** Minimum */
+            minimum: number | null;
+            /** Missing */
+            missing: number;
+            /** Open Question */
+            open_question: boolean;
         };
         /** DepositChangeIn */
         DepositChangeIn: {
@@ -26616,45 +27359,6 @@ export interface components {
         DriverIn: {
             /** Driver Provider Id */
             driver_provider_id?: string | null;
-        };
-        /** EarlyContactFailure */
-        EarlyContactFailure: {
-            /** Contact Id */
-            contact_id: string;
-            /** Country */
-            country: string | null;
-            /** Email */
-            email: string | null;
-            /** Error */
-            error: string | null;
-            /** Failed At */
-            failed_at: string;
-            /** Name */
-            name: string | null;
-        };
-        /** EarlyContactFailuresResponse */
-        EarlyContactFailuresResponse: {
-            /** Items */
-            items: components["schemas"]["EarlyContactFailure"][];
-        };
-        /** EarlyContactRetryRequest */
-        EarlyContactRetryRequest: {
-            /** Contact Ids */
-            contact_ids: string[];
-        };
-        /** EarlyContactRetryResponse */
-        EarlyContactRetryResponse: {
-            /** Results */
-            results: components["schemas"]["EarlyContactRetryResult"][];
-        };
-        /** EarlyContactRetryResult */
-        EarlyContactRetryResult: {
-            /** Contact Id */
-            contact_id: string;
-            /** Error */
-            error?: string | null;
-            /** Ok */
-            ok: boolean;
         };
         /**
          * EligibilityReasonParams
@@ -27077,6 +27781,7 @@ export interface components {
             on_site_total?: string | null;
             /** Operator Total */
             operator_total: string;
+            payment_conflict?: components["schemas"]["PaymentWaysHintOut"] | null;
             /** Performer Total */
             performer_total: string;
             /** Savings */
@@ -27102,6 +27807,8 @@ export interface components {
             voucher_status?: ("applied" | "not_applicable") | null;
             /** Warnings */
             warnings?: string[];
+            /** Ways To Pay */
+            ways_to_pay?: ("card" | "paypal" | "bank_transfer" | "on_site")[] | null;
         } & {
             [key: string]: unknown;
         };
@@ -27530,6 +28237,63 @@ export interface components {
              * @default false
              */
             required: boolean;
+        };
+        /** FinalStart */
+        FinalStart: {
+            /** Boarding Date */
+            boarding_date: string | null;
+            /** Boarding Time */
+            boarding_time: string | null;
+            /** Current Final Start Time */
+            current_final_start_time: string | null;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Final Start Set At */
+            final_start_set_at: string | null;
+            /** Final Start Time */
+            final_start_time: string | null;
+            /** Guest Count */
+            guest_count: number;
+            /** Guests */
+            guests: components["schemas"]["Guest"][];
+            /** Last Sent At */
+            last_sent_at: string | null;
+            /** Mail Count */
+            mail_count: number;
+            /** Product Id */
+            product_id: string;
+            /** Product Name */
+            product_name: string;
+            /** Start Time */
+            start_time: string;
+            /** Text */
+            text: string;
+        };
+        /** FinalStartIn */
+        FinalStartIn: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Final Start Time
+             * @description "HH:MM" on the same day, operator time.
+             */
+            final_start_time: string;
+            /**
+             * Product Id
+             * Format: uuid
+             */
+            product_id: string;
+            /**
+             * Start Time
+             * @description The BOOKED start, "HH:MM", operator time.
+             */
+            start_time: string;
         };
         /**
          * FixedDateWindow
@@ -28126,6 +28890,31 @@ export interface components {
             /** Questions Asked */
             questions_asked: number;
         };
+        /** Guest */
+        Guest: {
+            /** Booking Id */
+            booking_id: string;
+            /** Booking Ref */
+            booking_ref: string;
+            /** Gets Mail */
+            gets_mail: boolean;
+            /** Language */
+            language: string;
+            /** Name */
+            name: string;
+            /** No Mail Reason */
+            no_mail_reason: string | null;
+            /** Opened Since Final Start */
+            opened_since_final_start: boolean | null;
+            /** Participant Id */
+            participant_id: string | null;
+            /** Phone */
+            phone: string | null;
+            /** Text */
+            text: string;
+            /** Whatsapp Url */
+            whatsapp_url: string | null;
+        };
         /**
          * GuestAttributeDefinition
          * @description A guest_attribute_definitions row as the API returns it.
@@ -28192,6 +28981,8 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /** Used By */
+            used_by?: components["schemas"]["DerivedCutSource"][];
             /**
              * Value Type
              * @enum {string}
@@ -28338,6 +29129,7 @@ export interface components {
              * Format: uuid
              */
             participant_id: string;
+            payment_ways_hint?: components["schemas"]["PaymentWaysHintOut"] | null;
             /** Reprice Skipped */
             reprice_skipped?: string | null;
             /** Repriced */
@@ -28368,6 +29160,37 @@ export interface components {
              * @enum {string}
              */
             unit: "person" | "booking";
+        };
+        /** GuideRemarkIn */
+        GuideRemarkIn: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Product Id */
+            product_id?: string | null;
+            /**
+             * Provider Id
+             * Format: uuid
+             */
+            provider_id: string;
+            /** Remark */
+            remark: string | null;
+            /**
+             * Start Time
+             * @description "HH:MM"
+             */
+            start_time?: string | null;
+        };
+        /** GuideRemarkOut */
+        GuideRemarkOut: {
+            /** Departure Key */
+            departure_key: string;
+            /** Provider Id */
+            provider_id: string;
+            /** Remark */
+            remark?: string | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -28844,24 +29667,6 @@ export interface components {
              */
             variant: "heart" | "wing" | "face" | "people";
         };
-        /** IdTypeTodo */
-        IdTypeTodo: {
-            /** Contact Id */
-            contact_id: string;
-            /** Customer Number */
-            customer_number?: string | null;
-            /** External Contact Id */
-            external_contact_id: string;
-            /** Name */
-            name?: string | null;
-            /** Next Booking Date */
-            next_booking_date?: string | null;
-        };
-        /** IdTypeTodosResponse */
-        IdTypeTodosResponse: {
-            /** Todos */
-            todos: components["schemas"]["IdTypeTodo"][];
-        };
         /**
          * ImpactPreviewIn
          * @description ``POST .../impact-preview`` — "what would this change break?"
@@ -28916,6 +29721,8 @@ export interface components {
             cancel_url: string;
             /** Return Url */
             return_url: string;
+            /** Way */
+            way?: ("card" | "paypal") | null;
         };
         /**
          * InitiatePaymentOut
@@ -28959,6 +29766,12 @@ export interface components {
             rest_amount?: string | null;
             /** Stripe Payment Intent Id */
             stripe_payment_intent_id: string | null;
+            /**
+             * Way
+             * @default card
+             * @enum {string}
+             */
+            way: "card" | "paypal";
         };
         /** InsuranceCreateRequest */
         InsuranceCreateRequest: {
@@ -29016,6 +29829,8 @@ export interface components {
             items: {
                 [key: string]: unknown;
             }[];
+            /** Paypal Mode */
+            paypal_mode: string;
             stripe_connect: components["schemas"]["StripeConnectStatus"];
             /** Stripe Mode */
             stripe_mode: string;
@@ -29256,11 +30071,6 @@ export interface components {
              * @default 0
              */
             transferred: number;
-            /**
-             * Waiting Id Type
-             * @default 0
-             */
-            waiting_id_type: number;
         };
         /** InvoicesResponse */
         InvoicesResponse: {
@@ -29950,7 +30760,8 @@ export interface components {
          *     Read from the ``booking_products`` columns (collection = on_site). A
          *     person-bound line lists under each guest it covers; a booking-bound line
          *     (``booking_bound``) under every guest of its booking. ``collection_amount``
-         *     is money: absent (None) for a role that cannot see money (field).
+         *     is money: None for a role that cannot see money (field), and left out
+         *     altogether when the operator hides amounts from guides (landr-l939q.7).
          */
         ManifestOnSiteLine: {
             /**
@@ -30348,6 +31159,16 @@ export interface components {
             sort_order?: number | null;
         };
         /**
+         * MinDecision
+         * @description When an under-minimum departure is decided, in the operator's time zone.
+         */
+        MinDecision: {
+            /** Days Before */
+            days_before: number;
+            /** Time */
+            time: string;
+        };
+        /**
          * MinePrefsIn
          * @description Any subset; a key that is present replaces its value, null clears it.
          *     ``seen`` is merged instead: the keys sent are written into the stored
@@ -30656,7 +31477,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "approve" | "send_offer" | "review_change_request" | "remind_hotel" | "ask_partner_again" | "open_booking" | "resend_email" | "send_payment_link" | "remind_payment" | "record_payment" | "retry_holded" | "open_invoicing" | "open_holded_id_types";
+            key: "approve" | "send_offer" | "review_change_request" | "remind_hotel" | "ask_partner_again" | "open_booking" | "resend_email" | "send_payment_link" | "remind_payment" | "record_payment" | "retry_holded" | "open_invoicing";
             /** Target Id */
             target_id: string | null;
         };
@@ -31319,10 +32140,13 @@ export interface components {
          *     payment methods (landr-t63w0). ``bank`` is only present when
          *     ``bank_transfer`` is ticked AND an IBAN is on file — same rule as the
          *     booking_payment_link email, so page and email never disagree.
-         *     ``online_available`` = ``online`` ticked AND the operator's own Stripe key
-         *     on file (the /pay checkout gate).
+         *     ``online_available`` = CARD on /pay (``online`` ticked AND the operator's own
+         *     Stripe key on file; the name widgets already deployed read),
+         *     ``paypal_available`` = PayPal on /pay (landr-8dv37.1.7).
          */
         OfferPayment: {
+            /** Amount Now */
+            amount_now?: string | null;
             bank?: components["schemas"]["OfferBankDetails"] | null;
             /** Methods */
             methods?: string[];
@@ -31331,6 +32155,13 @@ export interface components {
              * @default false
              */
             online_available: boolean;
+            /**
+             * Paypal Available
+             * @default false
+             */
+            paypal_available: boolean;
+            /** Ways To Pay */
+            ways_to_pay?: ("card" | "paypal" | "bank_transfer" | "on_site")[] | null;
         };
         /**
          * OfferPositionIn
@@ -31709,6 +32540,7 @@ export interface components {
             line_gross: string;
             /** Paid To Performer */
             paid_to_performer: boolean;
+            payment_ways_hint?: components["schemas"]["PaymentWaysHintOut"] | null;
             /** Product Id */
             product_id: string;
             /** Quantity */
@@ -31733,6 +32565,38 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /**
+         * OnSitePaymentLinkOut
+         * @description ``url`` only while ``state`` is ``open``. Otherwise there is nothing to show a code for:
+         *     ``checking`` (PayPal is deciding), ``nothing_due`` (paid), ``not_payable`` (not live, not
+         *     approved yet, offer not accepted) or ``no_way`` (nothing can be paid online on site).
+         */
+        OnSitePaymentLinkOut: {
+            /** Amount */
+            amount?: string | null;
+            /**
+             * Card
+             * @default false
+             */
+            card: boolean;
+            /** Currency */
+            currency: string;
+            /** Expires At */
+            expires_at?: string | null;
+            payment?: components["schemas"]["OnlinePaymentOut"] | null;
+            /**
+             * Paypal
+             * @default false
+             */
+            paypal: boolean;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "checking" | "nothing_due" | "not_payable" | "no_way";
+            /** Url */
+            url?: string | null;
+        };
         /** OnSitePaymentOut */
         OnSitePaymentOut: {
             /** Amount */
@@ -31755,6 +32619,43 @@ export interface components {
              */
             replayed: boolean;
         };
+        /**
+         * OnSitePaymentPageOut
+         * @description Everything the on-site link shows. Whoever photographs the code sees this, so it
+         *     names nobody and nothing of what was booked.
+         *
+         *     * ``open``: ``amount`` can be paid now, with what ``card`` and ``paypal`` say.
+         *     * ``checking``: PayPal has not decided about a payment yet.
+         *     * ``nothing_due``: paid.
+         *     * ``not_payable`` / ``no_way``: ask the guide.
+         *     * ``expired``: ask the guide for a new code.
+         */
+        OnSitePaymentPageOut: {
+            /** Amount */
+            amount?: string | null;
+            /** Booking Reference */
+            booking_reference: string;
+            /**
+             * Card
+             * @default false
+             */
+            card: boolean;
+            /** Currency */
+            currency: string;
+            /** Operator Name */
+            operator_name: string;
+            payment?: components["schemas"]["CardPaymentOut"] | null;
+            /**
+             * Paypal
+             * @default false
+             */
+            paypal: boolean;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "checking" | "nothing_due" | "not_payable" | "no_way" | "expired";
+        };
         /** OnSiteSummaryOut */
         OnSiteSummaryOut: {
             /** Addons */
@@ -31776,6 +32677,7 @@ export interface components {
              * @default false
              */
             deposit_paid: boolean;
+            online_payment?: components["schemas"]["OnlinePaymentOut"] | null;
             /** Participant Count */
             participant_count: number;
             /** Rest Due Date */
@@ -31809,6 +32711,28 @@ export interface components {
         OneHopShipIn: {
             /** Expected Sha */
             expected_sha: string;
+        };
+        /**
+         * OnlinePaymentOut
+         * @description The booking's online payment staff on site should know about.
+         */
+        OnlinePaymentOut: {
+            /** Amount */
+            amount: string;
+            /** Currency */
+            currency: string;
+            /** Paid At */
+            paid_at?: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "checking" | "paid";
+            /**
+             * Way
+             * @enum {string}
+             */
+            way: "card" | "paypal";
         };
         /**
          * OperatorDetails
@@ -32031,6 +32955,14 @@ export interface components {
             cancellation_policy_text?: {
                 [key: string]: string;
             } | null;
+            /** Card On Site Enabled */
+            card_on_site_enabled?: boolean | null;
+            /** Chat Bookings */
+            chat_bookings?: boolean | null;
+            /** Chat Requests */
+            chat_requests?: boolean | null;
+            /** Chat Whats New */
+            chat_whats_new?: boolean | null;
             /** City */
             city?: string | null;
             /** Country */
@@ -32049,6 +32981,10 @@ export interface components {
             default_tax_rate?: number | string | null;
             /** Default Ui Locale */
             default_ui_locale?: string | null;
+            /** Departure Alert Chat */
+            departure_alert_chat?: boolean | null;
+            /** Departure Alert Mail */
+            departure_alert_mail?: boolean | null;
             /** Deposit Min Amount */
             deposit_min_amount?: number | string | null;
             /** Deposit Percent */
@@ -32065,14 +33001,16 @@ export interface components {
             google_review_url?: string | null;
             /** Group Discount Threshold */
             group_discount_threshold?: number | null;
+            /** Guides Hide Amounts */
+            guides_hide_amounts?: boolean | null;
+            /** Guides See Only Own Guests */
+            guides_see_only_own_guests?: boolean | null;
             /** Holded Approve Mode */
             holded_approve_mode?: ("never" | "on_push") | null;
             /** Holded Send Mode */
             holded_send_mode?: ("manual" | "after_approval") | null;
             /** Holded Transfer Mode */
             holded_transfer_mode?: ("all_finalized" | "only_paid") | null;
-            /** Holded Unconfirmed Id Mode */
-            holded_unconfirmed_id_mode?: ("wait" | "draft") | null;
             /** Hotel Email Locale */
             hotel_email_locale?: string | null;
             /** Invoice Notes */
@@ -32091,6 +33029,10 @@ export interface components {
             payment_methods?: ("online" | "bank_transfer" | "on_site")[] | null;
             /** Payment Mode */
             payment_mode?: ("online" | "bank_transfer" | "on_site") | null;
+            /** Paypal On Site Enabled */
+            paypal_on_site_enabled?: boolean | null;
+            /** Paypal Widget Enabled */
+            paypal_widget_enabled?: boolean | null;
             /** Pending Booking Expiry Hours */
             pending_booking_expiry_hours?: number | null;
             /** Phone */
@@ -32133,6 +33075,8 @@ export interface components {
             timezone?: string | null;
             /** Today Participants See Units */
             today_participants_see_units?: boolean | null;
+            /** Tour Reminder Enabled */
+            tour_reminder_enabled?: boolean | null;
             /** Weather Enabled */
             weather_enabled?: boolean | null;
             /** Weather Lat */
@@ -32242,6 +33186,8 @@ export interface components {
             /** Next Window Start */
             next_window_start?: string | null;
             occupancy_pricing?: components["schemas"]["OccupancyPricingConfig"] | null;
+            /** Payment Methods */
+            payment_methods?: ("card" | "paypal" | "bank_transfer" | "on_site")[] | null;
             /** Preferred Guide Languages */
             preferred_guide_languages?: string[];
             /** Price Base */
@@ -33075,6 +34021,83 @@ export interface components {
             /** Months */
             months: number;
         };
+        /** PayPalRefundByHandIn */
+        PayPalRefundByHandIn: {
+            /** Amount */
+            amount?: number | string | null;
+            /**
+             * Confirmed
+             * @constant
+             */
+            confirmed: true;
+            /** Note */
+            note: string;
+        };
+        /** PayPalRefundOut */
+        PayPalRefundOut: {
+            /** Amount */
+            amount: string;
+            /** Currency */
+            currency: string;
+            /**
+             * Decided By
+             * @enum {string}
+             */
+            decided_by: "paypal" | "staff";
+            /** Payment Id */
+            payment_id: string;
+            /** Reason */
+            reason: string | null;
+            /** Refund Id */
+            refund_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "succeeded" | "failed";
+        };
+        /** PayPalRefundResolveIn */
+        PayPalRefundResolveIn: {
+            /**
+             * Confirmed
+             * @constant
+             */
+            confirmed: true;
+            /** Note */
+            note: string;
+            /** Returned */
+            returned: boolean;
+        };
+        /** PayPalResolveIn */
+        PayPalResolveIn: {
+            /**
+             * Confirmed
+             * @constant
+             */
+            confirmed: true;
+            /** Note */
+            note: string;
+            /** Taken */
+            taken: boolean;
+        };
+        /** PayPalResolveOut */
+        PayPalResolveOut: {
+            /** Amount */
+            amount: string;
+            /** Currency */
+            currency: string;
+            /**
+             * Decided By
+             * @enum {string}
+             */
+            decided_by: "paypal" | "staff";
+            /** Payment Id */
+            payment_id: string;
+            /** Reason */
+            reason: string | null;
+            /** Status */
+            status: string;
+        };
         /** PaymentIn */
         PaymentIn: {
             /**
@@ -33127,6 +34150,38 @@ export interface components {
              */
             method: "sepa_core" | "open_invoice";
         };
+        /** PaymentWayOut */
+        PaymentWayOut: {
+            /** Available */
+            available: boolean;
+            /** Reason */
+            reason?: ("not_in_plan" | "not_connected" | "currency" | "no_bank_details") | null;
+            /**
+             * Way
+             * @enum {string}
+             */
+            way: "card" | "paypal" | "bank_transfer" | "on_site";
+        };
+        /**
+         * PaymentWaysHintOut
+         * @description The products of this booking have no common way to pay: it became pay on site.
+         */
+        PaymentWaysHintOut: {
+            /**
+             * Code
+             * @constant
+             */
+            code: "no_common_payment_method";
+            /** Products */
+            products: components["schemas"]["ProductWaysOut"][];
+        };
+        /** PaymentWaysOut */
+        PaymentWaysOut: {
+            /** Active */
+            active: boolean;
+            /** Ways */
+            ways: components["schemas"]["PaymentWayOut"][];
+        };
         /** PayoutMarkPaidIn */
         PayoutMarkPaidIn: {
             /** Currency */
@@ -33145,6 +34200,26 @@ export interface components {
              * Format: uuid
              */
             recipient_user_id: string;
+        };
+        /** PendingBookingsSpace */
+        PendingBookingsSpace: {
+            /** Bookings Space Name */
+            bookings_space_name: string | null;
+            /** Locale */
+            locale: string;
+            /** Main Space Name */
+            main_space_name: string;
+            /** Operator Id */
+            operator_id: string;
+            /** Operator Name */
+            operator_name: string;
+        };
+        /** PendingBookingsSpaces */
+        PendingBookingsSpaces: {
+            /** Environment */
+            environment: string;
+            /** Operators */
+            operators: components["schemas"]["PendingBookingsSpace"][];
         };
         /**
          * PendingDecisionDetail
@@ -34489,7 +35564,17 @@ export interface components {
          *     * ``booking_mode`` ``on_request`` = the operator confirms each request,
          *       ``scheduled`` = only dates/slots that exist are bookable;
          *     * ``times`` = daily start times (``daily_start_times``);
-         *     * ``price`` per ``price_unit`` (``guest`` = per person, ``booking`` = flat).
+         *     * ``price`` per ``price_unit`` (``guest`` = per person, ``booking`` = flat);
+         *     * ``boarding_lead_minutes`` = guests board this many minutes before the start;
+         *     * ``start_time_follows`` = ``times`` are provisional, the final start is set on
+         *       the day of the tour (only without pick-up);
+         *     * ``bring_list_localized`` = what guests bring, ``{"en": ["Rain jacket"]}``;
+         *     * ``min_participants_by_start`` = the tour runs from this many guests in all
+         *       bookings together, per start time in ``times`` (``{"14:00": 4}``);
+         *       ``min_people`` is the minimum of ONE booking;
+         *     * ``min_decision`` = when a too small tour is decided
+         *       (``{"days_before": 1, "time": "18:00"}`` when not given);
+         *     * ``post_booking_*`` = message (simple HTML) and link shown after booking.
          */
         Product: {
             /**
@@ -34499,12 +35584,18 @@ export interface components {
             addon_only: boolean;
             /** Addons */
             addons?: string[];
+            /** Boarding Lead Minutes */
+            boarding_lead_minutes?: number | null;
             /**
              * Booking Mode
              * @default on_request
              * @enum {string}
              */
             booking_mode: "scheduled" | "on_request";
+            /** Bring List Localized */
+            bring_list_localized?: {
+                [key: string]: string[];
+            } | null;
             /** Cancellation Hours */
             cancellation_hours?: number | null;
             /** Daily Capacity */
@@ -34523,10 +35614,29 @@ export interface components {
             max_party_size?: number | null;
             /** Meeting Place */
             meeting_place?: string | null;
+            min_decision?: components["schemas"]["MinDecision"] | null;
+            /** Min Participants By Start */
+            min_participants_by_start?: {
+                [key: string]: number;
+            } | null;
             /** Min People */
             min_people?: number | null;
             /** Name */
             name: string;
+            /** Post Booking Html */
+            post_booking_html?: string | null;
+            /** Post Booking Html Localized */
+            post_booking_html_localized?: {
+                [key: string]: string;
+            } | null;
+            /** Post Booking Link Label */
+            post_booking_link_label?: string | null;
+            /** Post Booking Link Label Localized */
+            post_booking_link_label_localized?: {
+                [key: string]: string;
+            } | null;
+            /** Post Booking Link Url */
+            post_booking_link_url?: string | null;
             /** Price */
             price: number | string;
             /**
@@ -34546,6 +35656,8 @@ export interface components {
             slot_capacity?: number | null;
             /** Source */
             source?: string | null;
+            /** Start Time Follows */
+            start_time_follows?: boolean | null;
             /**
              * Time Shape
              * @default single_date
@@ -34604,6 +35716,8 @@ export interface components {
             name_localized?: {
                 [key: string]: string;
             } | null;
+            /** Payment Methods */
+            payment_methods?: ("card" | "paypal" | "bank_transfer" | "on_site")[] | null;
             /**
              * Pool Ids
              * @default []
@@ -34967,6 +36081,8 @@ export interface components {
              * @default true
              */
             active: boolean;
+            /** Boarding Lead Minutes */
+            boarding_lead_minutes?: number | null;
             /**
              * Booking Mode
              * @default scheduled
@@ -34976,6 +36092,10 @@ export interface components {
             /** Briefing Content */
             briefing_content?: {
                 [key: string]: unknown;
+            } | null;
+            /** Bring List Localized */
+            bring_list_localized?: {
+                [key: string]: string[];
             } | null;
             /** Capacity Per Unit */
             capacity_per_unit?: number | null;
@@ -35063,8 +36183,13 @@ export interface components {
             max_nights?: number | null;
             /** Max Party Size */
             max_party_size?: number | null;
+            min_decision?: components["schemas"]["MinDecision"] | null;
             /** Min Nights */
             min_nights?: number | null;
+            /** Min Participants By Start */
+            min_participants_by_start?: {
+                [key: string]: number;
+            } | null;
             /** Module Key */
             module_key?: string | null;
             /** Name */
@@ -35090,10 +36215,26 @@ export interface components {
             on_request_daily_capacity: number;
             /** Paid To */
             paid_to?: ("operator" | "hotel" | "performer") | null;
+            /** Payment Methods */
+            payment_methods?: ("card" | "paypal" | "bank_transfer" | "on_site")[] | null;
             /** Payment Note Localized */
             payment_note_localized?: {
                 [key: string]: unknown;
             } | null;
+            /** Post Booking Html */
+            post_booking_html?: string | null;
+            /** Post Booking Html Localized */
+            post_booking_html_localized?: {
+                [key: string]: string;
+            } | null;
+            /** Post Booking Link Label */
+            post_booking_link_label?: string | null;
+            /** Post Booking Link Label Localized */
+            post_booking_link_label_localized?: {
+                [key: string]: string;
+            } | null;
+            /** Post Booking Link Url */
+            post_booking_link_url?: string | null;
             /** Preferred Guide Languages */
             preferred_guide_languages?: string[] | null;
             /** Price Unit */
@@ -35138,6 +36279,8 @@ export interface components {
              * @default 0
              */
             sort_order: number;
+            /** Start Time Follows */
+            start_time_follows?: boolean | null;
             /** Waiver Text Localized */
             waiver_text_localized?: {
                 [key: string]: unknown;
@@ -35263,11 +36406,17 @@ export interface components {
             accommodation_lead_time_minutes?: number | null;
             /** Active */
             active?: boolean | null;
+            /** Boarding Lead Minutes */
+            boarding_lead_minutes?: number | null;
             /** Booking Mode */
             booking_mode?: ("scheduled" | "on_request") | null;
             /** Briefing Content */
             briefing_content?: {
                 [key: string]: unknown;
+            } | null;
+            /** Bring List Localized */
+            bring_list_localized?: {
+                [key: string]: string[];
             } | null;
             /** Capacity Per Unit */
             capacity_per_unit?: number | null;
@@ -35333,8 +36482,13 @@ export interface components {
             max_nights?: number | null;
             /** Max Party Size */
             max_party_size?: number | null;
+            min_decision?: components["schemas"]["MinDecision"] | null;
             /** Min Nights */
             min_nights?: number | null;
+            /** Min Participants By Start */
+            min_participants_by_start?: {
+                [key: string]: number;
+            } | null;
             /** Module Key */
             module_key?: string | null;
             /** Name */
@@ -35351,10 +36505,26 @@ export interface components {
             on_request_daily_capacity?: number | null;
             /** Paid To */
             paid_to?: ("operator" | "hotel" | "performer") | null;
+            /** Payment Methods */
+            payment_methods?: ("card" | "paypal" | "bank_transfer" | "on_site")[] | null;
             /** Payment Note Localized */
             payment_note_localized?: {
                 [key: string]: unknown;
             } | null;
+            /** Post Booking Html */
+            post_booking_html?: string | null;
+            /** Post Booking Html Localized */
+            post_booking_html_localized?: {
+                [key: string]: string;
+            } | null;
+            /** Post Booking Link Label */
+            post_booking_link_label?: string | null;
+            /** Post Booking Link Label Localized */
+            post_booking_link_label_localized?: {
+                [key: string]: string;
+            } | null;
+            /** Post Booking Link Url */
+            post_booking_link_url?: string | null;
             /** Preferred Guide Languages */
             preferred_guide_languages?: string[] | null;
             /** Price Unit */
@@ -35385,6 +36555,8 @@ export interface components {
             slot_capacity?: number | null;
             /** Sort Order */
             sort_order?: number | null;
+            /** Start Time Follows */
+            start_time_follows?: boolean | null;
             /** Waiver Text Localized */
             waiver_text_localized?: {
                 [key: string]: unknown;
@@ -35517,6 +36689,22 @@ export interface components {
         ProductSuggestionsIn: {
             /** Suggested Product Ids */
             suggested_product_ids: string[];
+        };
+        /**
+         * ProductWaysOut
+         * @description A product of a booking without a common way to pay.
+         */
+        ProductWaysOut: {
+            /** Name */
+            name: string;
+            /** Name Localized */
+            name_localized?: {
+                [key: string]: unknown;
+            } | null;
+            /** Product Id */
+            product_id: string;
+            /** Ways */
+            ways: ("card" | "paypal" | "bank_transfer" | "on_site")[];
         };
         /**
          * ProductsCount
@@ -35939,7 +37127,7 @@ export interface components {
             /** Ok */
             ok: boolean;
             /** Refund Status */
-            refund_status?: ("refunded" | "manual_refund_needed" | "not_applicable") | null;
+            refund_status?: ("refunded" | "refund_pending" | "manual_refund_needed" | "not_applicable") | null;
         };
         /** PublicRescheduleRequestOut */
         PublicRescheduleRequestOut: {
@@ -36133,6 +37321,7 @@ export interface components {
             capacity_warnings: string[];
             /** Contact Id */
             contact_id: string;
+            payment_ways_hint?: components["schemas"]["PaymentWaysHintOut"] | null;
         };
         /** RaiseSosRequest */
         RaiseSosRequest: {
@@ -36332,6 +37521,8 @@ export interface components {
         RefundIn: {
             /** Amount */
             amount?: number | string | null;
+            /** Client Request Key */
+            client_request_key?: string | null;
             /** Reason */
             reason?: string | null;
         };
@@ -36355,6 +37546,12 @@ export interface components {
             refund_id: string;
             /** Refundable Remaining After */
             refundable_remaining_after: string;
+            /**
+             * Status
+             * @default succeeded
+             * @enum {string}
+             */
+            status: "succeeded" | "pending";
         };
         /** ReissueApprovalRequestIn */
         ReissueApprovalRequestIn: {
@@ -37682,6 +38879,7 @@ export interface components {
             extra: number;
             /** Overbooked */
             overbooked: boolean;
+            payment_ways_hint?: components["schemas"]["PaymentWaysHintOut"] | null;
             /** People */
             people: number;
             /** Price Warning */
@@ -37966,6 +39164,26 @@ export interface components {
              * @description Made up by the client, one per tap. The same id again returns the first result.
              */
             request_id: string;
+        };
+        /** RunsAnywayIn */
+        RunsAnywayIn: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Product Id
+             * Format: uuid
+             */
+            product_id: string;
+            /** Runs Anyway */
+            runs_anyway: boolean;
+            /**
+             * Start Time
+             * @description "HH:MM", operator time.
+             */
+            start_time: string;
         };
         /** SavedOut */
         SavedOut: {
@@ -39845,6 +41063,8 @@ export interface components {
                 [key: string]: unknown;
             } | null;
             voucher_credit?: components["schemas"]["SubmitVoucherCredit"] | null;
+            /** Ways To Pay */
+            ways_to_pay?: ("card" | "paypal" | "bank_transfer" | "on_site")[] | null;
         } & {
             [key: string]: unknown;
         };
@@ -41277,7 +42497,9 @@ export interface components {
          * VerifyResult
          * @description Result of POST .../integrations/{provider}/{mode}/verify. Never
          *     persisted server-side — the dashboard holds this in local component state
-         *     only, so a page refresh reverts to the "Configured" (stored) badge.
+         *     only, so a page refresh reverts to the "Configured" (stored) badge. PayPal is
+         *     the exception (landr-8dv37.1.5): "needs attention" is stored, because PayPal is
+         *     not offered to guests while it stands; ``detail`` is a sentence there.
          *
          *     ``checks``/``missing_scopes``/``required_scopes`` are populated only for
          *     provider='holded' (landr-g1ao.4's scope preflight — see
@@ -41769,6 +42991,38 @@ export interface components {
             label?: string | null;
             /** Start Date */
             start_date?: string | null;
+        };
+        /** WishCreatedOut */
+        WishCreatedOut: {
+            /** Expires At */
+            expires_at: string;
+            /** Helper Enabled */
+            helper_enabled: boolean;
+            /** Id */
+            id: string;
+            /** Operator Id */
+            operator_id: string;
+            /** Url */
+            url: string;
+        };
+        /** WishIn */
+        WishIn: {
+            /** Operator */
+            operator: string;
+            /** Text */
+            text: string;
+            /**
+             * Ttl Hours
+             * @default 72
+             */
+            ttl_hours: number;
+        };
+        /** WishOut */
+        WishOut: {
+            /** Operator Id */
+            operator_id: string;
+            /** Text */
+            text: string;
         };
         /** WithdrawIn */
         WithdrawIn: {
@@ -43835,6 +45089,39 @@ export interface operations {
             };
         };
     };
+    create_wish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WishIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WishCreatedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_invoices: {
         parameters: {
             query?: {
@@ -43904,6 +45191,76 @@ export interface operations {
             };
         };
     };
+    collect_by_sepa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CollectBySepaIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_collect_by_sepa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_credit_note: {
         parameters: {
             query?: never;
@@ -43916,6 +45273,43 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CreditNoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_debit_date: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DebitDateIn"] | null;
             };
         };
         responses: {
@@ -44289,6 +45683,103 @@ export interface operations {
             };
         };
     };
+    sepa_exports: {
+        parameters: {
+            query: {
+                period: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sepa_export_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                export_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sepa_export_take_back: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                export_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     sepa_pain008: {
         parameters: {
             query: {
@@ -44486,6 +45977,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pending_bookings_spaces: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingBookingsSpaces"];
                 };
             };
         };
@@ -44831,6 +46342,136 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_chat_space: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatSpaceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_chat_space: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatSpaceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatSpaceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_chat_space: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_bookings_space: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingsSpaceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatSpaceOut"];
                 };
             };
             /** @description Validation Error */
@@ -45808,6 +47449,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_merge_pause: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    start_merge_pause: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    end_merge_pause: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -53587,6 +55294,72 @@ export interface operations {
             };
         };
     };
+    get_on_site_payment_page: {
+        parameters: {
+            query?: {
+                card_session?: string | null;
+            };
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnSitePaymentPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    capture_paypal_payment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CapturePaymentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapturePaymentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     follow_review_link: {
         parameters: {
             query?: never;
@@ -56213,6 +57986,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UiLocaleRegistryOut"];
+                };
+            };
+        };
+    };
+    read_wish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                wish_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WishOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    use_wish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                wish_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -60880,6 +62713,38 @@ export interface operations {
             };
         };
     };
+    staff_on_site_payment_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnSitePaymentLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     staff_on_site_record_payment: {
         parameters: {
             query?: never;
@@ -61440,6 +63305,80 @@ export interface operations {
             };
         };
     };
+    record_paypal_refund_by_hand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                booking_id: string;
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayPalRefundByHandIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayPalRefundOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolve_paypal_payment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                booking_id: string;
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayPalResolveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayPalResolveOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     refund_payment: {
         parameters: {
             query?: never;
@@ -61718,6 +63657,43 @@ export interface operations {
             };
         };
     };
+    resolve_paypal_refund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                booking_id: string;
+                refund_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayPalRefundResolveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayPalRefundOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     resend_confirmation: {
         parameters: {
             query?: never;
@@ -61941,7 +63917,9 @@ export interface operations {
     share_message: {
         parameters: {
             query: {
-                kind: "confirmation" | "cancellation";
+                kind: "confirmation" | "cancellation" | "offer_other_time" | "offer_private_tour";
+                product_id?: string | null;
+                date?: string | null;
             };
             header?: never;
             path: {
@@ -64219,6 +66197,148 @@ export interface operations {
             };
         };
     };
+    put_final_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinalStartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalStart"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_final_start_preview: {
+        parameters: {
+            query: {
+                product_id: string;
+                date: string;
+                start_time: string;
+                /** @description Without it: the departure with the stored final start, if any. */
+                final_start_time?: string | null;
+            };
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalStart"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_set_departure_guide_remark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuideRemarkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuideRemarkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_runs_anyway: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunsAnywayIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartureStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_templates: {
         parameters: {
             query?: never;
@@ -65152,133 +67272,6 @@ export interface operations {
             };
         };
     };
-    list_early_contact_failures: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                operator_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EarlyContactFailuresResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    retry_early_contact_failures: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                operator_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EarlyContactRetryRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EarlyContactRetryResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_id_type_todos: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                operator_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IdTypeTodosResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    confirm_id_type_todo: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                operator_id: string;
-                contact_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     list_holded_invoices: {
         parameters: {
             query?: {
@@ -65342,6 +67335,70 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_holded_approval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                sync_log_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckApprovalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recreate_holded_invoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                sync_log_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetryResponse"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -69027,6 +71084,37 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_list_payment_ways: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentWaysOut"];
                 };
             };
             /** @description Validation Error */
@@ -79602,6 +81690,39 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    paypal_webhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

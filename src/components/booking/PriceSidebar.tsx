@@ -40,6 +40,8 @@ import {
   type CheckoutPaymentTerms,
   type VoucherDeposit,
 } from '@/lib/paymentTerms'
+import { cartWays, type CartWays, type WaysGroup } from '@/lib/cartWays'
+import { bookingTerms, paysDirectly, waysAsMethods } from '@/lib/paymentMode'
 import { chargePlanLines, showChargeSplit, type ChargePlan, type ChargePlanLines } from '@/lib/chargePlan'
 import {
   ALTERNATIVE_BACK_SLOT_ID,
@@ -81,7 +83,12 @@ import { PerformerPaySections } from './PerformerPaySections'
 import { PriceBreakdown } from './PriceBreakdown'
 import { taxedGuestsLine } from './taxedGuests'
 import { useBookingEstimate } from './useBookingEstimate'
-import { extraEstimateRequests, mergeEstimates, type ExtraLine } from './crossSell'
+import {
+  extraEstimateRequests,
+  mergeEstimates,
+  type ExtraEstimateRequest,
+  type ExtraLine,
+} from './crossSell'
 import {
   cartTree,
   extraOfferEstimateLines,
@@ -151,6 +158,11 @@ interface Props {
    */
   onUnPriceableChange?: (unPriceable: boolean) => void
   /**
+   * The ways to pay of the whole cart (and the products without a common one),
+   * for the review step. Null = as the operator setting says.
+   */
+  onCartWaysChange?: (ways: CartWays | null) => void
+  /**
    * landr-h0opd.3: fires with the visible estimate's calculated booking total
    * (`amount_due`, falling back to `operator_total` on an older API — the
    * figure a booking's `gross_total` is stamped from; hotel lines are paid
@@ -185,6 +197,8 @@ interface Props {
    * the guest step. Sent as `child_ages` only to occupancy-priced stays.
    */
   childAges?: readonly number[]
+  /** Units of the product being booked (more than 1 only when carried over). */
+  mainQuantity?: number
   /**
    * The party is still being typed: if the server needs an answer a guest has
    * not given yet, price without `offerMembers` instead of showing an error.
@@ -259,6 +273,8 @@ interface BookingOverviewBodyProps
   voucherCredit?: EstimateVoucherCredit | null
   /** No online payment: show "pay directly to <operator>" under the total. */
   payDirectly?: boolean
+  /** The products leave no way to pay now: the price is not "paid now". */
+  noWayNow?: boolean
   operatorName?: string | null
   /** Payment terms line under the total (checkoutPaymentTermsNote). */
   paymentTermsNote?: string | null
@@ -298,6 +314,7 @@ function BookingOverviewBody({
   voucherRejected = false,
   voucherCredit = null,
   payDirectly = false,
+  noWayNow = false,
   operatorName = null,
   paymentTermsNote = null,
   chargeLines = null,
@@ -470,7 +487,7 @@ function BookingOverviewBody({
         <section data-testid="price-sidebar-operator-section">
           <h4 className="mb-1 text-sm font-semibold text-foreground">
             {tr(
-              payDirectly || chargeLines || voucherCredit ? 'yourPriceHeading' : 'youPayNowHeading',
+              payDirectly || noWayNow || chargeLines || voucherCredit ? 'yourPriceHeading' : 'youPayNowHeading',
               locale,
             )}
           </h4>
@@ -800,11 +817,13 @@ export default function PriceSidebar(props: Props) {
     slot,
     debounceMs,
     onUnPriceableChange,
+    onCartWaysChange,
     onCalculatedTotalChange,
     voucherCode,
     onVoucherStatusChange,
     extraLines,
     childAges,
+    mainQuantity = 1,
     partyOptional,
     payDirectly,
     operatorName,
@@ -877,7 +896,7 @@ export default function PriceSidebar(props: Props) {
   // selection exists; collapses to the no-data empty state ("Pick your
   // options to see the price.") when nothing is selected.
   const requestLocale = browserLocale()
-  const extraRequests = useMemo(
+  const lineRequests = useMemo(
     () =>
       extraEstimateRequests(extraLines ?? [], participantCount, requestLocale, childAges, {
         linesFor: (lineId) => extraOfferEstimateLines(lineId, offerPicks ?? [], offerTree, members),
@@ -885,15 +904,48 @@ export default function PriceSidebar(props: Props) {
       }, participantLanguages),
     [extraLines, participantCount, requestLocale, childAges, offerPicks, offerTree, members, guests, participantLanguages],
   )
+  // Further units of the product itself are priced like an added line of it,
+  // without the offers: those are counted once, on the main estimate.
+  const slotId = slot?.product_availability_id
+  const slotStart = slot?.slot_start_time
+  const extraRequests = useMemo(() => {
+    if (mainQuantity <= 1 || selectedDays.length === 0) return lineRequests
+    const units: ExtraEstimateRequest = {
+      key: 'main-units',
+      productId: product.product_id,
+      quantity: mainQuantity - 1,
+      body: {
+        selected_days: [...selectedDays].sort(),
+        participants_count: Math.max(1, participantCount),
+        addon_lines: [],
+        ...(requestLocale ? { locale: requestLocale } : {}),
+        ...(slotId ? { product_availability_id: slotId } : {}),
+        ...(slotStart ? { slot_start_time: slotStart } : {}),
+        ...(product.occupancy_pricing && childAges?.length ? { child_ages: [...childAges] } : {}),
+        ...(participantLanguages?.length
+          ? { participant_languages: [...participantLanguages] }
+          : {}),
+      },
+    }
+    return [...lineRequests, units]
+  }, [lineRequests, mainQuantity, product, selectedDays, participantCount, requestLocale, slotId, slotStart, childAges, participantLanguages])
   const extras = useExtraLineEstimates(operatorToken, extraRequests)
   // The main estimate with every added line folded in. While an added line's
   // estimate is in flight the panel marks the main figure stale; a failed one
   // shows the error state — never a total that silently misses a line.
+  // Further units read as one row with the product, not as a second one.
+  const withUnitRows = (data: ReturnType<typeof mergeEstimates>): ReturnType<typeof mergeEstimates> =>
+    mainQuantity > 1
+      ? {
+          ...data,
+          line_items: mergeSameLines(data.line_items),
+        }
+      : data
   const combined: typeof estimate =
     extraRequests.length === 0 || !estimate.data
       ? estimate
       : extras.data
-        ? { ...estimate, data: mergeEstimates(estimate.data, extras.data) }
+        ? { ...estimate, data: withUnitRows(mergeEstimates(estimate.data, extras.data)) }
         : extras.error
           ? { ...estimate, data: null, isStale: false, error: extras.error }
           : { ...estimate, isStale: true }
@@ -925,13 +977,39 @@ export default function PriceSidebar(props: Props) {
       ? dataCredit
       : null
   const covered = voucherCredit !== null && Number(voucherCredit.amount_to_pay) === 0
+  // Ways to pay come from the products, one estimate per added product. A staff
+  // booking is never blocked by them, so it keeps the operator setting.
+  const waysGroups: WaysGroup[] = []
+  if (!staff.active && hasSelection && estimate.data) {
+    waysGroups.push({ product, estimate: estimate.data, limits: true })
+    extras.data?.forEach((extra, i) => {
+      const line = extraLines?.find((l) => l.key === extraRequests[i]?.key)
+      if (!line) return
+      waysGroups.push({
+        product: line.product,
+        estimate: extra.estimate,
+        limits:
+          (line.collection ?? 'online') === 'online' &&
+          // Without its own choice an extra follows the line it hangs on.
+          !(line.offerId && !line.product.payment_methods?.length),
+      })
+    })
+  }
+  const ways = cartWays(waysGroups, paymentTerms?.payment_methods, !covered)
+  const terms = paymentTerms && bookingTerms(paymentTerms, ways?.ways)
+  const upfront = !ways || waysAsMethods(ways.ways).some((m) => m !== 'on_site')
+  const waysKey = JSON.stringify(ways)
+  useEffect(() => {
+    onCartWaysChange?.(JSON.parse(waysKey) as CartWays | null)
+  }, [waysKey, onCartWaysChange])
   // A plan capped by a voucher that does not apply here describes no booking.
   const unusablePlan = covered || (dataCredit !== null && voucherCredit === null)
-  const plan = unusablePlan ? null : (visible.data?.charge_plan ?? null)
-  const chargeLines = rest.atOnce
+  // The server's split is for one unit, so it is not shown for more.
+  const plan = unusablePlan || mainQuantity > 1 ? null : (visible.data?.charge_plan ?? null)
+  const chargeLines = rest.atOnce || !upfront
     ? null
     : chargePlanLines(plan, {
-        smartOn: showChargeSplit(paymentTerms),
+        smartOn: showChargeSplit(terms),
         restByDate: rest.restByDate,
         locale: browserLocale(),
       })
@@ -941,7 +1019,7 @@ export default function PriceSidebar(props: Props) {
     else if (extraRequests.length === 0) voucherDeposit = plan?.is_deposit ? 'exact' : 'none'
     else {
       voucherDeposit = cartVoucherDeposit(
-        paymentTerms,
+        terms,
         visible.data?.amount_due ?? visible.data?.operator_total ?? '0',
         voucherCredit.amount_to_pay,
       )
@@ -951,10 +1029,10 @@ export default function PriceSidebar(props: Props) {
     ? null
     : voucherDeposit
       ? voucherPaymentTermsNote(
-          paymentTerms, selectedDays, voucherDeposit, chargeLines !== null, browserLocale(),
+          terms, selectedDays, voucherDeposit, chargeLines !== null, browserLocale(),
         )
       : checkoutPaymentTermsNote(
-          paymentTerms, selectedDays, browserLocale(), undefined, chargeLines !== null,
+          terms, selectedDays, browserLocale(), undefined, chargeLines !== null,
         )
 
   useEffect(() => {
@@ -1166,7 +1244,8 @@ export default function PriceSidebar(props: Props) {
             hasHotelRoom={hasHotelRoom}
             voucherRejected={voucherStatus === 'not_applicable'}
             voucherCredit={voucherCredit}
-            payDirectly={payDirectly}
+            payDirectly={ways ? paysDirectly(waysAsMethods(ways.ways)) : payDirectly}
+            noWayNow={ways?.ways.length === 0}
             operatorName={operatorName}
             paymentTermsNote={paymentTermsNote}
             chargeLines={chargeLines}
@@ -1333,7 +1412,8 @@ export default function PriceSidebar(props: Props) {
             hasHotelRoom={hasHotelRoom}
             voucherRejected={voucherStatus === 'not_applicable'}
             voucherCredit={voucherCredit}
-            payDirectly={payDirectly}
+            payDirectly={ways ? paysDirectly(waysAsMethods(ways.ways)) : payDirectly}
+            noWayNow={ways?.ways.length === 0}
             operatorName={operatorName}
             paymentTermsNote={paymentTermsNote}
             chargeLines={chargeLines}

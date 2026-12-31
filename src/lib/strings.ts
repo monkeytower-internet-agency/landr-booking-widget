@@ -165,6 +165,17 @@ export type Bundle = {
   capacityExceededMessage: string
   slotCapacityExceededMessage: string
   slotStartTimeInvalidMessage: string
+  boardingLabel: string
+  boardingStartLabel: string
+  /** A start that follows on the day: "around 20:00". */
+  startAboutTemplate: string
+  /** After it, joined with a comma. */
+  startFollows: string
+  /** The same as a line of its own under the start times. */
+  startFollowsHint: string
+  minimumFromTemplate: string
+  minimumMoreTemplate: string
+  minimumNoticeTemplate: string
   seatsShortOne: string
   seatsShortOther: string
   seatsShortNone: string
@@ -616,6 +627,23 @@ export type Bundle = {
   bankReferenceLabel: string
   bankTransferReferenceHint: string
   payOnSiteAlsoHint: string
+  // Ways to pay of one booking, and products that share none.
+  waysSeparateTwoTitle: string
+  waysSeparateTitle: string
+  waysSeparateIntro: string
+  waysSeparateThen: string
+  waysSeparateAsk: string
+  waysRemoveTemplate: string
+  wayCard: string
+  wayPaypal: string
+  wayBankTransfer: string
+  wayOnSite: string
+  wayOnline: string
+  wayAskOrganiser: string
+  waysOrTemplate: string
+  waysToPayTemplate: string
+  waysContactTemplate: string
+  waysContactOrganiser: string
   awaitingOperatorConfirmation: string
   participantCountSingular: string
   participantCountPlural: string
@@ -755,6 +783,51 @@ export type Bundle = {
   acceptAndPayLabel: string
   nothingFurtherToPay: string
   paymentLinkPersonal: string
+  /** Card and PayPal on the payment page; {logo} is where the PayPal mark goes. */
+  payByCard: string
+  payByCardTemplate: string
+  payWith: string
+  payWithTemplate: string
+  acceptPayByCard: string
+  acceptPayByCardTemplate: string
+  acceptPayWith: string
+  acceptPayWithTemplate: string
+  tryAgainWith: string
+  continueToPaypalLabel: string
+  depositReceivedTitle: string
+  paymentReceivedTitle: string
+  paidWithPaypalLabel: string
+  paidByCardLabel: string
+  stillToPayLabel: string
+  receiptByEmail: string
+  paypalCheckingTitle: string
+  paymentCheckingTitle: string
+  bookingStaysReserved: string
+  withPaypalLabel: string
+  paypalCheckingBody: string
+  paymentCheckingBody: string
+  paypalDeclinedTitle: string
+  notChargedStillReserved: string
+  paypalDeclinedBody: string
+  paypalDeclinedBodyNoCard: string
+  newAmountTitle: string
+  newAmountBody: string
+  amountBeforeLabel: string
+  nothingTakenTitle: string
+  paypalNotCompletedBody: string
+  paypalPaidByCardBody: string
+  bookingNotPayableBody: string
+  paypalUnavailableNote: string
+  cardUnavailableNote: string
+  paymentReplacedNote: string
+  onSiteAskGuideTitle: string
+  onSiteAskGuideBody: string
+  onSiteExpiredTitle: string
+  onSiteExpiredBody: string
+  onSiteNothingDueTitle: string
+  checkAgain: string
+  paymentAlreadyReceivedTitle: string
+  paypalAlreadyReceivedBody: string
   offerLinkPersonal: string
   // landr-bo0wd.5 — offer v3: acceptance flow, hotel note, savings layout
   offerAcceptLabel: string
@@ -1421,6 +1494,14 @@ const en: Bundle = {
   capacityExceededMessage: "Sorry, one of your dates doesn't have enough space left. Change your dates and try again.",
   slotCapacityExceededMessage: "Sorry, that start time doesn't have enough space left. Pick another time and try again.",
   slotStartTimeInvalidMessage: 'Sorry, that start time is no longer available. Pick another time and try again.',
+  boardingLabel: 'Boarding',
+  boardingStartLabel: 'Start',
+  startAboutTemplate: 'around {time}',
+  startFollows: 'the exact time follows on the day of the tour',
+  startFollowsHint: 'The exact time follows on the day of the tour.',
+  minimumFromTemplate: 'from {n} people',
+  minimumMoreTemplate: '{n} more needed',
+  minimumNoticeTemplate: '{tour} runs with {n} or more guests. With a smaller group, we find another time or a private tour together with you.',
   seatsShortOne: 'Only 1 seat left on {day} — you need {need}.',
   seatsShortOther: 'Only {n} seats left on {day} — you need {need}.',
   seatsShortNone: 'No seats left on {day} — you need {need}.',
@@ -1848,6 +1929,23 @@ const en: Bundle = {
   bankReferenceLabel: 'Reference',
   bankTransferReferenceHint: 'Include the reference so we can match your payment.',
   payOnSiteAlsoHint: 'You can also pay on site, on the day.',
+  // Ways to pay of one booking, and products that share none.
+  waysSeparateTwoTitle: 'Please book these two separately',
+  waysSeparateTitle: 'Please book these separately',
+  waysSeparateIntro: 'They are paid in different ways:',
+  waysSeparateThen: 'Remove one now and book it right after this one.',
+  waysSeparateAsk: 'Please contact the organiser to book these.',
+  waysRemoveTemplate: 'Remove {product}',
+  wayCard: 'card',
+  wayPaypal: 'PayPal',
+  wayBankTransfer: 'bank transfer',
+  wayOnSite: 'on site',
+  wayOnline: 'online',
+  wayAskOrganiser: 'ask the organiser',
+  waysOrTemplate: '{first} or {last}',
+  waysToPayTemplate: 'Ways to pay: {ways}',
+  waysContactTemplate: 'Please contact {operator} to arrange payment.',
+  waysContactOrganiser: 'Please contact the organiser to arrange payment.',
   awaitingOperatorConfirmation: 'Your booking is waiting for the operator to confirm.',
   participantCountSingular: '{n} participant',
   participantCountPlural: '{n} participants',
@@ -1968,6 +2066,50 @@ const en: Bundle = {
   acceptAndPayLabel: 'Accept & Pay',
   nothingFurtherToPay: "There's nothing further to pay through this link right now.",
   paymentLinkPersonal: "This payment link is personal. Don't share it.",
+  payByCard: 'Pay by card',
+  payByCardTemplate: 'Pay {amount} by card',
+  payWith: 'Pay with {logo}',
+  payWithTemplate: 'Pay {amount} with {logo}',
+  acceptPayByCard: 'Accept & pay by card',
+  acceptPayByCardTemplate: 'Accept & pay {amount} by card',
+  acceptPayWith: 'Accept & pay with {logo}',
+  acceptPayWithTemplate: 'Accept & pay {amount} with {logo}',
+  tryAgainWith: 'Try again with {logo}',
+  continueToPaypalLabel: 'Continue to PayPal',
+  depositReceivedTitle: 'Deposit received',
+  paymentReceivedTitle: 'Payment received',
+  paidWithPaypalLabel: 'Paid with PayPal',
+  paidByCardLabel: 'Paid by card',
+  stillToPayLabel: 'Still to pay',
+  receiptByEmail: "Thank you! You'll get a receipt by email shortly.",
+  paypalCheckingTitle: 'PayPal is checking the payment',
+  paymentCheckingTitle: 'A payment is being checked',
+  bookingStaysReserved: 'Your booking stays reserved.',
+  withPaypalLabel: 'With PayPal',
+  paypalCheckingBody: "One payment is enough: you can close this page. We'll email you as soon as PayPal has finished.",
+  paymentCheckingBody: 'One payment is enough: you can close this page.',
+  paypalDeclinedTitle: 'PayPal declined the payment',
+  notChargedStillReserved: "You haven't been charged. Your booking is still reserved.",
+  paypalDeclinedBody: 'Choose another card or account in PayPal, or pay by card here.',
+  paypalDeclinedBodyNoCard: 'Choose another card or account in PayPal.',
+  newAmountTitle: 'Please check the new amount',
+  newAmountBody: "You haven't been charged. The price of your booking changed while you were paying.",
+  amountBeforeLabel: 'Before',
+  nothingTakenTitle: 'Nothing was taken',
+  paypalNotCompletedBody: "PayPal didn't complete the payment. You haven't been charged.",
+  paypalPaidByCardBody: 'This booking has been paid by card, so PayPal took nothing.',
+  bookingNotPayableBody: "This booking can no longer be paid. You haven't been charged.",
+  paypalUnavailableNote: "PayPal isn't available right now.",
+  cardUnavailableNote: "Card payment isn't available right now.",
+  paymentReplacedNote: 'Another payment was started for this booking. Please try again.',
+  onSiteAskGuideTitle: "This can't be paid here",
+  onSiteAskGuideBody: 'Please ask your guide.',
+  onSiteExpiredTitle: 'This code has expired',
+  onSiteExpiredBody: 'Please ask your guide for a new code.',
+  onSiteNothingDueTitle: 'Nothing left to pay',
+  checkAgain: 'Check again',
+  paymentAlreadyReceivedTitle: 'Payment already received',
+  paypalAlreadyReceivedBody: 'A payment for this booking has already arrived, so PayPal took nothing.',
   offerLinkPersonal: "This offer link is personal. Don't share it.",
   offerAcceptLabel: 'Accept offer',
   offerAcceptingEllipsis: 'Accepting…',

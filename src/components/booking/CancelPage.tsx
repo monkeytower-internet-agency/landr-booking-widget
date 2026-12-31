@@ -144,7 +144,7 @@ function outcomeLine(
   status: CancelRefundStatus | null | undefined,
   operator: string,
 ): string | null {
-  if (status === 'refunded') return t.successRefunded
+  if (status === 'refunded' || status === 'refund_pending') return t.successRefunded
   if (status === 'manual_refund_needed') return fmtCancel(t.successManual, { operator })
   return null
 }

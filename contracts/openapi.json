@@ -3531,6 +3531,28 @@
             "title": "Available Seats",
             "type": "integer"
           },
+          "boarding_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boarding Time"
+          },
+          "booked": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booked"
+          },
           "capacity": {
             "title": "Capacity",
             "type": "integer"
@@ -3550,6 +3572,28 @@
               }
             ],
             "title": "End Time"
+          },
+          "final_start_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Start Time"
+          },
+          "min_participants": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Participants"
           },
           "seat_limit_source": {
             "default": "product",
@@ -3571,6 +3615,17 @@
               }
             ],
             "title": "Start Time"
+          },
+          "start_time_follows": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time Follows"
           },
           "status": {
             "title": "Status",
@@ -4038,6 +4093,17 @@
             ],
             "title": "Billing Starts On"
           },
+          "fee_in_advance": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fee In Advance"
+          },
           "trial_month": {
             "anyOf": [
               {
@@ -4318,6 +4384,464 @@
           "kind"
         ],
         "title": "BoardItem",
+        "type": "object"
+      },
+      "BoardingAssignment": {
+        "properties": {
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "provider_id": {
+            "title": "Provider Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "provider_id",
+          "status"
+        ],
+        "title": "BoardingAssignment",
+        "type": "object"
+      },
+      "BoardingBooking": {
+        "properties": {
+          "amount_due": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Due"
+          },
+          "assignments": {
+            "items": {
+              "$ref": "#/components/schemas/BoardingAssignment"
+            },
+            "title": "Assignments",
+            "type": "array"
+          },
+          "booking_id": {
+            "title": "Booking Id",
+            "type": "string"
+          },
+          "booking_ref": {
+            "title": "Booking Ref",
+            "type": "string"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "guest_count": {
+            "title": "Guest Count",
+            "type": "integer"
+          },
+          "guide_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Guide Ids",
+            "type": "array"
+          },
+          "participant_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Participant Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "booking_id",
+          "booking_ref",
+          "participant_ids",
+          "guest_count"
+        ],
+        "title": "BoardingBooking",
+        "type": "object"
+      },
+      "BoardingDay": {
+        "properties": {
+          "departures": {
+            "items": {
+              "$ref": "#/components/schemas/BoardingDeparture"
+            },
+            "title": "Departures",
+            "type": "array"
+          },
+          "guides": {
+            "items": {
+              "$ref": "#/components/schemas/BoardingGuide"
+            },
+            "title": "Guides",
+            "type": "array"
+          },
+          "here": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardingStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "no_show": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardingStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "BoardingDay",
+        "type": "object"
+      },
+      "BoardingDeparture": {
+        "properties": {
+          "boarding_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boarding At"
+          },
+          "boarding_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boarding Time"
+          },
+          "booking_count": {
+            "title": "Booking Count",
+            "type": "integer"
+          },
+          "bookings": {
+            "items": {
+              "$ref": "#/components/schemas/BoardingBooking"
+            },
+            "title": "Bookings",
+            "type": "array"
+          },
+          "final_start_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Start Time"
+          },
+          "guest_count": {
+            "title": "Guest Count",
+            "type": "integer"
+          },
+          "guides": {
+            "items": {
+              "$ref": "#/components/schemas/BoardingDepartureGuide"
+            },
+            "title": "Guides",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardingMinimum"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "needs_pickup": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needs Pickup"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "product_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Name"
+          },
+          "provisional": {
+            "default": false,
+            "title": "Provisional",
+            "type": "boolean"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time"
+          },
+          "start_time_follows": {
+            "default": false,
+            "title": "Start Time Follows",
+            "type": "boolean"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
+          }
+        },
+        "required": [
+          "key",
+          "booking_count",
+          "guest_count"
+        ],
+        "title": "BoardingDeparture",
+        "type": "object"
+      },
+      "BoardingDepartureGuide": {
+        "properties": {
+          "booking_count": {
+            "default": 0,
+            "title": "Booking Count",
+            "type": "integer"
+          },
+          "capacity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          },
+          "guest_count": {
+            "default": 0,
+            "title": "Guest Count",
+            "type": "integer"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "over_capacity": {
+            "default": false,
+            "title": "Over Capacity",
+            "type": "boolean"
+          },
+          "provider_id": {
+            "title": "Provider Id",
+            "type": "string"
+          },
+          "remark": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remark"
+          }
+        },
+        "required": [
+          "provider_id"
+        ],
+        "title": "BoardingDepartureGuide",
+        "type": "object"
+      },
+      "BoardingGuide": {
+        "properties": {
+          "capacity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "provider_id": {
+            "title": "Provider Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider_id",
+          "name"
+        ],
+        "title": "BoardingGuide",
+        "type": "object"
+      },
+      "BoardingMinimum": {
+        "properties": {
+          "booked": {
+            "title": "Booked",
+            "type": "integer"
+          },
+          "kept": {
+            "title": "Kept",
+            "type": "boolean"
+          },
+          "minimum": {
+            "title": "Minimum",
+            "type": "integer"
+          },
+          "missing": {
+            "title": "Missing",
+            "type": "integer"
+          },
+          "open_question": {
+            "title": "Open Question",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "booked",
+          "minimum",
+          "missing",
+          "open_question",
+          "kept"
+        ],
+        "title": "BoardingMinimum",
+        "type": "object"
+      },
+      "BoardingStatus": {
+        "description": "An operator day status to send as ``status_id`` to PUT .../day-status.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "colour": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colour"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "label_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Localized"
+          },
+          "status_id": {
+            "title": "Status Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status_id",
+          "code",
+          "label"
+        ],
+        "title": "BoardingStatus",
         "type": "object"
       },
       "BookingCalendarEvent": {
@@ -4942,6 +5466,16 @@
             "title": "Participants Unassigned",
             "type": "integer"
           },
+          "payment_ways_hint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentWaysHintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "price_decision": {
             "anyOf": [
               {
@@ -5000,6 +5534,17 @@
               }
             ],
             "title": "Price Old Total"
+          },
+          "refund_pending_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refund Pending Amount"
           },
           "refunded_amount": {
             "anyOf": [
@@ -6373,6 +6918,44 @@
         "title": "BookingSummaryStayWindow",
         "type": "object"
       },
+      "BookingsSpaceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "main_space_name": {
+            "pattern": "^spaces/[A-Za-z0-9_-]{1,64}$",
+            "title": "Main Space Name",
+            "type": "string"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "replace": {
+            "default": false,
+            "title": "Replace",
+            "type": "boolean"
+          },
+          "space_name": {
+            "pattern": "^spaces/[A-Za-z0-9_-]{1,64}$",
+            "title": "Space Name",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "space_name",
+          "title",
+          "main_space_name",
+          "ready"
+        ],
+        "title": "BookingsSpaceIn",
+        "type": "object"
+      },
       "BriefingDayIn": {
         "description": "PUT body for one day card \u2014 the operator's nightly update.",
         "properties": {
@@ -7719,6 +8302,7 @@
               {
                 "enum": [
                   "refunded",
+                  "refund_pending",
                   "manual_refund_needed",
                   "not_applicable"
                 ],
@@ -7846,6 +8430,109 @@
           "key"
         ],
         "title": "CapabilityKey",
+        "type": "object"
+      },
+      "CapturePaymentIn": {
+        "properties": {
+          "booking_token": {
+            "title": "Booking Token",
+            "type": "string"
+          },
+          "payment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Id"
+          }
+        },
+        "required": [
+          "booking_token"
+        ],
+        "title": "CapturePaymentIn",
+        "type": "object"
+      },
+      "CapturePaymentOut": {
+        "description": "What became of this one payment.\n\n* ``received``: ``amount`` was paid, ``rest_amount`` is still open.\n* ``checking``: PayPal has no answer yet; ask again.\n* ``declined``: the guest's way to pay was declined; nothing was taken.\n* ``nothing_taken``: ``reason`` says why.\n\n``new_amount`` is what a new payment would ask for now, after the last two.",
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "balance_due_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance Due Date"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "deposit": {
+            "title": "Deposit",
+            "type": "boolean"
+          },
+          "new_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Amount"
+          },
+          "payment_id": {
+            "title": "Payment Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "rest_amount": {
+            "title": "Rest Amount",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "received",
+              "checking",
+              "declined",
+              "nothing_taken"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "payment_id",
+          "state",
+          "amount",
+          "currency",
+          "deposit",
+          "rest_amount"
+        ],
+        "title": "CapturePaymentOut",
         "type": "object"
       },
       "CarPatch": {
@@ -8061,6 +8748,35 @@
           "pay"
         ],
         "title": "CardOrderIn",
+        "type": "object"
+      },
+      "CardPaymentOut": {
+        "description": "What became of the card payment the guest comes back from.",
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "received",
+              "checking",
+              "nothing_taken"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "amount",
+          "currency"
+        ],
+        "title": "CardPaymentOut",
         "type": "object"
       },
       "CardTypeIn": {
@@ -9493,6 +10209,168 @@
         "title": "ChargePlanOut",
         "type": "object"
       },
+      "ChatSpaceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "space_name": {
+            "pattern": "^spaces/[A-Za-z0-9_-]{1,64}$",
+            "title": "Space Name",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "space_name"
+        ],
+        "title": "ChatSpaceIn",
+        "type": "object"
+      },
+      "ChatSpaceOut": {
+        "properties": {
+          "bookings_destination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bookings Destination"
+          },
+          "bookings_ready": {
+            "title": "Bookings Ready",
+            "type": "boolean"
+          },
+          "bookings_space_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bookings Space Name"
+          },
+          "bookings_space_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bookings Space Title"
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination"
+          },
+          "feature_on": {
+            "title": "Feature On",
+            "type": "boolean"
+          },
+          "operator_id": {
+            "title": "Operator Id",
+            "type": "string"
+          },
+          "sender_enabled": {
+            "title": "Sender Enabled",
+            "type": "boolean"
+          },
+          "space_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Space Name"
+          },
+          "space_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Space Title"
+          }
+        },
+        "required": [
+          "operator_id",
+          "space_name",
+          "destination",
+          "feature_on",
+          "sender_enabled",
+          "space_title",
+          "bookings_space_name",
+          "bookings_space_title",
+          "bookings_destination",
+          "bookings_ready"
+        ],
+        "title": "ChatSpaceOut",
+        "type": "object"
+      },
+      "CheckApprovalResponse": {
+        "description": "Result of POST .../check-approval: the row's approval after the read.\n\n``approve_state``: approved_in_holded | invoice_gone | failed (still a\ndraft, ``approve_error`` says why the approval failed).",
+        "properties": {
+          "approve_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approve Error"
+          },
+          "approve_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approve State"
+          },
+          "holded_not_connected": {
+            "default": false,
+            "title": "Holded Not Connected",
+            "type": "boolean"
+          }
+        },
+        "title": "CheckApprovalResponse",
+        "type": "object"
+      },
       "CheckIn": {
         "properties": {
           "trello_board_id": {
@@ -9945,6 +10823,24 @@
           "code"
         ],
         "title": "CodeIn",
+        "type": "object"
+      },
+      "CollectBySepaIn": {
+        "properties": {
+          "debit_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Debit Date"
+          }
+        },
+        "title": "CollectBySepaIn",
         "type": "object"
       },
       "CollectCardIn": {
@@ -11831,6 +12727,32 @@
               }
             ],
             "title": "Holded Sales Tax Key"
+          },
+          "paypal_client_id": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paypal Client Id"
+          },
+          "paypal_client_secret": {
+            "anyOf": [
+              {
+                "format": "password",
+                "maxLength": 512,
+                "type": "string",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paypal Client Secret"
           },
           "stripe_publishable_key": {
             "anyOf": [
@@ -14291,6 +15213,16 @@
       },
       "DayManifestOut": {
         "properties": {
+          "boarding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardingDay"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "date": {
             "anyOf": [
               {
@@ -15413,6 +16345,24 @@
         "title": "DayUnitSortItem",
         "type": "object"
       },
+      "DebitDateIn": {
+        "properties": {
+          "debit_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Debit Date"
+          }
+        },
+        "title": "DebitDateIn",
+        "type": "object"
+      },
       "DecisionIn": {
         "additionalProperties": false,
         "properties": {
@@ -15730,6 +16680,71 @@
           "destination_id"
         ],
         "title": "DepartureSpec",
+        "type": "object"
+      },
+      "DepartureStatusOut": {
+        "properties": {
+          "booked": {
+            "title": "Booked",
+            "type": "integer"
+          },
+          "kept": {
+            "title": "Kept",
+            "type": "boolean"
+          },
+          "kept_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kept At"
+          },
+          "kept_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kept By"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum"
+          },
+          "missing": {
+            "title": "Missing",
+            "type": "integer"
+          },
+          "open_question": {
+            "title": "Open Question",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "booked",
+          "minimum",
+          "missing",
+          "open_question",
+          "kept",
+          "kept_at",
+          "kept_by"
+        ],
+        "title": "DepartureStatusOut",
         "type": "object"
       },
       "DepositChangeIn": {
@@ -16581,152 +17596,6 @@
           }
         },
         "title": "DriverIn",
-        "type": "object"
-      },
-      "EarlyContactFailure": {
-        "properties": {
-          "contact_id": {
-            "title": "Contact Id",
-            "type": "string"
-          },
-          "country": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Country"
-          },
-          "email": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Email"
-          },
-          "error": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Error"
-          },
-          "failed_at": {
-            "title": "Failed At",
-            "type": "string"
-          },
-          "name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Name"
-          }
-        },
-        "required": [
-          "contact_id",
-          "name",
-          "email",
-          "country",
-          "failed_at",
-          "error"
-        ],
-        "title": "EarlyContactFailure",
-        "type": "object"
-      },
-      "EarlyContactFailuresResponse": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/EarlyContactFailure"
-            },
-            "title": "Items",
-            "type": "array"
-          }
-        },
-        "required": [
-          "items"
-        ],
-        "title": "EarlyContactFailuresResponse",
-        "type": "object"
-      },
-      "EarlyContactRetryRequest": {
-        "properties": {
-          "contact_ids": {
-            "items": {
-              "format": "uuid",
-              "type": "string"
-            },
-            "maxItems": 25,
-            "minItems": 1,
-            "title": "Contact Ids",
-            "type": "array"
-          }
-        },
-        "required": [
-          "contact_ids"
-        ],
-        "title": "EarlyContactRetryRequest",
-        "type": "object"
-      },
-      "EarlyContactRetryResponse": {
-        "properties": {
-          "results": {
-            "items": {
-              "$ref": "#/components/schemas/EarlyContactRetryResult"
-            },
-            "title": "Results",
-            "type": "array"
-          }
-        },
-        "required": [
-          "results"
-        ],
-        "title": "EarlyContactRetryResponse",
-        "type": "object"
-      },
-      "EarlyContactRetryResult": {
-        "properties": {
-          "contact_id": {
-            "title": "Contact Id",
-            "type": "string"
-          },
-          "error": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Error"
-          },
-          "ok": {
-            "title": "Ok",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "contact_id",
-          "ok"
-        ],
-        "title": "EarlyContactRetryResult",
         "type": "object"
       },
       "EligibilityReasonParams": {
@@ -18101,6 +18970,16 @@
             "title": "Operator Total",
             "type": "string"
           },
+          "payment_conflict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentWaysHintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "performer_total": {
             "title": "Performer Total",
             "type": "string"
@@ -18223,6 +19102,26 @@
             },
             "title": "Warnings",
             "type": "array"
+          },
+          "ways_to_pay": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ways To Pay"
           }
         },
         "required": [
@@ -19317,6 +20216,168 @@
           "kind"
         ],
         "title": "FieldSpec",
+        "type": "object"
+      },
+      "FinalStart": {
+        "properties": {
+          "boarding_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boarding Date"
+          },
+          "boarding_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boarding Time"
+          },
+          "current_final_start_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Final Start Time"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "final_start_set_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Start Set At"
+          },
+          "final_start_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Start Time"
+          },
+          "guest_count": {
+            "title": "Guest Count",
+            "type": "integer"
+          },
+          "guests": {
+            "items": {
+              "$ref": "#/components/schemas/Guest"
+            },
+            "title": "Guests",
+            "type": "array"
+          },
+          "last_sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Sent At"
+          },
+          "mail_count": {
+            "title": "Mail Count",
+            "type": "integer"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "string"
+          },
+          "product_name": {
+            "title": "Product Name",
+            "type": "string"
+          },
+          "start_time": {
+            "title": "Start Time",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id",
+          "product_name",
+          "date",
+          "start_time",
+          "final_start_time",
+          "boarding_time",
+          "boarding_date",
+          "current_final_start_time",
+          "final_start_set_at",
+          "last_sent_at",
+          "guest_count",
+          "mail_count",
+          "text",
+          "guests"
+        ],
+        "title": "FinalStart",
+        "type": "object"
+      },
+      "FinalStartIn": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "final_start_time": {
+            "description": "\"HH:MM\" on the same day, operator time.",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d(:00)?$",
+            "title": "Final Start Time",
+            "type": "string"
+          },
+          "product_id": {
+            "format": "uuid",
+            "title": "Product Id",
+            "type": "string"
+          },
+          "start_time": {
+            "description": "The BOOKED start, \"HH:MM\", operator time.",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d(:00)?$",
+            "title": "Start Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id",
+          "date",
+          "start_time",
+          "final_start_time"
+        ],
+        "title": "FinalStartIn",
         "type": "object"
       },
       "FixedDateWindow": {
@@ -20978,6 +22039,104 @@
         "title": "GroupNumbers",
         "type": "object"
       },
+      "Guest": {
+        "properties": {
+          "booking_id": {
+            "title": "Booking Id",
+            "type": "string"
+          },
+          "booking_ref": {
+            "title": "Booking Ref",
+            "type": "string"
+          },
+          "gets_mail": {
+            "title": "Gets Mail",
+            "type": "boolean"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "no_mail_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No Mail Reason"
+          },
+          "opened_since_final_start": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened Since Final Start"
+          },
+          "participant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Participant Id"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "whatsapp_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whatsapp Url"
+          }
+        },
+        "required": [
+          "booking_id",
+          "booking_ref",
+          "participant_id",
+          "name",
+          "phone",
+          "whatsapp_url",
+          "gets_mail",
+          "no_mail_reason",
+          "language",
+          "text",
+          "opened_since_final_start"
+        ],
+        "title": "Guest",
+        "type": "object"
+      },
       "GuestAttributeDefinition": {
         "description": "A guest_attribute_definitions row as the API returns it.",
         "properties": {
@@ -21107,6 +22266,13 @@
             "format": "date-time",
             "title": "Updated At",
             "type": "string"
+          },
+          "used_by": {
+            "items": {
+              "$ref": "#/components/schemas/DerivedCutSource"
+            },
+            "title": "Used By",
+            "type": "array"
           },
           "value_type": {
             "enum": [
@@ -21527,6 +22693,16 @@
             "title": "Participant Id",
             "type": "string"
           },
+          "payment_ways_hint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentWaysHintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "reprice_skipped": {
             "anyOf": [
               {
@@ -21625,6 +22801,93 @@
           "unit"
         ],
         "title": "GuideLanguageSurchargeIn",
+        "type": "object"
+      },
+      "GuideRemarkIn": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "provider_id": {
+            "format": "uuid",
+            "title": "Provider Id",
+            "type": "string"
+          },
+          "remark": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remark"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\"HH:MM\"",
+            "title": "Start Time"
+          }
+        },
+        "required": [
+          "date",
+          "provider_id",
+          "remark"
+        ],
+        "title": "GuideRemarkIn",
+        "type": "object"
+      },
+      "GuideRemarkOut": {
+        "properties": {
+          "departure_key": {
+            "title": "Departure Key",
+            "type": "string"
+          },
+          "provider_id": {
+            "title": "Provider Id",
+            "type": "string"
+          },
+          "remark": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remark"
+          }
+        },
+        "required": [
+          "departure_key",
+          "provider_id"
+        ],
+        "title": "GuideRemarkOut",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -23047,73 +24310,6 @@
         "title": "HugOut",
         "type": "object"
       },
-      "IdTypeTodo": {
-        "properties": {
-          "contact_id": {
-            "title": "Contact Id",
-            "type": "string"
-          },
-          "customer_number": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Customer Number"
-          },
-          "external_contact_id": {
-            "title": "External Contact Id",
-            "type": "string"
-          },
-          "name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Name"
-          },
-          "next_booking_date": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Next Booking Date"
-          }
-        },
-        "required": [
-          "contact_id",
-          "external_contact_id"
-        ],
-        "title": "IdTypeTodo",
-        "type": "object"
-      },
-      "IdTypeTodosResponse": {
-        "properties": {
-          "todos": {
-            "items": {
-              "$ref": "#/components/schemas/IdTypeTodo"
-            },
-            "title": "Todos",
-            "type": "array"
-          }
-        },
-        "required": [
-          "todos"
-        ],
-        "title": "IdTypeTodosResponse",
-        "type": "object"
-      },
       "ImpactPreviewIn": {
         "description": "``POST .../impact-preview`` \u2014 \"what would this change break?\"\n\n``change`` is either the literal ``\"not_in_fleet\"`` (the unit leaves the\nfleet entirely, every day) or an ``out_of_service`` window. Both are\nHYPOTHETICAL: this endpoint writes nothing and the unit is untouched\nwhatever the answer.\n\nThe two shapes are one field rather than two endpoints because the\ndashboard asks the same question from the same dialog \u2014 \"show me the days\nthis hurts\" \u2014 and the only difference is which days the unit disappears\non.",
         "properties": {
@@ -23191,6 +24387,21 @@
             "minLength": 1,
             "title": "Return Url",
             "type": "string"
+          },
+          "way": {
+            "anyOf": [
+              {
+                "enum": [
+                  "card",
+                  "paypal"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Way"
           }
         },
         "required": [
@@ -23289,6 +24500,15 @@
               }
             ],
             "title": "Stripe Payment Intent Id"
+          },
+          "way": {
+            "default": "card",
+            "enum": [
+              "card",
+              "paypal"
+            ],
+            "title": "Way",
+            "type": "string"
           }
         },
         "required": [
@@ -23491,6 +24711,10 @@
             "title": "Items",
             "type": "array"
           },
+          "paypal_mode": {
+            "title": "Paypal Mode",
+            "type": "string"
+          },
           "stripe_connect": {
             "$ref": "#/components/schemas/StripeConnectStatus"
           },
@@ -23502,6 +24726,7 @@
         "required": [
           "items",
           "stripe_mode",
+          "paypal_mode",
           "stripe_connect"
         ],
         "title": "IntegrationCredentialsListOut",
@@ -24125,11 +25350,6 @@
           "transferred": {
             "default": 0,
             "title": "Transferred",
-            "type": "integer"
-          },
-          "waiting_id_type": {
-            "default": 0,
-            "title": "Waiting Id Type",
             "type": "integer"
           }
         },
@@ -26261,7 +27481,7 @@
         "type": "object"
       },
       "ManifestOnSiteLine": {
-        "description": "One pay-on-arrival offer line the participant-day owes (landr-tm48v.8).\n\nRead from the ``booking_products`` columns (collection = on_site). A\nperson-bound line lists under each guest it covers; a booking-bound line\n(``booking_bound``) under every guest of its booking. ``collection_amount``\nis money: absent (None) for a role that cannot see money (field).",
+        "description": "One pay-on-arrival offer line the participant-day owes (landr-tm48v.8).\n\nRead from the ``booking_products`` columns (collection = on_site). A\nperson-bound line lists under each guest it covers; a booking-bound line\n(``booking_bound``) under every guest of its booking. ``collection_amount``\nis money: None for a role that cannot see money (field), and left out\naltogether when the operator hides amounts from guides (landr-l939q.7).",
         "properties": {
           "booking_bound": {
             "default": false,
@@ -27473,6 +28693,29 @@
         "title": "MessageTemplatePatch",
         "type": "object"
       },
+      "MinDecision": {
+        "additionalProperties": false,
+        "description": "When an under-minimum departure is decided, in the operator's time zone.",
+        "properties": {
+          "days_before": {
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Days Before",
+            "type": "integer"
+          },
+          "time": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "days_before",
+          "time"
+        ],
+        "title": "MinDecision",
+        "type": "object"
+      },
       "MinePrefsIn": {
         "additionalProperties": false,
         "description": "Any subset; a key that is present replaces its value, null clears it.\n``seen`` is merged instead: the keys sent are written into the stored\nobject, a key sent as null is removed.",
@@ -28408,8 +29651,7 @@
               "remind_payment",
               "record_payment",
               "retry_holded",
-              "open_invoicing",
-              "open_holded_id_types"
+              "open_invoicing"
             ],
             "title": "Key",
             "type": "string"
@@ -30330,8 +31572,19 @@
         "type": "object"
       },
       "OfferPayment": {
-        "description": "How THIS booking can be paid, resolved from the operator's ticked\npayment methods (landr-t63w0). ``bank`` is only present when\n``bank_transfer`` is ticked AND an IBAN is on file \u2014 same rule as the\nbooking_payment_link email, so page and email never disagree.\n``online_available`` = ``online`` ticked AND the operator's own Stripe key\non file (the /pay checkout gate).",
+        "description": "How THIS booking can be paid, resolved from the operator's ticked\npayment methods (landr-t63w0). ``bank`` is only present when\n``bank_transfer`` is ticked AND an IBAN is on file \u2014 same rule as the\nbooking_payment_link email, so page and email never disagree.\n``online_available`` = CARD on /pay (``online`` ticked AND the operator's own\nStripe key on file; the name widgets already deployed read),\n``paypal_available`` = PayPal on /pay (landr-8dv37.1.7).",
         "properties": {
+          "amount_now": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Now"
+          },
           "bank": {
             "anyOf": [
               {
@@ -30353,6 +31606,31 @@
             "default": false,
             "title": "Online Available",
             "type": "boolean"
+          },
+          "paypal_available": {
+            "default": false,
+            "title": "Paypal Available",
+            "type": "boolean"
+          },
+          "ways_to_pay": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ways To Pay"
           }
         },
         "title": "OfferPayment",
@@ -31347,6 +32625,16 @@
             "title": "Paid To Performer",
             "type": "boolean"
           },
+          "payment_ways_hint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentWaysHintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "product_id": {
             "title": "Product Id",
             "type": "string"
@@ -31428,6 +32716,86 @@
         "title": "OnSitePaymentIn",
         "type": "object"
       },
+      "OnSitePaymentLinkOut": {
+        "description": "``url`` only while ``state`` is ``open``. Otherwise there is nothing to show a code for:\n``checking`` (PayPal is deciding), ``nothing_due`` (paid), ``not_payable`` (not live, not\napproved yet, offer not accepted) or ``no_way`` (nothing can be paid online on site).",
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "card": {
+            "default": false,
+            "title": "Card",
+            "type": "boolean"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OnlinePaymentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paypal": {
+            "default": false,
+            "title": "Paypal",
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "checking",
+              "nothing_due",
+              "not_payable",
+              "no_way"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "state",
+          "currency"
+        ],
+        "title": "OnSitePaymentLinkOut",
+        "type": "object"
+      },
       "OnSitePaymentOut": {
         "properties": {
           "amount": {
@@ -31476,6 +32844,74 @@
         "title": "OnSitePaymentOut",
         "type": "object"
       },
+      "OnSitePaymentPageOut": {
+        "description": "Everything the on-site link shows. Whoever photographs the code sees this, so it\nnames nobody and nothing of what was booked.\n\n* ``open``: ``amount`` can be paid now, with what ``card`` and ``paypal`` say.\n* ``checking``: PayPal has not decided about a payment yet.\n* ``nothing_due``: paid.\n* ``not_payable`` / ``no_way``: ask the guide.\n* ``expired``: ask the guide for a new code.",
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "booking_reference": {
+            "title": "Booking Reference",
+            "type": "string"
+          },
+          "card": {
+            "default": false,
+            "title": "Card",
+            "type": "boolean"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "operator_name": {
+            "title": "Operator Name",
+            "type": "string"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CardPaymentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paypal": {
+            "default": false,
+            "title": "Paypal",
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "checking",
+              "nothing_due",
+              "not_payable",
+              "no_way",
+              "expired"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "operator_name",
+          "booking_reference",
+          "currency"
+        ],
+        "title": "OnSitePaymentPageOut",
+        "type": "object"
+      },
       "OnSiteSummaryOut": {
         "properties": {
           "addons": {
@@ -31520,6 +32956,16 @@
             "default": false,
             "title": "Deposit Paid",
             "type": "boolean"
+          },
+          "online_payment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OnlinePaymentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "participant_count": {
             "title": "Participant Count",
@@ -31623,6 +33069,55 @@
           "expected_sha"
         ],
         "title": "OneHopShipIn",
+        "type": "object"
+      },
+      "OnlinePaymentOut": {
+        "description": "The booking's online payment staff on site should know about.",
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "state": {
+            "enum": [
+              "checking",
+              "paid"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "way": {
+            "enum": [
+              "card",
+              "paypal"
+            ],
+            "title": "Way",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "way",
+          "amount",
+          "currency"
+        ],
+        "title": "OnlinePaymentOut",
         "type": "object"
       },
       "OperatorDetails": {
@@ -32439,6 +33934,50 @@
             ],
             "title": "Cancellation Policy Text"
           },
+          "card_on_site_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Card On Site Enabled"
+          },
+          "chat_bookings": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Bookings"
+          },
+          "chat_requests": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Requests"
+          },
+          "chat_whats_new": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Whats New"
+          },
           "city": {
             "anyOf": [
               {
@@ -32554,6 +34093,28 @@
             ],
             "title": "Default Ui Locale"
           },
+          "departure_alert_chat": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Departure Alert Chat"
+          },
+          "departure_alert_mail": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Departure Alert Mail"
+          },
           "deposit_min_amount": {
             "anyOf": [
               {
@@ -32661,6 +34222,28 @@
             ],
             "title": "Group Discount Threshold"
           },
+          "guides_hide_amounts": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guides Hide Amounts"
+          },
+          "guides_see_only_own_guests": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guides See Only Own Guests"
+          },
           "holded_approve_mode": {
             "anyOf": [
               {
@@ -32705,21 +34288,6 @@
               }
             ],
             "title": "Holded Transfer Mode"
-          },
-          "holded_unconfirmed_id_mode": {
-            "anyOf": [
-              {
-                "enum": [
-                  "wait",
-                  "draft"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Holded Unconfirmed Id Mode"
           },
           "hotel_email_locale": {
             "anyOf": [
@@ -32839,6 +34407,28 @@
               }
             ],
             "title": "Payment Mode"
+          },
+          "paypal_on_site_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paypal On Site Enabled"
+          },
+          "paypal_widget_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paypal Widget Enabled"
           },
           "pending_booking_expiry_hours": {
             "anyOf": [
@@ -33083,6 +34673,17 @@
               }
             ],
             "title": "Today Participants See Units"
+          },
+          "tour_reminder_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tour Reminder Enabled"
           },
           "weather_enabled": {
             "anyOf": [
@@ -33593,6 +35194,26 @@
                 "type": "null"
               }
             ]
+          },
+          "payment_methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Methods"
           },
           "preferred_guide_languages": {
             "items": {
@@ -35869,6 +37490,202 @@
         "title": "PauseIn",
         "type": "object"
       },
+      "PayPalRefundByHandIn": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,13}0*$)\\d{0,10}\\.\\d{0,2}0*$)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "confirmed": {
+            "const": true,
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirmed",
+          "note"
+        ],
+        "title": "PayPalRefundByHandIn",
+        "type": "object"
+      },
+      "PayPalRefundOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "decided_by": {
+            "enum": [
+              "paypal",
+              "staff"
+            ],
+            "title": "Decided By",
+            "type": "string"
+          },
+          "payment_id": {
+            "title": "Payment Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "refund_id": {
+            "title": "Refund Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "succeeded",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "refund_id",
+          "payment_id",
+          "status",
+          "reason",
+          "amount",
+          "currency",
+          "decided_by"
+        ],
+        "title": "PayPalRefundOut",
+        "type": "object"
+      },
+      "PayPalRefundResolveIn": {
+        "properties": {
+          "confirmed": {
+            "const": true,
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "returned": {
+            "title": "Returned",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "returned",
+          "confirmed",
+          "note"
+        ],
+        "title": "PayPalRefundResolveIn",
+        "type": "object"
+      },
+      "PayPalResolveIn": {
+        "properties": {
+          "confirmed": {
+            "const": true,
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "taken": {
+            "title": "Taken",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "taken",
+          "confirmed",
+          "note"
+        ],
+        "title": "PayPalResolveIn",
+        "type": "object"
+      },
+      "PayPalResolveOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "decided_by": {
+            "enum": [
+              "paypal",
+              "staff"
+            ],
+            "title": "Decided By",
+            "type": "string"
+          },
+          "payment_id": {
+            "title": "Payment Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "payment_id",
+          "status",
+          "reason",
+          "amount",
+          "currency",
+          "decided_by"
+        ],
+        "title": "PayPalResolveOut",
+        "type": "object"
+      },
       "PaymentIn": {
         "properties": {
           "action": {
@@ -36033,6 +37850,91 @@
         "title": "PaymentMethodIn",
         "type": "object"
       },
+      "PaymentWayOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "not_in_plan",
+                  "not_connected",
+                  "currency",
+                  "no_bank_details"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "way": {
+            "enum": [
+              "card",
+              "paypal",
+              "bank_transfer",
+              "on_site"
+            ],
+            "title": "Way",
+            "type": "string"
+          }
+        },
+        "required": [
+          "way",
+          "available"
+        ],
+        "title": "PaymentWayOut",
+        "type": "object"
+      },
+      "PaymentWaysHintOut": {
+        "description": "The products of this booking have no common way to pay: it became pay on site.",
+        "properties": {
+          "code": {
+            "const": "no_common_payment_method",
+            "title": "Code",
+            "type": "string"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/ProductWaysOut"
+            },
+            "title": "Products",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "products"
+        ],
+        "title": "PaymentWaysHintOut",
+        "type": "object"
+      },
+      "PaymentWaysOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "ways": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentWayOut"
+            },
+            "title": "Ways",
+            "type": "array"
+          }
+        },
+        "required": [
+          "active",
+          "ways"
+        ],
+        "title": "PaymentWaysOut",
+        "type": "object"
+      },
       "PayoutMarkPaidIn": {
         "properties": {
           "currency": {
@@ -36079,6 +37981,67 @@
           "currency"
         ],
         "title": "PayoutMarkPaidIn",
+        "type": "object"
+      },
+      "PendingBookingsSpace": {
+        "properties": {
+          "bookings_space_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bookings Space Name"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "main_space_name": {
+            "title": "Main Space Name",
+            "type": "string"
+          },
+          "operator_id": {
+            "title": "Operator Id",
+            "type": "string"
+          },
+          "operator_name": {
+            "title": "Operator Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operator_id",
+          "operator_name",
+          "locale",
+          "main_space_name",
+          "bookings_space_name"
+        ],
+        "title": "PendingBookingsSpace",
+        "type": "object"
+      },
+      "PendingBookingsSpaces": {
+        "properties": {
+          "environment": {
+            "title": "Environment",
+            "type": "string"
+          },
+          "operators": {
+            "items": {
+              "$ref": "#/components/schemas/PendingBookingsSpace"
+            },
+            "title": "Operators",
+            "type": "array"
+          }
+        },
+        "required": [
+          "environment",
+          "operators"
+        ],
+        "title": "PendingBookingsSpaces",
         "type": "object"
       },
       "PendingDecisionDetail": {
@@ -39856,7 +41819,7 @@
       },
       "Product": {
         "additionalProperties": false,
-        "description": "A bookable product (kind ``service``) or an add-on (``addon_only``).\n\nField meanings follow ``ProductIn`` (app/routers/staff_products.py):\n\n* ``time_shape`` ``single_date`` = one day, ``fixed_window`` = set dates\n  (``windows``), ``days_range`` = several days the guest picks;\n* ``booking_mode`` ``on_request`` = the operator confirms each request,\n  ``scheduled`` = only dates/slots that exist are bookable;\n* ``times`` = daily start times (``daily_start_times``);\n* ``price`` per ``price_unit`` (``guest`` = per person, ``booking`` = flat).",
+        "description": "A bookable product (kind ``service``) or an add-on (``addon_only``).\n\nField meanings follow ``ProductIn`` (app/routers/staff_products.py):\n\n* ``time_shape`` ``single_date`` = one day, ``fixed_window`` = set dates\n  (``windows``), ``days_range`` = several days the guest picks;\n* ``booking_mode`` ``on_request`` = the operator confirms each request,\n  ``scheduled`` = only dates/slots that exist are bookable;\n* ``times`` = daily start times (``daily_start_times``);\n* ``price`` per ``price_unit`` (``guest`` = per person, ``booking`` = flat);\n* ``boarding_lead_minutes`` = guests board this many minutes before the start;\n* ``start_time_follows`` = ``times`` are provisional, the final start is set on\n  the day of the tour (only without pick-up);\n* ``bring_list_localized`` = what guests bring, ``{\"en\": [\"Rain jacket\"]}``;\n* ``min_participants_by_start`` = the tour runs from this many guests in all\n  bookings together, per start time in ``times`` (``{\"14:00\": 4}``);\n  ``min_people`` is the minimum of ONE booking;\n* ``min_decision`` = when a too small tour is decided\n  (``{\"days_before\": 1, \"time\": \"18:00\"}`` when not given);\n* ``post_booking_*`` = message (simple HTML) and link shown after booking.",
         "properties": {
           "addon_only": {
             "default": false,
@@ -39874,6 +41837,19 @@
             "title": "Addons",
             "type": "array"
           },
+          "boarding_lead_minutes": {
+            "anyOf": [
+              {
+                "maximum": 240.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boarding Lead Minutes"
+          },
           "booking_mode": {
             "default": "on_request",
             "enum": [
@@ -39882,6 +41858,23 @@
             ],
             "title": "Booking Mode",
             "type": "string"
+          },
+          "bring_list_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bring List Localized"
           },
           "cancellation_hours": {
             "anyOf": [
@@ -39993,6 +41986,30 @@
             ],
             "title": "Meeting Place"
           },
+          "min_decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MinDecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "min_participants_by_start": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Participants By Start"
+          },
           "min_people": {
             "anyOf": [
               {
@@ -40011,6 +42028,69 @@
             "minLength": 1,
             "title": "Name",
             "type": "string"
+          },
+          "post_booking_html": {
+            "anyOf": [
+              {
+                "maxLength": 100000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Html"
+          },
+          "post_booking_html_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Html Localized"
+          },
+          "post_booking_link_label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Link Label"
+          },
+          "post_booking_link_label_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Link Label Localized"
+          },
+          "post_booking_link_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Link Url"
           },
           "price": {
             "anyOf": [
@@ -40076,6 +42156,17 @@
               }
             ],
             "title": "Source"
+          },
+          "start_time_follows": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time Follows"
           },
           "time_shape": {
             "default": "single_date",
@@ -40221,6 +42312,26 @@
               }
             ],
             "title": "Name Localized"
+          },
+          "payment_methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Methods"
           },
           "pool_ids": {
             "default": [],
@@ -41353,6 +43464,7 @@
         "type": "object"
       },
       "ProductIn": {
+        "additionalProperties": false,
         "properties": {
           "accommodation_checkin_offset_days": {
             "default": 1,
@@ -41372,6 +43484,19 @@
             "default": true,
             "title": "Active",
             "type": "boolean"
+          },
+          "boarding_lead_minutes": {
+            "anyOf": [
+              {
+                "maximum": 240.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boarding Lead Minutes"
           },
           "booking_mode": {
             "default": "scheduled",
@@ -41393,6 +43518,23 @@
               }
             ],
             "title": "Briefing Content"
+          },
+          "bring_list_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bring List Localized"
           },
           "capacity_per_unit": {
             "anyOf": [
@@ -41733,6 +43875,16 @@
             ],
             "title": "Max Party Size"
           },
+          "min_decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MinDecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "min_nights": {
             "anyOf": [
               {
@@ -41745,6 +43897,20 @@
               }
             ],
             "title": "Min Nights"
+          },
+          "min_participants_by_start": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Participants By Start"
           },
           "module_key": {
             "anyOf": [
@@ -41811,6 +43977,26 @@
             ],
             "title": "Paid To"
           },
+          "payment_methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Methods"
+          },
           "payment_note_localized": {
             "anyOf": [
               {
@@ -41822,6 +44008,69 @@
               }
             ],
             "title": "Payment Note Localized"
+          },
+          "post_booking_html": {
+            "anyOf": [
+              {
+                "maxLength": 100000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Html"
+          },
+          "post_booking_html_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Html Localized"
+          },
+          "post_booking_link_label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Link Label"
+          },
+          "post_booking_link_label_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Link Label Localized"
+          },
+          "post_booking_link_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Link Url"
           },
           "preferred_guide_languages": {
             "anyOf": [
@@ -41999,6 +44248,17 @@
             "default": 0,
             "title": "Sort Order",
             "type": "integer"
+          },
+          "start_time_follows": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time Follows"
           },
           "waiver_text_localized": {
             "anyOf": [
@@ -42363,6 +44623,7 @@
         "type": "object"
       },
       "ProductPatch": {
+        "additionalProperties": false,
         "properties": {
           "accommodation_checkin_offset_days": {
             "anyOf": [
@@ -42401,6 +44662,19 @@
             ],
             "title": "Active"
           },
+          "boarding_lead_minutes": {
+            "anyOf": [
+              {
+                "maximum": 240.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boarding Lead Minutes"
+          },
           "booking_mode": {
             "anyOf": [
               {
@@ -42427,6 +44701,23 @@
               }
             ],
             "title": "Briefing Content"
+          },
+          "bring_list_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bring List Localized"
           },
           "capacity_per_unit": {
             "anyOf": [
@@ -42809,6 +45100,16 @@
             ],
             "title": "Max Party Size"
           },
+          "min_decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MinDecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "min_nights": {
             "anyOf": [
               {
@@ -42821,6 +45122,20 @@
               }
             ],
             "title": "Min Nights"
+          },
+          "min_participants_by_start": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Participants By Start"
           },
           "module_key": {
             "anyOf": [
@@ -42912,6 +45227,26 @@
             ],
             "title": "Paid To"
           },
+          "payment_methods": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Methods"
+          },
           "payment_note_localized": {
             "anyOf": [
               {
@@ -42923,6 +45258,69 @@
               }
             ],
             "title": "Payment Note Localized"
+          },
+          "post_booking_html": {
+            "anyOf": [
+              {
+                "maxLength": 100000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Html"
+          },
+          "post_booking_html_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Html Localized"
+          },
+          "post_booking_link_label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Link Label"
+          },
+          "post_booking_link_label_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Link Label Localized"
+          },
+          "post_booking_link_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Booking Link Url"
           },
           "preferred_guide_languages": {
             "anyOf": [
@@ -43118,6 +45516,17 @@
               }
             ],
             "title": "Sort Order"
+          },
+          "start_time_follows": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time Follows"
           },
           "waiver_text_localized": {
             "anyOf": [
@@ -43482,6 +45891,51 @@
           "suggested_product_ids"
         ],
         "title": "ProductSuggestionsIn",
+        "type": "object"
+      },
+      "ProductWaysOut": {
+        "description": "A product of a booking without a common way to pay.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "name_localized": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Localized"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "string"
+          },
+          "ways": {
+            "items": {
+              "enum": [
+                "card",
+                "paypal",
+                "bank_transfer",
+                "on_site"
+              ],
+              "type": "string"
+            },
+            "title": "Ways",
+            "type": "array"
+          }
+        },
+        "required": [
+          "product_id",
+          "name",
+          "ways"
+        ],
+        "title": "ProductWaysOut",
         "type": "object"
       },
       "ProductsCount": {
@@ -44881,6 +47335,7 @@
               {
                 "enum": [
                   "refunded",
+                  "refund_pending",
                   "manual_refund_needed",
                   "not_applicable"
                 ],
@@ -45513,6 +47968,16 @@
           "contact_id": {
             "title": "Contact Id",
             "type": "string"
+          },
+          "payment_ways_hint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentWaysHintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -46100,6 +48565,18 @@
             ],
             "title": "Amount"
           },
+          "client_request_key": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Request Key"
+          },
           "reason": {
             "anyOf": [
               {
@@ -46159,6 +48636,15 @@
           },
           "refundable_remaining_after": {
             "title": "Refundable Remaining After",
+            "type": "string"
+          },
+          "status": {
+            "default": "succeeded",
+            "enum": [
+              "succeeded",
+              "pending"
+            ],
+            "title": "Status",
             "type": "string"
           }
         },
@@ -50172,6 +52658,16 @@
             "title": "Overbooked",
             "type": "boolean"
           },
+          "payment_ways_hint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentWaysHintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "people": {
             "title": "People",
             "type": "integer"
@@ -50913,6 +53409,39 @@
           "minutes"
         ],
         "title": "RunningLateIn",
+        "type": "object"
+      },
+      "RunsAnywayIn": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "product_id": {
+            "format": "uuid",
+            "title": "Product Id",
+            "type": "string"
+          },
+          "runs_anyway": {
+            "title": "Runs Anyway",
+            "type": "boolean"
+          },
+          "start_time": {
+            "description": "\"HH:MM\", operator time.",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d(:00)?$",
+            "title": "Start Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id",
+          "date",
+          "start_time",
+          "runs_anyway"
+        ],
+        "title": "RunsAnywayIn",
         "type": "object"
       },
       "SavedOut": {
@@ -56305,6 +58834,26 @@
                 "type": "null"
               }
             ]
+          },
+          "ways_to_pay": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "card",
+                    "paypal",
+                    "bank_transfer",
+                    "on_site"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ways To Pay"
           }
         },
         "required": [
@@ -60158,7 +62707,7 @@
         "type": "object"
       },
       "VerifyResult": {
-        "description": "Result of POST .../integrations/{provider}/{mode}/verify. Never\npersisted server-side \u2014 the dashboard holds this in local component state\nonly, so a page refresh reverts to the \"Configured\" (stored) badge.\n\n``checks``/``missing_scopes``/``required_scopes`` are populated only for\nprovider='holded' (landr-g1ao.4's scope preflight \u2014 see\n:meth:`HoldedClient.preflight`); Stripe verification stays a plain\nliveness check and leaves all three at their empty defaults.\n\nFor Holded, ``checks``/``missing_scopes`` cover ONLY the three READ\nscopes :meth:`HoldedClient.preflight` can cheaply probe without writing\ndata \u2014 ``contacts:contacts.read``, ``sales:invoices.read``,\n``accounting:taxes.read``. The two WRITE scopes\n(``contacts:contacts.write``, ``sales:invoices.write``) and\n``sales:invoicing-settings.read`` are ADVERTISED, NOT VERIFIED: Holded\nhas no scope-catalogue endpoint, and a write scope can only be proven\nby an actual write \u2014 which this always-safe \"Test connection\" check\nnever performs. ``required_scopes`` carries the full six-scope set\n(mirrors ``app.integrations.holded.HOLDED_REQUIRED_SCOPES`` verbatim)\nso neither frontend has to hard-code that list; diff it against\n``checks``'s keys to know which three of the six this call actually\nverified, and render the other three as advertised-not-verified.\n\n``detail`` is a SHORT CODE \u2014 one of ``'rejected_key'``,\n``'missing_scope'``, ``'rate_limited'``, or ``'likely_v1_key'`` (see\n``_verify_holded``) \u2014 for the paths this handler fully controls, OR A\nPLAIN-ENGLISH PROSE SENTENCE for the remaining error paths that only\nhave a safe, generic message to give: an unexpected Holded error, an\nunreachable Holded, a stored-credential decrypt failure, \"no\ncredentials configured\", and a probe that got a 200 whose body wasn't\nJSON (Holded is documented to serve its SPA HTML shell with a 200 on\nendpoints it isn't actually answering \u2014 a 200 alone is not proof a\nscope exists). A frontend MUST NOT build a fixed lookup keyed only on\nthe four short codes above and fall through to blank/raw output on\neverything else \u2014 treat any ``detail`` that isn't one of the four known\ncodes as already-safe prose and render it as-is. A scope name itself\nnever goes in ``detail``, only in ``missing_scopes``.\n\n``tax_rate_check`` (landr-g71ua.1) is an ADDITIVE CONFIGURATION\nWARNING and never influences ``ok``: the credential itself genuinely\nworks, and flipping ``ok`` to false would make both frontends render a\nperfectly valid key as broken. ``None`` means NOT CHECKABLE (Stripe, a\ntaxes probe that did not return a usable catalogue, or an operator with\nno ``default_tax_rate``) \u2014 the UI must then render NOTHING, never a\nspeculative \"incompatible\".",
+        "description": "Result of POST .../integrations/{provider}/{mode}/verify. Never\npersisted server-side \u2014 the dashboard holds this in local component state\nonly, so a page refresh reverts to the \"Configured\" (stored) badge. PayPal is\nthe exception (landr-8dv37.1.5): \"needs attention\" is stored, because PayPal is\nnot offered to guests while it stands; ``detail`` is a sentence there.\n\n``checks``/``missing_scopes``/``required_scopes`` are populated only for\nprovider='holded' (landr-g1ao.4's scope preflight \u2014 see\n:meth:`HoldedClient.preflight`); Stripe verification stays a plain\nliveness check and leaves all three at their empty defaults.\n\nFor Holded, ``checks``/``missing_scopes`` cover ONLY the three READ\nscopes :meth:`HoldedClient.preflight` can cheaply probe without writing\ndata \u2014 ``contacts:contacts.read``, ``sales:invoices.read``,\n``accounting:taxes.read``. The two WRITE scopes\n(``contacts:contacts.write``, ``sales:invoices.write``) and\n``sales:invoicing-settings.read`` are ADVERTISED, NOT VERIFIED: Holded\nhas no scope-catalogue endpoint, and a write scope can only be proven\nby an actual write \u2014 which this always-safe \"Test connection\" check\nnever performs. ``required_scopes`` carries the full six-scope set\n(mirrors ``app.integrations.holded.HOLDED_REQUIRED_SCOPES`` verbatim)\nso neither frontend has to hard-code that list; diff it against\n``checks``'s keys to know which three of the six this call actually\nverified, and render the other three as advertised-not-verified.\n\n``detail`` is a SHORT CODE \u2014 one of ``'rejected_key'``,\n``'missing_scope'``, ``'rate_limited'``, or ``'likely_v1_key'`` (see\n``_verify_holded``) \u2014 for the paths this handler fully controls, OR A\nPLAIN-ENGLISH PROSE SENTENCE for the remaining error paths that only\nhave a safe, generic message to give: an unexpected Holded error, an\nunreachable Holded, a stored-credential decrypt failure, \"no\ncredentials configured\", and a probe that got a 200 whose body wasn't\nJSON (Holded is documented to serve its SPA HTML shell with a 200 on\nendpoints it isn't actually answering \u2014 a 200 alone is not proof a\nscope exists). A frontend MUST NOT build a fixed lookup keyed only on\nthe four short codes above and fall through to blank/raw output on\neverything else \u2014 treat any ``detail`` that isn't one of the four known\ncodes as already-safe prose and render it as-is. A scope name itself\nnever goes in ``detail``, only in ``missing_scopes``.\n\n``tax_rate_check`` (landr-g71ua.1) is an ADDITIVE CONFIGURATION\nWARNING and never influences ``ok``: the credential itself genuinely\nworks, and flipping ``ok`` to false would make both frontends render a\nperfectly valid key as broken. ``None`` means NOT CHECKABLE (Stripe, a\ntaxes probe that did not return a usable catalogue, or an operator with\nno ``default_tax_rate``) \u2014 the UI must then render NOTHING, never a\nspeculative \"incompatible\".",
         "properties": {
           "checks": {
             "additionalProperties": {
@@ -61078,6 +63627,87 @@
           }
         },
         "title": "WindowPatch",
+        "type": "object"
+      },
+      "WishCreatedOut": {
+        "properties": {
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "helper_enabled": {
+            "title": "Helper Enabled",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "operator_id": {
+            "title": "Operator Id",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "operator_id",
+          "url",
+          "expires_at",
+          "helper_enabled"
+        ],
+        "title": "WishCreatedOut",
+        "type": "object"
+      },
+      "WishIn": {
+        "additionalProperties": false,
+        "properties": {
+          "operator": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Operator",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "ttl_hours": {
+            "default": 72,
+            "maximum": 168.0,
+            "minimum": 1.0,
+            "title": "Ttl Hours",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "operator",
+          "text"
+        ],
+        "title": "WishIn",
+        "type": "object"
+      },
+      "WishOut": {
+        "properties": {
+          "operator_id": {
+            "title": "Operator Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operator_id",
+          "text"
+        ],
+        "title": "WishOut",
         "type": "object"
       },
       "WithdrawIn": {
@@ -65139,6 +67769,52 @@
         ]
       }
     },
+    "/api/landr-staff/ai-wishes": {
+      "post": {
+        "operationId": "create_wish",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WishIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WishCreatedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Wish",
+        "tags": [
+          "landr-staff-ai-wishes"
+        ]
+      }
+    },
     "/api/landr-staff/billing/invoices": {
       "get": {
         "operationId": "list_invoices",
@@ -65302,6 +67978,121 @@
         ]
       }
     },
+    "/api/landr-staff/billing/invoices/{invoice_id}/collect-by-sepa": {
+      "delete": {
+        "operationId": "undo_collect_by_sepa",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Invoice Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Undo Collect By Sepa",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Undo Collect By Sepa",
+        "tags": [
+          "landr-staff-billing"
+        ]
+      },
+      "post": {
+        "operationId": "collect_by_sepa",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Invoice Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CollectBySepaIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Collect By Sepa",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Collect By Sepa",
+        "tags": [
+          "landr-staff-billing"
+        ]
+      }
+    },
     "/api/landr-staff/billing/invoices/{invoice_id}/credit-note": {
       "post": {
         "operationId": "create_credit_note",
@@ -65356,6 +68147,73 @@
           }
         ],
         "summary": "Create Credit Note",
+        "tags": [
+          "landr-staff-billing"
+        ]
+      }
+    },
+    "/api/landr-staff/billing/invoices/{invoice_id}/debit-date": {
+      "post": {
+        "operationId": "set_debit_date",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Invoice Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/DebitDateIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Set Debit Date",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Debit Date",
         "tags": [
           "landr-staff-billing"
         ]
@@ -65927,6 +68785,151 @@
         ]
       }
     },
+    "/api/landr-staff/billing/sepa/exports": {
+      "get": {
+        "operationId": "sepa_exports",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "period",
+            "required": true,
+            "schema": {
+              "title": "Period",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Sepa Exports",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sepa Exports",
+        "tags": [
+          "landr-staff-billing"
+        ]
+      }
+    },
+    "/api/landr-staff/billing/sepa/exports/{export_id}/pain008": {
+      "get": {
+        "operationId": "sepa_export_file",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "export_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Export Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sepa Export File",
+        "tags": [
+          "landr-staff-billing"
+        ]
+      }
+    },
+    "/api/landr-staff/billing/sepa/exports/{export_id}/take-back": {
+      "post": {
+        "operationId": "sepa_export_take_back",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "export_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Export Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Sepa Export Take Back",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sepa Export Take Back",
+        "tags": [
+          "landr-staff-billing"
+        ]
+      }
+    },
     "/api/landr-staff/billing/sepa/pain008": {
       "get": {
         "operationId": "sepa_pain008",
@@ -66259,6 +69262,33 @@
         "summary": "Rebuild Statement",
         "tags": [
           "landr-staff-billing"
+        ]
+      }
+    },
+    "/api/landr-staff/chat-bookings-spaces/pending": {
+      "get": {
+        "description": "Who waits for a bookings space. Always empty outside production.",
+        "operationId": "pending_bookings_spaces",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingBookingsSpaces"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pending Bookings Spaces",
+        "tags": [
+          "landr-staff-chat-spaces"
         ]
       }
     },
@@ -66801,6 +69831,207 @@
         "summary": "Landr Staff Get Operator",
         "tags": [
           "landr-staff-operators"
+        ]
+      }
+    },
+    "/api/landr-staff/operators/{operator_id}/chat-space": {
+      "delete": {
+        "operationId": "delete_chat_space",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Chat Space",
+        "tags": [
+          "landr-staff-chat-spaces"
+        ]
+      },
+      "get": {
+        "operationId": "get_chat_space",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatSpaceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Chat Space",
+        "tags": [
+          "landr-staff-chat-spaces"
+        ]
+      },
+      "put": {
+        "operationId": "put_chat_space",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatSpaceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatSpaceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Chat Space",
+        "tags": [
+          "landr-staff-chat-spaces"
+        ]
+      }
+    },
+    "/api/landr-staff/operators/{operator_id}/chat-space/bookings": {
+      "put": {
+        "operationId": "put_bookings_space",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingsSpaceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatSpaceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Bookings Space",
+        "tags": [
+          "landr-staff-chat-spaces"
         ]
       }
     },
@@ -68254,6 +71485,89 @@
           }
         ],
         "summary": "Pull Local Worktree",
+        "tags": [
+          "landr-staff-promotions"
+        ]
+      }
+    },
+    "/api/landr-staff/promotions/merge-pause": {
+      "delete": {
+        "description": "Merges go on at once. Without a pause this changes nothing.",
+        "operationId": "end_merge_pause",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response End Merge Pause",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "End Merge Pause",
+        "tags": [
+          "landr-staff-promotions"
+        ]
+      },
+      "get": {
+        "description": "The pause of merges into landr-api dev, for dd.dalm.de and the merge\nscripts: ``{active: {id, pressed_at, expires_at} | null, last: {id,\npressed_at, ended_at, end_reason: promoted|expired|cancelled, promotion:\nbool} | null}``. ``promotion``: one with the API was started during the pause\nand is running or completed.",
+        "operationId": "get_merge_pause",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Merge Pause",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Merge Pause",
+        "tags": [
+          "landr-staff-promotions"
+        ]
+      },
+      "post": {
+        "description": "Pause merges for at most 2 h. A second call keeps the pause and its end.\n409 ``nothing_to_promote`` when dev holds nothing that staging lacks.",
+        "operationId": "start_merge_pause",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Start Merge Pause",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Merge Pause",
         "tags": [
           "landr-staff-promotions"
         ]
@@ -80634,6 +83948,107 @@
         ]
       }
     },
+    "/api/public/payments/on-site/{token}": {
+      "get": {
+        "description": "The payment page behind the QR code. Takes the on-site token only.\n\n``card_session`` comes from the address Stripe sends the guest back to.",
+        "operationId": "get_on_site_payment_page",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "card_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Card Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnSitePaymentPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get On Site Payment Page",
+        "tags": [
+          "public-payments"
+        ]
+      }
+    },
+    "/api/public/payments/paypal/capture": {
+      "post": {
+        "description": "Take the money the guest agreed to at PayPal, and say where the payment is.\n\nSafe to repeat. The token names the booking, the booking its operator; a payment of any\nother booking is not found.",
+        "operationId": "capture_paypal_payment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapturePaymentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapturePaymentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Capture Paypal Payment",
+        "tags": [
+          "public-payments"
+        ]
+      }
+    },
     "/api/public/post-trip-thanks/{token}/review": {
       "get": {
         "operationId": "follow_review_link",
@@ -85143,6 +88558,93 @@
         "summary": "List Ui Locales",
         "tags": [
           "staff-profile"
+        ]
+      }
+    },
+    "/api/staff/ai-wishes/{wish_id}": {
+      "get": {
+        "operationId": "read_wish",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "wish_id",
+            "required": true,
+            "schema": {
+              "title": "Wish Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WishOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Wish",
+        "tags": [
+          "ai-onboarding"
+        ]
+      }
+    },
+    "/api/staff/ai-wishes/{wish_id}/used": {
+      "post": {
+        "operationId": "use_wish",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "wish_id",
+            "required": true,
+            "schema": {
+              "title": "Wish Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Use Wish",
+        "tags": [
+          "ai-onboarding"
         ]
       }
     },
@@ -93159,6 +96661,63 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/on-site/payment-link": {
+      "get": {
+        "description": "The link the guest pays the whole open balance with, for the QR code and to share. It\ncan only pay, lasts up to two hours and is the same for a quarter of an hour. The sheet\nasks again while it is open: ``payment`` says when the money arrived. 503\n``payment_link_not_configured`` without a token secret or widget address.",
+        "operationId": "staff_on_site_payment_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnSitePaymentLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get On Site Payment Link",
+        "tags": [
+          "staff-bookings-on-site"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/bookings/{booking_id}/on-site/payments": {
       "post": {
         "description": "Record a cash / bank / other payment for a live booking with an open\nbalance; part payments allowed. 409s as the office route\n(``booking_not_live``, ``no_balance_due``, ``amount_exceeds_balance_due``,\n``booking_cancelled``). The guest gets the usual receipt.",
@@ -94331,6 +97890,161 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/payments/{payment_id}/paypal-refund-by-hand": {
+      "post": {
+        "description": "409 ``paypal_refund_possible``: Landr can make this refund itself.\n409 ``refund_found_in_paypal``: PayPal showed one Landr did not know; it is stored now.",
+        "operationId": "record_paypal_refund_by_hand",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayPalRefundByHandIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayPalRefundOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Paypal Refund By Hand",
+        "tags": [
+          "staff-booking-paypal-resolve"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/payments/{payment_id}/paypal-resolve": {
+      "post": {
+        "operationId": "resolve_paypal_payment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayPalResolveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayPalResolveOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Resolve Paypal Payment",
+        "tags": [
+          "staff-booking-paypal-resolve"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/bookings/{booking_id}/payments/{payment_id}/refund": {
       "post": {
         "operationId": "refund_payment",
@@ -94848,6 +98562,83 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/bookings/{booking_id}/refunds/{refund_id}/paypal-resolve": {
+      "post": {
+        "operationId": "resolve_paypal_refund",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "refund_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Refund Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayPalRefundResolveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayPalRefundOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Resolve Paypal Refund",
+        "tags": [
+          "staff-booking-paypal-resolve"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/bookings/{booking_id}/resend-confirmation": {
       "post": {
         "description": "Resend booking_confirmation with an old\u2192new diff if material fields changed.\n\n- Loads the current booking bundle.\n- Loads last_confirmation_context from the bookings row.\n- Diffs material fields.\n- Sends booking_confirmation with is_update=True + changes list (even when\n  no material changes \u2014 the operator explicitly requested a resend).\n- Persists the new context snapshot.\n- Returns {changes_detected, changes}.\n- Optional body ``{\"email_override\": {to_address?, subject?, body_html?,\n  body_text?}}`` (landr-j6clr.1) replaces the rendered customer mail after\n  render; the diff, snapshot and response are unchanged. No body = as before.",
@@ -95303,10 +99094,46 @@
             "schema": {
               "enum": [
                 "confirmation",
-                "cancellation"
+                "cancellation",
+                "offer_other_time",
+                "offer_private_tour"
               ],
               "title": "Kind",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "product_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Product Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
             }
           }
         ],
@@ -97864,7 +101691,7 @@
     },
     "/api/staff/operators/{operator_id}/contacts/{contact_id}/billing-address": {
       "patch": {
-        "description": "Write the billing address (invoice recipient) onto one contact.\n\nReturns ``{\"updated\": bool, \"contact_id\", \"billing_address_source\"}``.\n``updated`` is false only when ``only_if_missing`` found an address.",
+        "description": "Write the billing address (invoice recipient) onto one contact.\n\nReturns ``{\"updated\": bool, \"contact_id\", \"billing_address_source\"}``.\n``updated`` is false only when ``only_if_missing`` found an address.\nA written address re-queues the contact's Holded invoices parked on\n``billing_address_missing``; the next worker pass sends them.",
         "operationId": "patch_contact_billing_address",
         "parameters": [
           {
@@ -99580,6 +103407,276 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/departures/final-start": {
+      "put": {
+        "description": "Set or correct the final start and tell the guests.",
+        "operationId": "put_final_start",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinalStartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinalStart"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Final Start",
+        "tags": [
+          "staff-departures"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/departures/final-start/preview": {
+      "get": {
+        "description": "Who would hear this final start by mail, and who has to be called.",
+        "operationId": "get_final_start_preview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start_time",
+            "required": true,
+            "schema": {
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d(:00)?$",
+              "title": "Start Time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Without it: the departure with the stored final start, if any.",
+            "in": "query",
+            "name": "final_start_time",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d(:00)?$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Without it: the departure with the stored final start, if any.",
+              "title": "Final Start Time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinalStart"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Final Start Preview",
+        "tags": [
+          "staff-departures"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/departures/guide-remark": {
+      "put": {
+        "operationId": "staff_set_departure_guide_remark",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuideRemarkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuideRemarkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Guide Remark",
+        "tags": [
+          "staff-providers"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/departures/runs-anyway": {
+      "put": {
+        "description": "Keep a departure that is under its minimum, or take that back.",
+        "operationId": "put_runs_anyway",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunsAnywayIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartureStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Runs Anyway",
+        "tags": [
+          "staff-departures"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/email-templates": {
       "get": {
         "operationId": "list_templates",
@@ -101218,210 +105315,6 @@
         ]
       }
     },
-    "/api/staff/operators/{operator_id}/holded/early-contact-failures": {
-      "get": {
-        "description": "Contacts whose early Holded contact failed and is parked until a\nmanual retry, newest first.",
-        "operationId": "list_early_contact_failures",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "operator_id",
-            "required": true,
-            "schema": {
-              "title": "Operator Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EarlyContactFailuresResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "List Early Contact Failures",
-        "tags": [
-          "staff-holded-invoicing"
-        ]
-      }
-    },
-    "/api/staff/operators/{operator_id}/holded/early-contact-failures/retry": {
-      "post": {
-        "description": "Manual retry of parked early contacts, synchronously. Every id must be\na parked contact of this operator (otherwise 404, nothing runs). Failures\nre-park with the new error; successes clear the park.",
-        "operationId": "retry_early_contact_failures",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "operator_id",
-            "required": true,
-            "schema": {
-              "title": "Operator Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EarlyContactRetryRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EarlyContactRetryResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Retry Early Contact Failures",
-        "tags": [
-          "staff-holded-invoicing"
-        ]
-      }
-    },
-    "/api/staff/operators/{operator_id}/holded/id-type-todos": {
-      "get": {
-        "description": "Contacts already created in Holded whose ID Type the operator still has\nto set there. Empty when the power-up is off.",
-        "operationId": "list_id_type_todos",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "operator_id",
-            "required": true,
-            "schema": {
-              "title": "Operator Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IdTypeTodosResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "List Id Type Todos",
-        "tags": [
-          "staff-holded-invoicing"
-        ]
-      }
-    },
-    "/api/staff/operators/{operator_id}/holded/id-type-todos/{contact_id}/done": {
-      "post": {
-        "description": "Tick \"Done\": the operator set the ID Type in Holded. Idempotent; a\ncontact of another operator (or an unknown id) is a 404.",
-        "operationId": "confirm_id_type_todo",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "operator_id",
-            "required": true,
-            "schema": {
-              "title": "Operator Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "contact_id",
-            "required": true,
-            "schema": {
-              "title": "Contact Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Confirm Id Type Todo",
-        "tags": [
-          "staff-holded-invoicing"
-        ]
-      }
-    },
     "/api/staff/operators/{operator_id}/holded/invoices": {
       "get": {
         "description": "Status table over this operator's Holded sync-log rows + bucket summary.\n\nThe summary always reflects ALL of this operator's Holded rows (so the\ndashboard tab badges are correct); ``bucket``/``limit``/``offset`` page\nonly the ``rows`` payload.",
@@ -101572,6 +105465,120 @@
           }
         ],
         "summary": "Ask Billing Address",
+        "tags": [
+          "staff-holded-invoicing"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/holded/invoices/{sync_log_id}/check-approval": {
+      "post": {
+        "description": "Look at ONE failed approval in Holded: a single read, never an approval.\n\nLandr does not poll Holded for the state of invoices, so this click is how\na failed approval clears after somebody approved the invoice by hand.\nOnly for a row in ``holded_approve_state='failed'`` (409 otherwise, without\na Holded call). No sync pass runs. When Holded does not answer: 502 and the\nrow is unchanged.",
+        "operationId": "check_holded_approval",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "sync_log_id",
+            "required": true,
+            "schema": {
+              "title": "Sync Log Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckApprovalResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Check Holded Approval",
+        "tags": [
+          "staff-holded-invoicing"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/holded/invoices/{sync_log_id}/recreate": {
+      "post": {
+        "description": "Create a transferred invoice again after its draft was deleted in Holded.\n\nHolded decides, not the row: the invoice is read right before anything\nchanges, and only a 404 goes on (the row may not have noticed yet, its\n``invoice_gone`` state comes from the daily payment check). An invoice\nthat still exists 409s, and so does one landr knows as approved: a\nnumbered invoice cannot be deleted, so a 404 for it means the stored key\npoints at another Holded account. The booking must still be finalised; an\nopen one gets its invoice when it is finalised.",
+        "operationId": "recreate_holded_invoice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "sync_log_id",
+            "required": true,
+            "schema": {
+              "title": "Sync Log Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Recreate Holded Invoice",
         "tags": [
           "staff-holded-invoicing"
         ]
@@ -108006,6 +112013,53 @@
         "summary": "Payment Standing",
         "tags": [
           "billing-payments"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/payment-ways": {
+      "get": {
+        "operationId": "staff_list_payment_ways",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentWaysOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Payment Ways",
+        "tags": [
+          "staff-products"
         ]
       }
     },
@@ -127536,6 +131590,50 @@
         "summary": "Holded Webhook",
         "tags": [
           "holded-webhook"
+        ]
+      }
+    },
+    "/api/webhooks/paypal/{operator_key}": {
+      "post": {
+        "operationId": "paypal_webhook",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_key",
+            "required": true,
+            "schema": {
+              "title": "Operator Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Paypal Webhook",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Paypal Webhook",
+        "tags": [
+          "paypal-webhook"
         ]
       }
     },

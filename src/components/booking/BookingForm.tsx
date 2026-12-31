@@ -51,6 +51,7 @@ import {
   toProductLines,
   type OfferPick,
   type PartyMember,
+  removeLine,
 } from './offerCart'
 import { useOffers } from './useOffers'
 import { useJsonMemo } from './useJsonMemo'
@@ -75,6 +76,8 @@ import { ContinueAction } from './ContinueAction'
 import { isOwnAccommodation, ownAccommodationWire } from './ownAccommodation'
 import { CustomerCommentField } from './CustomerCommentField'
 import { BillingSummaryCard } from './BillingSummaryCard'
+import { DepartureTimes } from './DepartureTimes'
+import { departuresOf, startLabel } from '@/lib/departure'
 import { AddMoreProducts } from './AddMoreProducts'
 import { CrossSellHintCards } from './CrossSellHintCards'
 import {
@@ -87,11 +90,19 @@ import {
   productOfferedLanguages,
   type CrossSellContext,
   type ExtraLine,
+  extraLineFamily,
   type GuestAgeEntry,
   type InlineModuleState,
   childAgesFromEntries,
 } from './crossSell'
 import { unPriceableMessage } from './priceSidebarHelpers'
+import { PaymentConflict } from './PaymentConflict'
+import { separateTitle } from './paymentConflictText'
+import { noCommonWayProducts } from './noCommonWay'
+import type { CartWays, WaysProduct } from '@/lib/cartWays'
+import { bookingTerms, waysAsMethods } from '@/lib/paymentMode'
+import { waysToPayLine } from '@/lib/waysText'
+import type { HintCarry } from '../../appStepMachine'
 import {
   additionalAccommodationHeading,
   fmt,
@@ -102,6 +113,7 @@ import {
   seatsShortMessage,
   seatsShortDaysMessage,
   tr,
+  qtyAdjustAriaLabel,
   type ForceReason,
 } from '@/lib/strings'
 import {
@@ -305,8 +317,8 @@ interface Props {
   crossSellHintsEnabled?: boolean
   /** A hint card was tapped: open that product as its own booking. */
   onOpenCrossSellHint?: (
-    hint: ProductHint,
-    carry: { days: string[]; seats: number },
+    hint: Pick<ProductHint, 'product_id'>,
+    carry: HintCarry,
   ) => void
   /**
    * The suggested products' own availability check on the booking's dates and
@@ -531,6 +543,14 @@ interface Props {
    * are unaffected.
    */
   unPriceable?: boolean
+  /**
+   * The cart's ways to pay, from the sidebar's estimates (PriceSidebar
+   * onCartWaysChange). Null / absent = the operator setting.
+   */
+  cartWays?: CartWays | null
+  /** Units of the product being booked, when more than one was carried over. */
+  mainQuantity?: { quantity: number; max: number }
+  onMainQuantityChange?: (quantity: number) => void
   /**
    * landr-h0opd.3: the calculated booking total from App.tsx's PriceSidebar
    * estimate (see its onCalculatedTotalChange doc). Shown as the staff
@@ -1127,9 +1147,9 @@ const describeSelection = (
   locale: string,
 ): string => {
   if (selection.kind === 'slot') {
-    const { date, start_time } = selection.slot
-    const label = formatDayLabel(date, locale)
-    return start_time ? `${label} · ${start_time.slice(0, 5)}` : label
+    const label = formatDayLabel(selection.slot.date, locale)
+    const start = startLabel(selection.slot, locale)
+    return start ? `${label} · ${start}` : label
   }
   const days = selection.selectedDays
   if (days.length === 0) return ''
@@ -1225,6 +1245,9 @@ export function BookingForm({
   viaAlternativeOf,
   joinRef,
   unPriceable = false,
+  mainQuantity,
+  onMainQuantityChange,
+  cartWays: cartWaysProp = null,
   calculatedTotal = null,
   onCompanionContactRequired,
   onFormResponsesRequired,
@@ -1519,6 +1542,56 @@ export function BookingForm({
   const verificationProducts = [product, ...crossSellLines.map((l) => l.product)]
   const verificationRequired = needsVerification(verificationProducts)
   const verificationBlocked = verificationRequired && !verificationReady(verification)
+  // ---- ways to pay of this booking ---------------------------------------
+  // A staff booking is never blocked: the server makes it pay-on-site.
+  const bookingWays = staff.active ? null : cartWaysProp
+  const waysTerms = paymentTerms && bookingTerms(paymentTerms, bookingWays?.ways)
+  // What the products' ways depend on; a refusal (409) holds until it changes.
+  const waysCartKey = JSON.stringify([
+    product.product_id,
+    crossSellLines.map((l) => l.key),
+    offerPicks.map((p) => p.lineId),
+  ])
+  const [refused, setRefused] = useState<{ key: string; products: WaysProduct[] } | null>(null)
+  const waysConflict =
+    refused?.key === waysCartKey ? refused.products : (bookingWays?.conflict ?? null)
+  // What "Remove <product>" does here; undefined = it cannot be taken out.
+  const removalOf = (productId: string): (() => void) | undefined => {
+    if (productId === product.product_id) {
+      // The main product goes by booking an added one of the others instead.
+      const other = waysConflict?.find(
+        (p) => p.productId !== productId && crossSellLines.some((l) => l.product.product_id === p.productId),
+      )
+      if (!other || !onOpenCrossSellHint) return undefined
+      // Its own days, window, start time and units, not those of the one removed.
+      const staying = crossSellLines.find((l) => l.product.product_id === other.productId)!
+      return () =>
+        onOpenCrossSellHint(
+          { product_id: other.productId },
+          {
+            days: staying.days,
+            seats: seatsNeeded(participants.length, companions, product.invite_hold_hours),
+            windowId: staying.windowId ?? undefined,
+            startTime: staying.slot?.start_time ?? undefined,
+            quantity: staying.quantity,
+          },
+        )
+    }
+    const lines = crossSellLines.filter((l) => l.product.product_id === productId)
+    const picks = offerPicks.filter((p) => p.productId === productId)
+    if (lines.length + picks.length === 0) return undefined
+    if (lines.some((l) => l.mandatory) || picks.some((p) => p.mode === 'mandatory')) return undefined
+    return () => {
+      const lineIds = [...picks.map((p) => p.lineId), ...lines.flatMap((l) => (l.lineId ? [l.lineId] : []))]
+      setOfferPicks((prev) => lineIds.reduce<OfferPick[]>((rest, id) => removeLine(rest, id), [...prev]))
+      setExtraLines?.((prev) => {
+        const gone = new Set(
+          lines.flatMap((l) => [...extraLineFamily(prev, l)]),
+        )
+        return prev.filter((l) => !gone.has(l.key))
+      })
+    }
+  }
   const canOverridePrice =
     staff.active && staff.powers.includes('price_override')
   // Operator price-override inputs (amount + reason). Empty strings ⇒ no
@@ -1838,7 +1911,7 @@ export function BookingForm({
       setServerError(tr('reviewDocumentsGate', locale))
       return
     }
-    if (mainIneligible) return
+    if (mainIneligible || waysConflict) return
     // The extras are being re-checked for a changed cart / party: hold the
     // Confirm (spinner) until the verdict is in, then submit (bounded by the
     // evaluate timeout; a failed check submits and the server re-judges).
@@ -1940,7 +2013,7 @@ export function BookingForm({
       const productLines: ProductLine[] = [
         {
           product_id: product.product_id,
-          quantity: 1,
+          quantity: mainQuantity?.quantity ?? 1,
           selected_days: selectedDaysForSubmit,
           // The cart tree's root: every offer line names it (or a line under it).
           line_id: MAIN_LINE_ID,
@@ -2339,7 +2412,11 @@ export function BookingForm({
       }
       onConfirmed(result, booker.email)
     } catch (err) {
-      if (err instanceof HttpError) {
+      const refusedProducts = noCommonWayProducts(err)
+      if (refusedProducts) {
+        // Nothing was booked: name the products, as before the send.
+        setRefused({ key: waysCartKey, products: refusedProducts })
+      } else if (err instanceof HttpError) {
         const timedSlot = selection.kind === 'slot' && !!selection.slot.start_time
         setSubmitRetry(isRetryableStatus(err))
         // The Personal plan's monthly cap refused this staff-typed booking: tell
@@ -2386,7 +2463,7 @@ export function BookingForm({
             seatsShortMessage(
               // landr-xtkae.2: capacity is per slot — name the start time too.
               timedSlot && selection.kind === 'slot' && selection.slot.start_time
-                ? `${formatDayLabel(shortDay.date, locale)} · ${selection.slot.start_time.slice(0, 5)}`
+                ? `${formatDayLabel(shortDay.date, locale)} · ${startLabel(selection.slot, locale)}`
                 : formatDayLabel(shortDay.date, locale),
               Math.max(0, needNow - shortDay.seats_short),
               needNow,
@@ -2434,15 +2511,17 @@ export function BookingForm({
 
   // landr-5h28p.3: the API's pay-now / rest split for this cart (Smart deposit).
   const reviewRest = restCollection(
-    paymentTerms,
+    waysTerms,
     selection.kind === 'slot' ? [selection.slot.date] : selection.selectedDays,
     locale,
   )
   const voucherDeposit = calculatedTotal?.voucherDeposit
-  const reviewChargeLines = reviewRest.atOnce
+  const upfrontWay =
+    !bookingWays || waysAsMethods(bookingWays.ways).some((m) => m !== 'on_site')
+  const reviewChargeLines = reviewRest.atOnce || !upfrontWay
     ? null
     : chargePlanLines(calculatedTotal?.chargePlan, {
-        smartOn: showChargeSplit(paymentTerms),
+        smartOn: showChargeSplit(waysTerms),
         restByDate: reviewRest.restByDate,
         locale,
       })
@@ -2452,10 +2531,10 @@ export function BookingForm({
       ? null
       : voucherDeposit
         ? voucherPaymentTermsNote(
-            paymentTerms, reviewDays, voucherDeposit, reviewChargeLines !== null, locale,
+            waysTerms, reviewDays, voucherDeposit, reviewChargeLines !== null, locale,
           )
         : checkoutPaymentTermsNote(
-            paymentTerms, reviewDays, locale, undefined, reviewChargeLines !== null,
+            waysTerms, reviewDays, locale, undefined, reviewChargeLines !== null,
           )
 
   return (
@@ -2467,6 +2546,46 @@ export function BookingForm({
           {pickLocalized(product.name, product.name_localized, locale)} · {describeSelection(selection, locale)}
           {showTimezone ? ` · ${timezone}` : ''}
         </CardDescription>
+        {mainQuantity && onMainQuantityChange ? (
+          <div className="mt-2 flex items-center gap-2 text-sm" data-testid="review-main-quantity">
+            <span>{tr('addMoreQuantity', locale)}</span>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="outline"
+              aria-label={qtyAdjustAriaLabel(
+                'decrease',
+                pickLocalized(product.name, product.name_localized, locale),
+                locale,
+              )}
+              disabled={mainQuantity.quantity <= 1}
+              onClick={() => onMainQuantityChange(mainQuantity.quantity - 1)}
+            >
+              −
+            </Button>
+            <span data-testid="review-main-quantity-value">{mainQuantity.quantity}</span>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="outline"
+              aria-label={qtyAdjustAriaLabel(
+                'increase',
+                pickLocalized(product.name, product.name_localized, locale),
+                locale,
+              )}
+              disabled={mainQuantity.quantity >= mainQuantity.max}
+              onClick={() => onMainQuantityChange(mainQuantity.quantity + 1)}
+            >
+              +
+            </Button>
+          </div>
+        ) : null}
+        {bookingWays && !waysConflict && voucherDeposit !== 'covered' &&
+        Number(calculatedTotal?.amount ?? 1) !== 0 ? (
+          <p className="mt-1 text-sm" data-testid="review-ways">
+            {waysToPayLine(bookingWays.ways, locale)}
+          </p>
+        ) : null}
         {reviewPaymentTerms ? (
           <p className="mt-1 text-sm font-medium" data-testid="review-payment-terms">
             {reviewPaymentTerms}
@@ -2505,6 +2624,19 @@ export function BookingForm({
         ) : null}
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
+        {departuresOf(
+          {
+            slot: selection.kind === 'slot' ? selection.slot : null,
+            name: product.name,
+            localized: product.name_localized,
+          },
+          crossSellLines,
+          participantsForSubmit(booker, participants).length,
+          locale,
+        ).map(({ key, ...departure }) => (
+          <DepartureTimes key={key} {...departure} />
+        ))}
+
         {/* Booker summary — pulled from DetailsStep upstream.
             landr-3mo4: review sections are raised sub-cards so each block of
             the summary reads as a discrete, scannable card. */}
@@ -2944,12 +3076,16 @@ export function BookingForm({
             dashboard to open the booking on its Offer tab; mutually exclusive
             with the fixed price at creation, so disabled while an amount is
             entered). Both are hidden entirely for normal customers. */}
+        {waysConflict ? (
+          <PaymentConflict products={waysConflict} removalOf={removalOf} locale={locale} />
+        ) : null}
+
         <ContinueAction
-          active={missingBilling === undefined && !submitting && !unPriceable && !voucherBlocked && !overrideBlocked && !verificationBlocked && !extrasBlocked && !secondLanguageBlocked && !mainIneligible}
+          active={missingBilling === undefined && !submitting && !unPriceable && !voucherBlocked && !overrideBlocked && !verificationBlocked && !extrasBlocked && !secondLanguageBlocked && !mainIneligible && !waysConflict}
           ready={
             missingBilling === undefined &&
             !submitting && !unPriceable && !voucherBlocked && !overrideBlocked && !verificationBlocked && !extrasBlocked &&
-            !secondLanguageBlocked && !mainIneligible
+            !secondLanguageBlocked && !mainIneligible && !waysConflict
           }
           reason={
             mainIneligible && mainVerdict
@@ -2958,6 +3094,8 @@ export function BookingForm({
               ? tr('offerChecking', locale)
               : unPriceable
               ? unPriceableMessage()
+              : waysConflict
+              ? separateTitle(waysConflict, locale)
               : voucherBlocked
               ? tr('voucherFixBeforeConfirm', locale)
               : extrasBlocked

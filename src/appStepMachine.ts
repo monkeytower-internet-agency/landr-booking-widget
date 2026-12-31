@@ -4,6 +4,7 @@
  * (App.tsx exports a React component as default — adding non-component
  * exports there would trigger the rule and block CI).
  */
+import type { Departure } from '@/lib/departure'
 import type { AccommodationMode } from '@/components/booking/AccommodationStep'
 import type { RoomSelection } from '@/components/booking/accommodationCalc'
 // landr-uwvl: the step machine + the persistent draft carry the three
@@ -20,6 +21,7 @@ import type {
 } from '@/components/booking/partyIdentity'
 import type { OfferPick } from '@/components/booking/offerCart'
 import type { BookingSelection } from '@/components/booking/BookingForm'
+import type { VerificationInput } from '@/components/booking/verification'
 
 import type {
   BookerDetails,
@@ -28,7 +30,8 @@ import type {
 } from '@/components/booking/detailsTypes'
 import { hasFixedStartTimes } from '@/components/booking/slotKey'
 import { maxPartySize, seatsNeeded } from '@/lib/seatHold'
-import type { Product, ProductGroup, ProductKind, SubmitBookingResponse } from '@/api/types'
+import type { Product, ProductGroup, ProductKind, SubmitBookingResponse,
+} from '@/api/types'
 import type {
   FlowGuestAttribute,
   FormResponseEntry,
@@ -64,6 +67,12 @@ import {
  * against capacity — landr-u4fl); the identities (names) are always kept.
  */
 export interface BookingDraft {
+  /**
+   * Units of one product, carried over when the guest takes the other product
+   * out of a cart that cannot be paid together. `max` is what the guest had
+   * picked. Only applies while that product is the one being booked.
+   */
+  lineQuantity?: { productId: string; quantity: number; max: number }
   /**
    * landr-rmcsu.5: the group size (seats needed on every day — guiding
    * participants + held separate_guiding invitees) from the dates step's
@@ -484,6 +493,9 @@ export type Step =
       // landr-3knn9: the main product's kind, captured at submit time, so the
       // confirmation words a stay's people as guests (the response has none).
       productKind?: ProductKind | null
+      // The booked timed tours (boarding, start, minimum), captured at
+      // submit time like productKind.
+      departures?: Departure[]
     }
 
 /**
@@ -1877,6 +1889,31 @@ export function stepForAlternativeSwitch(args: AlternativeSwitchArgs): Step {
 }
 
 /**
+ * What goes along when a suggested or added product opens as its own booking:
+ * its days and party, and for an added line its course window, start time and
+ * units.
+ */
+export interface HintCarry {
+  days: string[]
+  seats: number
+  windowId?: string
+  startTime?: string
+  quantity?: number
+}
+
+/** The date step such a product opens on. */
+export function stepForHintSwitch(target: Product, carry: HintCarry): Step {
+  // A course takes its own windows, not carried days.
+  const takesDays = target.service_time_shape !== 'fixed_window' || carry.windowId !== undefined
+  return stepForAlternativeSwitch({
+    target,
+    days: takesDays ? carry.days : [],
+    windowId: carry.windowId,
+    startTime: carry.startTime,
+  })
+}
+
+/**
  * landr-p2du5: what the "Also available" switch left behind, so the guest can
  * go back to the product they came from with their picks intact.
  */
@@ -1896,6 +1933,8 @@ export interface AlternativeBack {
   startTime?: string | null
   /** The draft (party, booker, participants) as it was before the switch. */
   draft: BookingDraft
+  /** Documents + signed waiver entered for the product being left (memory only). */
+  verification?: VerificationInput
 }
 
 /** The origin step re-seeded with the picks it had when the guest left it. */
