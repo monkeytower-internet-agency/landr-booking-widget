@@ -92,16 +92,23 @@ function dayButton(iso: string): HTMLButtonElement | null {
   )
 }
 
-async function clickDay(iso: string) {
+/** Pages forward until the day is on the sheet: near a month end it is not on the first one. */
+function showDay(iso: string): HTMLButtonElement {
   for (let i = 0; i < 3; i += 1) {
     const btn = dayButton(iso)
-    if (btn) {
-      fireEvent.click(btn)
-      return
-    }
+    if (btn) return btn
     fireEvent.click(screen.getByRole('button', { name: /next month/i }))
   }
   throw new Error(`no day button for ${iso}`)
+}
+
+function clickDay(iso: string) {
+  fireEvent.click(showDay(iso))
+}
+
+/** Today is free and on the first sheet, so it is enabled once availability has loaded. */
+async function waitForNights() {
+  await waitFor(() => expect(dayButton(TODAY)).toBeEnabled(), SLOW)
 }
 
 function renderPicker(alts: LinkedAlternative[], onLeaveTo = vi.fn(), partySize = 1) {
@@ -123,26 +130,26 @@ function renderPicker(alts: LinkedAlternative[], onLeaveTo = vi.fn(), partySize 
 describe('StayRangePicker linked-account suggestions', () => {
   it('keeps a taken night disabled even when a linked stay is free (landr-smp08)', async () => {
     const { load } = renderPicker([linked('bouganville', [3, 4, 5])], vi.fn(), 2)
-    await waitFor(() => expect(dayButton(addDays(TODAY, 3))).not.toBeNull(), SLOW)
+    await waitForNights()
     await waitFor(() => expect(load).toHaveBeenCalled(), SLOW)
-    await waitFor(() => expect(dayButton(addDays(TODAY, 4))).toBeDisabled(), SLOW)
-    expect(dayButton(addDays(TODAY, 4))?.dataset.altOnly).toBeUndefined()
+    expect(showDay(addDays(TODAY, 4))).toBeDisabled()
+    expect(showDay(addDays(TODAY, 4)).dataset.altOnly).toBeUndefined()
     expect(screen.queryByTestId('linked-night-legend')).toBeNull()
     expect(load).toHaveBeenCalledWith('p-rustico', expect.any(String), expect.any(String), 2)
   })
 
   it('without linked stays a taken night stays disabled and no panel shows', async () => {
     renderPicker([])
-    await waitFor(() => expect(dayButton(addDays(TODAY, 4))).not.toBeNull(), SLOW)
-    expect(dayButton(addDays(TODAY, 4))).toBeDisabled()
+    await waitForNights()
+    expect(showDay(addDays(TODAY, 4))).toBeDisabled()
     expect(screen.queryByTestId('linked-stay-panel')).toBeNull()
   })
 
   it('offers the first tier for a taken range and hides the fallback', async () => {
     renderPicker([linked('bouganville', [2, 3, 4, 5, 6]), linked('cortili', [2, 3, 4, 5, 6], true)])
-    await waitFor(() => expect(dayButton(addDays(TODAY, 2))).not.toBeDisabled(), SLOW)
-    await clickDay(addDays(TODAY, 2))
-    await clickDay(addDays(TODAY, 7))
+    await waitForNights()
+    clickDay(addDays(TODAY, 2))
+    clickDay(addDays(TODAY, 7))
     expect(await screen.findByTestId('linked-stay-panel', undefined, SLOW)).toBeInTheDocument()
     expect(screen.getByTestId('linked-stay-bouganville')).toBeInTheDocument()
     expect(screen.queryByTestId('linked-stay-cortili')).toBeNull()
@@ -152,9 +159,9 @@ describe('StayRangePicker linked-account suggestions', () => {
   it('offers the fallback once the first tier is taken too, and leaves with the range', async () => {
     const onLeaveTo = vi.fn()
     renderPicker([linked('bouganville', [3]), linked('cortili', [2, 3, 4, 5, 6], true)], onLeaveTo)
-    await waitFor(() => expect(dayButton(addDays(TODAY, 2))).not.toBeDisabled(), SLOW)
-    await clickDay(addDays(TODAY, 2))
-    await clickDay(addDays(TODAY, 7))
+    await waitForNights()
+    clickDay(addDays(TODAY, 2))
+    clickDay(addDays(TODAY, 7))
     fireEvent.click(await screen.findByTestId('linked-stay-cortili', undefined, SLOW))
     expect(screen.queryByTestId('linked-stay-bouganville')).toBeNull()
     expect(onLeaveTo).toHaveBeenCalledTimes(1)
@@ -176,7 +183,7 @@ describe('StayRangePicker linked-account suggestions', () => {
         loadLinkedAlternatives={() => Promise.reject(new Error('boom'))}
       />,
     )
-    await waitFor(() => expect(dayButton(addDays(TODAY, 4))).not.toBeNull(), SLOW)
-    expect(dayButton(addDays(TODAY, 4))).toBeDisabled()
+    await waitForNights()
+    expect(showDay(addDays(TODAY, 4))).toBeDisabled()
   })
 })
