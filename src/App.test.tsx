@@ -1,5 +1,5 @@
 import { passAddressStep } from '@/test/fillBilling'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import type { AvailabilitySlot, FixedDateWindow, Product } from '@/api/types'
@@ -205,6 +205,32 @@ async function backPastAddressStep() {
   fireEvent.click(screen.getByTestId('step-back-button'))
 }
 
+/** Lets pending timers, effects and renders run. */
+async function settle() {
+  for (let tick = 0; tick < 5; tick++) {
+    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)))
+  }
+}
+
+/**
+ * The operator settings arrive after the first render. Neither the call having
+ * been made nor the product list being there says they are on screen.
+ */
+async function settingsApplied() {
+  await waitFor(() => expect(mocks.getOperatorSettings).toHaveBeenCalled())
+  await settle()
+}
+
+/**
+ * A step's history entry is pushed by an effect, which can run after the step is
+ * on screen. A Back pressed before that is cancelled by the push (jsdom drops
+ * queued traversals on pushState), so let the effect run first.
+ */
+async function browserBack() {
+  await settle()
+  window.history.back()
+}
+
 describe('App', () => {
   beforeEach(() => {
     // landr-2mgl: start every test with a clean sessionStorage so a funnel
@@ -249,7 +275,12 @@ describe('App', () => {
     })
   })
 
-  afterEach(() => {
+  afterEach(async () => {
+    // The widget's own Back button calls history.back(), and jsdom delivers the
+    // popstate some ticks later. Let it arrive while this test's app is still
+    // mounted: unheard, it stays expected in stepHistory and the next test's
+    // browser Back is taken for it and ignored.
+    await settle()
     vi.clearAllMocks()
   })
 
@@ -350,9 +381,7 @@ describe('App', () => {
       })
       mocks.listProducts.mockResolvedValue([])
       render(<App />)
-      await waitFor(() => {
-        expect(mocks.getOperatorSettings).toHaveBeenCalled()
-      })
+      await settingsApplied()
       expect(screen.queryByTestId('widget-logo')).not.toBeInTheDocument()
     })
 
@@ -399,9 +428,7 @@ describe('App', () => {
       })
       mocks.listProducts.mockResolvedValue([])
       render(<App />)
-      await waitFor(() => {
-        expect(mocks.getOperatorSettings).toHaveBeenCalled()
-      })
+      await settingsApplied()
       // No logo and no operator-written headline/description → the brand
       // header is absent and the name is never shown as a text fallback.
       // landr-qhv5k.2: the name only exists as a screen-reader-only h1.
@@ -438,9 +465,7 @@ describe('App', () => {
       })
       mocks.listProducts.mockResolvedValue([])
       const { container } = render(<App />)
-      await waitFor(() => {
-        expect(mocks.getOperatorSettings).toHaveBeenCalled()
-      })
+      await settingsApplied()
       const root = container.firstElementChild as HTMLElement
       expect(root.style.getPropertyValue('--primary')).toBe('')
     })
@@ -639,6 +664,7 @@ describe('App', () => {
       ])
       render(<App />)
       const sidebar = await screen.findByTestId('price-sidebar-desktop')
+      await settingsApplied()
       const row = screen.getByTestId('widget-step-row')
       // The sidebar's top aligns with the step column, not the logo: both
       // are direct children of the row; the header is outside it.
@@ -733,7 +759,7 @@ describe('App', () => {
         mocks.getOperatorSettings.mockResolvedValue({ ...base, remove_powered_by: true })
         mocks.listProducts.mockResolvedValue([])
         render(<App />)
-        await waitFor(() => expect(mocks.getOperatorSettings).toHaveBeenCalled())
+        await settingsApplied()
         expect(screen.queryByTestId('widget-powered-by')).not.toBeInTheDocument()
       })
 
@@ -741,7 +767,7 @@ describe('App', () => {
         mocks.getOperatorSettings.mockResolvedValue({ ...base })
         mocks.listProducts.mockResolvedValue([])
         render(<App />)
-        await waitFor(() => expect(mocks.getOperatorSettings).toHaveBeenCalled())
+        await settingsApplied()
         expect(screen.queryByTestId('widget-powered-by')).not.toBeInTheDocument()
       })
     })
@@ -759,9 +785,7 @@ describe('App', () => {
       })
       mocks.listProducts.mockResolvedValue([])
       render(<App />)
-      await waitFor(() => {
-        expect(mocks.getOperatorSettings).toHaveBeenCalled()
-      })
+      await settingsApplied()
       expect(screen.queryByTestId('widget-headline')).not.toBeInTheDocument()
       expect(screen.queryByTestId('widget-description')).not.toBeInTheDocument()
       expect(screen.queryByTestId('widget-footer')).not.toBeInTheDocument()
@@ -789,6 +813,7 @@ describe('App', () => {
       render(<App />)
       // Wait until the product list has loaded (we are on the first step).
       await waitFor(() => screen.getByText('Tandem Flight'))
+      await settingsApplied()
     }
 
     // Helper: navigate to pick-selection (a later step) after rendering.
@@ -1249,9 +1274,7 @@ describe('App', () => {
           (await screen.findAllByRole('button', { name: /back to your booking/i }))[0]!,
         )
       }],
-      ['browser Back', async () => {
-        window.history.back()
-      }],
+      ['browser Back', browserBack],
     ])('keeps the form answers after a look at a suggested product (%s)', async (_n, goBack) => {
       const { pickDay, fillDetails } = declarationsSwitchSetup()
       mocks.getOperatorSettings.mockResolvedValue({
@@ -1298,9 +1321,7 @@ describe('App', () => {
           (await screen.findAllByRole('button', { name: /back to your booking/i }))[0]!,
         )
       }],
-      ['browser Back', async () => {
-        window.history.back()
-      }],
+      ['browser Back', browserBack],
     ])('keeps documents and waiver after a look at a suggested product (%s)', async (_n, goBack) => {
       const { pickDay, fillDetails } = declarationsSwitchSetup()
       const withDocs = (id: string, name: string) =>
@@ -2737,7 +2758,7 @@ describe('App', () => {
         makeProduct({ product_id: 'p-1', name: 'Published Product', is_publicly_listed: true }),
       ])
       render(<App />)
-      await waitFor(() => expect(mocks.getOperatorSettings).toHaveBeenCalled())
+      await settingsApplied()
       expect(screen.queryByTestId('preview-mode-banner')).not.toBeInTheDocument()
     })
 
@@ -4072,7 +4093,7 @@ describe('App', () => {
         expect(screen.getByTestId('category-step')).toBeInTheDocument(),
       )
       // Give the settings-driven effect a beat — must NOT clobber the URL param.
-      await waitFor(() => expect(mocks.getOperatorSettings).toHaveBeenCalled())
+      await settingsApplied()
       expect(screen.queryByTestId('expanded-catalog')).not.toBeInTheDocument()
     })
 
@@ -6231,9 +6252,10 @@ describe('App', () => {
         ).toBeInTheDocument()
       })
       // The code field reappears immediately (email was restored) even
-      // though no request has fired yet in THIS render tree.
+      // though no request has fired yet in THIS render tree. It needs
+      // has_member_perks, so wait for the settings too.
       expect(
-        screen.getByTestId('member-perk-otp-section'),
+        await screen.findByTestId('member-perk-otp-section'),
       ).toBeInTheDocument()
       expect(mocks.requestSubscriptionPerkOtp).not.toHaveBeenCalled()
 
@@ -6273,9 +6295,7 @@ describe('App', () => {
       render(<App />)
       // The deep link drives entry to the product-detail surface, not the
       // restored details step — no booker form on first paint.
-      await waitFor(() => {
-        expect(mocks.getOperatorSettings).toHaveBeenCalled()
-      })
+      await settingsApplied()
       expect(
         document.querySelector('input[name="booker_first_name"]'),
       ).not.toBeInTheDocument()
