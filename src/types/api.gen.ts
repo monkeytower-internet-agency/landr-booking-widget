@@ -8925,7 +8925,8 @@ export interface paths {
          *     releases reserved seats automatically. The booking row remains
          *     for audit / history purposes (and stays visible via include_deleted
          *     filters in future list endpoints). With notify_customer (default true)
-         *     the customer is emailed a booking_cancelled notice (landr-5aih0.7).
+         *     the customer is emailed a booking_cancelled notice (landr-5aih0.7), held
+         *     back for UNDO_HOLD so a restore within that time sends nothing (landr-xm5gk).
          *
          *     Independently of notify_customer, the accommodation partners holding a
          *     live approval request (pending AND answered) are told the booking is off
@@ -19502,6 +19503,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/delay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Delay
+         * @description landr-c3os9.4: the driver says he is running late. Sets the departure's
+         *     delay in minutes (0 clears it) and nothing else; the follow-ups are those of
+         *     the staff departure edit. A field member only for a departure with a car
+         *     they drive (404 otherwise); 409 for a cancelled departure.
+         */
+        put: operations["staff_shuttle_driver_delay"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/driver-events": {
         parameters: {
             query?: never;
@@ -26992,6 +27016,11 @@ export interface components {
              * Format: uuid
              */
             proposal_id: string;
+        };
+        /** DelayIn */
+        DelayIn: {
+            /** Delay Minutes */
+            delay_minutes: number;
         };
         /** Departure */
         Departure: {
@@ -78884,6 +78913,44 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_driver_delay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                departure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DelayIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
