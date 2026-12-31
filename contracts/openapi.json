@@ -13241,14 +13241,14 @@
         "type": "object"
       },
       "CurrentLiveUpdate": {
-        "description": "What one participant was last told on that day, undone updates left out.",
+        "description": "One update a participant was told on that day, undone updates left out. A\nparticipant has two when a later \"5 minutes away\" follows a \"running late\".",
         "properties": {
           "batch_id": {
             "title": "Batch Id",
             "type": "string"
           },
           "can_undo": {
-            "description": "Within 30 minutes, and nobody changed the time since.",
+            "description": "Within 30 minutes, nobody changed the time since, and the caller may act for every booking of the tap.",
             "title": "Can Undo",
             "type": "boolean"
           },
@@ -13286,6 +13286,18 @@
             ],
             "title": "Minutes"
           },
+          "notified": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "false = nothing reached the guest: the phone was not alerted, and no email is queued or already says it. null while the guest is still being told.",
+            "title": "Notified"
+          },
           "participant_id": {
             "title": "Participant Id",
             "type": "string"
@@ -13301,6 +13313,25 @@
             ],
             "description": "The pick-up time the update left behind, HH:MM:SS.",
             "title": "Pickup Time"
+          },
+          "wallet": {
+            "anyOf": [
+              {
+                "enum": [
+                  "alerted",
+                  "updated_silently",
+                  "no_ticket",
+                  "failed",
+                  "off"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As in LiveUpdateRow. null while the guest is still being told.",
+            "title": "Wallet"
           }
         },
         "required": [
@@ -98620,7 +98651,7 @@
     },
     "/api/staff/operators/{operator_id}/bookings/{booking_id}/pricing-breakdown": {
       "get": {
-        "description": "Return the operator/hotel line-item split for ``booking_id``.\n\nDelegates to the same ``booking_line_items()`` pure function the\nconfirmation email calls (``booking_emails._build_context``), so the\ndashboard and the email can never drift. Reads\n``booking_products.computed_price_breakdown`` \u2014 the PERSISTED\nper-line gross \u2014 never recomputes.\n\nLocale is fixed to ``\"en\"``: this is a staff-facing money table, not\na customer email. A product with no ``name_localized[\"en\"]`` falls\nback to its base ``name`` (see ``_localized``'s fallback chain).",
+        "description": "Return the operator/hotel line-item split for ``booking_id``.\n\nDelegates to the same ``booking_line_items()`` pure function the\nconfirmation email calls (``booking_emails._build_context``), so the\ndashboard and the email can never drift. Reads\n``booking_products.computed_price_breakdown`` \u2014 the PERSISTED\nper-line gross \u2014 never recomputes.\n\nLocale is fixed to ``\"en\"``: this is a staff-facing money table, not\na customer email. A product with no ``name_localized[\"en\"]`` falls\nback to the entry for the operator's ``default_locale``, then to its\nbase ``name`` (see ``localization.pick_localized``).",
         "operationId": "get_booking_pricing_breakdown",
         "parameters": [
           {
@@ -103465,7 +103496,7 @@
     },
     "/api/staff/operators/{operator_id}/day-pickup/{day_date}/live-updates": {
       "get": {
-        "description": "Per participant the newest update of that day that was not undone.",
+        "description": "Per participant the newest update of that day that was not undone, and the\nnewest \"running late\" when that is another one.",
         "operationId": "staff_day_live_updates",
         "parameters": [
           {
