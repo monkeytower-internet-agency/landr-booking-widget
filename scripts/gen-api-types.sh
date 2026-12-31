@@ -12,13 +12,16 @@
 # contracts/openapi.json is currently committed (fast, no network/DB) — this
 # is exactly what CI's drift check re-runs.
 #
-# To also REFRESH contracts/openapi.json from a live landr-api checkout
-# first, set LANDR_API_REPO (or rely on the sibling-dir default) and pass
-# --sync, or just run landr-api/scripts/regen-contracts.sh from a checkout
-# with all repos as siblings, which does this for every repo in one shot.
-#
-# Set LANDR_API_REPO to a landr-api checkout to sync contracts/openapi.json
-# from it before regenerating api.gen.ts.
+# To also REFRESH contracts/openapi.json from a landr-api checkout, one of:
+#   * LANDR_API_REPO=<checkout> copies its openapi.json as it is in the working
+#     tree (a paired API + widget change); landr-api/scripts/regen-contracts.sh
+#     does this for every repo in one shot.
+#   * otherwise the sibling ../landr-api or ~/Projects/landr/landr-api is used,
+#     and then only the openapi.json of its origin/dev: whatever that directory
+#     happens to hold may be any age. A directory that is not a git checkout
+#     (the copy zrun leaves on a CI host) is an error, as is a failed fetch.
+#   * LANDR_API_SYNC=0 never copies anything. So does CI without an explicit
+#     LANDR_API_REPO.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -26,16 +29,40 @@ SCHEMA_FILE="$REPO_ROOT/contracts/openapi.json"
 OUT_FILE="$REPO_ROOT/src/types/api.gen.ts"
 
 API_REPO=""
-if [ -n "${LANDR_API_REPO:-}" ]; then
+DEV_CHECKOUT=""
+if [ "${LANDR_API_SYNC:-1}" = "0" ]; then
+  :
+elif [ -n "${LANDR_API_REPO:-}" ]; then
   API_REPO="$(cd "$LANDR_API_REPO" && pwd)"
+elif [ -n "${CI:-}" ]; then
+  :
 elif [ -d "$REPO_ROOT/../landr-api" ] && [ -f "$REPO_ROOT/../landr-api/openapi.json" ]; then
-  API_REPO="$(cd "$REPO_ROOT/../landr-api" && pwd)"
+  DEV_CHECKOUT="$(cd "$REPO_ROOT/../landr-api" && pwd)"
+elif [ -f "${HOME:-/nonexistent}/Projects/landr/landr-api/openapi.json" ]; then
+  # In a worktree the sibling ../landr-api is absent.
+  DEV_CHECKOUT="$(cd "$HOME/Projects/landr/landr-api" && pwd)"
 fi
 
 if [ -n "$API_REPO" ]; then
   mkdir -p "$REPO_ROOT/contracts"
   cp "$API_REPO/openapi.json" "$SCHEMA_FILE"
   echo "Synced $SCHEMA_FILE from $API_REPO/openapi.json"
+elif [ -n "$DEV_CHECKOUT" ]; then
+  HINT="Set LANDR_API_SYNC=0 to generate from the committed contracts/openapi.json, or LANDR_API_REPO=<checkout> to copy a particular one."
+  if [ ! -e "$DEV_CHECKOUT/.git" ]; then
+    echo "error: $DEV_CHECKOUT is not a git checkout (a copied tree, as on a CI host), so its openapi.json may be stale. $HINT" >&2
+    exit 1
+  fi
+  if ! git -C "$DEV_CHECKOUT" fetch --quiet origin dev; then
+    echo "error: could not fetch origin/dev in $DEV_CHECKOUT, so its openapi.json may be stale. $HINT" >&2
+    exit 1
+  fi
+  mkdir -p "$REPO_ROOT/contracts"
+  FETCHED="$(mktemp)"
+  trap 'rm -f "$FETCHED"' EXIT
+  git -C "$DEV_CHECKOUT" show FETCH_HEAD:openapi.json > "$FETCHED"
+  cat "$FETCHED" > "$SCHEMA_FILE"
+  echo "Synced $SCHEMA_FILE from origin/dev of $DEV_CHECKOUT"
 fi
 
 if [ ! -f "$SCHEMA_FILE" ]; then
