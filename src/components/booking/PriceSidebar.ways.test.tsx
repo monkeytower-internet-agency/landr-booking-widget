@@ -86,6 +86,8 @@ function renderSidebar(
 }
 
 const desktop = () => screen.getByTestId('price-sidebar-desktop')
+// The report is sent from an effect, which can run after the text is on screen:
+// every assertion on it waits.
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -96,7 +98,7 @@ describe('PriceSidebar: ways to pay of the booking', () => {
     const report = renderSidebar({})
     await waitFor(() => expect(desktop()).toHaveTextContent('30% deposit'))
     expect(screen.queryByTestId('price-sidebar-pay-directly')).toBeNull()
-    expect(report).toHaveBeenLastCalledWith(null)
+    await waitFor(() => expect(report).toHaveBeenLastCalledWith(null))
   })
 
   it('a product paid on site: "pay directly", no deposit, for an operator that takes cards', async () => {
@@ -105,7 +107,9 @@ describe('PriceSidebar: ways to pay of the booking', () => {
       expect(desktop()).toHaveTextContent("You pay Sky Club directly — there's no online payment."),
     )
     expect(desktop()).not.toHaveTextContent('deposit')
-    expect(report).toHaveBeenLastCalledWith({ ways: ['on_site'], conflict: null })
+    await waitFor(() =>
+      expect(report).toHaveBeenLastCalledWith({ ways: ['on_site'], conflict: null }),
+    )
   })
 
   it('an added product without a way in common is reported with both names', async () => {
@@ -127,7 +131,9 @@ describe('PriceSidebar: ways to pay of the booking', () => {
   it('an extra without its own choice follows the product it belongs to', async () => {
     const report = renderSidebar({ flight: { ways_to_pay: ['on_site'] } }, [added()])
     await waitFor(() => expect(desktop()).toHaveTextContent('240'))
-    expect(report).toHaveBeenLastCalledWith({ ways: ['on_site'], conflict: null })
+    await waitFor(() =>
+      expect(report).toHaveBeenLastCalledWith({ ways: ['on_site'], conflict: null }),
+    )
   })
 
   it('a line paid to the pilot never causes it', async () => {
@@ -143,7 +149,9 @@ describe('PriceSidebar: ways to pay of the booking', () => {
       [added(['card'])],
     )
     await waitFor(() => expect(desktop()).toHaveTextContent('240'))
-    expect(report).toHaveBeenLastCalledWith({ ways: ['on_site'], conflict: null })
+    await waitFor(() =>
+      expect(report).toHaveBeenLastCalledWith({ ways: ['on_site'], conflict: null }),
+    )
   })
 
   it('a cart in which nothing costs anything is never a conflict', async () => {
