@@ -11913,7 +11913,8 @@ export interface paths {
          *
          *     Locale is fixed to ``"en"``: this is a staff-facing money table, not
          *     a customer email. A product with no ``name_localized["en"]`` falls
-         *     back to its base ``name`` (see ``_localized``'s fallback chain).
+         *     back to the entry for the operator's ``default_locale``, then to its
+         *     base ``name`` (see ``localization.pick_localized``).
          */
         get: operations["get_booking_pricing_breakdown"];
         put?: never;
@@ -13217,7 +13218,8 @@ export interface paths {
         };
         /**
          * List Live Updates
-         * @description Per participant the newest update of that day that was not undone.
+         * @description Per participant the newest update of that day that was not undone, and the
+         *     newest "running late" when that is another one.
          */
         get: operations["staff_day_live_updates"];
         put?: never;
@@ -25971,14 +25973,15 @@ export interface components {
         };
         /**
          * CurrentLiveUpdate
-         * @description What one participant was last told on that day, undone updates left out.
+         * @description One update a participant was told on that day, undone updates left out. A
+         *     participant has two when a later "5 minutes away" follows a "running late".
          */
         CurrentLiveUpdate: {
             /** Batch Id */
             batch_id: string;
             /**
              * Can Undo
-             * @description Within 30 minutes, and nobody changed the time since.
+             * @description Within 30 minutes, nobody changed the time since, and the caller may act for every booking of the tap.
              */
             can_undo: boolean;
             /** Created At */
@@ -25992,6 +25995,11 @@ export interface components {
             kind: "running_late" | "almost_there";
             /** Minutes */
             minutes?: number | null;
+            /**
+             * Notified
+             * @description false = nothing reached the guest: the phone was not alerted, and no email is queued or already says it. null while the guest is still being told.
+             */
+            notified?: boolean | null;
             /** Participant Id */
             participant_id: string;
             /**
@@ -25999,6 +26007,11 @@ export interface components {
              * @description The pick-up time the update left behind, HH:MM:SS.
              */
             pickup_time?: string | null;
+            /**
+             * Wallet
+             * @description As in LiveUpdateRow. null while the guest is still being told.
+             */
+            wallet?: ("alerted" | "updated_silently" | "no_ticket" | "failed" | "off") | null;
         };
         /** CurrentLiveUpdatesOut */
         CurrentLiveUpdatesOut: {
