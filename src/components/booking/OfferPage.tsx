@@ -369,7 +369,7 @@ function BookingPayPage({ token, mode = 'offer' }: Props) {
   } | null>(null)
 
   // landr-4dxw5: set after a 409 amount_changed reload. The positions table
-  // quotes the full price only, so it then names what is still due.
+  // then names what is due even if it is not below the price it quotes.
   const [amountChanged, setAmountChanged] = useState(false)
   // Which way is being started, a figure to confirm before
   // leaving, why the last start failed, and what a card return found.
@@ -1385,6 +1385,9 @@ function BookingPayPage({ token, mode = 'offer' }: Props) {
   // payload without the operator split.
   const opGross = totals.operator_gross_total ?? 0
   const yourPrice = opGross > 0 ? opGross : positionsPrice
+  // landr-wkctc: a deposit or a voucher already paid a part, so checkout
+  // charges less than "Your price". Never a negative figure when in credit.
+  const showAmountDueNow = amountChanged || chargeAmount < yourPrice - EPS
   const perHeadRegular = showSavings ? sumOf((p) => p.original_unit_price * p.units) : 0
   const regularTotal = showSavings
     ? sumOf((p) => p.original_total) + freeSpotCount * perHeadRegular
@@ -1891,14 +1894,14 @@ function BookingPayPage({ token, mode = 'offer' }: Props) {
                       </td>
                     </tr>
                   )}
-                  {amountChanged && (
+                  {showAmountDueNow && (
                     <tr>
                       <td className="px-4 py-1 font-semibold">{tr('amountDueNowLabel', locale)}</td>
                       <td
                         className="px-4 py-1 text-right font-semibold tabular-nums"
                         data-testid="offer-balance-due"
                       >
-                        {formatCurrency(chargeAmount, currencyCode, locale)}
+                        {formatCurrency(Math.max(chargeAmount, 0), currencyCode, locale)}
                       </td>
                     </tr>
                   )}
