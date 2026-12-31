@@ -24271,8 +24271,16 @@ export interface components {
          *     ``locale`` (de/en/es) is the language the booking's emails are sent in,
          *     so the page can match the email the customer clicked from.
          *     ``refund_status`` is the recorded outcome once ``already_cancelled``.
+         *     ``address_form`` is the operator's du / Sie choice for the German and
+         *     Turkish page texts (the page loads no operator settings).
          */
         CancelPreviewResponse: {
+            /**
+             * Address Form
+             * @default informal
+             * @enum {string}
+             */
+            address_form: "informal" | "formal";
             /** Allowed */
             allowed: boolean;
             /** Already Cancelled */

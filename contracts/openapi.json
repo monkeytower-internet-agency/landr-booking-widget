@@ -8295,8 +8295,17 @@
         "type": "object"
       },
       "CancelPreviewResponse": {
-        "description": "GET /{token}/cancel-preview. ``deadline`` is ISO-8601 UTC;\n``timezone`` is the operator's IANA zone the page renders it in.\n``locale`` (de/en/es) is the language the booking's emails are sent in,\nso the page can match the email the customer clicked from.\n``refund_status`` is the recorded outcome once ``already_cancelled``.",
+        "description": "GET /{token}/cancel-preview. ``deadline`` is ISO-8601 UTC;\n``timezone`` is the operator's IANA zone the page renders it in.\n``locale`` (de/en/es) is the language the booking's emails are sent in,\nso the page can match the email the customer clicked from.\n``refund_status`` is the recorded outcome once ``already_cancelled``.\n``address_form`` is the operator's du / Sie choice for the German and\nTurkish page texts (the page loads no operator settings).",
         "properties": {
+          "address_form": {
+            "default": "informal",
+            "enum": [
+              "informal",
+              "formal"
+            ],
+            "title": "Address Form",
+            "type": "string"
+          },
           "allowed": {
             "title": "Allowed",
             "type": "boolean"
