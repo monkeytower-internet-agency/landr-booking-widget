@@ -8934,6 +8934,10 @@ export interface paths {
          *     notify_accommodation is false (landr-12j4p); a pending partner/driver ask
          *     is always told — that party is neither the customer nor accommodation,
          *     so it is gated by neither flag.
+         *
+         *     Those accommodation and partner notices (mails and the request channel's
+         *     ``/cancelar``) are held back for UNDO_HOLD too, and a restore within that
+         *     time also reopens the reschedule request this withdraws (landr-smt8z).
          */
         delete: operations["cancel_booking"];
         options?: never;
@@ -20580,7 +20584,9 @@ export interface paths {
          *       - a non-existent id → 404.
          *
          *     Returns the post-restore row so the dashboard can optimistically remove
-         *     it from the trash list without a re-fetch.
+         *     it from the trash list without a re-fetch. A restored booking also says
+         *     ``guest_told_cancelled``: the cancellation mail already went out, so the
+         *     guest still thinks the booking is cancelled (landr-smt8z).
          */
         post: operations["restore_trash"];
         delete?: never;
