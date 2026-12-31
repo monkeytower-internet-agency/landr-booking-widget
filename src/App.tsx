@@ -51,11 +51,13 @@ import {
 import {
   bookerJoins,
   emptyBilling,
+  participantsForSubmit,
   type BookerDetails,
   type BookerGuestData,
   type CompanionDetails,
   type ParticipantDetails,
 } from '@/components/booking/detailsTypes'
+import { departuresOf } from '@/lib/departure'
 import { ADULT_FROM } from '@/components/booking/ageBands'
 // landr-uwvl: the draft/step carry the three party maps keyed by a STABLE
 // PartyMemberId; AccommodationStep + BookingForm consume them positionally.
@@ -174,6 +176,8 @@ import {
   stepBeforeReview,
   draftForProductSwitch,
   stepForAlternativeSwitch,
+  stepForHintSwitch,
+  type HintCarry,
   stepForAlternativeBack,
   type AlternativeBack,
   partyClampForSwitch,
@@ -217,7 +221,8 @@ import {
 } from '@/lib/locale'
 import { setAddressForm } from '@/lib/addressForm'
 import { seatsNeeded } from '@/lib/seatHold'
-import { paysDirectly } from '@/lib/paymentMode'
+import type { CartWays } from '@/lib/cartWays'
+import { bookingTerms, paysDirectly } from '@/lib/paymentMode'
 import { InviteHoldNote } from '@/components/booking/InviteHoldNote'
 import { CategoryStep } from '@/components/booking/CategoryStep'
 import { ExpandedCatalog } from '@/components/booking/ExpandedCatalog'
@@ -936,6 +941,9 @@ function BookingFlowApp() {
   // Confirm CTA must be blocked instead of submitting against a price the
   // API will 422 anyway.
   const [estimateUnPriceable, setEstimateUnPriceable] = useState(false)
+  // The cart's ways to pay as the sidebar's estimates give them; null while the
+  // operator setting applies.
+  const [cartWays, setCartWays] = useState<CartWays | null>(null)
   // landr-h0opd.3: the same estimate's calculated total, for the staff
   // price-override placeholder in BookingForm (same lifting pattern).
   const [estimateTotal, setEstimateTotal] = useState<CalculatedTotal | null>(null)
@@ -1296,7 +1304,14 @@ function BookingFlowApp() {
   }, [persisted, bookingDraft, group, token])
   // One browser-history entry per step, so Back goes one step back; and a
   // leave warning once the guest has typed details that were never sent.
-  useStepHistory(step, setStep, persisted)
+  // landr-wqd4w: browser Back out of a suggested product must bring the left
+  // product's answers back too, not only its step (set where the way back is).
+  const restoreLeftProductRef = useRef<((to: Step) => boolean) | null>(null)
+  const setStepFromHistory = useCallback<typeof setStep>((next) => {
+    if (typeof next !== 'function' && restoreLeftProductRef.current?.(next)) return
+    setStep(next)
+  }, [])
+  useStepHistory(step, setStepFromHistory, persisted)
   useLeaveGuard(hasTypedEntries(persisted, bookingDraft))
 
   // Operator-level flags (landr-e10.9). Defaults to the safe value
@@ -2346,6 +2361,51 @@ function BookingFlowApp() {
     if (bootReady) dismissBootSplash()
   }, [bootReady])
 
+  // landr-p2du5: return from an alternative to the product the guest left,
+  // its day(s)/window/start time and the pre-switch draft restored.
+  const goBackFromAlternative = (to?: Step) => {
+    const back = alternativeBack
+    if (!back) return
+    ++switchSeqRef.current
+    // landr-wqd4w: the restored draft already belongs to this product. Without
+    // this the product-change effect wipes its form answers again and the
+    // booking is refused (422 form_responses_required).
+    lastProductIdRef.current = back.from.product.product_id
+    alternativeSwitchRef.current = false
+    setAlternativeBack(null)
+    setAlternativeOrigin(null)
+    setPartyClampNote(null)
+    setLiveSelectionDays([])
+    setLiveSlot(null)
+    setJoinRef(null)
+    clearLiveAccommodation()
+    setBookingDraft(back.draft)
+    // Same for the documents and the signed waiver of the product returned to.
+    setVerificationFor(back.from.product.product_id)
+    setVerification(back.verification ?? EMPTY_VERIFICATION)
+    // landr-f210e.5: a hint detour leaves the review's cart (extra lines,
+    // offers) behind; the way back puts it exactly as it was.
+    if (hintReturnCart !== null) {
+      setCrossSell(hintReturnCart)
+      setHintReturnCart(null)
+    }
+    setStep(to ?? stepForAlternativeBack(back))
+  }
+  useEffect(() => {
+    restoreLeftProductRef.current = (to) => {
+      if (
+        !alternativeBack ||
+        !('product' in step) ||
+        step.product.product_id !== alternativeBack.toProductId ||
+        !('product' in to) ||
+        to.product.product_id !== alternativeBack.from.product.product_id
+      ) {
+        return false
+      }
+      goBackFromAlternative(to)
+      return true
+    }
+  })
   // landr-il9f.2: no token or unknown token → show the generic landing page.
   if (showLanding) return <LandingPage />
 
@@ -2517,8 +2577,8 @@ function BookingFlowApp() {
   // was (snapshot below) and the back button returns to it. Fully booked on
   // those days -> the notice plus the existing "Also available" panel.
   const onOpenCrossSellHint = async (
-    hint: ProductHint,
-    carry: { days: string[]; seats: number },
+    hint: Pick<ProductHint, 'product_id'>,
+    carry: HintCarry,
   ) => {
     if (!token || step.name !== 'fill-form') return
     const from = step
@@ -2534,6 +2594,9 @@ function BookingFlowApp() {
     if (!target) return
     // A course takes its own windows, not carried days: its date step opens empty.
     const takesDays = target.service_time_shape !== 'fixed_window'
+    const units = carry.quantity ?? 1
+    const carriedQuantity =
+      units > 1 ? { productId: target.product_id, quantity: units, max: units } : undefined
     const soldOut = await hintSoldOut(target, carry, seq)
     if (soldOut === null) return
     alternativeSwitchRef.current = true
@@ -2543,6 +2606,7 @@ function BookingFlowApp() {
       toProductId: target.product_id,
       days: takesDays ? carry.days : [],
       draft: bookingDraft,
+      verification,
     })
     setHintReturnCart(crossSell)
     setLiveSelectionDays([])
@@ -2562,35 +2626,15 @@ function BookingFlowApp() {
             ),
           },
     )
-    setBookingDraft((prev) => draftForProductSwitch(prev, target))
+    setBookingDraft((prev) => ({
+      ...draftForProductSwitch(prev, target),
+      ...(carriedQuantity ? { lineQuantity: carriedQuantity } : {}),
+    }))
     setStep(
       soldOut
         ? { name: 'fully-booked', product: target, fromHint: true }
-        : stepForAlternativeSwitch({ target, days: takesDays ? carry.days : [] }),
+        : stepForHintSwitch(target, carry),
     )
-  }
-  // landr-p2du5: return from an alternative to the product the guest left,
-  // its day(s)/window/start time and the pre-switch draft restored.
-  const goBackFromAlternative = () => {
-    const back = alternativeBack
-    if (!back) return
-    ++switchSeqRef.current
-    alternativeSwitchRef.current = true
-    setAlternativeBack(null)
-    setAlternativeOrigin(null)
-    setPartyClampNote(null)
-    setLiveSelectionDays([])
-    setLiveSlot(null)
-    setJoinRef(null)
-    clearLiveAccommodation()
-    setBookingDraft(back.draft)
-    // landr-f210e.5: a hint detour leaves the review's cart (extra lines,
-    // offers) behind; the way back puts it exactly as it was.
-    if (hintReturnCart !== null) {
-      setCrossSell(hintReturnCart)
-      setHintReturnCart(null)
-    }
-    setStep(stepForAlternativeBack(back))
   }
   const showAlternativeBack =
     alternativeBack !== null &&
@@ -2878,7 +2922,7 @@ function BookingFlowApp() {
                   ...breadcrumbNav,
                   detourBack: {
                     label: tr('crossSellBackToBooking', browserLocale()),
-                    onBack: goBackFromAlternative,
+                    onBack: () => goBackFromAlternative(),
                   },
                 }
               : breadcrumbNav
@@ -3083,7 +3127,7 @@ function BookingFlowApp() {
               browserLocale(),
             )}
             keepsDates={alternativeBack.days.length > 0}
-            onBack={goBackFromAlternative}
+            onBack={() => goBackFromAlternative()}
           />
         ) : null}
 
@@ -4415,6 +4459,19 @@ function BookingFlowApp() {
             // landr-zenj.1: gates the Confirm CTA — see PriceSidebar's
             // onUnPriceableChange prop for where this state comes from.
             unPriceable={estimateUnPriceable}
+            cartWays={cartWays}
+            mainQuantity={
+              bookingDraft.lineQuantity?.productId === step.product.product_id
+                ? bookingDraft.lineQuantity
+                : undefined
+            }
+            onMainQuantityChange={(quantity) =>
+              setBookingDraft((prev) =>
+                prev.lineQuantity
+                  ? { ...prev, lineQuantity: { ...prev.lineQuantity, quantity } }
+                  : prev,
+              )
+            }
             // landr-h0opd.3: the calculated total for the staff override
             // placeholder — see PriceSidebar's onCalculatedTotalChange.
             calculatedTotal={estimateTotal}
@@ -4441,6 +4498,16 @@ function BookingFlowApp() {
             onBack={() => setStep(billingAddressStep(step))}
             onConfirmed={(response, email) => {
               setCrossSell({ sig: '', lines: [] })
+              const departures = departuresOf(
+                {
+                  slot: step.selection.kind === 'slot' ? step.selection.slot : null,
+                  name: step.product.name,
+                  localized: step.product.name_localized,
+                },
+                extraLines,
+                participantsForSubmit(step.booker, step.participants).length,
+                browserLocale(),
+              )
               // landr-2mgl: the booking is now placed — drop the persisted
               // snapshot so a reload on the confirmation screen can't replay a
               // completed/stale funnel. The persistence effect also skips the
@@ -4458,6 +4525,7 @@ function BookingFlowApp() {
                 // an older API → false.
                 shareReferenceEnabled: step.product.share_reference_enabled === true,
                 productKind: step.product.product_kind,
+                departures,
               })
             }}
           />
@@ -4488,9 +4556,12 @@ function BookingFlowApp() {
               isSharedDouble={step.isSharedDouble}
               shareReferenceEnabled={step.shareReferenceEnabled}
               productKind={step.productKind}
+              departures={step.departures}
               operatorName={operatorSettings.name ?? null}
               contactEmail={operatorSettings.contact_email ?? null}
-              smartDeposit={showChargeSplit(operatorSettings)}
+              smartDeposit={showChargeSplit(
+                bookingTerms(operatorSettings, step.response.ways_to_pay),
+              )}
             />
             {/* landr-atwy: the account-link prompt creates a real LANDR
                 account, so it only shows when the operator opts in. */}
@@ -4578,6 +4649,12 @@ function BookingFlowApp() {
             // flag up so BookingForm (a sibling, not a child) can block
             // its Confirm CTA on it — see the prop's doc on PriceSidebar.
             onUnPriceableChange={setEstimateUnPriceable}
+            onCartWaysChange={setCartWays}
+            mainQuantity={
+              bookingDraft.lineQuantity?.productId === sidebarInputs.product.product_id
+                ? bookingDraft.lineQuantity.quantity
+                : 1
+            }
             onCalculatedTotalChange={setEstimateTotal}
             voucherCode={voucherCode}
             onVoucherStatusChange={setVoucherStatus}

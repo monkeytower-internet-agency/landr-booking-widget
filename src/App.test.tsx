@@ -44,6 +44,8 @@ const { mocks } = vi.hoisted(() => ({
     getContactPagePrefill: vi.fn(),
     // The "Also available" panel on the date step.
     getProductAlternatives: vi.fn(),
+    // The suggestion cards on the review step.
+    getProductSuggestions: vi.fn(),
   },
 }))
 
@@ -72,6 +74,7 @@ vi.mock('@/api/client', async (importOriginal) => {
     getInvitePrefill: mocks.getInvitePrefill,
     getContactPagePrefill: mocks.getContactPagePrefill,
     getProductAlternatives: mocks.getProductAlternatives,
+    getProductSuggestions: mocks.getProductSuggestions,
   }
 })
 
@@ -221,6 +224,7 @@ describe('App', () => {
     mocks.getAvailability.mockResolvedValue([])
     mocks.getFixedDateWindows.mockResolvedValue([])
     mocks.getProductAlternatives.mockResolvedValue([])
+    mocks.getProductSuggestions.mockResolvedValue([])
     mocks.listLocations.mockResolvedValue([])
     mocks.listPickupLocationsForOperator.mockResolvedValue([])
     // landr-87n9: safe hotel-flow + estimate defaults so any test that
@@ -1235,6 +1239,119 @@ describe('App', () => {
       await waitFor(() =>
         expect(screen.getByTestId('cf-field-license_valid')).toBeInTheDocument(),
       )
+    })
+
+    // landr-wqd4w: review -> suggested product -> back. The answers given before
+    // the detour must still be on the submit, whichever Back the guest uses.
+    it.each([
+      ['the widget back button', async () => {
+        fireEvent.click(
+          (await screen.findAllByRole('button', { name: /back to your booking/i }))[0]!,
+        )
+      }],
+      ['browser Back', async () => {
+        window.history.back()
+      }],
+    ])('keeps the form answers after a look at a suggested product (%s)', async (_n, goBack) => {
+      const { pickDay, fillDetails } = declarationsSwitchSetup()
+      mocks.getOperatorSettings.mockResolvedValue({
+        name: 'Op',
+        cross_sell_hints_enabled: true,
+      })
+      mocks.getProductSuggestions.mockResolvedValue([
+        { product_id: 'p-action', name: 'Action flight', source: 'product' },
+      ])
+      mocks.getProductFlow.mockImplementation(async (_t: string, id: string) =>
+        id === 'p-tandem' ? declarationsFlow() : { steps: null },
+      )
+      mocks.submitBooking.mockRejectedValue(new Error('stop here'))
+      render(<App />)
+      await pickProduct('Tandem flight')
+      await pickDay()
+      fireEvent.click(await screen.findByRole('button', { name: /continue/i }))
+      await fillDetails()
+      await passLanguageStep()
+      fireEvent.click(await screen.findByTestId('cf-checkbox-license_valid-yes'))
+      fireEvent.change(screen.getByTestId('cf-field-language'), { target: { value: 'en' } })
+      fireEvent.click(screen.getByTestId('cf-submit'))
+      await passAddressStep()
+      fireEvent.click((await screen.findAllByTestId('cross-sell-hint-p-action'))[0]!)
+      await waitFor(() =>
+        expect(mocks.getProductFlow).toHaveBeenCalledWith(MOCK_TOKEN, 'p-action'),
+      )
+      await waitFor(() =>
+        expect(screen.queryByRole('button', { name: /confirm booking/i })).toBeNull(),
+      )
+      await goBack()
+      fireEvent.click(await screen.findByRole('button', { name: /confirm booking/i }))
+      await waitFor(() => expect(mocks.submitBooking).toHaveBeenCalled())
+      expect(JSON.stringify(mocks.submitBooking.mock.calls[0])).toContain(
+        '"form_key":"customer_declarations"',
+      )
+    })
+
+    // Same detour with documents and a waiver: they come back too, and never
+    // show up on the suggested product.
+    it.each([
+      ['the widget back button', async () => {
+        fireEvent.click(
+          (await screen.findAllByRole('button', { name: /back to your booking/i }))[0]!,
+        )
+      }],
+      ['browser Back', async () => {
+        window.history.back()
+      }],
+    ])('keeps documents and waiver after a look at a suggested product (%s)', async (_n, goBack) => {
+      const { pickDay, fillDetails } = declarationsSwitchSetup()
+      const withDocs = (id: string, name: string) =>
+        makeProduct({
+          product_id: id,
+          slug: id,
+          service_time_shape: 'single_date',
+          name,
+          needs_pickup: false,
+          hotel_offering: 'none',
+          requires_verification: true,
+          waiver_text_localized: { en: 'At my own risk.' },
+        })
+      mocks.listProducts.mockResolvedValue([
+        withDocs('p-tandem', 'Tandem flight'),
+        withDocs('p-action', 'Action flight'),
+      ])
+      mocks.getProductFlow.mockResolvedValue({ steps: null })
+      mocks.getOperatorSettings.mockResolvedValue({
+        name: 'Op',
+        cross_sell_hints_enabled: true,
+      })
+      mocks.getProductSuggestions.mockResolvedValue([
+        { product_id: 'p-action', name: 'Action flight', source: 'product' },
+      ])
+      const upload = (id: string, f: File) =>
+        fireEvent.change(screen.getByTestId(id), { target: { files: [f] } })
+      render(<App />)
+      await pickProduct('Tandem flight')
+      await pickDay()
+      fireEvent.click(await screen.findByRole('button', { name: /continue/i }))
+      await screen.findByTestId('verification-fields')
+      upload('verification-licence', new File(['x'], 'licence.jpg', { type: 'image/jpeg' }))
+      upload('verification-insurance', new File(['x'], 'insurance.pdf', { type: 'application/pdf' }))
+      fireEvent.change(screen.getByTestId('verification-signature'), {
+        target: { value: 'Pat Example' },
+      })
+      fireEvent.click(screen.getByTestId('verification-accept'))
+      await fillDetails()
+      await passLanguageStep()
+      await passAddressStep()
+      expect(await screen.findByTestId('review-verification')).toHaveTextContent('licence.jpg')
+      fireEvent.click((await screen.findAllByTestId('cross-sell-hint-p-action'))[0]!)
+      await waitFor(() =>
+        expect(screen.queryByRole('button', { name: /confirm booking/i })).toBeNull(),
+      )
+      expect(document.body).not.toHaveTextContent('licence.jpg')
+      await goBack()
+      expect(await screen.findByTestId('review-verification')).toHaveTextContent('licence.jpg')
+      expect(screen.getByTestId('review-verification')).toHaveTextContent('Signed by Pat Example')
+      expect(screen.getByRole('button', { name: /confirm booking/i })).toBeEnabled()
     })
 
     // Shared setup for the switch edge cases below: a roomy Tandem (cap 8)
@@ -6327,6 +6444,65 @@ describe('App', () => {
       expect(body.participants[0]).toMatchObject({ first_name: 'Ada' })
       expect(body.participants[0]).not.toHaveProperty('language')
       expect(body).not.toHaveProperty('customer_languages')
+    })
+
+    it('carries boarding, start and the minimum notice to review and success screen', async () => {
+      mocks.getAvailability.mockResolvedValue([
+        {
+          ...openDay()[0]!,
+          start_time: '06:00:00',
+          min_participants: 4,
+          booked: 0,
+          boarding_time: '05:45',
+        },
+      ])
+      mocks.listProducts.mockResolvedValue([
+        makeProduct({
+          product_kind: 'service',
+          service_time_shape: 'single_date',
+          daily_start_times: ['06:00'],
+          name: 'River Tour',
+          needs_pickup: false,
+          hotel_offering: 'none',
+          guide_languages: [],
+        }),
+      ])
+      render(<App />)
+      await pickProduct('River Tour')
+      await waitFor(() =>
+        expect(screen.getByText(/Pick a date/i)).toBeInTheDocument(),
+      )
+      const day = screen
+        .getAllByRole('gridcell')
+        .map((cell) => cell.querySelector('button'))
+        .find((b): b is HTMLButtonElement => !!b && !b.disabled)
+      fireEvent.click(day!)
+      fireEvent.click(await screen.findByTestId('start-time-option'))
+      fireEvent.click(screen.getByTestId('availability-picker-submit'))
+      await waitFor(() =>
+        expect(screen.getByText(/your contact details/i)).toBeInTheDocument(),
+      )
+      for (const [name, value] of [
+        ['booker_first_name', 'Ada'],
+        ['booker_last_name', 'Lovelace'],
+        ['booker_email', 'ada@example.com'],
+        ['booker_phone', '+34600000001'],
+      ]) {
+        fireEvent.change(document.querySelector(`input[name="${name}"]`)!, {
+          target: { value },
+        })
+      }
+      fireEvent.click(screen.getByRole('button', { name: /continue/i }))
+      await passAddressStep()
+      expect(screen.getByTestId('departure-boarding').textContent).toBe('05:45')
+
+      fireEvent.click(screen.getByRole('button', { name: /Confirm booking/i }))
+      await screen.findByTestId('confirmation-title')
+      expect(screen.getByTestId('departure-boarding').textContent).toBe('05:45')
+      expect(screen.getByTestId('departure-start').textContent).toBe('06:00')
+      expect(screen.getByTestId('departure-minimum-notice')).toHaveTextContent(
+        'River Tour runs with 4 or more guests.',
+      )
     })
 
     // An operator that takes no online payment (Personal): the checkout has no

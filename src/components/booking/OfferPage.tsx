@@ -7,14 +7,17 @@ import {
   getBookingByToken,
   getBookingDetails,
   initiatePayment,
+  paymentErrorCode,
   isCustomerDetailsRequired,
   isPaymentModeNotOnline,
+  isNoWayToPay,
   paymentModeNotOnlineMode,
   putBookingDetails,
   type AcceptOfferResponse,
   type OfferLineItem,
   type OfferPayment,
   type OfferTotals,
+  type PaymentWay,
   type PublicBookingOffer,
 } from '@/api/client'
 import type { CustomerDetails } from '@/api/customerDetailsTypes'
@@ -28,8 +31,11 @@ import {
 } from '@/components/ui/card'
 import { browserLocale, configureCustomerLocale, resolveCustomerStageLabel } from '@/lib/locale'
 import { fmt, partyTr, pickBundle, plural, tr } from '@/lib/strings'
+import { waysToPayLine } from '@/lib/waysText'
 import type { ChargePlan, ProductKind } from '@/api/types'
 import { chargePlanLines, restDueLabel } from '@/lib/chargePlan'
+import { arrivedSince, readAttempt, saveAttempt, type CheckoutAttempt } from '@/lib/checkoutAttempt'
+import { isOnSiteToken } from '@/lib/onSiteToken'
 import { formatCurrency } from './accommodationCalc'
 import { ChargePlanBlock } from './ChargePlanBlock'
 import { formatDayLabel } from './dateLabel'
@@ -43,8 +49,14 @@ import {
   periodRowsFromApi,
   type OfferPeriodRow,
 } from './offerDates'
+import { ConfirmAmount, type Confirm } from './ConfirmAmount'
 import { DescribedLabel } from './DescribedLabel'
 import { hasSaving } from './offerPositions'
+import { OnSitePayPage } from './OnSitePayPage'
+import { AmountRow, ResultCard } from './PaymentResult'
+import { PayPalReturn, type WaysNow } from './PayPalReturn'
+import { BookingPaymentWait, type Owed } from './PaymentWait'
+import { PayWays } from './PayWays'
 import { PerformerPaySections } from './PerformerPaySections'
 import { groupPerformerLines } from './priceSidebarHelpers'
 import { savingLabel, savingRows } from './savingRows'
@@ -83,6 +95,12 @@ import { stayWindowLabel } from './stayWindow'
  * default "offer" mode — the fetch, totals table, initiatePayment call,
  * and ?paid=1 / ?paid=cancelled return states are all reused untouched.
  *
+ * When the API says `payment.paypal_available`, the page
+ * offers card on top and PayPal below. A return with ?paypal_payment= is
+ * PayPalReturn's; a card deposit counts as received once the server's balance
+ * dropped by it (lib/cardAttempt). A token of the on-site QR code is a page of
+ * its own (OnSitePayPage).
+ *
  * States:
  *   'loading'         — fetching the offer from the API
  *   'ready'           — offer loaded, customer can review + pay
@@ -90,6 +108,9 @@ import { stayWindowLabel } from './stayWindow'
  *   'verifying'       — returned with ?paid=1; re-checking the booking with
  *                        the server (initial check + bounded poll)
  *   'paid'            — server confirms the balance is settled
+ *   'deposit_received' — server shows the card amount arrived, rest still due
+ *   'checking_other'  — the API refused a start: a payment is being checked
+ *   'paypal_return'   — back from PayPal (PayPalReturn)
  *   'paid_pending'    — poll exhausted, server still shows a balance due;
  *                        honest terminal state, never claims confirmation
  *   'paid_unknown'    — the ?paid=1 re-check itself failed; neutral copy,
@@ -109,6 +130,9 @@ type Status =
   | 'paying'
   | 'verifying'
   | 'paid'
+  | 'deposit_received'
+  | 'checking_other'
+  | 'paypal_return'
   | 'paid_pending'
   | 'paid_unknown'
   | 'cancelled'
@@ -255,7 +279,37 @@ function PaymentRails({
   )
 }
 
+/** Why the last click did not lead to a checkout; shown above the buttons. */
+type PayNote = 'paymentReplacedNote' | 'paypalUnavailableNote' | 'cardUnavailableNote'
+
+const PAY_NOTES: Record<string, PayNote> = {
+  payment_replaced: 'paymentReplacedNote',
+  paypal_unavailable: 'paypalUnavailableNote',
+  card_unavailable: 'cardUnavailableNote',
+}
+
+/** What the retry buttons of a result screen need, from the booking as it is now. */
+type OfferWays = WaysNow & { offer: PublicBookingOffer }
+
+function waysOf(offer: PublicBookingOffer): OfferWays {
+  const amountNow = offer.payment?.amount_now
+  return {
+    card: !offer.payment || offer.payment.online_available,
+    paypal: !!offer.payment?.paypal_available,
+    cardAmount: amountNow != null ? Number(amountNow) : null,
+    currency: offer.totals.currency,
+    due: offer.totals.balance_due ?? offer.totals.gross_total,
+    gross: offer.totals.gross_total,
+    offer,
+  }
+}
+
 export function OfferPage({ token, mode = 'offer' }: Props) {
+  if (mode === 'pay' && isOnSiteToken(token)) return <OnSitePayPage token={token} />
+  return <BookingPayPage token={token} mode={mode} />
+}
+
+function BookingPayPage({ token, mode = 'offer' }: Props) {
   // landr-821d6.7 review round: this is a standalone, unauthenticated,
   // pre-BookingFlowApp page (App.tsx never fetches operator/product data
   // for this route) reached via a one-time email link — it never runs
@@ -273,8 +327,13 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
     typeof window !== 'undefined'
       ? new URLSearchParams(window.location.search).get('paid')
       : null
+  const paypalPayment =
+    typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('paypal_payment')
+      : null
 
   const [status, setStatus] = useState<Status>(() => {
+    if (paypalPayment) return 'paypal_return'
     if (paidParam === '1') return 'verifying'
     if (paidParam === 'cancelled') return 'cancelled'
     return 'loading'
@@ -291,6 +350,8 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
   // body, so the 'pay_mode_not_online' card can show pay-on-site vs.
   // bank-transfer instructions instead of one generic message.
   const [notOnlineMode, setNotOnlineMode] = useState<'bank_transfer' | 'on_site' | null>(null)
+  // The 409 said none of this booking's own ways works right now.
+  const [noWayNow, setNoWayNow] = useState(false)
   // landr-k9pji.5 — set once POST /initiate comes back with `amount` strictly
   // less than the balance being offered (a deposit_percent operator, API
   // landr-k9pji.4). Rather than hard-navigate straight to Stripe (today's
@@ -310,6 +371,16 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
   // landr-4dxw5: set after a 409 amount_changed reload. The positions table
   // quotes the full price only, so it then names what is still due.
   const [amountChanged, setAmountChanged] = useState(false)
+  // Which way is being started, a figure to confirm before
+  // leaving, why the last start failed, and what a card return found.
+  const [starting, setStarting] = useState(false)
+  const [confirm, setConfirm] = useState<(Confirm & { snapshot: CheckoutAttempt | null }) | null>(null)
+  const [payNote, setPayNote] = useState<PayNote | null>(null)
+  const [pendingAttempt, setPendingAttempt] = useState<CheckoutAttempt | null>(null)
+  // What was owed when a start was refused with payment_in_progress.
+  // `round` restarts the wait when a later start is refused again.
+  const [waitFrom, setWaitFrom] = useState<(Owed & { round: number }) | null>(null)
+  const [received, setReceived] = useState<{ amount: number; restBy: string | null } | null>(null)
 
   // landr-bo0wd.5 — offer v3 flow, derived from the server's flags. All
   // false/legacy when the API sends none of them (older deploy, /pay).
@@ -333,7 +404,8 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
     !hotelDeclined &&
     offer?.offer_hotel_confirmed === true
   const needsAccept = flagsPresent && requiresAcceptance && !accepted && !hotelDeclined
-  const onlineAvailable = !offer?.payment || offer.payment.online_available
+  const onlineAvailable =
+    !offer?.payment || offer.payment.online_available || !!offer.payment.paypal_available
   const acceptOnly = flagsPresent && (hotelPending || !onlineAvailable)
 
   // The shell's static <title> is the generic "Book — LANDR"; the pay page is
@@ -408,6 +480,21 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
             setStatus('paid')
             return
           }
+          // A deposit leaves a balance. It has arrived when
+          // the server's balance dropped by it since the guest left.
+          const attempt = readAttempt(token, 'card')
+          const amount =
+            attempt &&
+            arrivedSince(attempt, {
+              due: chargeRemaining(data.totals),
+              gross: data.totals.gross_total,
+            })
+          if (attempt && amount != null) {
+            setOffer(data)
+            setReceived({ amount, restBy: attempt.restBy })
+            setStatus('deposit_received')
+            return
+          }
           // Still pending — loop to the next attempt (or fall through to
           // the terminal 'paid_pending' state once attempts are exhausted).
         } catch {
@@ -473,11 +560,12 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
     }
   }
 
-  const onAcceptAndPay = async () => {
+  const onAcceptAndPay = async (way: PaymentWay | null = null) => {
     setStatus('paying')
     setErrorMessage(null)
     setDepositPreview(null)
-    const base = _returnBase()
+    setConfirm(null)
+    setPayNote(null)
     // landr-bo0wd.5: a not-yet-accepted offer is accepted first. Accept-only
     // (hotel step ahead, or no card rail) stops here; the payment link
     // arrives by email, or the rails show on the re-rendered page.
@@ -494,12 +582,37 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
         return
       }
     }
+    const amountNow = offer?.payment?.amount_now
+    await startPayment(offer, way, way && amountNow != null ? Number(amountNow) : null)
+  }
+
+  // Start the checkout and leave for it. `way` null = the single button of an
+  // operator without PayPal; `shown` is the amount the clicked button named.
+  // A retry from a result screen keeps that screen up while the request runs.
+  const startPayment = async (
+    data: PublicBookingOffer | null,
+    way: PaymentWay | null,
+    shown: number | null,
+  ) => {
+    const base = _returnBase()
     try {
       const resp = await initiatePayment({
         booking_token: token,
-        return_url: `${base}?paid=1`,
+        ...(way ? { way } : {}),
+        // The API adds paypal_payment to the PayPal return address.
+        return_url: way === 'paypal' ? base : `${base}?paid=1`,
         cancel_url: `${base}?paid=cancelled`,
       })
+      const snapshot: CheckoutAttempt | null =
+        data
+          ? {
+              way: way ?? 'card',
+              due: resp.balance_due ?? chargeRemaining(data.totals),
+              gross: data.totals.gross_total,
+              amount: resp.amount ?? null,
+              restBy: resp.balance_due_date ?? null,
+            }
+          : null
       // landr-k9pji.5 — a deposit_percent operator (API landr-k9pji.4):
       // `amount` is strictly less than what's actually owed. Pause here one
       // extra click instead of navigating straight to Stripe, so the
@@ -507,8 +620,26 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
       // per the ticket contract — the offer/"Accept & Pay" flow keeps
       // today's one-click behaviour unchanged. The 0.005 slack guards
       // against float noise making a full charge look like a deposit.
-      const remaining = mode === 'pay' && offer ? chargeRemaining(offer.totals) : null
-      if (resp.amount != null && remaining != null && resp.amount < remaining - 0.005) {
+      const remaining = mode === 'pay' && data ? chargeRemaining(data.totals) : null
+      // With the two buttons the amount was on the button: stop only when the
+      // checkout would charge another figure.
+      const expected = way ? (shown ?? remaining) : null
+      if (way && data && resp.amount != null && expected != null &&
+          Math.abs(resp.amount - expected) >= 0.005) {
+        setConfirm({
+          way,
+          amount: resp.amount,
+          rest: Number(resp.rest_amount ?? 0),
+          restBy: resp.balance_due_date ?? null,
+          currency: resp.currency ?? data.totals.currency,
+          url: resp.checkout_url,
+          snapshot,
+        })
+        setStarting(false)
+        setStatus('ready')
+        return
+      }
+      if (!way && resp.amount != null && remaining != null && resp.amount < remaining - 0.005) {
         setDepositPreview({
           amount: resp.amount,
           checkoutUrl: resp.checkout_url,
@@ -524,6 +655,7 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
               : null,
           restByDate: resp.balance_due_date ? formatDayLabel(resp.balance_due_date, locale) : null,
         })
+        setPendingAttempt(snapshot)
         setStatus('ready')
         return
       }
@@ -534,11 +666,7 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
       // description) because it can't distinguish an event handler from
       // render here. Same navigation pattern the 'cancelled' status button
       // a few lines below uses inline, which the compiler does not flag.
-      if (typeof window !== 'undefined') {
-        allowUnload()
-        // eslint-disable-next-line react-hooks/immutability -- click-handler navigation, not render; the compiler rule over-flags it
-        window.location.href = resp.checkout_url
-      }
+      goToCheckout(resp.checkout_url, snapshot)
     } catch (err) {
       // The thrown Error carries the server's own explanation — e.g.
       // `400 Bad Request: {"detail":"return_url origin not in allowlist:
@@ -547,6 +675,31 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
       // it verbatim: the console is developer-only, the customer still sees
       // the friendly copy below, and no secret is ever in this payload.
       console.error('[landr] initiatePayment failed', err)
+      setStarting(false)
+      // No second payment while one is being checked.
+      const code = paymentErrorCode(err)
+      if (code === 'payment_in_progress') {
+        if (data) {
+          setWaitFrom((prev) => ({
+            due: chargeRemaining(data.totals),
+            gross: data.totals.gross_total,
+            round: (prev?.round ?? 0) + 1,
+          }))
+        }
+        setStatus('checking_other')
+        return
+      }
+      // The ways to pay changed: ask again and say why.
+      if (code != null && code in PAY_NOTES) {
+        try {
+          setOffer(await getBookingByToken(token))
+          setPayNote(PAY_NOTES[code]!)
+          setStatus('ready')
+          return
+        } catch (reloadErr) {
+          console.error('[landr] offer reload failed', reloadErr)
+        }
+      }
       // landr-k9pji.15: a /pay or /offer link stays valid 30 days — the
       // operator may have switched payment_mode away from 'online' since it
       // was sent. That is not a failure to retry, it's a stale-state
@@ -554,6 +707,7 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
       // pay_error path below.
       if (isPaymentModeNotOnline(err)) {
         setNotOnlineMode(paymentModeNotOnlineMode(err))
+        setNoWayNow(isNoWayToPay(err))
         setStatus('pay_mode_not_online')
         return
       }
@@ -605,10 +759,78 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
   // already saw the deposit preview for; no second POST /initiate.
   const onContinueToStripe = () => {
     if (!depositPreview) return
-    if (typeof window !== 'undefined') {
-      allowUnload()
-      window.location.href = depositPreview.checkoutUrl
-    }
+    goToCheckout(depositPreview.checkoutUrl, pendingAttempt)
+  }
+
+  const goToCheckout = (url: string, attempt: CheckoutAttempt | null) => {
+    if (typeof window === 'undefined') return
+    if (attempt) saveAttempt(token, attempt)
+    allowUnload()
+    // eslint-disable-next-line react-hooks/immutability -- click-handler navigation, not render; the compiler rule over-flags it
+    window.location.href = url
+  }
+
+  // ── Back from PayPal ─────────────────────────────────────────────────────
+  const paypalScreen = (paymentId: string) => (
+    <PayPalReturn<OfferWays>
+      token={token}
+      paymentId={paymentId}
+      locale={locale}
+      loadWays={async () => waysOf(await getBookingByToken(token))}
+      busy={starting}
+      onPay={(way, shown, ways) => {
+        // This screen came without the booking: keep the one just read, so a
+        // failed start has a page to show.
+        setOffer(ways.offer)
+        setStarting(true)
+        void startPayment(ways.offer, way, shown)
+      }}
+    />
+  )
+
+  if (status === 'paypal_return' && paypalPayment) return paypalScreen(paypalPayment)
+
+  if (status === 'checking_other' && waitFrom) {
+    return (
+      <BookingPaymentWait
+        key={waitFrom.round}
+        token={token}
+        locale={locale}
+        from={waitFrom}
+        renderPayPal={paypalScreen}
+        onRepriced={(fresh) => {
+          setOffer(fresh)
+          setAmountChanged(true)
+          setStatus('ready')
+        }}
+      />
+    )
+  }
+
+  // ── Card deposit arrived (server-confirmed) ───────────────────────────────
+  if (status === 'deposit_received' && offer && received) {
+    const money = (value: number) => formatCurrency(value, offer.totals.currency, locale)
+    return (
+      <ResultCard
+        testId="pay-deposit-received"
+        icon="ok"
+        title={tr('depositReceivedTitle', locale)}
+        description={tr('yourBookingIsConfirmed', locale)}
+      >
+        <div className="flex flex-col gap-1">
+          <AmountRow label={tr('paidByCardLabel', locale)} value={money(received.amount)} strong />
+          <AmountRow
+            label={restDueLabel(
+              received.restBy ? formatDayLabel(received.restBy, locale) : null,
+              locale,
+            )}
+            value={money(chargeRemaining(offer.totals))}
+            testId="pay-result-rest"
+          />
+        </div>
+        <p>{tr('receiptByEmail', locale)}</p>
+      </ResultCard>
+    )
   }
 
   // ── Stripe return: re-checking with the server ────────────────────────────
@@ -798,9 +1020,13 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <p className="text-sm">
-            {offer?.payment?.bank ? tr('payModeNotOnlineGeneric', locale) : body}
+            {noWayNow
+              ? waysToPayLine([], locale, offer?.operator_name)
+              : offer?.payment?.bank
+                ? tr('payModeNotOnlineGeneric', locale)
+                : body}
           </p>
-          {offer?.payment ? (
+          {offer?.payment && !noWayNow ? (
             <PaymentRails payment={offer.payment} locale={locale} cardShown={false} />
           ) : null}
         </CardContent>
@@ -952,7 +1178,13 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
   // landr-t63w0: on /pay the card button only shows when online checkout is
   // actually available. An older API (no `payment`) keeps today's button.
   const payment = mode === 'pay' || flagsPresent ? (offer.payment ?? null) : null
-  const showCardCta = !payment || payment.online_available
+  const showCardCta = !payment || payment.online_available || !!payment.paypal_available
+  // Only an API that offers PayPal changes the buttons.
+  const paypalOffered = !!payment?.paypal_available
+  const amountNowText =
+    payment?.amount_now != null
+      ? formatCurrency(Number(payment.amount_now), currencyCode, locale)
+      : null
   // landr-bo0wd.5: which action the page offers. Legacy / pay pages keep the
   // single card button; the v3 offer page adds an accept-only button and, while
   // the hotel step is pending (or the yes is still missing), no payment.
@@ -1976,7 +2208,10 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
                 everything else (totals table, CTA, initiatePayment) is shared. */}
             <p className="text-sm text-muted-foreground" data-testid="offer-description">
               {mode === 'pay'
-                ? tr('payModeDescription', locale)
+                ? // Nothing to pay with below, so do not ask for it.
+                  payment?.ways_to_pay?.length === 0
+                  ? tr('bookingConfirmedInboxNote', locale)
+                  : tr('payModeDescription', locale)
                 : !flagsPresent
                   ? tr('offerModeDescription', locale)
                   : !requiresAcceptance
@@ -2051,6 +2286,12 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
         )}
 
         {/* landr-t63w0: bank details + pay-on-site hint (pay mode only) */}
+        {payment?.ways_to_pay?.length === 0 &&
+        !alreadySettled && !hotelPending && !hotelDeclined && !needsAccept ? (
+          <p className="text-sm font-medium" data-testid="offer-pay-contact">
+            {waysToPayLine([], locale, operatorName)}
+          </p>
+        ) : null}
         {payment && !alreadySettled && !hotelPending && !hotelDeclined && !needsAccept ? (
           <PaymentRails
             payment={payment}
@@ -2073,14 +2314,46 @@ export function OfferPage({ token, mode = 'offer' }: Props) {
               submitLabel={detailsT.detailsSubmitAndAccept}
               onSaved={() => {
                 setPendingDetails(null)
+                // With two ways to pay the guest still has to choose: accept
+                // only, then the buttons show.
+                if (paypalOffered && !acceptOnly) {
+                  void runAccept().then((resp) => resp && setStatus('ready'))
+                  return
+                }
                 void onAcceptAndPay()
               }}
             />
           </div>
         ) : null}
 
+        {payNote && (
+          <p className="text-sm font-medium" role="alert" data-testid="pay-note">
+            {tr(payNote, locale)}
+          </p>
+        )}
+
         {/* CTA */}
-        {ctaKind !== 'none' && !detailsGate && (
+        {confirm && (
+          <ConfirmAmount
+            confirm={confirm}
+            locale={locale}
+            onContinue={() => goToCheckout(confirm.url, confirm.snapshot)}
+          />
+        )}
+        {paypalOffered && ctaKind === 'card' && !detailsGate && !alreadySettled && !confirm && (
+          <PayWays
+            card={payment!.online_available}
+            paypal
+            cardAmount={amountNowText}
+            paypalAmount={amountNowText}
+            accept={needsAccept}
+            locale={locale}
+            busy={busy}
+            onPay={(way) => void onAcceptAndPay(way)}
+          />
+        )}
+        {ctaKind !== 'none' && !detailsGate && !confirm &&
+          !(paypalOffered && ctaKind === 'card' && !alreadySettled) && (
         <Button
           type="button"
           className="w-full sm:w-auto"
