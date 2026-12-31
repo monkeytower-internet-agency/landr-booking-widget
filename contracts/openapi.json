@@ -89056,7 +89056,7 @@
     },
     "/api/staff/bookings/{booking_id}": {
       "delete": {
-        "description": "Soft-cancel a booking. Reason is required.\n\nSets bookings.deleted_at + deletion_reason; the capacity trigger\nreleases reserved seats automatically. The booking row remains\nfor audit / history purposes (and stays visible via include_deleted\nfilters in future list endpoints). With notify_customer (default true)\nthe customer is emailed a booking_cancelled notice (landr-5aih0.7), held\nback for UNDO_HOLD so a restore within that time sends nothing (landr-xm5gk).\n\nIndependently of notify_customer, the accommodation partners holding a\nlive approval request (pending AND answered) are told the booking is off\nvia notify_pending_approval_requests_cancelled (landr-5aih0.24) unless\nnotify_accommodation is false (landr-12j4p); a pending partner/driver ask\nis always told \u2014 that party is neither the customer nor accommodation,\nso it is gated by neither flag.",
+        "description": "Soft-cancel a booking. Reason is required.\n\nSets bookings.deleted_at + deletion_reason; the capacity trigger\nreleases reserved seats automatically. The booking row remains\nfor audit / history purposes (and stays visible via include_deleted\nfilters in future list endpoints). With notify_customer (default true)\nthe customer is emailed a booking_cancelled notice (landr-5aih0.7), held\nback for UNDO_HOLD so a restore within that time sends nothing (landr-xm5gk).\n\nIndependently of notify_customer, the accommodation partners holding a\nlive approval request (pending AND answered) are told the booking is off\nvia notify_pending_approval_requests_cancelled (landr-5aih0.24) unless\nnotify_accommodation is false (landr-12j4p); a pending partner/driver ask\nis always told \u2014 that party is neither the customer nor accommodation,\nso it is gated by neither flag.\n\nThose accommodation and partner notices (mails and the request channel's\n``/cancelar``) are held back for UNDO_HOLD too, and a restore within that\ntime also reopens the reschedule request this withdraws (landr-smt8z).",
         "operationId": "cancel_booking",
         "parameters": [
           {
@@ -130349,7 +130349,7 @@
     },
     "/api/staff/operators/{operator_id}/trash/{kind}/{row_id}/restore": {
       "post": {
-        "description": "Restore one soft-deleted row by flipping deleted_at back to NULL.\n\nScoped by (id, operator_id, deleted_at IS NOT NULL) so:\n  - a row id from another operator \u2192 404 (operator_id mismatch);\n  - an already-live row \u2192 404 (the deleted_at IS NOT NULL filter);\n  - a non-existent id \u2192 404.\n\nReturns the post-restore row so the dashboard can optimistically remove\nit from the trash list without a re-fetch.",
+        "description": "Restore one soft-deleted row by flipping deleted_at back to NULL.\n\nScoped by (id, operator_id, deleted_at IS NOT NULL) so:\n  - a row id from another operator \u2192 404 (operator_id mismatch);\n  - an already-live row \u2192 404 (the deleted_at IS NOT NULL filter);\n  - a non-existent id \u2192 404.\n\nReturns the post-restore row so the dashboard can optimistically remove\nit from the trash list without a re-fetch. A restored booking also says\n``guest_told_cancelled``: the cancellation mail already went out, so the\nguest still thinks the booking is cancelled (landr-smt8z).",
         "operationId": "restore_trash",
         "parameters": [
           {
