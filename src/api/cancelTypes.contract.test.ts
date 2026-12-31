@@ -35,6 +35,10 @@ type VoucherKeys =
   | 'voucher_paid'
 type GenCancel = components['schemas']['PublicCancelResponse']
 
+export type _AddressFormMatches = Expect<
+  Equal<GenPreview['address_form'], NonNullable<CancelPreview['address_form']>>
+>
+
 export type _MethodMatches = Expect<
   Equal<components['schemas']['CancelRefund']['method'], CancelRefundMethod>
 >
@@ -72,6 +76,7 @@ const genPreview = {
   policy_text: null,
   locale: 'en',
   refund_status: null,
+  address_form: 'formal',
 } as const satisfies GenPreview
 export const _previewMatches: CancelPreview = genPreview
 

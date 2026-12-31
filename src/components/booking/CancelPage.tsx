@@ -16,7 +16,9 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { setAddressForm } from '@/lib/addressForm'
 import { browserLocale } from '@/lib/locale'
+import { loadUiCatalog } from '@/lib/strings'
 import {
   fmtCancel,
   normalizeCancelLocale,
@@ -57,7 +59,13 @@ import { formatCalendarDate } from './dateLabel'
  * Copy follows the booking email's language (preview.locale → de/en/es),
  * see cancelStrings.ts; before the preview arrives (and for a dead link) it
  * follows the browser locale, the widget-wide German UI tier (landr-5aih0.9).
+ *
+ * The page loads no operator settings, so du / Sie comes with the preview
+ * (preview.address_form); before it, and for a dead link, it is informal.
  */
+
+/** Longest the page waits for the legal footer's catalog before showing. */
+const CATALOG_WAIT_MS = 1000
 
 type Status = 'loading' | 'invalid' | 'ready' | 'submitting' | 'success' | 'error'
 
@@ -183,6 +191,13 @@ export function CancelPage({ token }: Props) {
       try {
         const data = await getCancelPreview(token)
         if (cancelled) return
+        if (data.address_form) {
+          // Before the render that shows the preview. The legal footer reads
+          // the main catalog, which also differs by address form.
+          setAddressForm(data.address_form)
+          await loadUiCatalog(browserLocale(), CATALOG_WAIT_MS)
+          if (cancelled) return
+        }
         setPreview(data)
         setStatus('ready')
       } catch {

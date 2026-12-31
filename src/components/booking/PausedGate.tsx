@@ -13,7 +13,7 @@ import { pausedCopy } from './pausedStrings'
 export function PausedGate({ children }: { children: ReactNode }) {
   const info = useSyncExternalStore(subscribePause, getPauseInfo)
   if (!info) return <>{children}</>
-  const { title, body } = pausedCopy(info.resumeOn, browserLocale())
+  const { title, body } = pausedCopy(info.resumeOn, browserLocale(), info.addressForm)
   return (
     <div className="min-h-screen embedded:min-h-0 bg-background text-foreground">
       <main className="mx-auto flex max-w-md flex-col gap-6 p-6">

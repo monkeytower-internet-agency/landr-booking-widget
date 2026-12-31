@@ -42,6 +42,7 @@ import type {
   CustomerDetailsPutBody,
   DetailsFieldError,
 } from './customerDetailsTypes'
+import type { AddressForm } from '@/lib/addressForm'
 import { parsePausedBody, setPaused } from './pauseStore'
 import { isDemoMode } from '@/lib/demo'
 
@@ -928,6 +929,11 @@ export interface CancelPreview {
   /** de | en | es — the language the booking's emails are sent in. */
   locale: string
   refund_status: CancelRefundStatus | null
+  /**
+   * The operator's du / Sie choice for the German and Turkish texts (the page
+   * loads no operator settings). Absent on an older API = informal.
+   */
+  address_form?: AddressForm
 }
 
 /**
