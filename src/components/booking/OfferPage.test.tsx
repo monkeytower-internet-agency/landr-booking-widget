@@ -1737,6 +1737,41 @@ describe('OfferPage — custom offer v2 positions (landr-8f1sh.4)', () => {
     expect(rows[0]).not.toHaveTextContent('Departure')
   })
 
+  // landr-wkctc: a deposit or a voucher already paid a part of "Your price".
+  const PARTLY_PAID_TOTALS = {
+    ...WITH_OFFER.totals,
+    gross_total: 970,
+    operator_gross_total: 470,
+    hotel_gross_total: 500,
+  }
+
+  it.each([
+    ['a part is already paid', 320, 320],
+    ['all of it is already paid', 0, 0],
+    ['the booking is in credit', -30, 0],
+  ])('shows Amount due now next to Your price when %s', async (_name, balanceDue, shown) => {
+    mocks.getBookingByToken.mockResolvedValue({
+      ...WITH_OFFER,
+      totals: { ...PARTLY_PAID_TOTALS, balance_due: balanceDue },
+    })
+    render(<OfferPage token={TOKEN} />)
+    await waitFor(() => screen.getByTestId('offer-ready'))
+    expect(screen.getByTestId('offer-gross-total')).toHaveTextContent(fmt(470))
+    const due = screen.getByTestId('offer-balance-due')
+    expect(due.closest('tr')).toHaveTextContent('Amount due now')
+    expect(due.textContent).toBe(fmt(shown))
+  })
+
+  it('has no Amount due now row while nothing is paid yet', async () => {
+    mocks.getBookingByToken.mockResolvedValue({
+      ...WITH_OFFER,
+      totals: { ...PARTLY_PAID_TOTALS, balance_due: 470 },
+    })
+    render(<OfferPage token={TOKEN} />)
+    await waitFor(() => screen.getByTestId('offer-ready'))
+    expect(screen.queryByTestId('offer-balance-due')).not.toBeInTheDocument()
+  })
+
   it('legacy booking without offer_positions keeps today\'s rendering', async () => {
     mocks.getBookingByToken.mockResolvedValue({
       ...WITH_OFFER,
