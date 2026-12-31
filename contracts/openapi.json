@@ -16540,6 +16540,21 @@
         "title": "DeclineIn",
         "type": "object"
       },
+      "DelayIn": {
+        "properties": {
+          "delay_minutes": {
+            "maximum": 720.0,
+            "minimum": 0.0,
+            "title": "Delay Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "delay_minutes"
+        ],
+        "title": "DelayIn",
+        "type": "object"
+      },
       "Departure": {
         "additionalProperties": false,
         "properties": {
@@ -89010,7 +89025,7 @@
     },
     "/api/staff/bookings/{booking_id}": {
       "delete": {
-        "description": "Soft-cancel a booking. Reason is required.\n\nSets bookings.deleted_at + deletion_reason; the capacity trigger\nreleases reserved seats automatically. The booking row remains\nfor audit / history purposes (and stays visible via include_deleted\nfilters in future list endpoints). With notify_customer (default true)\nthe customer is emailed a booking_cancelled notice (landr-5aih0.7).\n\nIndependently of notify_customer, the accommodation partners holding a\nlive approval request (pending AND answered) are told the booking is off\nvia notify_pending_approval_requests_cancelled (landr-5aih0.24) unless\nnotify_accommodation is false (landr-12j4p); a pending partner/driver ask\nis always told \u2014 that party is neither the customer nor accommodation,\nso it is gated by neither flag.",
+        "description": "Soft-cancel a booking. Reason is required.\n\nSets bookings.deleted_at + deletion_reason; the capacity trigger\nreleases reserved seats automatically. The booking row remains\nfor audit / history purposes (and stays visible via include_deleted\nfilters in future list endpoints). With notify_customer (default true)\nthe customer is emailed a booking_cancelled notice (landr-5aih0.7), held\nback for UNDO_HOLD so a restore within that time sends nothing (landr-xm5gk).\n\nIndependently of notify_customer, the accommodation partners holding a\nlive approval request (pending AND answered) are told the booking is off\nvia notify_pending_approval_requests_cancelled (landr-5aih0.24) unless\nnotify_accommodation is false (landr-12j4p); a pending partner/driver ask\nis always told \u2014 that party is neither the customer nor accommodation,\nso it is gated by neither flag.",
         "operationId": "cancel_booking",
         "parameters": [
           {
@@ -126596,6 +126611,75 @@
         "summary": "Add Car",
         "tags": [
           "staff-shuttle"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/delay": {
+      "put": {
+        "description": "landr-c3os9.4: the driver says he is running late. Sets the departure's\ndelay in minutes (0 clears it) and nothing else; the follow-ups are those of\nthe staff departure edit. A field member only for a departure with a car\nthey drive (404 otherwise); 409 for a cancelled departure.",
+        "operationId": "staff_shuttle_driver_delay",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "departure_id",
+            "required": true,
+            "schema": {
+              "title": "Departure Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DelayIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Staff Shuttle Driver Delay",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delay",
+        "tags": [
+          "staff-shuttle-boarding"
         ]
       }
     },
