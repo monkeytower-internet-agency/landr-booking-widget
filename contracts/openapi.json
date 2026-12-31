@@ -7937,6 +7937,54 @@
         "title": "CalendarFeedOut",
         "type": "object"
       },
+      "CallLinkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "meet_url": {
+            "pattern": "^https://meet\\.google\\.com/[a-z]{3}-[a-z]{4}-[a-z]{3}$",
+            "title": "Meet Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "meet_url"
+        ],
+        "title": "CallLinkIn",
+        "type": "object"
+      },
+      "CallLinkOut": {
+        "properties": {
+          "meet_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meet Url"
+          }
+        },
+        "required": [
+          "meet_url"
+        ],
+        "title": "CallLinkOut",
+        "type": "object"
+      },
+      "CallOut": {
+        "properties": {
+          "alerted": {
+            "title": "Alerted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "alerted"
+        ],
+        "title": "CallOut",
+        "type": "object"
+      },
       "CampaignIn": {
         "description": "Create payload for a new campaign.\n\n`code` and `label` are required; `kind` is required (no sensible\ndefault). `scope` defaults to 'booking' to match the DB default.\n`end_date` is optional (open-ended campaigns); when present it must\nnot precede `start_date`.",
         "properties": {
@@ -57025,6 +57073,31 @@
         "title": "StaffApprovalIn",
         "type": "object"
       },
+      "StaffCallLinkOut": {
+        "properties": {
+          "alerts_enabled": {
+            "title": "Alerts Enabled",
+            "type": "boolean"
+          },
+          "meet_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meet Url"
+          }
+        },
+        "required": [
+          "meet_url",
+          "alerts_enabled"
+        ],
+        "title": "StaffCallLinkOut",
+        "type": "object"
+      },
       "StaffProfileOut": {
         "description": "The caller's UI-language preference and the effective result.",
         "properties": {
@@ -69831,6 +69904,149 @@
         "summary": "Landr Staff Get Operator",
         "tags": [
           "landr-staff-operators"
+        ]
+      }
+    },
+    "/api/landr-staff/operators/{operator_id}/call-link": {
+      "delete": {
+        "operationId": "delete_call_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Call Link",
+        "tags": [
+          "landr-staff-call-links"
+        ]
+      },
+      "get": {
+        "operationId": "get_staff_call_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffCallLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Staff Call Link",
+        "tags": [
+          "landr-staff-call-links"
+        ]
+      },
+      "put": {
+        "operationId": "put_call_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CallLinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffCallLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Call Link",
+        "tags": [
+          "landr-staff-call-links"
         ]
       }
     },
@@ -99682,6 +99898,100 @@
         "summary": "Delete Calendar Feed",
         "tags": [
           "staff-platform-calendar-feeds"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/call-link": {
+      "get": {
+        "operationId": "get_call_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Call Link",
+        "tags": [
+          "call-links"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/call-link/calls": {
+      "post": {
+        "operationId": "start_call",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Call",
+        "tags": [
+          "call-links"
         ]
       }
     },
