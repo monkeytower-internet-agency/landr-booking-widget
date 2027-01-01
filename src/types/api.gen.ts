@@ -1724,6 +1724,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landr-staff/operators/{operator_id}/call-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Staff Call Link */
+        get: operations["get_staff_call_link"];
+        /** Put Call Link */
+        put: operations["put_call_link"];
+        post?: never;
+        /** Delete Call Link */
+        delete: operations["delete_call_link"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landr-staff/operators/{operator_id}/chat-space": {
         parameters: {
             query?: never;
@@ -8906,7 +8925,8 @@ export interface paths {
          *     releases reserved seats automatically. The booking row remains
          *     for audit / history purposes (and stays visible via include_deleted
          *     filters in future list endpoints). With notify_customer (default true)
-         *     the customer is emailed a booking_cancelled notice (landr-5aih0.7).
+         *     the customer is emailed a booking_cancelled notice (landr-5aih0.7), held
+         *     back for UNDO_HOLD so a restore within that time sends nothing (landr-xm5gk).
          *
          *     Independently of notify_customer, the accommodation partners holding a
          *     live approval request (pending AND answered) are told the booking is off
@@ -8914,6 +8934,10 @@ export interface paths {
          *     notify_accommodation is false (landr-12j4p); a pending partner/driver ask
          *     is always told — that party is neither the customer nor accommodation,
          *     so it is gated by neither flag.
+         *
+         *     Those accommodation and partner notices (mails and the request channel's
+         *     ``/cancelar``) are held back for UNDO_HOLD too, and a restore within that
+         *     time also reopens the reschedule request this withdraws (landr-smt8z).
          */
         delete: operations["cancel_booking"];
         options?: never;
@@ -11893,7 +11917,8 @@ export interface paths {
          *
          *     Locale is fixed to ``"en"``: this is a staff-facing money table, not
          *     a customer email. A product with no ``name_localized["en"]`` falls
-         *     back to its base ``name`` (see ``_localized``'s fallback chain).
+         *     back to the entry for the operator's ``default_locale``, then to its
+         *     base ``name`` (see ``localization.pick_localized``).
          */
         get: operations["get_booking_pricing_breakdown"];
         put?: never;
@@ -12230,6 +12255,40 @@ export interface paths {
         post?: never;
         /** Delete Calendar Feed */
         delete: operations["delete_calendar_feed"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/call-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Call Link */
+        get: operations["get_call_link"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/operators/{operator_id}/call-link/calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Call */
+        post: operations["start_call"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -13163,7 +13222,8 @@ export interface paths {
         };
         /**
          * List Live Updates
-         * @description Per participant the newest update of that day that was not undone.
+         * @description Per participant the newest update of that day that was not undone, and the
+         *     newest "running late" when that is another one.
          */
         get: operations["staff_day_live_updates"];
         put?: never;
@@ -19449,6 +19509,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/delay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Delay
+         * @description landr-c3os9.4: the driver says he is running late. Sets the departure's
+         *     delay in minutes (0 clears it) and nothing else; the follow-ups are those of
+         *     the staff departure edit. A field member only for a departure with a car
+         *     they drive (404 otherwise); 409 for a cancelled departure.
+         */
+        put: operations["staff_shuttle_driver_delay"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/driver-events": {
         parameters: {
             query?: never;
@@ -20501,7 +20584,9 @@ export interface paths {
          *       - a non-existent id → 404.
          *
          *     Returns the post-restore row so the dashboard can optimistically remove
-         *     it from the trash list without a re-fetch.
+         *     it from the trash list without a re-fetch. A restored booking also says
+         *     ``guest_told_cancelled``: the cancellation mail already went out, so the
+         *     guest still thinks the booking is cancelled (landr-smt8z).
          */
         post: operations["restore_trash"];
         delete?: never;
@@ -24090,6 +24175,21 @@ export interface components {
             /** Url Host */
             url_host?: string | null;
         };
+        /** CallLinkIn */
+        CallLinkIn: {
+            /** Meet Url */
+            meet_url: string;
+        };
+        /** CallLinkOut */
+        CallLinkOut: {
+            /** Meet Url */
+            meet_url: string | null;
+        };
+        /** CallOut */
+        CallOut: {
+            /** Alerted */
+            alerted: boolean;
+        };
         /**
          * CampaignIn
          * @description Create payload for a new campaign.
@@ -24203,8 +24303,16 @@ export interface components {
          *     ``locale`` (de/en/es) is the language the booking's emails are sent in,
          *     so the page can match the email the customer clicked from.
          *     ``refund_status`` is the recorded outcome once ``already_cancelled``.
+         *     ``address_form`` is the operator's du / Sie choice for the German and
+         *     Turkish page texts (the page loads no operator settings).
          */
         CancelPreviewResponse: {
+            /**
+             * Address Form
+             * @default informal
+             * @enum {string}
+             */
+            address_form: "informal" | "formal";
             /** Allowed */
             allowed: boolean;
             /** Already Cancelled */
@@ -25871,14 +25979,15 @@ export interface components {
         };
         /**
          * CurrentLiveUpdate
-         * @description What one participant was last told on that day, undone updates left out.
+         * @description One update a participant was told on that day, undone updates left out. A
+         *     participant has two when a later "5 minutes away" follows a "running late".
          */
         CurrentLiveUpdate: {
             /** Batch Id */
             batch_id: string;
             /**
              * Can Undo
-             * @description Within 30 minutes, and nobody changed the time since.
+             * @description Within 30 minutes, nobody changed the time since, and the caller may act for every booking of the tap.
              */
             can_undo: boolean;
             /** Created At */
@@ -25892,6 +26001,11 @@ export interface components {
             kind: "running_late" | "almost_there";
             /** Minutes */
             minutes?: number | null;
+            /**
+             * Notified
+             * @description false = nothing reached the guest: the phone was not alerted, and no email is queued or already says it. null while the guest is still being told.
+             */
+            notified?: boolean | null;
             /** Participant Id */
             participant_id: string;
             /**
@@ -25899,6 +26013,11 @@ export interface components {
              * @description The pick-up time the update left behind, HH:MM:SS.
              */
             pickup_time?: string | null;
+            /**
+             * Wallet
+             * @description As in LiveUpdateRow. null while the guest is still being told.
+             */
+            wallet?: ("alerted" | "updated_silently" | "no_ticket" | "failed" | "off") | null;
         };
         /** CurrentLiveUpdatesOut */
         CurrentLiveUpdatesOut: {
@@ -26916,6 +27035,11 @@ export interface components {
              * Format: uuid
              */
             proposal_id: string;
+        };
+        /** DelayIn */
+        DelayIn: {
+            /** Delay Minutes */
+            delay_minutes: number;
         };
         /** Departure */
         Departure: {
@@ -40440,6 +40564,13 @@ export interface components {
             reject_reason_code?: string | null;
             unit_release?: components["schemas"]["StaffUnitReleaseIn"] | null;
         };
+        /** StaffCallLinkOut */
+        StaffCallLinkOut: {
+            /** Alerts Enabled */
+            alerts_enabled: boolean;
+            /** Meet Url */
+            meet_url: string | null;
+        };
         /**
          * StaffProfileOut
          * @description The caller's UI-language preference and the effective result.
@@ -46343,6 +46474,101 @@ export interface operations {
                         [key: string]: unknown;
                     };
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_staff_call_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffCallLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_call_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CallLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffCallLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_call_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -64224,6 +64450,68 @@ export interface operations {
             };
         };
     };
+    get_call_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_call: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_campaigns: {
         parameters: {
             query?: never;
@@ -78644,6 +78932,44 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_shuttle_driver_delay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operator_id: string;
+                departure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DelayIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

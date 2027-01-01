@@ -7937,6 +7937,54 @@
         "title": "CalendarFeedOut",
         "type": "object"
       },
+      "CallLinkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "meet_url": {
+            "pattern": "^https://meet\\.google\\.com/[a-z]{3}-[a-z]{4}-[a-z]{3}$",
+            "title": "Meet Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "meet_url"
+        ],
+        "title": "CallLinkIn",
+        "type": "object"
+      },
+      "CallLinkOut": {
+        "properties": {
+          "meet_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meet Url"
+          }
+        },
+        "required": [
+          "meet_url"
+        ],
+        "title": "CallLinkOut",
+        "type": "object"
+      },
+      "CallOut": {
+        "properties": {
+          "alerted": {
+            "title": "Alerted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "alerted"
+        ],
+        "title": "CallOut",
+        "type": "object"
+      },
       "CampaignIn": {
         "description": "Create payload for a new campaign.\n\n`code` and `label` are required; `kind` is required (no sensible\ndefault). `scope` defaults to 'booking' to match the DB default.\n`end_date` is optional (open-ended campaigns); when present it must\nnot precede `start_date`.",
         "properties": {
@@ -8247,8 +8295,17 @@
         "type": "object"
       },
       "CancelPreviewResponse": {
-        "description": "GET /{token}/cancel-preview. ``deadline`` is ISO-8601 UTC;\n``timezone`` is the operator's IANA zone the page renders it in.\n``locale`` (de/en/es) is the language the booking's emails are sent in,\nso the page can match the email the customer clicked from.\n``refund_status`` is the recorded outcome once ``already_cancelled``.",
+        "description": "GET /{token}/cancel-preview. ``deadline`` is ISO-8601 UTC;\n``timezone`` is the operator's IANA zone the page renders it in.\n``locale`` (de/en/es) is the language the booking's emails are sent in,\nso the page can match the email the customer clicked from.\n``refund_status`` is the recorded outcome once ``already_cancelled``.\n``address_form`` is the operator's du / Sie choice for the German and\nTurkish page texts (the page loads no operator settings).",
         "properties": {
+          "address_form": {
+            "default": "informal",
+            "enum": [
+              "informal",
+              "formal"
+            ],
+            "title": "Address Form",
+            "type": "string"
+          },
           "allowed": {
             "title": "Allowed",
             "type": "boolean"
@@ -13184,14 +13241,14 @@
         "type": "object"
       },
       "CurrentLiveUpdate": {
-        "description": "What one participant was last told on that day, undone updates left out.",
+        "description": "One update a participant was told on that day, undone updates left out. A\nparticipant has two when a later \"5 minutes away\" follows a \"running late\".",
         "properties": {
           "batch_id": {
             "title": "Batch Id",
             "type": "string"
           },
           "can_undo": {
-            "description": "Within 30 minutes, and nobody changed the time since.",
+            "description": "Within 30 minutes, nobody changed the time since, and the caller may act for every booking of the tap.",
             "title": "Can Undo",
             "type": "boolean"
           },
@@ -13229,6 +13286,18 @@
             ],
             "title": "Minutes"
           },
+          "notified": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "false = nothing reached the guest: the phone was not alerted, and no email is queued or already says it. null while the guest is still being told.",
+            "title": "Notified"
+          },
           "participant_id": {
             "title": "Participant Id",
             "type": "string"
@@ -13244,6 +13313,25 @@
             ],
             "description": "The pick-up time the update left behind, HH:MM:SS.",
             "title": "Pickup Time"
+          },
+          "wallet": {
+            "anyOf": [
+              {
+                "enum": [
+                  "alerted",
+                  "updated_silently",
+                  "no_ticket",
+                  "failed",
+                  "off"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As in LiveUpdateRow. null while the guest is still being told.",
+            "title": "Wallet"
           }
         },
         "required": [
@@ -16481,6 +16569,21 @@
           "idempotency_key"
         ],
         "title": "DeclineIn",
+        "type": "object"
+      },
+      "DelayIn": {
+        "properties": {
+          "delay_minutes": {
+            "maximum": 720.0,
+            "minimum": 0.0,
+            "title": "Delay Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "delay_minutes"
+        ],
+        "title": "DelayIn",
         "type": "object"
       },
       "Departure": {
@@ -57025,6 +57128,31 @@
         "title": "StaffApprovalIn",
         "type": "object"
       },
+      "StaffCallLinkOut": {
+        "properties": {
+          "alerts_enabled": {
+            "title": "Alerts Enabled",
+            "type": "boolean"
+          },
+          "meet_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meet Url"
+          }
+        },
+        "required": [
+          "meet_url",
+          "alerts_enabled"
+        ],
+        "title": "StaffCallLinkOut",
+        "type": "object"
+      },
       "StaffProfileOut": {
         "description": "The caller's UI-language preference and the effective result.",
         "properties": {
@@ -69831,6 +69959,149 @@
         "summary": "Landr Staff Get Operator",
         "tags": [
           "landr-staff-operators"
+        ]
+      }
+    },
+    "/api/landr-staff/operators/{operator_id}/call-link": {
+      "delete": {
+        "operationId": "delete_call_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Call Link",
+        "tags": [
+          "landr-staff-call-links"
+        ]
+      },
+      "get": {
+        "operationId": "get_staff_call_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffCallLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Staff Call Link",
+        "tags": [
+          "landr-staff-call-links"
+        ]
+      },
+      "put": {
+        "operationId": "put_call_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CallLinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffCallLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Call Link",
+        "tags": [
+          "landr-staff-call-links"
         ]
       }
     },
@@ -88785,7 +89056,7 @@
     },
     "/api/staff/bookings/{booking_id}": {
       "delete": {
-        "description": "Soft-cancel a booking. Reason is required.\n\nSets bookings.deleted_at + deletion_reason; the capacity trigger\nreleases reserved seats automatically. The booking row remains\nfor audit / history purposes (and stays visible via include_deleted\nfilters in future list endpoints). With notify_customer (default true)\nthe customer is emailed a booking_cancelled notice (landr-5aih0.7).\n\nIndependently of notify_customer, the accommodation partners holding a\nlive approval request (pending AND answered) are told the booking is off\nvia notify_pending_approval_requests_cancelled (landr-5aih0.24) unless\nnotify_accommodation is false (landr-12j4p); a pending partner/driver ask\nis always told \u2014 that party is neither the customer nor accommodation,\nso it is gated by neither flag.",
+        "description": "Soft-cancel a booking. Reason is required.\n\nSets bookings.deleted_at + deletion_reason; the capacity trigger\nreleases reserved seats automatically. The booking row remains\nfor audit / history purposes (and stays visible via include_deleted\nfilters in future list endpoints). With notify_customer (default true)\nthe customer is emailed a booking_cancelled notice (landr-5aih0.7), held\nback for UNDO_HOLD so a restore within that time sends nothing (landr-xm5gk).\n\nIndependently of notify_customer, the accommodation partners holding a\nlive approval request (pending AND answered) are told the booking is off\nvia notify_pending_approval_requests_cancelled (landr-5aih0.24) unless\nnotify_accommodation is false (landr-12j4p); a pending partner/driver ask\nis always told \u2014 that party is neither the customer nor accommodation,\nso it is gated by neither flag.\n\nThose accommodation and partner notices (mails and the request channel's\n``/cancelar``) are held back for UNDO_HOLD too, and a restore within that\ntime also reopens the reschedule request this withdraws (landr-smt8z).",
         "operationId": "cancel_booking",
         "parameters": [
           {
@@ -98380,7 +98651,7 @@
     },
     "/api/staff/operators/{operator_id}/bookings/{booking_id}/pricing-breakdown": {
       "get": {
-        "description": "Return the operator/hotel line-item split for ``booking_id``.\n\nDelegates to the same ``booking_line_items()`` pure function the\nconfirmation email calls (``booking_emails._build_context``), so the\ndashboard and the email can never drift. Reads\n``booking_products.computed_price_breakdown`` \u2014 the PERSISTED\nper-line gross \u2014 never recomputes.\n\nLocale is fixed to ``\"en\"``: this is a staff-facing money table, not\na customer email. A product with no ``name_localized[\"en\"]`` falls\nback to its base ``name`` (see ``_localized``'s fallback chain).",
+        "description": "Return the operator/hotel line-item split for ``booking_id``.\n\nDelegates to the same ``booking_line_items()`` pure function the\nconfirmation email calls (``booking_emails._build_context``), so the\ndashboard and the email can never drift. Reads\n``booking_products.computed_price_breakdown`` \u2014 the PERSISTED\nper-line gross \u2014 never recomputes.\n\nLocale is fixed to ``\"en\"``: this is a staff-facing money table, not\na customer email. A product with no ``name_localized[\"en\"]`` falls\nback to the entry for the operator's ``default_locale``, then to its\nbase ``name`` (see ``localization.pick_localized``).",
         "operationId": "get_booking_pricing_breakdown",
         "parameters": [
           {
@@ -99682,6 +99953,100 @@
         "summary": "Delete Calendar Feed",
         "tags": [
           "staff-platform-calendar-feeds"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/call-link": {
+      "get": {
+        "operationId": "get_call_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Call Link",
+        "tags": [
+          "call-links"
+        ]
+      }
+    },
+    "/api/staff/operators/{operator_id}/call-link/calls": {
+      "post": {
+        "operationId": "start_call",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Call",
+        "tags": [
+          "call-links"
         ]
       }
     },
@@ -103131,7 +103496,7 @@
     },
     "/api/staff/operators/{operator_id}/day-pickup/{day_date}/live-updates": {
       "get": {
-        "description": "Per participant the newest update of that day that was not undone.",
+        "description": "Per participant the newest update of that day that was not undone, and the\nnewest \"running late\" when that is another one.",
         "operationId": "staff_day_live_updates",
         "parameters": [
           {
@@ -126280,6 +126645,75 @@
         ]
       }
     },
+    "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/delay": {
+      "put": {
+        "description": "landr-c3os9.4: the driver says he is running late. Sets the departure's\ndelay in minutes (0 clears it) and nothing else; the follow-ups are those of\nthe staff departure edit. A field member only for a departure with a car\nthey drive (404 otherwise); 409 for a cancelled departure.",
+        "operationId": "staff_shuttle_driver_delay",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operator_id",
+            "required": true,
+            "schema": {
+              "title": "Operator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "departure_id",
+            "required": true,
+            "schema": {
+              "title": "Departure Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DelayIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Staff Shuttle Driver Delay",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delay",
+        "tags": [
+          "staff-shuttle-boarding"
+        ]
+      }
+    },
     "/api/staff/operators/{operator_id}/shuttle/departures/{departure_id}/driver-events": {
       "get": {
         "description": "Who drove this departure when: assigned / unassigned / time changed / cancelled / restored.",
@@ -129915,7 +130349,7 @@
     },
     "/api/staff/operators/{operator_id}/trash/{kind}/{row_id}/restore": {
       "post": {
-        "description": "Restore one soft-deleted row by flipping deleted_at back to NULL.\n\nScoped by (id, operator_id, deleted_at IS NOT NULL) so:\n  - a row id from another operator \u2192 404 (operator_id mismatch);\n  - an already-live row \u2192 404 (the deleted_at IS NOT NULL filter);\n  - a non-existent id \u2192 404.\n\nReturns the post-restore row so the dashboard can optimistically remove\nit from the trash list without a re-fetch.",
+        "description": "Restore one soft-deleted row by flipping deleted_at back to NULL.\n\nScoped by (id, operator_id, deleted_at IS NOT NULL) so:\n  - a row id from another operator \u2192 404 (operator_id mismatch);\n  - an already-live row \u2192 404 (the deleted_at IS NOT NULL filter);\n  - a non-existent id \u2192 404.\n\nReturns the post-restore row so the dashboard can optimistically remove\nit from the trash list without a re-fetch. A restored booking also says\n``guest_told_cancelled``: the cancellation mail already went out, so the\nguest still thinks the booking is cancelled (landr-smt8z).",
         "operationId": "restore_trash",
         "parameters": [
           {

@@ -133,4 +133,22 @@ describe('CancelPage — German UI (landr-5aih0.9)', () => {
     fireEvent.click(screen.getByRole('button', { name: confirm }))
     await waitFor(() => expect(screen.getByText(done)).toBeInTheDocument())
   })
+
+  // The page loads no operator settings: the preview says du or Sie.
+  it.each([
+    { before: 'informal', after: 'formal', loading: 'Deine Buchung wird geladen …', hint: 'Wenden Sie sich an Sky Op' },
+    { before: 'formal', after: 'informal', loading: 'Ihre Buchung wird geladen …', hint: 'Wende dich an Sky Op' },
+  ] as const)('switches from $before to the $after register the preview names', async ({ before, after, loading, hint }) => {
+    setAddressForm(before)
+    setBrowserLanguage('de-DE')
+    let answer: (value: unknown) => void = () => {}
+    mocks.getCancelPreview.mockReturnValue(new Promise((resolve) => { answer = resolve }))
+    render(<CancelPage token={TOKEN} />)
+    expect(screen.getByText(loading)).toBeInTheDocument()
+
+    answer({ ...preview('de'), address_form: after })
+    await waitFor(() =>
+      expect(screen.getByTestId('cancel-change-activity-hint').textContent).toContain(hint),
+    )
+  })
 })
