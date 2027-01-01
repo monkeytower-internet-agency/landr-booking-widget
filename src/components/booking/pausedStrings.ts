@@ -1,4 +1,4 @@
-import { getAddressForm } from '@/lib/addressForm'
+import { getAddressForm, type AddressForm } from '@/lib/addressForm'
 
 /** Page-scoped de/en/es/fr/it/tr strings for the off-season pause screen. */
 
@@ -66,9 +66,10 @@ export function normalizePausedLocale(code: string | null | undefined): PausedLo
 export function pausedCopy(
   resumeOn: string | null,
   localeCode: string | null | undefined,
+  addressForm: AddressForm = getAddressForm(),
 ): { title: string; body: string } {
   const locale = normalizePausedLocale(localeCode)
-  const b = (getAddressForm() === 'informal' ? INFORMAL[locale] : undefined) ?? BUNDLES[locale]
+  const b = (addressForm === 'informal' ? INFORMAL[locale] : undefined) ?? BUNDLES[locale]
   if (!resumeOn) return { title: b.title, body: b.bodyNoDate }
   let date = resumeOn
   const d = new Date(`${resumeOn}T00:00:00Z`)
