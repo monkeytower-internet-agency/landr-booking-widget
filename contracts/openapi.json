@@ -72763,6 +72763,56 @@
         ]
       }
     },
+    "/api/landr-staff/promotions/{run_id}/retry-staging": {
+      "post": {
+        "description": "landr-wk4tm \u2014 start the failed part of a dev\u2192staging run again.\n\nPromoter|approver, dev tier, same release check as starting a run. 409\n``run_in_flight`` / ``superseded`` / ``not_retryable``. Never production: an\nexpress run is refused. ``{run_id, restarted: [repo]}``.",
+        "operationId": "retry_staging",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Retry Staging",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Retry Staging",
+        "tags": [
+          "landr-staff-promotions"
+        ]
+      }
+    },
     "/api/landr-staff/promotions/{run_id}/signoff-override": {
       "post": {
         "description": "Staff override-with-reason past an unresolved signoff decline (landr-a99u.13.2).\n\nApprover only (``is_release_approver`` \u2014 reuses ``can_approve_prod``, the\nsame capability that gates approve/reject; the parent proposal does not\ncall for a separate role for this). Tier gate: staging-only, same as\napprove/reject/cancel \u2014 the signoff ledger for a ``staging_to_main`` run\nlives on whichever tier's DB holds the run itself.\n\n409 ``not_blocking`` if the run has no unresolved decline to override \u2014\n``record_override``'s own docstring only *recommends* the console enable\nthe button while ``is_signoff_blocking`` is true; this endpoint enforces\nit server-side too (defence in depth, and consistent with every other\ndecision endpoint here validating run state before mutating \u2014 e.g.\napprove/reject 409 when the run isn't ``proposed``). A stray/duplicate\noverride call on an already-resolved run is therefore a no-op rejection,\nnot a spurious audit-log row.",
