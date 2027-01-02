@@ -491,6 +491,10 @@ export const fr: Bundle = {
   maxParticipantsReachedOne: 'Maximum de 1 participant atteint',
   maxParticipantsReachedTemplate: 'Maximum de {n} participants atteint',
   alternativePartyClampedTemplate: '{name} accueille jusqu’à {n} personnes ; le groupe a donc été réduit à {n}.',
+  partyReducedTitle: 'Le groupe est passé à {count}, mais {entered} personnes sont saisies ici. Qui ne vient pas ?',
+  partyReducedRemove: 'Retirer {name}',
+  partyReducedKeep: 'Garder les {entered}',
+  partyReducedGate: 'Choisissez qui ne vient pas pour continuer.',
   tooManyPeopleRemoveSomeone:
     'Il y a plus de personnes que cette activité n’en accepte : retirez quelqu’un pour continuer.',
   sharedDoubleRequiresBookerMessage:

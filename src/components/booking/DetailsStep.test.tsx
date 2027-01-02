@@ -2413,6 +2413,70 @@ describe('DetailsStep prefillParticipantCount (landr-rmcsu.5)', () => {
   })
 })
 
+describe('DetailsStep after the group was made smaller (landr-2rntq)', () => {
+  const person = (first: string) => ({
+    first_name: first, last_name: 'X', email: '', phone: '+34 600 000 002', service_role_code: '',
+  })
+  const open = (names: string[], size: number) => {
+    const onConfirm = vi.fn()
+    const onLive = vi.fn()
+    render(
+      <DetailsStep
+        product={makeProduct({ max_party_size: 8 })}
+        selection={DAYS_SELECTION}
+        initialBooker={{ first_name: 'Ada', last_name: 'X', email: 'ada@example.com', phone: '+34 600 000 001' } as never}
+        initialParticipants={names.map(person)}
+        prefillParticipantCount={size}
+        partyReduced
+        onLiveParticipantsChange={onLive}
+        onBack={vi.fn()}
+        onConfirm={onConfirm}
+      />,
+    )
+    return { onConfirm, onLive, submit: () => fireEvent.click(screen.getByTestId('details-step-submit')) }
+  }
+
+  it('asks who is not coming and holds Continue until one is removed', () => {
+    const { onConfirm, onLive, submit } = open(['Ada', 'Grace', 'Linus'], 2)
+    expect(screen.getByTestId('party-reduced')).toHaveTextContent('changed the group to 2, but 3 people')
+    submit()
+    expect(onConfirm).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Grace X' }))
+    expect(screen.queryByTestId('party-reduced')).toBeNull()
+    expect(byName('participant_2_first_name')).toHaveValue('Linus')
+    expect(onLive).toHaveBeenLastCalledWith(2, ['Ada', 'Linus'], 0)
+    submit()
+    expect(onConfirm.mock.calls[0]![1].map((p: { first_name: string }) => p.first_name)).toEqual(['Ada', 'Linus'])
+  })
+
+  it('can keep everybody instead', () => {
+    const { onConfirm, submit } = open(['Ada', 'Grace', 'Linus'], 2)
+    fireEvent.click(screen.getByTestId('party-reduced-keep'))
+    submit()
+    expect(onConfirm.mock.calls[0]![1]).toHaveLength(3)
+  })
+
+  it('drops rows nobody typed into without asking, and tells the sidebar', () => {
+    const onLive = vi.fn()
+    const blank = { first_name: '', last_name: '', email: '', phone: '', service_role_code: '' }
+    render(
+      <DetailsStep
+        product={makeProduct({ max_party_size: 8 })}
+        selection={DAYS_SELECTION}
+        initialParticipants={[person('Ada'), blank, person('Grace')]}
+        prefillParticipantCount={2}
+        partyReduced
+        onLiveParticipantsChange={onLive}
+        onBack={vi.fn()}
+        onConfirm={vi.fn()}
+      />,
+    )
+    expect(screen.queryByTestId('party-reduced')).toBeNull()
+    expect(byName('participant_2_first_name')).toHaveValue('Grace')
+    expect(onLive).toHaveBeenCalledWith(2, expect.anything(), 0)
+  })
+})
+
 describe('DetailsStep max_party_size also caps companions (landr-zy2wm.2)', () => {
   function renderWith(max: number | null, hotel: 'none' | 'optional' = 'none') {
     return render(

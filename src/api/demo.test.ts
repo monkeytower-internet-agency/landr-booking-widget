@@ -195,18 +195,14 @@ describe('demo slug', () => {
     expect(browserLocale()).toBe('en')
   })
 
-  it('settings headline picks pitch[lang] then falls back to en', () => {
-    const tpl = {
-      slug: 'kayak',
-      pitch: { en: { headline: 'EN head' }, es: { headline: 'ES head' }, it: { headline: '' } },
-    }
+  it('names a made-up business, never the marketing headline', () => {
+    const tpl = { slug: 'kayak', pitch: { en: { headline: 'EN head' } } }
     window.history.replaceState({}, '', '/?demo=kayak&lang=es')
-    expect(demoSettings(tpl).name).toBe('ES head')
+    expect(demoSettings(tpl).name).toBe('Kayak Bahía Ejemplo')
     expect(demoSettings(tpl).default_locale).toBe('es')
-    window.history.replaceState({}, '', '/?demo=kayak&lang=it')
-    expect(demoSettings(tpl).name).toBe('EN head')
-    window.history.replaceState({}, '', '/?demo=kayak&lang=tr')
-    expect(demoSettings(tpl).name).toBe('EN head')
+    window.history.replaceState({}, '', '/?demo=kayak&lang=de')
+    expect(demoSettings({ ...tpl, slug: 'apartment_italy' }).name).toBe('Ferienwohnungen Musterbucht')
+    expect(demoSettings({ ...tpl, slug: 'unknown' }).name).toBe('Musterbetrieb')
   })
 
   it('sample offers and roles are localized', () => {
@@ -235,7 +231,7 @@ describe('demo mode reads', () => {
     expect(groups).toHaveLength(1)
     expect(groups[0]).toMatchObject({ id: 'demo-kayak-group-tours', slug: 'tours', parent_id: null, product_count: 2 })
     const settings = await getOperatorSettings('demo-kayak')
-    expect(settings.name).toBe('Paddle for a living')
+    expect(settings.name).toBe('Sample Bay Kayaks')
   })
 
   it('scopes the product list to the picked category in demo mode', async () => {
@@ -695,6 +691,201 @@ describe('demo mode: slots, price rules, add-ons and alternatives (ac47r.2)', ()
     }
     expect(demoCustomer('de').first_name).toBe('Lena')
     expect(demoCustomer('en').first_name).toBe('Alex')
+  })
+})
+
+// landr-2rntq: the rules the demos on landr.de quoted wrongly, with the real catalogue's numbers.
+describe('demo mode prices and confirms like the product (landr-2rntq)', () => {
+  const streak = (a: number, b: number, c: number) => ({
+    rule_kind: 'per_streak_tier', sort_order: 10, params: { per_participant: false }, conditions: null,
+    tiers: [
+      { threshold_min: 1, threshold_max: 6, amount_per_unit: a },
+      { threshold_min: 7, threshold_max: 27, amount_per_unit: b },
+      { threshold_min: 28, threshold_max: null, amount_per_unit: c },
+    ],
+  })
+  const weekend = {
+    rule_kind: 'weekday_adjustment', sort_order: 30, conditions: null, tiers: [],
+    params: { name: 'Weekend rate', weekdays: [5, 6], adjustment: 15, adjustment_type: 'percent' },
+  }
+  const occupancy = (included: number, extra: string) => ({
+    rule_kind: 'occupancy_pricing', sort_order: 40, conditions: null, tiers: [],
+    params: {
+      included_adults: included, extra_adult_per_night: extra,
+      child_bands: [{ min_age: 0, max_age: 2, per_night: '0.00' }, { min_age: 3, max_age: 11, per_night: '12.00' }],
+    },
+  })
+  const tax = {
+    slug: 'tourist-tax', name: 'Tourist tax', paid_to: 'operator', price_unit: 'booking', is_required: true,
+    addon_quantity_rule: 'one_per_participant', sort_order: 1, currency: 'EUR',
+    pricing: { currency: 'EUR', rules: [{ rule_kind: 'attribute_bands', params: {
+      unit: 'guest_night', attribute_key: 'age', included_count: 0, bands: [{ min: 10, max: null, price: '2.50' }],
+    } }] },
+  }
+  const heating = {
+    slug: 'heating', name: 'Heating', paid_to: 'operator', price_unit: 'night', addon_quantity_rule: 'one_per_booking',
+    schedule: 'subset', price_per_unit: 10, currency: 'EUR', sort_order: 2,
+  }
+  const stay = (slug: string, rules: unknown[], fee: number) => ({
+    ...STAY_CATALOGUE.products[0], slug, name: slug, price_per_unit: null, price_from: '68.00', price_base: '68.00',
+    stay: { min_nights: 2, max_nights: 28, cleaning_fee_cents: fee, sleeps: 4 },
+    pricing: { currency: 'EUR', rules }, addons: [tax, heating],
+  })
+  const APARTMENTS = {
+    template_slug: 'apartment', version: 1, groups: [],
+    products: [
+      stay('studio', [streak(85, 76.5, 68), weekend, occupancy(1, '20.00')], 4000),
+      stay('family', [streak(135, 121.5, 108), weekend, occupancy(2, '25.00')], 7500),
+    ],
+  }
+  const use = (slug: string, cat: unknown, lang = 'en') => {
+    catalogue = cat
+    window.history.replaceState({}, '', `/?demo=${slug}&lang=${lang}`)
+    resetDemoTemplateCache()
+  }
+  const nights = (from: string, n: number) =>
+    Array.from({ length: n }, (_, i) => new Date(Date.parse(`${from}T00:00:00Z`) + i * 86_400_000).toISOString().slice(0, 10))
+
+  it.each([
+    // 2027-01-11 is a Monday.
+    ['studio, one adult, two weekdays', 0, '2027-01-11', 2, 1, [], '210.00'],
+    ['studio, a week gets the week rate', 0, '2027-01-11', 7, 1, [], '598.45'],
+    ['studio, second adult pays per night', 0, '2027-01-11', 7, 2, [], '738.45'],
+    ['family, two adults are included', 1, '2027-01-14', 3, 2, [], '520.50'],
+    ['family, a child of five pays its band', 1, '2027-01-14', 3, 3, [5], '556.50'],
+  ])('stay price: %s', async (_n, idx, from, n, guests, childAges, total) => {
+    use('apartment', APARTMENTS)
+    const product = (await listProducts('demo-apartment'))[idx]!
+    const est = await estimateBookingPrice('demo-apartment', product.product_id, {
+      selected_days: nights(from, n), participants_count: guests, child_ages: childAges, addon_lines: [],
+    })
+    expect(est.line_items[0]!.line_total).toBe(total)
+  })
+
+  it('shows the normal night as the base price and carries the guest rule', async () => {
+    use('apartment', APARTMENTS)
+    const [studio] = await listProducts('demo-apartment')
+    expect(studio.price_base).toBe('85.00')
+    expect(studio.occupancy_pricing).toMatchObject({ included_adults: 1, extra_adult_per_night: '20.00' })
+  })
+
+  it('adds the tourist tax itself: per night, for guests from ten', async () => {
+    use('apartment', APARTMENTS)
+    const [, family] = await listProducts('demo-apartment')
+    const [offer] = await offersOf(family.product_id)
+    expect(offer).toMatchObject({
+      mode: 'mandatory', server_attached: true, price_preview: { unit_price_cents: 250, price_unit: 'guest_night' },
+      rules: { items: [{ cond: 'guest_attr', key: 'age', op: 'gte', value: 10 }] },
+    })
+    const est = await estimateBookingPrice('demo-apartment', family.product_id, {
+      selected_days: nights('2027-01-14', 3), participants_count: 3, addon_lines: [],
+      guests: [
+        { id: 'a', attributes: { age: 18 } }, { id: 'b', attributes: {} }, { id: 'kid', attributes: { age: 5 } },
+      ],
+    })
+    const line = est.line_items.find((l) => l.product_id === offer!.product_id)!
+    expect(line).toMatchObject({ qty: 2, units: 3, line_total: '15.00', auto_attached: true, participant_ids: ['a', 'b'] })
+    expect(est.grand_total).toBe('571.50')
+  })
+
+  it('confirms the stay with its check-out day and the picked add-on nights', async () => {
+    use('apartment', APARTMENTS)
+    const [, family] = await listProducts('demo-apartment')
+    const [, heat] = await offersOf(family.product_id)
+    const res = await submitBooking({
+      products: [
+        { product_id: family.product_id, quantity: 1, selected_days: nights('2027-01-14', 3) },
+        { product_id: heat!.product_id, quantity: 1, selected_days: ['2027-01-15'] },
+      ],
+      participants: [
+        { ref: 'a', first_name: 'Ada', last_name: 'L' },
+        { ref: 'kid', first_name: 'Kid', last_name: 'L', occupant_age_band: 'child', occupant_age: 5 },
+      ],
+    } as unknown as SubmitBookingBody)
+    const sum = res.summary!
+    expect(sum.dates).toMatchObject({ start: '2027-01-14', end: '2027-01-17' })
+    expect(sum.dates.label).toContain('17')
+    // 445.50 nights + 36 child + 75 cleaning, 3 x 2.50 tax for the adult, one heated night.
+    expect(sum.line_items.map((l) => l.line_total)).toEqual(['556.50', '7.50', '10.00'])
+    expect(sum.operator_name).toBe('Sample Bay Apartments')
+    expect(res).toMatchObject({ approval_outcome: 'auto_approved', payment_mode: 'online' })
+  })
+
+  const group = {
+    rule_kind: 'percentage_discount', sort_order: 90, conditions: { min_participants: 4 }, tiers: [],
+    params: { name: 'Group discount', percent: 10 },
+  }
+  const KAYAK = {
+    template_slug: 'kayak', version: 1, groups: [],
+    products: [
+      {
+        ...bare, slug: 'sunset', name: 'Sunset', product_kind: 'service', service_time_shape: 'single_date',
+        price_per_unit: 39, price_from: '39.00', price_base: '39.00', pricing: { currency: 'EUR', rules: [group] },
+      },
+      {
+        ...bare, slug: 'full-day', name: 'Full day', product_kind: 'service', service_time_shape: 'days_range',
+        price_per_unit: null, price_from: '79.00', price_base: '79.00',
+        pricing: { currency: 'EUR', rules: [{ rule_kind: 'per_streak_tier', sort_order: 10, params: { per_participant: true }, tiers: [
+          { threshold_min: 1, threshold_max: 2, amount_per_unit: 89 }, { threshold_min: 3, threshold_max: null, amount_per_unit: 79 },
+        ] }] },
+      },
+    ],
+  }
+
+  it('takes the group discount off from four people', async () => {
+    use('kayak', KAYAK)
+    const [sunset] = await listProducts('demo-kayak')
+    const quote = (n: number) => estimateBookingPrice('demo-kayak', sunset.product_id, {
+      selected_days: ['2027-01-12'], participants_count: n, addon_lines: [],
+    })
+    expect((await quote(3)).grand_total).toBe('117.00')
+    const four = await quote(4)
+    expect(four.grand_total).toBe('140.40')
+    expect(four.savings).toEqual([{ kind: 'discount', label: 'Group discount', amount: '15.60' }])
+  })
+
+  it.each([
+    ['one day', ['2027-01-12'], '89.00'],
+    ['three in a row', ['2027-01-12', '2027-01-13', '2027-01-14'], '237.00'],
+    ['three apart', ['2027-01-12', '2027-01-14', '2027-01-16'], '267.00'],
+  ])('full-day tour price by consecutive days: %s', async (_n, days, total) => {
+    use('kayak', KAYAK)
+    const [, full] = await listProducts('demo-kayak')
+    const est = await estimateBookingPrice('demo-kayak', full.product_id, {
+      selected_days: days, participants_count: 1, addon_lines: [],
+    })
+    expect(est.grand_total).toBe(total)
+  })
+
+  it('confirms the bought pass tier, at the member price, with one sample ticket per guest', async () => {
+    use('site_day_pass', PASS_CATALOGUE, 'de')
+    const [site] = await listProducts('demo-site_day_pass')
+    const { tiers } = await getPassTiers('demo-site_day_pass', site.product_id)
+    expect(tiers.map((t) => t.label)).toEqual(['Tag', '3 Tage', 'Saison'])
+    const buy = (tier: number, proof?: string) => submitBooking({
+      products: [{ product_id: site.product_id, pass_tier_id: tiers[tier]!.id, quantity: 2, selected_days: ['2027-03-10'] }],
+      participants: [{ first_name: 'Ada' }, { first_name: 'Bea' }],
+      ...(proof ? { pass_member_proof: proof } : {}),
+    } as unknown as SubmitBookingBody)
+    const three = await buy(1)
+    expect(three.summary!.grand_total).toBe('60.00')
+    expect(three.summary!.product_label).toContain('3 Tage')
+    expect(three.pass_tickets).toHaveLength(2)
+    expect(three.pass_tickets![0]).toMatchObject({ valid_from: '2027-03-10', valid_until: '2027-03-12' })
+    expect(three.payment_mode).toBe('online')
+    const season = await buy(2, 'demo-member-proof')
+    expect(season.summary!.grand_total).toBe('260.00')
+    expect(season.pass_tickets![0]!.valid_until).toBe('2027-10-31')
+  })
+
+  it('only says "received" where the owner decides on every request', async () => {
+    use('tandem', TANDEM_CATALOGUE)
+    const [flight] = await listProducts('demo-tandem')
+    const res = await submitBooking({
+      products: [{ product_id: flight.product_id, quantity: 1, selected_days: ['2027-03-03'] }],
+      participants: [{ first_name: 'Ada' }],
+    } as unknown as SubmitBookingBody)
+    expect(res.approval_outcome).toBe('requires_general_approval')
   })
 })
 

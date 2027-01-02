@@ -1,7 +1,7 @@
 import { Moon, PartyPopper, Sun } from "lucide-react";
 import { allowUnload } from '@/lib/stepHistory'
 import { Confirmation } from "@/components/booking/Confirmation";
-import type { SubmitBookingResponse } from "@/api/types";
+import type { ProductKind, SubmitBookingResponse } from "@/api/types";
 import { TopBanner } from "@/components/booking/TopBanner";
 import { Button } from "@/components/ui/button";
 import { setDark, useIsDark } from "@/lib/colorMode";
@@ -80,11 +80,13 @@ export function DemoCongrats({
   onRestart,
   response,
   operatorName,
+  productKind,
 }: {
   slug: string;
   onRestart: () => void;
   response?: SubmitBookingResponse;
   operatorName?: string | null;
+  productKind?: ProductKind | null;
 }) {
   const copy = demoCopy();
   return (
@@ -122,6 +124,7 @@ export function DemoCongrats({
             onRestart={onRestart}
             hideRestart
             operatorName={operatorName ?? null}
+            productKind={productKind ?? null}
           />
         </div>
       ) : null}

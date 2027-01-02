@@ -110,6 +110,7 @@ import {
   pastStartText,
   nightsWord,
   partyTr,
+  pickedSpanLabel,
   seatsShortMessage,
   seatsShortDaysMessage,
   tr,
@@ -1145,6 +1146,7 @@ const firstSelectionDate = (selection: BookingSelection): string => {
 const describeSelection = (
   selection: BookingSelection,
   locale: string,
+  isStay: boolean,
 ): string => {
   if (selection.kind === 'slot') {
     const label = formatDayLabel(selection.slot.date, locale)
@@ -1154,7 +1156,7 @@ const describeSelection = (
   const days = selection.selectedDays
   if (days.length === 0) return ''
   if (days.length === 1) return formatDayLabel(days[0]!, locale)
-  return `${days.length} days selected`
+  return pickedSpanLabel(days.length, isStay, locale)
 }
 
 /**
@@ -2543,7 +2545,7 @@ export function BookingForm({
       <CardHeader>
         <CardTitle>{tr('reviewYourBookingTitle', locale)}</CardTitle>
         <CardDescription>
-          {pickLocalized(product.name, product.name_localized, locale)} · {describeSelection(selection, locale)}
+          {pickLocalized(product.name, product.name_localized, locale)} · {describeSelection(selection, locale, isStayKind(product.product_kind))}
           {showTimezone ? ` · ${timezone}` : ''}
         </CardDescription>
         {mainQuantity && onMainQuantityChange ? (
