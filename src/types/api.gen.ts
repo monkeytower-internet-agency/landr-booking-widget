@@ -24180,11 +24180,6 @@ export interface components {
             /** Meet Url */
             meet_url: string;
         };
-        /** CallLinkOut */
-        CallLinkOut: {
-            /** Meet Url */
-            meet_url: string | null;
-        };
         /** CallOut */
         CallOut: {
             /** Alerted */
@@ -31154,6 +31149,13 @@ export interface components {
             waze_url: string;
         } & {
             [key: string]: unknown;
+        };
+        /** MemberCallLinkOut */
+        MemberCallLinkOut: {
+            /** Chat Url */
+            chat_url: string | null;
+            /** Meet Url */
+            meet_url: string | null;
         };
         /** MemberHomeIn */
         MemberHomeIn: {
@@ -64467,7 +64469,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CallLinkOut"];
+                    "application/json": components["schemas"]["MemberCallLinkOut"];
                 };
             };
             /** @description Validation Error */

@@ -7952,26 +7952,6 @@
         "title": "CallLinkIn",
         "type": "object"
       },
-      "CallLinkOut": {
-        "properties": {
-          "meet_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Meet Url"
-          }
-        },
-        "required": [
-          "meet_url"
-        ],
-        "title": "CallLinkOut",
-        "type": "object"
-      },
       "CallOut": {
         "properties": {
           "alerted": {
@@ -28400,6 +28380,38 @@
           "name"
         ],
         "title": "MeetingPointBlock",
+        "type": "object"
+      },
+      "MemberCallLinkOut": {
+        "properties": {
+          "chat_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Url"
+          },
+          "meet_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meet Url"
+          }
+        },
+        "required": [
+          "meet_url",
+          "chat_url"
+        ],
+        "title": "MemberCallLinkOut",
         "type": "object"
       },
       "MemberHomeIn": {
@@ -99975,7 +99987,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CallLinkOut"
+                  "$ref": "#/components/schemas/MemberCallLinkOut"
                 }
               }
             },
