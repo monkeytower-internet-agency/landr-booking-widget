@@ -2498,9 +2498,10 @@ export interface paths {
          *
          *     Same gate as ``/status`` (landr-staff; 503 promotion_not_configured
          *     without the GitHub token). ``{state: green|amber|red, checked_at,
-         *     reasons: [{code, level, repo, text, url}]}`` — see
-         *     app/services/promotion_readiness.py for the rules. It WARNS and never
-         *     blocks: no promote endpoint reads it. Cached 60 s per process.
+         *     reasons: [{code, level, repo, text, url}], go, blocking}`` — see
+         *     app/services/promotion_readiness.py for the rules. For an approver it WARNS
+         *     and never blocks; ``go`` binds the unattended account only
+         *     (``_enforce_release_check``). Cached 60 s per process.
          */
         get: operations["get_readiness"];
         put?: never;
