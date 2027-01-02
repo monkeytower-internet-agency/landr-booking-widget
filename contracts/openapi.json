@@ -72094,7 +72094,7 @@
     },
     "/api/landr-staff/promotions/readiness": {
       "get": {
-        "description": "landr-ubxgn \u2014 \"Ready to promote?\" for the release console's dev column.\n\nSame gate as ``/status`` (landr-staff; 503 promotion_not_configured\nwithout the GitHub token). ``{state: green|amber|red, checked_at,\nreasons: [{code, level, repo, text, url}]}`` \u2014 see\napp/services/promotion_readiness.py for the rules. It WARNS and never\nblocks: no promote endpoint reads it. Cached 60 s per process.",
+        "description": "landr-ubxgn \u2014 \"Ready to promote?\" for the release console's dev column.\n\nSame gate as ``/status`` (landr-staff; 503 promotion_not_configured\nwithout the GitHub token). ``{state: green|amber|red, checked_at,\nreasons: [{code, level, repo, text, url}], go, blocking}`` \u2014 see\napp/services/promotion_readiness.py for the rules. For an approver it WARNS\nand never blocks; ``go`` binds the unattended account only\n(``_enforce_release_check``). Cached 60 s per process.",
         "operationId": "get_readiness",
         "parameters": [
           {
