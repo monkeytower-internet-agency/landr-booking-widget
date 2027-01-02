@@ -3483,6 +3483,15 @@ function BookingFlowApp() {
             initialParticipants={step.participants}
             // landr-rmcsu.5: pre-create the participant rows the dates-step
             // stepper asked for (invited companions are not rows here).
+            // Lowered on the dates step after this party was confirmed.
+            partyReduced={
+              bookingDraft.partySize !== undefined &&
+              seatsNeeded(
+                bookingDraft.participants?.length ?? 0,
+                bookingDraft.companions,
+                step.product.invite_hold_hours,
+              ) > bookingDraft.partySize
+            }
             prefillParticipantCount={
               bookingDraft.partySize !== undefined
                 ? bookingDraft.partySize -
@@ -4537,6 +4546,7 @@ function BookingFlowApp() {
             onRestart={goToProductStep}
             response={step.response}
             operatorName={operatorSettings.name ?? null}
+            productKind={step.productKind}
           />
         ) : null}
 

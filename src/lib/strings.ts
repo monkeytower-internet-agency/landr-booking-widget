@@ -532,6 +532,11 @@ export type Bundle = {
   maxParticipantsReachedTemplate: string
   /** Product switch: the carried party was cut to the new product's cap. */
   alternativePartyClampedTemplate: string
+  /** The guest lowered the group size after typing everyone in: who to drop. */
+  partyReducedTitle: string
+  partyReducedRemove: string
+  partyReducedKeep: string
+  partyReducedGate: string
   tooManyPeopleRemoveSomeone: string
   notAMemberOrNoCode: string
   companionsShareAccommodationExplainer: string
@@ -1842,6 +1847,10 @@ const en: Bundle = {
   maxParticipantsReachedOne: 'Maximum of 1 participant reached',
   maxParticipantsReachedTemplate: 'Maximum of {n} participants reached',
   alternativePartyClampedTemplate: '{name} takes up to {n} people, so we reduced your group to {n}.',
+  partyReducedTitle: 'You changed the group to {count}, but {entered} people are entered here. Who is not coming?',
+  partyReducedRemove: 'Remove {name}',
+  partyReducedKeep: 'Keep all {entered}',
+  partyReducedGate: 'Choose who is not coming to continue.',
   tooManyPeopleRemoveSomeone: 'Too many people for this activity — remove someone to continue.',
   sharedDoubleRequiresBookerMessage: "A shared double room covers your own bed, so you can only choose it if you're coming yourself. Go back to accommodation and choose another option.",
   notAMemberOrNoCode:
@@ -3055,6 +3064,13 @@ export function holdRelativeTemplates(locale?: string) {
 export function daysSelectedLabel(count: number, locale?: string): string {
   const t = pickBundle(locale)
   return plural(count, t.daysSelectedOne, t.daysSelectedOther).replace('{n}', String(count))
+}
+
+/** A multi-day pick in one phrase: "3 nights" for a stay, "3 days selected" otherwise. */
+export function pickedSpanLabel(count: number, isStay: boolean, locale?: string): string {
+  if (!isStay) return daysSelectedLabel(count, locale)
+  const t = pickBundle(locale)
+  return plural(count, t.offerLengthNightSingular, t.offerLengthNightPlural).replace('{n}', String(count))
 }
 
 /**

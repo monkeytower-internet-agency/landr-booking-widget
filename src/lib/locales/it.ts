@@ -14,7 +14,7 @@ export const it: Bundle = {
     'scrivicelo pure.',
   nextActionPrefix: 'Avanti:',
   helpDisclosureLabel: 'Come funziona',
-  continueCue: 'continua',
+  continueCue: 'al prossimo passo',
   continueLabel: 'Continua',
   customerCommentAdd: 'una nota per noi',
   dismissLabel: 'Chiudi',
@@ -495,6 +495,10 @@ export const it: Bundle = {
   maxParticipantsReachedTemplate: 'Hai raggiunto il massimo di {n} partecipanti',
   alternativePartyClampedTemplate:
     '{name} accetta al massimo {n} persone, quindi abbiamo ridotto il gruppo a {n}.',
+  partyReducedTitle: 'Hai cambiato il gruppo a {count}, ma qui sono inserite {entered} persone. Chi non viene?',
+  partyReducedRemove: 'Rimuovi {name}',
+  partyReducedKeep: 'Tieni tutte e {entered}',
+  partyReducedGate: 'Scegli chi non viene per continuare.',
   tooManyPeopleRemoveSomeone:
     'Il gruppo supera il massimo previsto per questa attività: rimuovi qualcuno per continuare.',
   sharedDoubleRequiresBookerMessage:

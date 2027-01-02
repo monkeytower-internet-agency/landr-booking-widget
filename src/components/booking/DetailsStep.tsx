@@ -24,7 +24,8 @@ import {
   partyTr,
   removeParticipantAriaLabel,
   tr,
-  daysSelectedLabel,
+  fmt,
+  pickedSpanLabel,
 } from '@/lib/strings'
 import { CustomerCommentField } from '@/components/booking/CustomerCommentField'
 import { VerificationFields } from '@/components/booking/VerificationFields'
@@ -337,6 +338,12 @@ interface Props {
    * can still add or remove rows. Absent → no pre-creation.
    */
   prefillParticipantCount?: number
+  /**
+   * The group size was lowered on the dates step after this party had been
+   * confirmed. Empty rows then go by themselves; for typed ones the guest says
+   * who is not coming (or keeps everybody) before Continue.
+   */
+  partyReduced?: boolean
 }
 
 /**
@@ -395,6 +402,7 @@ function demoBooker(): BookerDetails {
 function describeSelection(
   selection: BookingSelection,
   locale: string,
+  isStay: boolean,
 ): string {
   if (selection.kind === 'slot') {
     const label = formatDayLabel(selection.slot.date, locale)
@@ -405,7 +413,7 @@ function describeSelection(
   if (days.length === 0) return ''
   if (days.length === 1) return formatDayLabel(days[0]!, locale)
   // Multi-day: defer to the sidebar's DayChips (landr-2wyi).
-  return daysSelectedLabel(days.length, locale)
+  return pickedSpanLabel(days.length, isStay, locale)
 }
 
 export function DetailsStep({
@@ -438,6 +446,7 @@ export function DetailsStep({
   onVoucherCodeChange,
   voucherStatus = null,
   prefillParticipantCount,
+  partyReduced = false,
   inviteMode = false,
   hostRoomFreeBeds = null,
 }: Props) {
@@ -543,6 +552,11 @@ export function DetailsStep({
       othersCapFor(joinsOnMount) - (initialCompanions?.length ?? 0),
     )
     while (rows.length < want) rows.push(emptyParticipant(defaultRoleCode))
+    if (partyReduced) {
+      for (let i = rows.length - 1; i >= 0 && rows.length > want; i -= 1) {
+        if (isBlankRow(rows[i]!)) rows.splice(i, 1)
+      }
+    }
     // Demo: sample names for the extra travellers, so nobody has to type anything.
     if (isDemoMode() && !initialParticipants?.length) {
       rows = rows.map((r, i) => ({ ...r, ...demoCompanion(i) }))
@@ -688,6 +702,13 @@ export function DetailsStep({
   // booker only when they join.
   const totalCount = bookerSeat + additional.length
 
+  // The lowered group size still to be settled, until enough people are removed
+  // or the guest keeps everybody.
+  const [reducedTo, setReducedTo] = useState<number | null>(() =>
+    partyReduced && prefillParticipantCount !== undefined ? Math.max(1, prefillParticipantCount) : null,
+  )
+  const reductionOpen = reducedTo !== null && totalCount > reducedTo && (joins || additional.length > 1)
+
   // landr-gb2f.1: fire the live-update callback with the latest derived
   // count + names. Called from event handlers (not effects) so App.tsx can
   // set its own liveParticipant* state without triggering the
@@ -744,7 +765,7 @@ export function DetailsStep({
   // customer edit, so no handler fires for them — tell the sidebar once on
   // mount, or its live price would keep counting only the restored rows.
   const prefilledOnMount = useRef(
-    additional.length >
+    additional.length !==
       Math.max(
         0,
         Math.min(
@@ -777,6 +798,7 @@ export function DetailsStep({
   const addParticipant = () => {
     if (additional.length >= rowCap) return
     if (additional.length + companions.length >= othersCap) return
+    setReducedTo(null)
     const next = [...additional, emptyParticipant(defaultRoleCode)]
     setAdditional(next)
     notifyLive(booker, next, companions)
@@ -1287,6 +1309,7 @@ export function DetailsStep({
   const canContinue =
     !verificationMissing &&
     withinCap &&
+    !reductionOpen &&
     !guestAgeMissing &&
     !adultConfirmMissing &&
     detailsAreComplete(
@@ -1306,6 +1329,7 @@ export function DetailsStep({
     booker.phone.trim() !== '' &&
     isValidPhoneFormat(booker.phone)
 
+  const reductionRef = useRef<HTMLDivElement>(null)
   const handleContinue = () => {
     // landr-79re: the Continue button is ALWAYS tappable now (no
     // disabled={!canContinue}) so mobile customers get feedback. On a tap
@@ -1318,6 +1342,10 @@ export function DetailsStep({
       // landr-jiagg.2: over the cap is not a blank field — the gate line and
       // the max notice say what to do; nothing to focus.
       if (!withinCap) return
+      if (reductionOpen) {
+        reductionRef.current?.focus()
+        return
+      }
       markAllTouched()
       focusFirstInvalid()
       return
@@ -1404,7 +1432,7 @@ export function DetailsStep({
         <CardTitle>{partyTr('participantsTitle', locale, product.product_kind)}</CardTitle>
         <CardDescription>
           {selection
-            ? `${pickLocalized(product.name, product.name_localized, locale)} · ${describeSelection(selection, locale)}`
+            ? `${pickLocalized(product.name, product.name_localized, locale)} · ${describeSelection(selection, locale, isStay)}`
             : pickLocalized(product.name, product.name_localized, locale)}
         </CardDescription>
       </CardHeader>
@@ -1667,6 +1695,45 @@ export function DetailsStep({
             <p className="text-xs text-muted-foreground">
               {addAnyoneElseUpTo(moreAllowed, locale, product.product_kind)}
             </p>
+          ) : null}
+
+          {reductionOpen ? (
+            <div
+              ref={reductionRef}
+              tabIndex={-1}
+              role="status"
+              className="flex flex-col gap-2 rounded-lg border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-100"
+              data-testid="party-reduced"
+            >
+              <p>{fmt(tr('partyReducedTitle', locale), { count: reducedTo!, entered: totalCount })}</p>
+              <div className="flex flex-wrap gap-2">
+                {additional.map((row, idx) => (
+                  <Button
+                    key={row.id ?? idx}
+                    type="button"
+                    variant="outline"
+                    className="tap-44"
+                    data-testid={`party-reduced-remove-${idx + 1 + bookerSeat}`}
+                    onClick={() => removeParticipant(idx)}
+                  >
+                    {fmt(tr('partyReducedRemove', locale), {
+                      name:
+                        [row.first_name.trim(), row.last_name.trim()].filter(Boolean).join(' ') ||
+                        participantOrdinalLabel(idx + 1 + bookerSeat, locale, product.product_kind),
+                    })}
+                  </Button>
+                ))}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="tap-44"
+                  data-testid="party-reduced-keep"
+                  onClick={() => setReducedTo(null)}
+                >
+                  {fmt(tr('partyReducedKeep', locale), { entered: totalCount })}
+                </Button>
+              </div>
+            </div>
           ) : null}
 
           {additional.map((row, idx) => {
@@ -2341,7 +2408,7 @@ export function DetailsStep({
             ready, which would break that contract, so this step wires the
             same accent/reason presentation by hand instead of using the
             primitive directly. */}
-        <NextAction active={canContinue} cue="continue" className="mt-2">
+        <NextAction active={canContinue} cue={tr('continueCue', locale)} className="mt-2">
           {collectGuestAges ? (
             <p className="mb-2 text-xs text-muted-foreground" data-testid="booker-adult-notice">
               {tr('bookerAdultNotice', locale)}
@@ -2358,6 +2425,8 @@ export function DetailsStep({
                 ? tr('readyToContinue', locale)
                 : !withinCap
                   ? tr('tooManyPeopleRemoveSomeone', locale)
+                  : reductionOpen
+                  ? tr('partyReducedGate', locale)
                   : verificationMissing && detailsAreComplete(
                         bookerForSubmit,
                         participantsForValidation,

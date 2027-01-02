@@ -31,6 +31,8 @@ import type {
   EvaluatedOffer,
   OfferEvaluateRequest,
   OfferEvaluateResponse,
+  OccupancyPricing,
+  PassTicket,
   ProductImage,
   ProductAlternative,
   SavingLine,
@@ -65,8 +67,15 @@ export interface DemoPricingRule {
   rule_kind: string
   sort_order?: number | null
   params?: Record<string, unknown> | null
-  conditions?: unknown
-  tiers?: unknown[] | null
+  conditions?: Record<string, unknown> | null
+  tiers?: DemoStreakTier[] | null
+}
+
+/** One step of a `per_streak_tier` rule: what a day costs in a run of that many days. */
+interface DemoStreakTier {
+  threshold_min?: number | null
+  threshold_max?: number | null
+  amount_per_unit?: number | string | null
 }
 
 export interface DemoCataloguePricing {
@@ -448,8 +457,13 @@ const catalogueProducts = (template: DemoTemplate, cat: DemoCatalogue): Product[
     delete rest.pricing
     delete rest.addons
     delete rest.alternatives
+    // "Base price" is the normal price (one day / night), not the long-stay one.
+    const listPrice = streakAmount(c.pricing?.rules, 1)
+    const occupancy = occupancyOf(c.pricing?.rules)
     return {
       ...rest,
+      ...(listPrice === null ? {} : { price_base: listPrice.toFixed(2) }),
+      ...(occupancy ? { occupancy_pricing: occupancy } : {}),
       product_id: productId(template.slug, c.slug),
       name: fill(c.name, 'en'),
       name_localized: fillMap(c.name_localized),
@@ -605,17 +619,49 @@ export function demoFixedWindows(): FixedDateWindow[] {
   }))
 }
 
+/**
+ * The made-up business a demo books with. Never the template's marketing
+ * headline: the widget names the operator in sentences ("Contact ... ").
+ */
+const OPERATOR_NAMES: Record<string, L> = {
+  apartment: {
+    en: 'Sample Bay Apartments', de: 'Ferienwohnungen Musterbucht', es: 'Apartamentos Bahía Ejemplo',
+    it: 'Appartamenti Baia Esempio', tr: 'Örnek Koy Daireleri',
+  },
+  kayak: {
+    en: 'Sample Bay Kayaks', de: 'Kajak Musterbucht', es: 'Kayak Bahía Ejemplo', it: 'Kayak Baia Esempio', tr: 'Örnek Koy Kano',
+  },
+  tandem: {
+    en: 'Sample Peak Tandem', de: 'Tandem Musterberg', es: 'Tándem Pico Ejemplo', it: 'Tandem Monte Esempio', tr: 'Örnek Tepe Tandem',
+  },
+  tandem_company: {
+    en: 'Sample Peak Paragliding', de: 'Gleitschirm Musterberg', es: 'Parapente Pico Ejemplo',
+    it: 'Parapendio Monte Esempio', tr: 'Örnek Tepe Yamaç Paraşütü',
+  },
+  site_day_pass: {
+    en: 'Sample Peak Flying Site', de: 'Fluggelände Musterberg', es: 'Zona de vuelo Pico Ejemplo',
+    it: 'Area di volo Monte Esempio', tr: 'Örnek Tepe Uçuş Alanı',
+  },
+  testival: {
+    en: 'Sample Peak Testival', de: 'Testival Musterberg', es: 'Testival Pico Ejemplo', it: 'Testival Monte Esempio', tr: 'Örnek Tepe Testival',
+  },
+}
+const DEFAULT_OPERATOR_NAME: L = {
+  en: 'Sample Company', de: 'Musterbetrieb', es: 'Empresa de ejemplo', it: 'Azienda di esempio', tr: 'Örnek İşletme',
+}
+
+export const demoOperatorName = (slug: string, lang: DemoLang = demoLang()): string =>
+  (OPERATOR_NAMES[slug] ?? OPERATOR_NAMES[DEMO_ART_ALIASES[slug]?.dir ?? ''] ?? DEFAULT_OPERATOR_NAME)[lang]
+
 export function demoSettings(template: DemoTemplate): OperatorSettings {
   const lang = demoLang()
-  const headline =
-    template.pitch?.[lang]?.headline || template.pitch?.en?.headline || null
   return {
     slug: `demo-${template.slug}`,
     expose_seats_to_customer: false,
     logo_url: null,
     primary_color: null,
     theme: null,
-    name: headline ?? 'Demo',
+    name: demoOperatorName(template.slug, lang),
     widget_headline: null,
     widget_description: null,
     widget_footer: null,
@@ -649,13 +695,15 @@ const demoRoles = (): ServiceRole[] => [
  * weekday adjustments": `slot_time_adjustment` (the slot's start time falls in
  * time_from..time_to inclusive, equal = one exact time, to < from wraps past
  * midnight, optional `weekdays`) and `weekday_adjustment` (the travel day's ISO
- * weekday is listed). A rule applies once per matching travel day; a flat
+ * weekday is listed). `percentage_discount` takes `percent` off the running
+ * price once the party has `conditions.min_participants`. The weekday and slot
+ * rules apply once per matching travel day; a flat
  * adjustment adds `adjustment x matching days`, a percent one
- * `running x adjustment% x matching / all days`. Other rule kinds are not
- * evaluated here: the base is the catalogue's base price.
+ * `running x adjustment% x matching / all days`. `per_streak_tier` is the base
+ * (`streakTotal`) and `occupancy_pricing` a stay's own step (`occupancyTotal`).
  */
 export interface DemoAdjustment {
-  kind: 'slot_time_adjustment' | 'weekday_adjustment'
+  kind: 'slot_time_adjustment' | 'weekday_adjustment' | 'percentage_discount'
   label: string
   /** Signed amount added to the price of ONE unit (before the party size). */
   amount: number
@@ -674,8 +722,99 @@ const inWindow = (t: number, from: number, to: number): boolean =>
 
 const adjustmentRules = (rules: DemoPricingRule[] | null | undefined): DemoPricingRule[] =>
   (rules ?? [])
-    .filter((r) => r.rule_kind === 'slot_time_adjustment' || r.rule_kind === 'weekday_adjustment')
+    .filter((r) => ['slot_time_adjustment', 'weekday_adjustment', 'percentage_discount'].includes(r.rule_kind))
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+
+/** What one day costs in a run of `run` consecutive days; null without streak tiers. */
+function streakAmount(rules: DemoPricingRule[] | null | undefined, run: number): number | null {
+  const tiers = (rules ?? []).find((r) => r.rule_kind === 'per_streak_tier')?.tiers ?? []
+  const tier = tiers.find((t) => run >= (t.threshold_min ?? 1) && (t.threshold_max == null || run <= t.threshold_max))
+  return tier?.amount_per_unit == null ? null : Number(tier.amount_per_unit)
+}
+
+/** The streak base of all `days` (sorted ISO): each run of consecutive days at its own tier. */
+function streakTotal(rules: DemoPricingRule[] | null | undefined, days: string[]): number | null {
+  let total = 0
+  for (let from = 0; from < days.length; ) {
+    let to = from + 1
+    while (to < days.length && Date.parse(days[to]!) - Date.parse(days[to - 1]!) === DAY_MS) to += 1
+    const amount = streakAmount(rules, to - from)
+    if (amount === null) return null
+    total += amount * (to - from)
+    from = to
+  }
+  return days.length ? total : streakAmount(rules, 1)
+}
+
+function occupancyOf(rules: DemoPricingRule[] | null | undefined): OccupancyPricing | null {
+  const params = (rules ?? []).find((r) => r.rule_kind === 'occupancy_pricing')?.params
+  if (!params) return null
+  return {
+    included_adults: Number(params.included_adults ?? 0) || 0,
+    extra_adult_per_night: String(params.extra_adult_per_night ?? '0'),
+    child_bands: (Array.isArray(params.child_bands) ? params.child_bands : []) as OccupancyPricing['child_bands'],
+  }
+}
+
+/** What the guests add to a stay: adults beyond the included ones and children by age band, per night. */
+function occupancyTotal(rule: OccupancyPricing | null, guests: DemoGuest[], nights: number): number {
+  if (!rule) return 0
+  let adults = 0
+  let perNight = 0
+  for (const { age } of guests) {
+    const band = age === null || age >= 18 ? undefined : rule.child_bands.find((b) => age >= b.min_age && age <= b.max_age)
+    // A child no band covers counts as an adult, as in the API.
+    if (band) perNight += Number(band.per_night) || 0
+    else adults += 1
+  }
+  return nights * (perNight + Math.max(0, adults - rule.included_adults) * (Number(rule.extra_adult_per_night) || 0))
+}
+
+/** One guest of the party; an age nobody gave yet counts as an adult. */
+interface DemoGuest {
+  id: string | null
+  age: number | null
+}
+
+function guestsOf(body: EstimateRequestBody): DemoGuest[] {
+  if (body.guests?.length) {
+    return body.guests.map((g) => ({ id: g.id, age: typeof g.attributes.age === 'number' ? g.attributes.age : null }))
+  }
+  const children = (body.child_ages ?? []).map((age) => ({ id: null, age }))
+  const adults = Math.max(0, body.participants_count - children.length)
+  return [...Array.from({ length: adults }, () => ({ id: null, age: null })), ...children]
+}
+
+/** An age-banded charge (tourist tax): what each guest pays by age, once or per night. */
+interface DemoAgeBands {
+  perNight: boolean
+  bands: { min: number | null; max: number | null; price: number }[]
+}
+
+function ageBandsOf(addon: DemoCatalogueAddon): DemoAgeBands | null {
+  const params = (addon.pricing?.rules ?? []).find((r) => r.rule_kind === 'attribute_bands')?.params
+  if (!params || params.attribute_key !== 'age' || !Array.isArray(params.bands)) return null
+  return {
+    perNight: params.unit === 'guest_night',
+    bands: (params.bands as Record<string, unknown>[]).map((b) => ({
+      min: b.min == null ? null : Number(b.min),
+      max: b.max == null ? null : Number(b.max),
+      price: Number(b.price ?? 0) || 0,
+    })),
+  }
+}
+
+const bandFor = (rule: DemoAgeBands, age: number | null) =>
+  rule.bands.find((b) => (age ?? 18) >= (b.min ?? 0) && (b.max === null || (age ?? 18) <= b.max))
+
+/** The age from which the charge applies at all (0 = every guest). */
+const firstChargedAge = (rule: DemoAgeBands): number => {
+  const from = rule.bands.filter((b) => b.price > 0).map((b) => b.min ?? 0)
+  return from.length ? Math.min(...from) : 0
+}
+
+/** A required age-banded extra is added by the price itself, like the API attaches it. */
+const isAutoCharge = (a: DemoCatalogueAddon): boolean => !!a.is_required && ageBandsOf(a) !== null
 
 /** Days an adjustment is evaluated on: a fixed_window booking is one unit dated by its start day. */
 const travelUnits = (days: string[], shape: ServiceTimeShape | null): string[] =>
@@ -702,6 +841,7 @@ export function demoAdjustments(
   shape: ServiceTimeShape | null,
   base: number,
   lang: DemoLang = demoLang(),
+  participants = 1,
 ): DemoAdjustment[] {
   const units = travelUnits(days, shape)
   const start = toMinutes(slotStart)
@@ -709,6 +849,14 @@ export function demoAdjustments(
   let running = base
   for (const rule of adjustmentRules(rules)) {
     const params = rule.params ?? {}
+    if (rule.rule_kind === 'percentage_discount') {
+      if (participants < (Number(rule.conditions?.min_participants ?? 0) || 0)) continue
+      const off = -Math.round(running * (Number(params.percent ?? 0) || 0)) / 100
+      if (off === 0) continue
+      running += off
+      out.push({ kind: 'percentage_discount', label: adjustmentLabel(params, off, lang), amount: off })
+      continue
+    }
     const adj = Number(params.adjustment ?? 0) || 0
     let matched: string[]
     if (rule.rule_kind === 'weekday_adjustment') {
@@ -745,6 +893,8 @@ function slotStartOf(body: EstimateRequestBody, plan: DemoSlotPlan): string | nu
 const addonUnits = (unit: AddonPriceUnit | null | undefined, nights: number, guests: number): number =>
   unit === 'night' ? nights : unit === 'guest' ? guests : unit === 'guest_night' ? nights * guests : 1
 
+const offerIdOf = (slug: string, product: string, key: string): string => `demo-${slug}-offer-${product}-${key}`
+
 const addonId = (slug: string, key: string): string => `demo-${slug}-addon-${key}`
 
 function findAddon(template: DemoTemplate, id: string): DemoCatalogueAddon | null {
@@ -770,6 +920,8 @@ export function demoEstimate(
   const totals = { operator: 0, hotel: 0, performer: 0 }
   const surcharges: SurchargeLine[] = []
   const savings: SavingLine[] = []
+  const guests = guestsOf(body)
+  const cat = template.catalogue?.products.find((c) => c.slug === hit?.product.slug)
   let stay: EstimateResponse['stay'] = null
   if (hit?.product.product_kind === 'stay') {
     // A stay sells one unit for the night list: nights x nightly rate, plus the
@@ -778,11 +930,13 @@ export function demoEstimate(
     const config = hit.product.stay ?? null
     const fee = (config?.cleaning_fee_cents ?? 0) / 100
     // Weekday rules (the weekend surcharge) evaluate per night, as the real estimate does.
-    const cat = template.catalogue?.products.find((c) => c.slug === hit.product.slug)
     const rules = adjustmentRules(cat?.pricing?.rules)
     const unitBase = rules.length ? Number(hit.product.price_per_unit ?? hit.price) || hit.price : hit.price
-    const adjustments = demoAdjustments(cat?.pricing?.rules, nights, null, null, unitBase * nights.length, lang)
-    const adjusted = unitBase * nights.length + adjustments.reduce((n, a) => n + a.amount, 0)
+    const base = nights.length ? (streakTotal(cat?.pricing?.rules, nights) ?? unitBase * nights.length) : 0
+    const adjustments = demoAdjustments(cat?.pricing?.rules, nights, null, null, base, lang, body.participants_count)
+    // Who sleeps there is added last, so a weekend percentage never raises it.
+    const occupancy = occupancyTotal(occupancyOf(cat?.pricing?.rules), guests, nights.length)
+    const adjusted = base + adjustments.reduce((n, a) => n + a.amount, 0) + occupancy
     const lineTotal = adjusted + fee
     totals.operator += lineTotal
     for (const a of adjustments) {
@@ -821,15 +975,15 @@ export function demoEstimate(
   } else if (hit) {
     const shape = hit.product.service_time_shape ?? null
     const units = shape === 'days_range' ? days : 1
-    const cat = template.catalogue?.products.find((c) => c.slug === hit.product.slug)
     const rules = adjustmentRules(cat?.pricing?.rules)
     // With rules the base is the list price; the cheapest "price from" already contains the discounts.
     const unitBase = rules.length ? Number(hit.product.price_per_unit ?? hit.price) || hit.price : hit.price
     const plan = slotPlanOf(template, hit.product)
-    const adjustments = demoAdjustments(
-      cat?.pricing?.rules, [...new Set(body.selected_days)].sort(), slotStartOf(body, plan), shape, unitBase * units, lang,
-    )
-    const adjusted = unitBase * units + adjustments.reduce((n, a) => n + a.amount, 0)
+    const travelDays = [...new Set(body.selected_days)].sort()
+    const streakDays = shape === 'days_range' ? travelDays : travelDays.slice(0, 1)
+    const base = streakTotal(cat?.pricing?.rules, streakDays) ?? unitBase * units
+    const adjustments = demoAdjustments(cat?.pricing?.rules, travelDays, slotStartOf(body, plan), shape, base, lang, qty)
+    const adjusted = base + adjustments.reduce((n, a) => n + a.amount, 0)
     const lineTotal = adjusted * qty
     totals.operator += lineTotal
     lines.push({
@@ -849,9 +1003,41 @@ export function demoEstimate(
   }
   // Add-ons: their catalogue price x units x quantity, paid to whoever the add-on says.
   const nights = Math.max(1, new Set(body.selected_days).size)
+  for (const addon of (cat?.addons ?? []).filter(isAutoCharge)) {
+    if (!body.selected_days.length) break
+    const rule = ageBandsOf(addon)!
+    const charged = guests.flatMap((g) => {
+      const band = bandFor(rule, g.age)
+      return band && band.price > 0 ? [{ ...g, band }] : []
+    })
+    if (!charged.length) continue
+    const times = rule.perNight ? nights : 1
+    const total = charged.reduce((n, g) => n + g.band.price * times, 0)
+    const paidTo = addon.paid_to ?? 'operator'
+    const ids = charged.flatMap((g) => (g.id === null ? [] : [g.id]))
+    totals[paidTo] += total
+    lines.push({
+      product_id: addonId(template.slug, addon.slug),
+      label: pickLocalized(addon.name, addon.name_localized, lang),
+      qty: charged.length,
+      units: times,
+      unit_price: money(total / (charged.length * times)),
+      line_total: money(total),
+      paid_to: paidTo,
+      offer_id: offerIdOf(template.slug, cat!.slug!, addon.slug),
+      mode: 'mandatory',
+      auto_attached: true,
+      participant_ids: ids.length ? ids : null,
+      attribute_bands: {
+        attribute_key: 'age',
+        unit: rule.perNight ? 'guest_night' : 'guest',
+        bands: rule.bands.map((b) => ({ min: b.min, max: b.max, guests: charged.filter((g) => g.band === b).length })),
+      },
+    })
+  }
   for (const line of body.addon_lines ?? []) {
     const addon = findAddon(template, line.product_id)
-    if (!addon || line.qty <= 0) continue
+    if (!addon || line.qty <= 0 || isAutoCharge(addon)) continue
     const each = Number(addon.price_per_unit ?? 0) || 0
     // A day-pickable companion (parent_subset) is priced on its own days, as the API does.
     const lineNights = line.selected_days?.length ? new Set(line.selected_days).size : nights
@@ -914,12 +1100,15 @@ export function demoEvaluateOffers(template: DemoTemplate, body: OfferEvaluateRe
       .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
       .map((a, i): EvaluatedOffer => {
         const productId = addonId(template.slug, a.slug)
-        const unit = a.price_per_unit == null ? null : Math.round(Number(a.price_per_unit) * 100)
+        const ages = isAutoCharge(a) ? ageBandsOf(a) : null
+        const each = ages ? bandFor(ages, null)?.price : a.price_per_unit
+        const unit = each == null ? null : Math.round(Number(each) * 100)
+        const fromAge = ages ? firstChargedAge(ages) : 0
         return {
-          id: `demo-${template.slug}-offer-${hit!.product.slug}-${a.slug}`,
+          id: offerIdOf(template.slug, cat!.slug!, a.slug),
           parent_product_id: id,
           product_id: productId,
-          rules: { mode: 'all', items: [] },
+          rules: { mode: 'all', items: fromAge > 0 ? [{ cond: 'guest_attr', key: 'age', op: 'gte', value: fromAge }] : [] },
           binding:
             a.addon_quantity_rule === 'one_per_participant'
               ? 'person'
@@ -948,11 +1137,11 @@ export function demoEvaluateOffers(template: DemoTemplate, body: OfferEvaluateRe
                   quantity: 1,
                   unit_price_cents: unit,
                   total_cents: unit,
-                  price_unit: a.price_unit ?? 'booking',
+                  price_unit: ages ? (ages.perNight ? 'guest_night' : 'guest') : (a.price_unit ?? 'booking'),
                   currency: a.currency ?? 'EUR',
                 },
           stock: null,
-          server_attached: false,
+          server_attached: ages !== null,
           draft: false,
         }
       })
@@ -1014,6 +1203,22 @@ export function demoAlternatives(template: DemoTemplate, id: string, from: strin
 
 // ------------------------------------------------------------------- passes
 
+/** The template's plain tier labels ("Day", "3 days", ...) in the demo's language; an own name stays. */
+const TIER_LABELS: Record<'day' | 'days' | 'week' | 'season', L> = {
+  day: { en: 'Day', de: 'Tag', es: 'Día', it: 'Giorno', tr: 'Gün' },
+  days: { en: '{n} days', de: '{n} Tage', es: '{n} días', it: '{n} giorni', tr: '{n} gün' },
+  week: { en: 'Week', de: 'Woche', es: 'Semana', it: 'Settimana', tr: 'Hafta' },
+  season: { en: 'Season', de: 'Saison', es: 'Temporada', it: 'Stagione', tr: 'Sezon' },
+}
+
+function tierLabel(label: string, lang: DemoLang): string {
+  const m = /^(?:(day|week|season)|(\d+) days)$/i.exec(label.trim())
+  if (!m) return fill(label, lang)
+  return m[2]
+    ? TIER_LABELS.days[lang].replace('{n}', m[2])
+    : TIER_LABELS[m[1]!.toLowerCase() as 'day' | 'week' | 'season'][lang]
+}
+
 /** The member proof the demo "issues" for any code: it only flips the tier prices. */
 export const DEMO_MEMBER_PROOF = 'demo-member-proof'
 
@@ -1029,7 +1234,7 @@ export function demoPassTiers(template: DemoTemplate, id: string, isMember: bool
     const memberCents = t.member_price_cents ?? null
     return {
       id: `demo-${template.slug}-${id}-tier-${i}`,
-      label: fill(t.label, 'en'),
+      label: tierLabel(t.label, demoLang()),
       validity_kind: t.validity_kind,
       validity_days: t.validity_days ?? null,
       season_start: t.season_start ?? null,
@@ -1047,6 +1252,28 @@ export function demoPassTiers(template: DemoTemplate, id: string, isMember: bool
 export const DEMO_BOOKING_ID = 'demo-booking'
 
 /**
+ * Templates whose owner looks at every request first (the solo pilot decides on
+ * the weather, a testival checks the pilots): the demo ends with "request
+ * received", not "confirmed".
+ */
+const APPROVAL_TEMPLATES = new Set(['tandem', 'testival'])
+
+const addDays = (day: string, n: number): string => iso(new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY_MS))
+
+/** The bought pass: its price (guest or member) and the window its tickets are valid in. */
+function passPurchase(template: DemoTemplate, body: SubmitBookingBody, line: SubmitBookingBody['products'][number]) {
+  const member = body.pass_member_proof === DEMO_MEMBER_PROOF
+  const tier = demoPassTiers(template, line.product_id, member).tiers.find((t) => t.id === line.pass_tier_id)
+  if (!tier) return null
+  const from = line.selected_days?.[0] ?? iso(new Date())
+  const until =
+    tier.validity_kind === 'season'
+      ? (tier.season_end ?? from)
+      : addDays(from, tier.validity_kind === 'week' ? 6 : tier.validity_kind === 'days' ? (tier.validity_days ?? 1) - 1 : 0)
+  return { tier, from, until, price: tier.unit_price_cents / 100 }
+}
+
+/**
  * The submit answer: a full sample booking summary built from what the viewer
  * "booked", priced by the same local estimate the sidebar used. Nothing is stored.
  */
@@ -1057,30 +1284,64 @@ export function demoSubmitResponse(template?: DemoTemplate, body?: SubmitBooking
   if (!template || !body || !main || !hit) return base as SubmitBookingResponse
   const lang = demoLang()
   const days = [...new Set(main.selected_days ?? [])].sort()
-  const count = Math.max(1, body.participants?.length ?? 1)
+  const party = [...(body.participants ?? []), ...(body.companions ?? [])]
+  const count = Math.max(1, party.length)
   const addonLines = (body.products ?? [])
     .slice(1)
     .filter((l) => findAddon(template, l.product_id))
-    .map((l) => ({ product_id: l.product_id, qty: l.quantity ?? 1 }))
-  const est = demoEstimate(template, main.product_id, {
-    selected_days: days,
-    participants_count: count,
-    addon_lines: addonLines,
-    product_availability_id: main.product_availability_id ?? undefined,
-    slot_start_time: main.slot_start_time ?? undefined,
-  })
-  const label = pickLocalized(hit.product.name, hit.product.name_localized, lang)
+    .map((l) => ({
+      product_id: l.product_id,
+      qty: l.quantity ?? 1,
+      // A day-pickable extra is charged for its own days only.
+      ...(l.selected_days?.length ? { selected_days: l.selected_days } : {}),
+    }))
+  const pass = passPurchase(template, body, main)
+  const name = pickLocalized(hit.product.name, hit.product.name_localized, lang)
+  const label = pass ? `${name} (${pass.tier.label})` : name
+  const passCount = main.quantity ?? count
+  const passTotal = pass ? money(pass.price * passCount) : '0.00'
+  const est: EstimateResponse = pass
+    ? {
+        line_items: [
+          {
+            product_id: main.product_id, label, qty: passCount, units: 1,
+            unit_price: money(pass.price), line_total: passTotal, paid_to: 'operator',
+          },
+        ],
+        operator_total: passTotal,
+        hotel_total: '0.00',
+        performer_total: '0.00',
+        grand_total: passTotal,
+        currency: 'EUR',
+        applied_rules: [],
+        warnings: [],
+        un_priceable: false,
+      }
+    : demoEstimate(template, main.product_id, {
+        selected_days: days,
+        participants_count: count,
+        addon_lines: addonLines,
+        guests: party.map((p, i) => ({
+          id: p.ref ?? `guest-${i}`,
+          attributes: (typeof p.occupant_age === 'number' ? { age: p.occupant_age } : {}) as Record<string, number>,
+        })),
+        product_availability_id: main.product_availability_id ?? undefined,
+        slot_start_time: main.slot_start_time ?? undefined,
+      })
   const slot = hhmm(main.slot_start_time) ?? /-\d{4}-\d{2}-\d{2}-(\d{2}:\d{2})$/.exec(main.product_availability_id ?? '')?.[1] ?? null
-  const dateLabel = formatDayRange(days[0] ?? '', days[days.length - 1] ?? '', lang)
+  // A stay runs from check-in to check-out (the morning after the last night), a pass over its validity.
+  const start = pass?.from ?? days[0] ?? null
+  const end = pass?.until ?? est.stay?.check_out ?? days[days.length - 1] ?? null
+  const dateLabel = formatDayRange(start ?? '', end ?? '', lang)
   const summary: BookingSummary = {
     booking_id: DEMO_BOOKING_ID,
     booking_reference: 'DEMO-0001',
-    operator_name: '',
+    operator_name: demoOperatorName(template.slug, lang),
     product_label: label,
     products: [{ product_id: main.product_id, label, qty: main.quantity ?? 1, selected_days: days }],
-    dates: { days, start: days[0] ?? null, end: days[days.length - 1] ?? null, label: slot ? `${dateLabel}, ${slot}` : dateLabel },
+    dates: { days, start, end, label: slot ? `${dateLabel}, ${slot}` : dateLabel },
     participant_count: count,
-    participants: (body.participants ?? []).map((p, i) => ({
+    participants: party.map((p, i) => ({
       name: [p.first_name, p.last_name].filter(Boolean).join(' '),
       is_guiding: i === 0 ? true : undefined,
     })),
@@ -1102,7 +1363,26 @@ export function demoSubmitResponse(template?: DemoTemplate, body?: SubmitBooking
     surcharges_total: est.surcharges_total ?? null,
     subtotal_before_surcharges: est.subtotal_before_surcharges ?? null,
   }
-  return { ...base, approval_outcome: 'auto_approved', payment_mode: 'on_site', summary } as SubmitBookingResponse
+  const tickets: PassTicket[] = pass
+    ? party.map((p, i) => ({
+        participant_id: p.ref ?? `guest-${i}`,
+        first_name: p.first_name,
+        png_url: `${import.meta.env.BASE_URL}demo/sample-ticket.svg`,
+        pass_label: label,
+        valid_from: pass.from,
+        valid_until: pass.until,
+      }))
+    : []
+  const manual = APPROVAL_TEMPLATES.has(template.slug) || !!hit.product.requires_verification
+  return {
+    ...base,
+    approval_outcome: manual ? 'requires_general_approval' : 'auto_approved',
+    // The price summary says "you pay now" in every demo, so the payment is online.
+    payment_mode: 'online',
+    payment_link_sent: true,
+    ...(tickets.length ? { pass_tickets: tickets } : {}),
+    summary,
+  } as SubmitBookingResponse
 }
 
 // ------------------------------------------------------------------- router
